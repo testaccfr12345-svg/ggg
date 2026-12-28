@@ -44,7 +44,7 @@ function GunHit.send(G, model, hum, hits, from, dir)
 	local dist = (body.Position - root.Position).Magnitude
 	local zones, damage, best = {}, 0, nil
 	for i, hit in ipairs(hits) do
-		local zone = hit.Zone or Guns.zone(hit.Instance.Name)
+		local zone = type(hit) == "table" and hit.Zone or Guns.zone(hit.Instance.Name) -- a RaycastResult has no Zone and says so with an error
 		if zone == "Limb" and not lies and not (G.Blade and (hit.Instance.Name:find("Arm") or hit.Instance.Name:find("Leg"))) then -- a blade stops at the arm
 			zone = reaches(model:FindFirstChild("Head"), hit.Position, dir) and "Head" or reaches(model:FindFirstChild("Torso"), hit.Position, dir) and "Torso" or zone
 		end

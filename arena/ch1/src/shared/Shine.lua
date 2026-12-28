@@ -118,7 +118,7 @@ end
 local function reach(x, z, ux, uz, y, len)
 	local done = 0
 	for _ = 1, 5 do
-		local _, p = Kit.ground(x, z)
+		local _, p = Kit.ground(x, z, y)
 		if not p or p.dry or p.ramp or math.abs(p.y - y) > 0.1 then
 			return math.max(0, done - 0.05)
 		end
@@ -144,14 +144,17 @@ local function solve(row)
 		return nil, 0, 0, 0, 0
 	end
 	local ux, uz = dx / D, dz / D
-	local g = Kit.ground(eye.X, eye.Z) or 0
+	local g = Kit.ground(eye.X, eye.Z, eye.Y) or Kit.ground(row.x, row.z, eye.Y)
+	if not g then -- nothing is known about the floor here
+		return nil, 0, 0, 0, 0
+	end
 	local s, y, piece
 	for _ = 1, 2 do -- the floor under the middle can be lower than the one you stand on
 		s = Shine.strip(eye.Y - g, row.top - g, row.low - g, D, row.tilt, row.width)
 		if not s then
 			return nil, 0, 0, 0, 0
 		end
-		y, piece = Kit.ground(eye.X + ux * s.mid, eye.Z + uz * s.mid)
+		y, piece = Kit.ground(eye.X + ux * s.mid, eye.Z + uz * s.mid, eye.Y)
 		if not piece or piece.dry or piece.ramp then
 			return nil, 0, 0, 0, 0
 		elseif math.abs(y - g) < 0.01 then
@@ -159,7 +162,7 @@ local function solve(row)
 		end
 		g = y
 	end
-	local k = math.min(0.85, 3 * s.light) * row.strength * row.power
+	local k = math.min(0.85, 3 * s.light) * row.strength * row.power * Kit.Data.wet
 	if D > FAR0 then
 		k *= (FAR1 - D) / (FAR1 - FAR0)
 	end
@@ -266,16 +269,36 @@ function Shine.start()
 	end
 end
 
+-- what a kind of lamp looks like on wet ground, when the list of the map has no glints: over the light, under it, width, tilt, strength
+local KINDS = {
+	cobra = { 0.5, 0, 1.8, 7, 1 }, barn = { 0.3, -0.2, 0.9, 7, 0.9 }, hang = { 0.3, -0.2, 0.9, 7, 0.9 }, tube = { 0.2, -0.2, 3, 7, 0.6 }, flood = { 0.7, -0.7, 3.6, 7, 1 }, head = { 0.25, -0.25, 1.2, 7, 1 }, fire = { 1.6, -1.8, 1.8, 8, 1 },
+	neon = { 1.5, -1.5, 3, 4, 0.8 }, shop = { 1.5, -2.5, 5, 5, 0.45 },
+}
+local function add(lamp, top, low, wide, tilt, strength, picture)
+	if byId[lamp.id] then
+		return
+	end
+	local own = picture ~= "Glint" -- the sign brings its own colours
+	local row = band(lamp.id, top, low, wide, tilt, strength, picture, own and Color3.new(1, 1, 1) or lamp.color)
+	row.lamp, row.b0, row.power = lamp, lamp.b0, 0
+	row.x, row.y, row.z = lamp.x, math.min(lamp.y, top), lamp.z
+	byId[lamp.id] = row
+	table.insert(rows, row)
+end
+
 -- a lamp of the map came: its row of the table begins to work
 function Shine.lamp(lamp)
-	for _, g in Kit.Data.glints do
-		if g[1] == lamp.id and not byId[lamp.id] then
-			local own = g[7] ~= "Glint" -- the sign brings its own colours
-			local row = band(lamp.id, g[2], g[3], g[4], g[5], g[6], g[7], own and Color3.new(1, 1, 1) or lamp.color)
-			row.lamp, row.b0, row.power = lamp, lamp.b0, 0
-			row.x, row.y, row.z = lamp.x, math.min(lamp.y, g[2]), lamp.z
-			byId[lamp.id] = row
-			table.insert(rows, row)
+	local glints, k = Kit.Data.glints, KINDS[lamp.kind]
+	if glints then
+		for _, g in glints do
+			if g[1] == lamp.id then
+				add(lamp, g[2], g[3], g[4], g[5], g[6], g[7] or "Glint")
+			end
+		end
+	elseif k and Kit.Data.wet > 0 then
+		local _, piece = Kit.floor(lamp.x, lamp.y, lamp.z)
+		if piece and not piece.dry then
+			add(lamp, lamp.y + k[1], lamp.y + k[2], k[3], k[4], k[5], "Glint")
 		end
 	end
 end

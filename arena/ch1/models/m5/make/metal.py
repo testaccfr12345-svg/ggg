@@ -9,8 +9,8 @@ surf('redgrip', col=(142, 44, 36), rough=.42, wear=1.0, wearcol=(150, 146, 136),
 surf('cbox', col=(150, 148, 136), rough=.5, photo='green_metal_rust', pmix=.4, psat=0, tile=3, hd=.004, wear=.5, wearcol=(96, 92, 84), scr=.4, scrcol=(110, 106, 98), rust=.14, drip=.35, grime=.7, dust=.4)
 surf('ivory', col=(202, 190, 156), rough=.32, grime=.9, grimecol=(70, 54, 34), drip=.12, dust=.35, scr=.25, scrcol=(150, 138, 110), wear=.3, wearcol=(168, 150, 116), big=.08)
 surf('zinc', col=(116, 122, 120), rough=.5, photo='green_metal_rust', pmix=.7, psat=.1, tile=2.6, hd=.012, wear=.6, wearcol=(70, 62, 54), rust=.34, drip=.7, grime=.8, foot=.6)
-surf('walnut', col=(74, 48, 32), rough=.30, photo='wood_cabinet_worn_long', pmix=.9, psat=.35, tile=1.6, hd=.003, wear=.6, wearcol=(130, 92, 60), grime=.5, scr=.3, scrcol=(140, 104, 70), drip=0)
-surf('felt', col=(168, 170, 164), rough=.95, photo='rough_linen', pmix=.4, psat=0, tile=.4, hd=.002, grime=.4, grimecol=(80, 76, 66), drip=0, big=.10, round=.01, ao=.7, aod=.25)
+surf('walnut', col=(74, 48, 32), rough=.30, photo='wood_cabinet_worn_long', gdir='v', pmix=.9, psat=.35, tile=1.6, hd=.003, wear=.6, wearcol=(130, 92, 60), grime=.5, scr=.3, scrcol=(140, 104, 70), drip=0)
+surf('felt', col=(168, 170, 164), rough=.95, photo='rough_linen', pmix=.4, psat=0, tile=.4, hd=.0008, prough=0, grime=.4, grimecol=(80, 76, 66), drip=0, big=.10, round=.01, ao=.7, aod=.25)
 surf('wireR', col=(150, 46, 38), rough=.5, drip=0, round=0); surf('wireY', col=(190, 160, 60), rough=.5, drip=0, round=0); surf('wireB', col=(56, 86, 140), rough=.5, drip=0, round=0)
 
 
@@ -47,7 +47,7 @@ def _(s):
     for x in (-.80, .80): s.cyl((x, -.2, .35), .20, .12, 'pcast', 'x', 12, bev=.02)
     s.lathe((0, .42, .62), [(.43, 0), (.43, .10), (.38, .14), (.345, .14), (.34, .07), (0, .07)], 'brass5', 22, axis='z'); s.decal('meter', (0, .42, .69), (.67, .67), only=['brass5'], depth=.03)
     s.box((0, -.42, .63), (1.02, .48, .025), 'brass5', .006, skip='z'); s.decal('mainplate', (0, -.42, .645), (.96, .445), only=['brass5'], depth=.02)
-    s.decal('onoff', (-.62, -.2, .62), (.17, .6), only=['gbox'], depth=.06); s.decal('warn', (.42, -.88, .62), (.36, .33), only=['gbox'], depth=.06)
+    s.decal('onoff', (-.575, .42, .62), (.25, .875), only=['gbox'], depth=.06); s.decal('warn', (.42, -.88, .62), (.36, .33), only=['gbox'], depth=.06)
     s.lathe((.50, .92, .62), [(.11, 0), (.11, .05), (.08, .07), (0, .07)], 'steel5', 10, axis='z')
     for x in (-.4, .4): s.tube([(x, 1.10, .34), (x, 2.45, .34)], .11, 'gbox', 8, caps=False); s.cyl((x, 1.22, .34), .16, .14, 'steel5', n=6); s.box((x, 1.95, .17), (.36, .10, .34), 'steel5', .01, skip='z')
     s.tube([(0, -1.10, .34), (0, -1.9, .34)], .09, 'gbox', 8, caps=False); s.cyl((0, -1.22, .34), .14, .12, 'steel5', n=6)
@@ -135,7 +135,7 @@ def _(s):
 
 @unit(U, 'PipeFoot', dens=lambda c, n: .8)
 def _(s):
-    s.tube([(0, 1.6, .42), (0, .62, .42), (0, .36, .50), (0, .20, .72), (0, .14, 1.02)], .20, 'zinc', 10, caps=False); s.tube([(0, .145, 1.02), (0, .20, .72), (0, .36, .50), (0, .5, .44)][::1], .165, 'hole5', 10); s.lathe((0, 1.30, .42), [(.20, -.14), (.255, -.12), (.255, .14), (.24, .17), (.20, .17)], 'zinc', 10)
+    s.tube([(0, 1.6, .42), (0, .62, .42), (0, .38, .50), (0, .25, .72), (0, .205, 1.02)], .20, 'zinc', 10, caps=False); s.tube([(0, .21, 1.02), (0, .25, .72), (0, .38, .50), (0, .52, .44)][::1], .165, 'hole5', 10); s.lathe((0, 1.30, .42), [(.20, -.14), (.255, -.12), (.255, .14), (.24, .17), (.20, .17)], 'zinc', 10)
 
 
 @unit(U, 'PipeTop', dens=lambda c, n: .8)
@@ -193,4 +193,4 @@ def writer(o):
         write('PistolCase', {'Box': (o['CaseBox'], S), 'Lid': (o['CaseLid'], S), 'Card': (g, {'set': 'Paper'})}, colliders=[((0, .26, 0), (2.16, .52, 1.96))], hinges=[{'mesh': 'Lid', 'at': (0, .305, -.98), 'axis': [1, 0, 0], 'open': -104, 'note': 'opens to the back'}], attrs={'Kind': 'wood'}, note=f'two places for pistols lying on their side, muzzle to the left (-x), sights to the back: middle ({GP[0][0]}, .20, {GP[0][1]}) = front, ({GP[1][0]}, .20, {GP[1][1]}) = back. The black one lies in the back one, the front one is empty, the card lies in it')
 
 
-if __name__ == '__main__': steps('Metal', U, {'LampCord': .5, 'LampShade': .8, 'PipeMid': .6, 'PhoneBody': 1.3, 'PhoneDial': 1.3, 'PhoneHandset': 1.2}, writer, margin=.0025)
+if __name__ == '__main__': steps('Metal', U, {'LampCord': .5, 'LampShade': .8, 'PipeMid': .6, 'PhoneBody': 1.3, 'PhoneDial': 1.3, 'PhoneHandset': 1.2}, writer, margin=.0035)

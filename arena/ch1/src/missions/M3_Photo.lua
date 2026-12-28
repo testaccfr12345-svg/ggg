@@ -77,11 +77,10 @@ function Photo.start()
 	awning.Size, awning.Color, awning.Material = V(6, 0.12, 2), Color3.fromRGB(238, 192, 62), Enum.Material.Fabric
 	awning.CFrame = cam.CFrame * CFrame.new(-1.9, 2.75, -30) * CFrame.Angles(0.2, 0, 0.32)
 	awning.Parent = view
-	local paper = Lines.word("papers", "M3_PIC21")
-	local words = paper and string.gsub(paper.lines[1] or "", "^%b()%s*", "") or ""
+	local message = Lines.phone("M3_R01") -- on Tito's phone, under the picture
 	phone.Parent = gui
 	play:keep(phone)
-	local text = Ui.text(phone, { text = words, css = 10, color = Ui.C.LABEL, wrap = 118, align = "center", lines = 2, name = "Words" })
+	local text = Ui.text(phone, { text = message and message.text or "", css = 10, color = Ui.C.LABEL, wrap = 118, align = "center", lines = 2, name = "Words" })
 	text.gui.AnchorPoint, text.gui.Position = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -Ui.px(9))
 	Kit.sound("phone_buzz")
 	local t = 0

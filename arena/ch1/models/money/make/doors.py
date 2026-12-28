@@ -73,6 +73,7 @@ surf('redbar_', col=(140, 42, 34), rough=.4, wear=.7, wearcol=(176, 130, 118), s
 
 def writer(o):
     S = {'set': 'Doors'}; go = sys.argv[2:]; want = lambda n: not go or n in go; cp = lambda k: copies([(o[k], place())], k + '_c')
+    for q in o['Frame'].data.vertices: q.co.z = max(0, q.co.z)      # the trim ends on the floor
     box = lambda: [((-.12, 3.9, 0), (.3, 7.8, .9)), ((W + .12, 3.9, 0), (.3, 7.8, .9)), ((CXD, H + .2, 0), (5.1, .45, .9))]
     if want('MoneyDoor'): write('MoneyDoor', {'Frame': (cp('Frame'), S), 'Door': (cp('MoneyLeaf'), S), 'Lever': (cp('Lever'), S)}, colliders=box(), hinges=[{'mesh': 'Door', 'with': ['Lever'], 'at': (0, 0, .16), 'axis': [0, 1, 0], 'open': -105, 'collider': [[CXD, 3.75, .02], [4.46, 7.44, .3]], 'note': 'opens to the front (+z)'}, {'mesh': 'Lever', 'at': (HX, HY_, .2), 'axis': [0, 0, 1], 'open': 32, 'note': 'pressed down'}], pivot='hinge, on the floor; opening x 0 to 4.5, y 0 to 7.5, middle of the wall at z 0', tags=['Prop'], attrs={'Kind': 'door'}, note='wall 0.8 thick. Keypad: on the wall at x 5.35, y 3.7, front +z')
     if want('StairDoor'):

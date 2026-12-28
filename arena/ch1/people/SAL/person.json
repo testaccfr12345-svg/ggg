@@ -1,0 +1,32 @@
+{
+ "who": "SAL",
+ "about": "64, owner of the diner, ashamed",
+ "skin": [222, 174, 144],
+ "face": {"seed": 5, "point": 0.2, "ew": 0.078, "eh": 0.08, "tilt": -0.1, "lid": 0.022, "brow": 0.04, "bcol": [206, 200, 190], "bin": 0.06, "bmid": 0.074, "bout": 0.03, "bag": 2, "crow": 2, "cheek": 1.0, "mouth": 0.24, "bend": 0.03, "mt": 0.018},
+ "hair": {"style": "ring", "color": [196, 190, 180]},
+ "wear": [
+  {"type": "shirt", "color": [128, 131, 136], "collar": "open", "vee": 0.7, "vw": 0.24, "sleeves": "rolled", "pockets": []},
+  {"type": "apron", "color": [232, 228, 218], "dirt": 0.4}
+ ],
+ "bottom": {"type": "trousers", "color": [66, 64, 66]},
+ "shoes": {"type": "dress", "color": [44, 38, 35]},
+ "extras": [
+  {"type": "glasses", "dark": false, "up": true, "color": [96, 84, 66]}
+ ],
+ "build": {
+  "fbx": "SAL.fbx",
+  "textures": {"C": "SAL_C.png", "N": "SAL_N.png", "R": "SAL_R.png", "F": "SAL_F.png"},
+  "triangles": 1281,
+  "pixels_per_stud": 169,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.066, 1.125], "offset": [0.0, 0.033, 0.0125], "triangles": 341},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.024, 2.0, 1.062], "offset": [-0.01, 0.0, -0.009], "triangles": 104},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.024, 2.0, 1.062], "offset": [0.01, 0.0, -0.009], "triangles": 104},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0446, 1.1825, 1.0813], "offset": [-0.0183, 0.4253, 0.0], "triangles": 92},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0446, 1.1825, 1.0813], "offset": [0.0183, 0.4253, 0.0], "triangles": 92},
+   "Hair": {"block": "Head", "size": [1.2783, 0.7083, 1.0048], "offset": [0.0042, 0.0472, 0.1468], "triangles": 252},
+   "Extra_Glasses": {"block": "Head", "size": [1.1842, 0.164, 0.7115], "offset": [0.0, 0.415, -0.2681], "triangles": 296}
+  }
+ }
+}

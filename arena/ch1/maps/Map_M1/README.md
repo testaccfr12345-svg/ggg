@@ -29,7 +29,7 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |GANGWAY|47 to 57|54 to 64|beat gangway|
 |SHEET|50.5 to 56.5|92 to 95|loose steel, loud|
 |LISTEN|3 to 27|92 to 116|Nuevo's story|
-|YARD|3 to 60.8|110.2 to 160|the talk with Nuevo|
+|YARD|3 to 62.4|110.2 to 160|the talk with Nuevo|
 |HOME|-60 to 62|-60 to -1|beat home, with the keys|
 |SHOP|10.2 to 29.8|-86 to -61||
 |END_W|-90 to -52|-60 to 0|wrong way|
@@ -79,7 +79,7 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |MemoOut|42, 0, -9|60, -9|MEMO is gone when he gets here|
 |CrewFire|40, 0, 143|34, 144|TITO, FLACO in the quiet version|
 |YardDoor|6.5, 0, 126|34, 144|BETO, LOADER come here at the first shot|
-|TitoCover|52, 0, 151.8|22, 142|TITO behind the cable drum|
+|TitoCover|52.6, 0, 151.8|22, 142|TITO behind the cable drum|
 |FlacoCover|61.2, 0, 130.6|22, 142|FLACO behind the covered car|
 |YardPost1|56, 0, 147|30, 142|for more men: right of the gate|
 |YardPost2|47.5, 0, 136.5|26, 140|for more men: behind the middle barrier|
@@ -94,7 +94,7 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |Pass2|-95, -0.6, -27|-120, -27|passing car, end|
 |Far1|118, 0, 100|118, 172|headlights far away|
 |Far2|118, 0, 172|118, 200|headlights far away, end|
-|Lot1|91, 0, 70|90, 122|Tito's car comes out of the lane|
+|Lot1|91, 0, 44|90, 122|Tito's car comes out of the dark lane|
 |Lot2|90, 0, 122|76, 140|Tito's car|
 |Lot3|76, 0, 140|60, 140|Tito's car|
 |CarStop|69.05, 0, 140|30, 140|Tito's car stands, nose at x 61.4|
@@ -138,6 +138,7 @@ Things of fallen men (pistol, keys, thread) lie where `Loot` puts them, not here
 |WingR|rope|Kind swing, Angle -80, Fade 1.9, Wave 2.6, Delay 0.25, Slam fence|
 |RopeA|rope|Kind drop, Fall 3.9, Thin True|
 |RopeB|rope|Kind drop, Fall 3.9, Delay 0.06, Thin True|
+|RollGate|car|Kind slide, Move (0, 0, -15.9), Seconds 1.6, Sound gate_roll, Slam fence|
 |LockDoorL|-|stands open|
 |LockDoorR|-|stands open|
 |DogDoor|-|Kind dog, Id dog, Noise 45, Shake 1.2, Reach 9|

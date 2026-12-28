@@ -22,7 +22,7 @@
 -- Flames.drops(glass, { kind = "rain" | "salt", rain = 1 }) -> handle     drops on a pane. handle:rain(0..1) · handle:wipe(0..1) where the wiper is right now · handle.speed = studs a second of the car
 -- Flames.wisp(at, seconds) -> handle                                a thread of smoke
 -- Flames.map(map)                                                   what a map has tagged comes to life (MapLife calls it once the map stands), CollectionService:
---     Candle (part: flame on its upper side, or attachment; attribute Size) · Motes (attachment or part with Long, R0, R1: cone along its front; without Long the part is the box) · Steam (blows along its front, Strength)
+--     Candle (part: flame on its upper side, or attachment; attribute Size), or the list `candles` in RS.Look.<map> = feet of the flames · Motes (attachment or part with Long, R0, R1: cone along its front; without Long the part is the box) · Steam (blows along its front, Strength)
 --     Fire (part: width and height of the flames) · Papers (Kind paper or money, Every = seconds, Wind = Vector3: a few now and then)     attribute Lamp = id: goes out with that lamp of Graphics
 -- Flames.draft(dir, strength, seconds)                              the gust for all candles there are
 -- Flames.word({ "fx", name, place, more .. })                       the director's word fx: fuse THING · dying THING · papers MARK money 40 · steam THING 1 · metal THING · draft MARK 0.8 · candles out | light · breath on | off | WHO
@@ -1331,6 +1331,24 @@ function Flames.stand(map) -- only for Flames.map
 			local size = x:GetAttribute("Size") or 0.36
 			candles[size] = candles[size] or {}
 			table.insert(candles[size], top(x))
+		end
+	end
+	local look = RS:FindFirstChild("Look")
+	look = look and look:FindFirstChild(map.Name)
+	local ok, data = pcall(function()
+		return look and require(look)
+	end)
+	if ok and data and data.candles then -- the list of a map: foot of every flame. The small glowing balls that stood in for them go away
+		candles[0.36] = candles[0.36] or {}
+		for _, p in data.candles do
+			table.insert(candles[0.36], typeof(p) == "Vector3" and p or V3(p[1], p[2], p[3]))
+		end
+		local box = map:FindFirstChild("Fx")
+		box = box and box:FindFirstChild("Flames")
+		for _, p in box and box:GetChildren() or {} do
+			if p.Name == "Flame" and p:IsA("BasePart") then
+				p.LocalTransparencyModifier = 1
+			end
 		end
 	end
 	for size, list in candles do

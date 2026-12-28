@@ -1,24 +1,19 @@
 #!/usr/bin/env python3
 """Free sources (all CC0) for the set "house": python3 fetch.py            gets everything of the lists below that is not there yet
-Folder of the downloads: HOUSE_WORK/src (see paths.py). Nothing of it goes into git, only links in ../CREDITS_house.md"""
+Folder of the downloads: HOUSE_WORK/src (see paths.py). Nothing of it goes into git, only links in ../../CREDITS_house.md"""
 import json, os, sys, urllib.request, zipfile, io
 from concurrent.futures import ThreadPoolExecutor
 from paths import SRC
 H = {'User-Agent': 'Mozilla/5.0 (generic client)'}
 # surfaces of Poly Haven: grain, colour and relief for the baked pictures
-PH_TEX = '''wood_table_worn dark_wood walnut_veneer oak_veneer_01 fine_grained_wood rough_wood medieval_wood plywood wood_peeling_paint_weathered white_planks_clean
-old_wooden_floor_02 wood_floor_worn raw_plank_wall wood_table_001 wooden_gate
-fabric_leather_02 brown_leather rough_linen hessian_230 poly_wool_herringbone fabric_pattern_05 fabric_pattern_07 floral_jacquard velour_velvet denim_fabric_03 dirty_carpet wool_boucle
-painted_plaster_wall plastered_wall_03 white_plaster_02 yellow_plaster damaged_plaster decrepit_wallpaper beige_wall_001
-tiled_floor_001 floor_tiles_06 terrazzo_tiles long_white_tiles interior_tiles rock_tile_floor large_grey_tiles
-granular_concrete rough_concrete scuffed_cement sandstone_cracks plastered_stone_wall
-rusty_metal_04 green_metal_rust blue_metal_plate metal_plate_02 palm_bark palm_tree_bark'''.split()
+PH_TEX = '''dark_wood walnut_veneer oak_veneer_01 rough_wood plywood old_wooden_floor_02 raw_plank_wall fabric_leather_02 brown_leather
+rough_linen hessian_230 poly_wool_herringbone floral_jacquard painted_plaster_wall plastered_wall_03 damaged_plaster decrepit_wallpaper tiled_floor_001
+floor_tiles_06 terrazzo_tiles granular_concrete scuffed_cement rusty_metal_04 green_metal_rust palm_bark'''.split()
 # finished models of Poly Haven
-PH_MODEL = '''sofa_02 sofa_03 ArmChair_01 modern_arm_chair_01 painted_wooden_chair_01 painted_wooden_chair_02 wooden_table_02 round_wooden_table_02 painted_wooden_cabinet painted_wooden_cabinet_02
-GothicCommode_01 GothicCabinet_01 ClassicNightstand_01 painted_wooden_nightstand gallinera_chair gallinera_table WoodenTable_01 metal_office_desk vintage_wooden_drawer_01 vintage_day_bed Ottoman_01
-Television_01 television_02 vintage_microwave electric_stove vintage_electric_kettle ceiling_fan mantel_clock_01 vintage_grandfather_clock_01 ornate_mirror_01 fancy_picture_frame_01
-horse_head horse_statue_01 lantern_chandelier_01 street_lamp_02 large_castle_door potted_plant_04 planter_pot_clay ceramic_vase_02 antique_ceramic_vase_01 pot_enamel_01 brass_pot_01 desk_lamp_arm_01
-book_encyclopedia_set_01 decorative_book_set_01 wooden_bookshelf_worn painted_wooden_bench'''.split()
+PH_MODEL = '''sofa_02 ArmChair_01 modern_arm_chair_01 painted_wooden_chair_01 painted_wooden_chair_02 wooden_table_02 round_wooden_table_02 painted_wooden_cabinet painted_wooden_cabinet_02
+GothicCommode_01 GothicCabinet_01 painted_wooden_nightstand gallinera_chair WoodenTable_01 metal_office_desk Television_01 television_02 vintage_microwave
+electric_stove vintage_electric_kettle ceiling_fan mantel_clock_01 vintage_grandfather_clock_01 ornate_mirror_01 horse_head horse_statue_01 lantern_chandelier_01
+street_lamp_02 potted_plant_04 planter_pot_clay ceramic_vase_02 antique_ceramic_vase_01 pot_enamel_01 brass_pot_01 desk_lamp_arm_01'''.split()
 ACG = 'Rust006 Marble016 Travertine009'.split()
 def get(u):
     for k in range(4):

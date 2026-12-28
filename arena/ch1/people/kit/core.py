@@ -90,6 +90,7 @@ class Chart:
         self.squeeze = squeeze or (0.5 if long_ > 12 else 0.62 if long_ > 7 else 1.0)
         self.grid = None  # the grid that gives the places for painting
         self.rect = None
+        self.box = None  # the wall it belongs to: knows what lies on it (contact shadows)
 
 
 class Grid:
@@ -202,7 +203,7 @@ class Ctx:
         out, amp, tot = 0, 1.0, 0
         for o in range(oct):
             f = freq * 2 ** o
-            k = int(max(1, min(self.px / (f * 7), 24)))
+            k = int(max(1, min(self.px / (f * 4.5), 32)))
             Q = self.P[k // 2 :: k, k // 2 :: k]
             if warp is not None:
                 Q = Q * np.asarray(warp, F)
@@ -234,26 +235,33 @@ class Ctx:
         self.c = self.c * (m[..., None] if np.ndim(m) == 2 else m)
 
     # distances: all in studs
-    def path(self, pts, reach=0.12):
-        """(d, s, side) distance to a line of points, way along it, sign of the side. inf where far"""
-        pts = np.asarray(pts, F)
-        d = np.full((self.h, self.w), 9.0, F)
-        s = np.zeros((self.h, self.w), F)
-        side = np.zeros((self.h, self.w), F)
-        run = 0.0
+    def window(self, pts, reach):
+        """the part of the picture where a line can be seen, None when it lies outside"""
+        q = np.asarray(pts, float)
         A0, B0 = float(self.A[0, 0]), float(self.B[-1, 0])
+        x0, x1 = int((q[:, 0].min() - reach - A0) * self.px), int((q[:, 0].max() + reach - A0) * self.px) + 2
+        y1, y0 = self.h - int((q[:, 1].min() - reach - B0) * self.px), self.h - int((q[:, 1].max() + reach - B0) * self.px) - 2
+        x0, y0, x1, y1 = max(0, x0), max(0, y0), min(self.w, x1), min(self.h, y1)
+        return None if x1 <= x0 or y1 <= y0 else np.s_[y0:y1, x0:x1]
+
+    def near(self, pts, reach):
+        """(window, d, s, side): distance to a line of points, way along it, side. only inside of its window, 9 = far"""
+        V = self.window(pts, reach)
+        if V is None:
+            return None
+        pts = np.asarray(pts, F)
+        A, B = self.A[V], self.B[V]
+        d, s, side = np.full(A.shape, 9.0, F), np.zeros(A.shape, F), np.zeros(A.shape, F)
+        y00, x00 = V[0].start, V[1].start
+        run = 0.0
         for p, q in zip(pts[:-1], pts[1:]):
             L = float(np.hypot(*(q - p)))
             if L < 1e-6:
                 continue
-            x0 = int((min(p[0], q[0]) - reach - A0) * self.px)
-            x1 = int((max(p[0], q[0]) + reach - A0) * self.px) + 2
-            y1 = self.h - int((min(p[1], q[1]) - reach - B0) * self.px)
-            y0 = self.h - int((max(p[1], q[1]) + reach - B0) * self.px) - 2
-            x0, y0 = max(0, x0), max(0, y0)
-            if x1 > x0 and y1 > y0 and x0 < self.w and y0 < self.h:
-                W = np.s_[y0:y1, x0:x1]
-                a, b = self.A[W] - p[0], self.B[W] - p[1]
+            W = self.window([p, q], reach)
+            if W is not None:
+                W = np.s_[W[0].start - y00 : W[0].stop - y00, W[1].start - x00 : W[1].stop - x00]
+                a, b = A[W] - p[0], B[W] - p[1]
                 e = (q - p) / L
                 t = np.clip(a * e[0] + b * e[1], 0, L)
                 da, db = a - t * e[0], b - t * e[1]
@@ -263,7 +271,19 @@ class Ctx:
                 s[W] = np.where(m, run + t, s[W])
                 side[W] = np.where(m, np.sign(e[0] * b - e[1] * a), side[W])
             run += L
+        return V, d, s, side
+
+    def path(self, pts, reach=0.12):
+        """the same for the whole picture"""
+        d, s, side = np.full((self.h, self.w), 9.0, F), np.zeros((self.h, self.w), F), np.zeros((self.h, self.w), F)
+        q = self.near(pts, reach)
+        if q:
+            d[q[0]], s[q[0]], side[q[0]] = q[1:]
         return d, s, side
+
+    def tint_in(self, W, m, c, k=1.0):
+        m = np.clip(m * k, 0, 1)[..., None]
+        self.c[W] = self.c[W] * (1 - m) + np.asarray(c, F) * m
 
     def inside(self, pts, soft=0.006):
         """mask of a closed outline (A, B), 1 inside"""
@@ -289,6 +309,59 @@ def normals(P):
         N[0] = N[-1] = s
     L = np.linalg.norm(N, axis=2, keepdims=True)
     return N / np.maximum(L, 1e-12)
+
+
+# ---------------------------------------------------------------- triangles of a piece
+def triangles(grids, size):
+    """all grids of a piece -> vertices, faces, uv per corner. welded inside a grid, no empty triangles"""
+    VV, FF, UV, SM = [], [], [], []
+    base = 0
+    for g in grids:
+        if isinstance(g, Mesh):
+            x, y, w, h, turned = g.chart.rect
+            U, V = g.UV[:, 0], g.UV[:, 1]
+            if turned:
+                U, V = 1 - V, U
+            uv = np.stack([(x + U * w) / size, 1 - (y + (1 - V) * h) / size], 1)
+            T = g.T[:, ::-1] if g.mirror else g.T
+            key = np.round(g.V / 2e-5).astype(np.int64)
+            _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+            VV.append(g.V[first])
+            FF.append(inv.reshape(-1)[T] + base)
+            UV.append(uv[T])
+            SM.append(np.full(len(T), g.smooth))
+            base += len(first)
+            continue
+        P = g.P
+        n, m = P.shape[:2]
+        flat = P.reshape(-1, 3)
+        key = np.round(flat / 2e-5).astype(np.int64)
+        _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        inv = inv.reshape(-1)
+        x, y, w, h, turned = g.chart.rect
+        U, V = np.meshgrid(g.U, g.V, indexing="ij")
+        if turned:
+            U, V = 1 - V, U
+        uv = np.stack([(x + U * w) / size, 1 - (y + (1 - V) * h) / size], 2).reshape(-1, 2)
+        i = np.arange(n - 1)[:, None] * m + np.arange(m - 1)[None]
+        a, b, c, d = i, i + m, i + m + 1, i + 1
+        # the shorter diagonal
+        s1 = np.linalg.norm(flat[a] - flat[c], axis=-1) <= np.linalg.norm(flat[b] - flat[d], axis=-1) + 1e-9
+        t1 = np.where(s1[..., None], np.stack([a, b, c], -1), np.stack([a, b, d], -1)).reshape(-1, 3)
+        t2 = np.where(s1[..., None], np.stack([a, c, d], -1), np.stack([b, c, d], -1)).reshape(-1, 3)
+        T = np.concatenate([t1, t2])
+        q = inv[T]
+        ok = (q[:, 0] != q[:, 1]) & (q[:, 1] != q[:, 2]) & (q[:, 0] != q[:, 2])
+        ar = np.linalg.norm(np.cross(flat[T[:, 1]] - flat[T[:, 0]], flat[T[:, 2]] - flat[T[:, 0]]), axis=1)
+        T, q = T[ok & (ar > 1e-8)], q[ok & (ar > 1e-8)]
+        if g.mirror != g.flip:
+            T, q = T[:, ::-1], q[:, ::-1]
+        VV.append(flat[first])
+        FF.append(q + base)
+        UV.append(uv[T])
+        SM.append(np.full(len(T), g.smooth))
+        base += len(first)
+    return np.concatenate(VV), np.concatenate(FF), np.concatenate(UV), np.concatenate(SM)
 
 
 # ---------------------------------------------------------------- the picture
@@ -359,6 +432,8 @@ def paint_all(charts, size, seed, log=None):
         cw, ch = (h, w) if turned else (w, h)
         ctx = Ctx(c, int(round(cw / c.squeeze)) * SS, ch * SS, seed * 101 + i)
         c.paint(ctx)
+        if c.box is not None:
+            c.box.shadows(ctx)
         cc, nn, rr = finish(ctx)
         cc, nn, rr = (down(q, cw, ch) for q in (cc, nn, rr))
         nn /= np.maximum(np.linalg.norm(nn, axis=2, keepdims=True), 1e-6)

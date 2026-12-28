@@ -31,7 +31,7 @@ def put(S, e, at=(0, 0, 0), rot=None, scale=1., pose=None, tints=None):
             g = e['hinges'][n]; r = AX[g['axis']](pose[n]); c = np.array(g['at']); p = (p - c) @ r.T + c + np.array(g.get('slide', (0, 0, 0))) * (1 if 'slide' in g else 0); nr = nr @ r.T
         elif pose and n in pose and 'slide' in e['hinges'][n]: p = p + np.array(e['hinges'][n]['slide'])
         if h.get('neon'): S.add(p, nr, None, color=h['color'], glow=2.2, at=at, rot=R, scale=scale)
-        elif h.get('set'): S.add(p, nr, q['uv'], h['set'], at=at, rot=R, scale=scale, tint=(tints or {}).get(n) or h.get('tint'))
+        elif h.get('set'): S.add(p, nr, q['uv'], h['set'], at=at, rot=R, scale=scale, tint=(tints or {}).get(h.get('paint')) or h.get('tint'))
         elif h.get('transparency', 0) > .3: S.add(p, nr, None, color=h['color'], rough=h.get('rough', .1), clear=h['transparency'], at=at, rot=R, scale=scale)
         else: S.add(p, nr, None, color=h.get('color', (120, 120, 120)), rough=h.get('rough', .5), at=at, rot=R, scale=scale)
         w = (p * scale) @ R.T + at; lo, hi = np.minimum(lo, w.reshape(-1, 3).min(0)), np.maximum(hi, w.reshape(-1, 3).max(0))
@@ -62,7 +62,7 @@ def one(out, names, kw, flags):
 def house(S, n, at=(0, 0, 0), rot=None):
     """one of the five houses, put together from its pieces"""
     d = json.load(open(OUT + '/models.json')); h = d['about']['houses'][n]; B = {m['name']: m for m in d['models']}; R0 = np.eye(3) if rot is None else rot; at = np.asarray(at, float); lo, hi = np.full(3, 1e9), np.full(3, -1e9)
-    for m, x, y, z, yaw in h['pieces']: a, b = put(S, B[m], at + R0 @ np.array([x, y, z]), R0 @ ry(yaw), tints={'Wall': h['wall'], 'Band': h['band']}); lo, hi = np.minimum(lo, a), np.maximum(hi, b)
+    for m, x, y, z, yaw in h['pieces']: a, b = put(S, B[m], at + R0 @ np.array([x, y, z]), R0 @ ry(yaw), tints={'wall': h['wall'], 'band': h['band']}); lo, hi = np.minimum(lo, a), np.maximum(hi, b)
     W, H, D = h['size']; p = np.array([[-W / 2, H + .02, 0], [W / 2, H + .02, 0], [W / 2, H + .02, -D], [-W / 2, H + .02, -D]], float) @ R0.T + at; u = np.array([[0, 0], [W / 10, 0], [W / 10, D / 10], [0, D / 10]], float); S.add(p[[[0, 1, 2], [0, 2, 3]]], np.tile([0, 1., 0], (2, 3, 1)), u[[[0, 1, 2], [0, 2, 3]]], ('SQ_RoofRed', 'SQ_RoofTar', 'SQ_RoofSlab')[len(n + str(W)) % 3 if n[0] != 'C' else 2]); return lo, hi
 
 

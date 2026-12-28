@@ -381,7 +381,8 @@ class Model:
     def write(s):
         info = {}; obs = []; tot = 0; al = []
         for n, (g, h) in s.parts.items():
-            g = {c: np.concatenate([p[c] for p in g]) for c in 'pnu'}; keep = area(g['p']) > 1e-7; g = {c: q[keep] for c, q in g.items()}; p = g['p']; lo, hi = p.reshape(-1, 3).min(0), p.reshape(-1, 3).max(0); al += [lo, hi]; mid = (lo + hi) / 2; t = len(p); tot += t; assert t < 20000, (s.name, n, t); assert (hi - lo).max() <= 20.48, (s.name, n, hi - lo)
+            g = {c: np.concatenate([p[c] for p in g]) for c in 'pnu'}; keep = area(g['p']) > 1e-7; g = {c: q[keep] for c, q in g.items()}; p = g['p']; fn = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]); fn = (fn / np.linalg.norm(fn, axis=1)[:, None])[:, None]; dn = (g['n'] * fn).sum(-1, keepdims=True); g['n'] = np.where(dn < .12, g['n'] + fn * (.12 - dn), g['n']); g['n'] = g['n'] / np.linalg.norm(g['n'], axis=-1, keepdims=True);      # no corner may look away from its own face
+            lo, hi = p.reshape(-1, 3).min(0), p.reshape(-1, 3).max(0); al += [lo, hi]; mid = (lo + hi) / 2; t = len(p); tot += t; assert t < 20000, (s.name, n, t); assert (hi - lo).max() <= 20.48, (s.name, n, hi - lo)
             flat = p.reshape(-1, 3) - mid; key = np.round(flat, 4); uq, ix = np.unique(key, axis=0, return_inverse=True); ix = ix.reshape(-1); ex = lambda a: np.stack([-a[:, 0], a[:, 2], a[:, 1]], 1); me = bpy.data.meshes.new(n); me.from_pydata(ex(uq).tolist(), [], ix.reshape(-1, 3).tolist())
             assert len(me.polygons) == t, (s.name, n, 'double faces', len(me.polygons), t)
             u = me.uv_layers.new(name='UVMap'); u.data.foreach_set('uv', g['u'].astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth', [True] * t); me.normals_split_custom_set(ex(g['n'].reshape(-1, 3)).tolist())

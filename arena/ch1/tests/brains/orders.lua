@@ -8,7 +8,7 @@ Y.area("BOX", 4, 24, -34, -14)
 Y.data.loops = { LOOPER = { { mark = "A1", from = 1, to = 1.5, reach = true }, { mark = "A2", from = 1, to = 1.5, ["do"] = "search", act = "nod", reach = true } } }
 Y.open(false)
 Y.god = true
-Y.player(-300, 300, -300, 400)
+Y.player(-190, 190, -190, 230)
 local plr = Players:GetPlayers()[1]
 local at = {} -- WHO:mark -> times
 Y.Hub.Reached:Connect(function(m, mark) local k = tostring(m:GetAttribute("Who")) .. ":" .. mark at[k] = (at[k] or 0) + 1 end)
@@ -48,12 +48,13 @@ order("LOOPER", "sit", "A1")
 Y.wait(function() return a:GetAttribute("Seat") == "A1" end, 16, "sits")
 order("LOOPER", "stand") task.wait(0.1)
 Y.check(a:GetAttribute("Seat") == nil, "gets up")
-Y.player(-300, 300, -300, 400) order("LOOPER", "calm") order("LOOPER", "place", "Exit") task.wait(0.3) -- far away from what comes now
+Y.player(-190, 190, -190, 230) order("LOOPER", "calm") order("LOOPER", "place", "Exit") task.wait(0.3) -- far away from what comes now
 Y.say("LOOPER is at", a.HumanoidRootPart.Position, a.HumanoidRootPart.CFrame.LookVector)
 -- 4. somebody lies there
 local b = Y.man("LIES", "Soldier", -10, -14, -10, -30, { group = "B" })
 local c = Y.man("FINDS", "Soldier", 12, -27, 12, -40, { group = "B" })
 local third = Y.man("THIRD", "Soldier", 34, -8, 60, -8, { group = "B" })
+task.wait(0.5)
 b.Humanoid.Health = 0
 task.wait(1.2)
 Y.check(Y.st(c) == "calm", "a wall between them: he knows nothing", Y.st(c))
@@ -105,11 +106,11 @@ order("MEMO", "attack") task.wait(0.8)
 order("MEMO", "flee", "Exit")
 Y.wait(function() return at["MEMO:MemoTurns"] end, 6, "he turns")
 Y.wait(function() return at["MEMO:Exit"] end, 12, "and is gone")
-Y.player(-300, 300, -300, 400) order("LOOPER", "calm")
+Y.player(-190, 190, -190, 230) order("LOOPER", "calm")
 order("LOOPER", "leave", "Far", 10)
 Y.wait(function() return a.Parent == nil end, 20, "walks away for good")
 -- 9. a new try
-Y.player(-300, 300, -300, 400)
+Y.player(-190, 190, -190, 230)
 Y.Hub.clear() task.wait(0.2)
 Y.check(#Y.Hub.men() == 0 and next(Y.Senses.men) == nil and #Y.Senses.lying == 0 and Y.Stealth.level("B") == 0, "nobody remembers anything")
 local e = Y.man("NEW", "Uzi", 0, -40, 0, 0, { group = "B" }) task.wait(0.5)

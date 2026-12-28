@@ -15,7 +15,9 @@ local function P(name, size, cf, color, mat, more)
 	return p
 end
 Stage.part = P
+Stage.ids = {} -- the lamps of this stage, in the order they get light
 local function lamp(id, at, look, color, bright, range, angle)
+	table.insert(Stage.ids, id)
 	local holder = P("Holder_" .. id, V(0.4, 0.4, 0.4), at, C(30, 32, 36), M.Metal)
 	local a = Instance.new("Attachment")
 	a.CFrame = CFrame.lookAlong(V(), look)
@@ -39,6 +41,9 @@ function Stage.look(day)
 		if D and type(D[k]) == "table" then
 			table.clear(D[k])
 		end
+	end
+	if D then
+		D.zones, D.zoneBoxes = { Street = Stage.ids }, {} -- one place, its own lamps
 	end
 	local L = {}
 	if day then
@@ -82,9 +87,9 @@ function Stage.hall(day)
 	P("Back", V(W, H, 0.6), V(0, H / 2, z - D), STEEL, wall[1])
 	P("Floor", V(W, 0.4, D), V(0, 0.0, z - D / 2), C(70, 70, 70))
 	for _, s in { -1, 1 } do
-		P("RoofSlab", V(W + 3, 0.5, D / 2 + 2), CFrame.new(0, H + 2.6, z - D / 2 + s * D / 4) * CFrame.Angles(math.rad(s * 6.8), 0, 0), C(66, 72, 78), wall[1])
+		Tags:AddTag(P("RoofSlab", V(W + 3, 0.5, D / 2 + 2), CFrame.new(0, H + 2.6, z - D / 2 + s * D / 4) * CFrame.Angles(math.rad(s * 6.8), 0, 0), C(66, 72, 78), wall[1]), "BlastRoof")
 	end
-	P("Ridge", V(W + 3, 1.2, 2.2), V(0, H + 5.4, z - D / 2), C(52, 56, 60), wall[1])
+	Tags:AddTag(P("Ridge", V(W + 3, 1.2, 2.2), V(0, H + 5.4, z - D / 2), C(52, 56, 60), wall[1]), "BlastRoof")
 	for x = -50, 50, 12.5 do -- windows under the roof
 		if math.abs(math.abs(x) - 0) > 1 then
 			local w = P("Pane", V(6, 2.6, 0.15), V(x, 19.5, z + 0.45), C(36, 44, 52), M.Glass, { Transparency = 0.15, Reflectance = 0.1 })

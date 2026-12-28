@@ -30,9 +30,9 @@ IDS_MINE = CH1 / ("assets/ids_%s.json" % MACHINE if MACHINE else "assets/ids.jso
 ID_BASE = 990000000000 + {"": 0, "b": 10**9, "c": 2 * 10**9, "d": 3 * 10**9}[MACHINE]
 
 # how many engines may live at the same time, and how much free memory (MB) a new one wants
-LIMIT = {"render": int(os.environ.get("HIT_RENDER", 3)), "cheap": int(os.environ.get("HIT_CHEAP", 3)), "heavy": int(os.environ.get("HIT_HEAVY", 4))}  # heavy = Blender, voice models ... (tools/seat.py)
-NEED = {"render": int(os.environ.get("HIT_MEMORY", 3000)), "cheap": 1800, "heavy": 1200}  # measured: a run without pictures never took more than 0.9 GB
-GROWS = {"render": 2200, "cheap": 700, "heavy": 1500}  # what an engine takes once it runs, as long as nobody measured it (a young one has not taken it yet)
+LIMIT = {"render": int(os.environ.get("HIT_RENDER", 3)), "cheap": int(os.environ.get("HIT_CHEAP", 5)), "build": 3, "heavy": int(os.environ.get("HIT_HEAVY", 4))}  # heavy = Blender, voice models ... (tools/seat.py)
+NEED = {"render": int(os.environ.get("HIT_MEMORY", 3000)), "cheap": 1500, "build": 1200, "heavy": 1200}  # measured: a run without pictures never took more than 0.9 GB
+GROWS = {"render": 2200, "cheap": 500, "build": 400, "heavy": 1500}  # what an engine takes once it runs, as long as nobody measured it (a young one has not taken it yet)
 IDLE = int(os.environ.get("HIT_IDLE", 120))  # a studio window nobody used for so many seconds may be closed when somebody else waits
 
 
@@ -279,10 +279,10 @@ class Client:
 class Window(Client):
     """an edit window without a screen. kind "cheap" = nothing is drawn (0.3 GB, fast), "render" = pictures work (1.5 GB and more)"""
 
-    def __init__(s, place, kind="cheap", size="844x390", args=(), who="window", wait=1200, online=False, extra=None, name=None, log=None):
+    def __init__(s, place, kind="cheap", size="844x390", args=(), who="window", wait=1200, online=False, extra=None, name=None, log=None, seat=None):
         if not ENGINE.exists():
             raise Trouble(f"the engine is missing: {ENGINE}")
-        s.slot = Slot(kind, who, wait)
+        s.slot = Slot(seat or kind, who, wait)
         RUNS.mkdir(parents=True, exist_ok=True)
         s.log = Path(log) if log else RUNS / f"window_{os.getpid()}.log"
         for attempt in range(3):

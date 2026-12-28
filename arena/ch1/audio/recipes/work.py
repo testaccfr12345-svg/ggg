@@ -1,17 +1,17 @@
-"""HitWork: doors, drawers, gates, chains, what breaks and falls, a switch box that dies, small things that move by themselves. Short, in the memory."""
+"""HitWork: drawers, gates, chains, what breaks and falls, a switch box that dies, small things that move by themselves. Short, in the memory. (The doors lie in HitThings, there is room.)"""
 from kit import E, L, dry, shot
 
-F = "HitWork"
+F, DOORS = "HitWork", "HitThings"
 wood, iron = E(("hp", 60), ("high", 8000, -3)), E(("hp", 70), ("high", 8000, -3))
 small, big = E(("hp", 150), ("high", 8000, -3)), E(("hp", 45), ("high", 7000, -3))
 glass, stone = E(("hp", 250), ("high", 9000, -3)), E(("hp", 80), ("high", 8000, -4))
 
 # ---- doors and furniture
-shot("door_handle", F, "a door handle goes down", [[L(583219, .15, .6, .326, small)], [L(583219, 2.45, 2.75, 2.523, small)], [L(583219, 3.44, 3.8, 3.599, small)]], contact=.05, want=-26, near=6, far=35, longest=.45, crest=18)
-shot("door_locked", F, "somebody pushes a door that is locked: it hits its frame twice", [[L(509537, 9.38, 10.25, 9.711, wood)], [L(509537, 13.3, 14.4, 13.65, wood)], [L(509537, 17.47, 18.4, 17.825, wood)]], contact=.33, want=-19, near=8, far=60, longest=1.05, crest=15)
-shot("door_wood", F, "wooden door: 1 2 open, 3 4 shut, 5 slams", [[L(342873, 1.2, 1.95, 1.237, wood)], [L(342873, 5.38, 5.9, 5.433, wood)], [L(342873, 6.85, 7.4, 7.109, wood)], [L(342873, 19.86, 20.56, 20.213, wood)], [L(138084, 11.10, 11.6, 11.182, wood)]], contact=.10, want=-19, near=8, far=70, longest=.75, crest=16)
-shot("door_creak", F, "a hinge", [[L(244425, .40, 1.06, .454, small)]], contact=.05, want=-27, near=6, far=40, longest=.7, crest=18, wobble=.08)
-shot("door_fist", F, "a fist on a wooden door, twice, .33 s apart", [[L(541492, .0, .5, .034, E(("hp", 60), ("high", 4000, -4))), L(211450, 12.84, 13.25, 12.943, E(("hp", 60), ("lp", 1200)), g=-2, ms=4), L(541492, .0, .5, .034, E(("hp", 60), ("high", 4000, -4)), semi=-.6, g=1, ms=330), L(211450, 12.84, 13.25, 12.943, E(("hp", 60), ("lp", 1200)), g=-1, ms=334)]], want=-15, near=10, far=110, longest=.85, crest=14, wobble=.02)
+shot("door_handle", DOORS, "a door handle goes down", [[L(583219, .15, .6, .326, small)], [L(583219, 2.45, 2.75, 2.523, small)], [L(583219, 3.44, 3.8, 3.599, small)]], contact=.05, want=-26, near=6, far=35, longest=.45, crest=18)
+shot("door_locked", DOORS, "somebody pushes a door that is locked: it hits its frame twice", [[L(509537, 9.38, 10.25, 9.711, wood)], [L(509537, 13.3, 14.4, 13.65, wood)], [L(509537, 17.47, 18.4, 17.825, wood)]], contact=.33, want=-19, near=8, far=60, longest=1.05, crest=15)
+shot("door_wood", DOORS, "wooden door: 1 2 open, 3 4 shut, 5 slams", [[L(342873, 1.2, 1.95, 1.237, wood)], [L(342873, 5.38, 5.9, 5.433, wood)], [L(342873, 6.85, 7.4, 7.109, wood)], [L(342873, 19.86, 20.56, 20.213, wood)], [L(138084, 11.10, 11.6, 11.182, wood)]], contact=.10, want=-19, near=8, far=70, longest=.75, crest=16)
+shot("door_creak", DOORS, "a hinge", [[L(244425, .40, 1.06, .454, small)]], contact=.05, want=-27, near=6, far=40, longest=.7, crest=18, wobble=.08)
+shot("door_fist", DOORS, "a fist on a wooden door, twice, .33 s apart", [[L(541492, .0, .5, .034, E(("hp", 60), ("high", 4000, -4))), L(211450, 12.84, 13.25, 12.943, E(("hp", 60), ("lp", 1200)), g=-2, ms=4), L(541492, .0, .5, .034, E(("hp", 60), ("high", 4000, -4)), semi=-.6, g=1, ms=330), L(211450, 12.84, 13.25, 12.943, E(("hp", 60), ("lp", 1200)), g=-1, ms=334)]], want=-15, near=10, far=110, longest=.85, crest=14, wobble=.02)
 shot("drawer", F, "wooden drawer: 1 opens, 2 shuts", [[L(364106, .03, .96, .817, wood)], [L(364106, 2.95, 4.05, 3.932, wood)]], contact=.70, want=-24, near=6, far=40, longest=1.0, crest=17)
 shot("cabinet", F, "steel drawer of an office: 1 opens, 2 3 shut", [[L(581404, .18, 1.0, .243, iron)], [L(581404, 3.5, 4.2, 3.804, iron)], [L(581404, 8.35, 8.9, 8.426, iron)]], contact=.05, want=-20, near=7, far=60, longest=.8, crest=15)
 shot("locker", F, "steel locker: 1 opens, 2 3 shut", [[L(442370, .30, 1.4, .332, iron)], [L(522043, 20.64, 21.15, 20.70, iron)], [L(522043, 16.12, 16.85, 16.17, iron)]], contact=.04, want=-19, near=8, far=70, longest=1.05, crest=15)
@@ -22,6 +22,10 @@ shot("chain", F, "a thin chain: 1 lifted, 2 let go, 3 slides through the fingers
 DROP = [3.12, 23.89, 34.30, 37.73, 86.19, 105.38]
 shot("drip", F, "one heavy drop with the echo of the place", [[L(476316, h - .03, h + .55, h, E(("hp", 220), ("high", 7000, -3)), fo=.25)] for h in DROP], want=-27, near=6, far=45, longest=.6, crest=18)
 shot("wood_creak", F, "a board or a beam gives a sound", [[L(618085, .05, 1.2, .5, E(("hp", 90), ("high", 7000, -4)), ms=400, fo=.2)], [L(506665, .05, 1.1, .5, E(("hp", 90), ("high", 7000, -4)), ms=400, fo=.2)], [L(646695, .05, 1.2, .5, E(("hp", 90), ("high", 7000, -4)), ms=400, fo=.2)]], contact=0, want=-29, near=6, far=45, longest=1.15, crest=18, wobble=.08)
+
+shot("sign_knock", F, "a crooked metal sign knocks against its wall", [[L(570823, 1.02, 1.5, 1.066, E(("hp", 60), ("high", 6000, -3)), fo=.2)], [L(570823, 2.40, 2.8, 2.463, E(("hp", 60), ("high", 6000, -3)), fo=.2)], [L(570823, 7.98, 8.26, 8.051, E(("hp", 60), ("high", 6000, -3)), fo=.1)]], want=-24, near=9, far=80, longest=.5, crest=16)
+shot("shutter_knock", F, "a shutter beats once in the wind", [[L(407313, .38, 1.1, .427, iron, fo=.25)], [L(407313, 8.38, 9.2, 8.442, iron, fo=.25)], [L(407313, 4.12, 4.45, 4.166, iron, fo=.15)]], want=-20, near=12, far=110, longest=.8, crest=15)
+shot("chain_big", F, "a heavy chain moves", [[L(452577, 4.95, 5.7, 5.1, E(("hp", 60), ("high", 7000, -3)), fo=.2)], [L(452577, 10.1, 10.9, 10.2, E(("hp", 60), ("high", 7000, -3)), fo=.2)], [L(452577, 11.4, 12.2, 11.55, E(("hp", 60), ("high", 7000, -3)), fo=.2)]], contact=.10, want=-20, near=10, far=90, longest=.8, crest=15)
 
 # ---- what breaks
 shot("car_glass", F, "a car window bursts into crumbs", [[L(155620, .985, 2.08, 1.016, glass), L(163364, 14.55, 15.39, 14.605, glass, g=-3, ms=90), L(163364, 13.27, 13.91, 13.311, glass, g=-6, ms=470)], [L(155620, 6.69, 7.57, 6.727, glass), L(163364, 13.27, 13.91, 13.311, glass, g=-3, ms=120), L(163364, 14.55, 15.39, 14.605, glass, g=-7, ms=520)]], want=-14, near=12, far=130, longest=1.25, crest=12)
@@ -35,3 +39,22 @@ shot("light_fall", F, "a torch lands on stone and rolls", [[L(104372, .2, 2.4, .
 # ---- moved by hand
 shot("stool", F, "a stool is pushed over concrete", [[L(455673, 5.50, 6.6, 5.637, E(("hp", 70), ("high", 7000, -4)), fo=.2)], [L(455673, 9.0, 9.9, 9.116, E(("hp", 70), ("high", 7000, -4)), fo=.2)]], contact=.10, want=-22, near=7, far=50, longest=1.1, crest=16)
 shot("broom", F, "a broom on a sidewalk, one stroke", [[L(585760, .55, 1.1, .605, E(("hp", 200), ("high", 9000, -4)), fo=.15)], [L(585760, 1.46, 2.0, 1.498, E(("hp", 200), ("high", 9000, -4)), fo=.15)], [L(585760, 2.42, 3.05, 2.483, E(("hp", 200), ("high", 9000, -4)), fo=.15)]], contact=.05, want=-27, near=7, far=45, longest=.65, crest=18)
+CRANK = E(("hp", 90), ("high", 5000, -6))
+shot("vise_turn", F, "the screw of a vise, one turn", [[L(593179, 4.3, 5.5, 4.6, CRANK, semi=-5, ms=250, fo=.25, fi=.06)], [L(330522, 7.5, 8.7, 8.0, CRANK, semi=-4, ms=350, fo=.25, fi=.06)]], contact=0, want=-25, near=7, far=50, longest=1.4, crest=17, wobble=.04)
+shot("phone_crush", F, "a phone breaks in a vise: glass, then plastic", [[L(208696, 2.50, 3.05, 2.556, small, fo=.2), L(208696, 3.60, 3.95, 3.627, small, g=-4, ms=190, fo=.15), L(667652, .33, .6, .345, small, g=-9, ms=80, fo=.1)]], want=-18, near=8, far=60, longest=.8, crest=15)
+# ---- asked for by others
+KNUCKLE = E(("hp", 90), ("high", 4000, -3))
+shot("knock_door", DOORS, "a knuckle on a wooden door, one knock", [[L(584942, h - .025, h + .14, h, KNUCKLE, fo=.08)] for h in (.575, .902, 1.239, 3.621)], contact=.02, want=-20, near=9, far=80, longest=.18, crest=16)
+shot("bang_door", DOORS, "a fist on a wooden door, one blow", [[L(541492, .0, .5, .034, E(("hp", 60), ("high", 4000, -4)), semi=s), L(211450, 12.84, 13.25, 12.943, E(("hp", 60), ("lp", 1200)), g=-1, ms=4)] for s in (0, -.6)], want=-15, near=10, far=110, longest=.5, crest=14)
+shot("case_click", F, "the lock of a case snaps", [[L(185715, h - .03, h + .12, h, small, fo=.06)] for h in (1.454, 3.147, 5.303)], contact=.02, want=-23, near=6, far=40, longest=.15, crest=18)
+shot("case_open", F, "a case: two locks, the lid goes up", [[L(59814, 2.09, 2.8, 2.13, small, fo=.1), L(555307, 14.6, 15.4, 14.9, E(("hp", 200), ("high", 7000, -3)), g=-8, ms=620, fo=.2)]], want=-21, near=7, far=50, longest=1.1, crest=17)
+shot("crate_open", DOORS, "an iron bar lifts the lid of a crate: it bites, the nails give", [[L(452588, 3.42, 4.05, 3.49, iron, g=-4, fo=.1), L(667652, .33, 1.1, .345, wood, ms=520, fo=.2), L(506665, .05, .5, .1, wood, g=-5, ms=360, fo=.15)]], want=-18, near=9, far=80, longest=1.3, crest=15)
+shot("table_push", F, "something heavy of wood is pushed over a wooden floor", [[L(481861, 2.05, 3.2, 2.158, wood, fo=.25)], [L(481861, 4.3, 5.4, 4.378, wood, fo=.25)]], contact=.08, want=-21, near=8, far=60, longest=1.15, crest=16)
+shot("car_chime", F, "the warning tone of an open car door, one beep. A script repeats it every 1.1 s", [[L(628547, .685, .955, .72, E(("hp", 900), ("lp", 7000)), ms=20, fo=.02, fi=.004)]], contact=.01, want=-30, near=8, far=60, longest=.32, crest=16, wobble=0)
+RIFLE = E(("hp", 90), ("high", 8000, -3))
+shot("awm_bolt", F, "the bolt of a big rifle: up, back, forward, down", [[L(675628, .20, 1.0, .239, RIFLE, fo=.1), L(675628, 2.43, 3.5, 2.457, RIFLE, ms=640, fo=.15)]], want=-22, near=7, far=60, longest=1.75, crest=16, wobble=.02)
+shot("awm_shot", F, "the big rifle over the roofs: crack, boom, the houses give it back", [[L(427596, .07, .55, .09, E(("hp", 60), ("high", 8000, -4)), fo=.25), L(563015, .66, 3.1, .696, E(("hp", 32), ("low", 140, 5), ("high", 6000, -2)), g=1, ms=4, fo=.9), L(251401, .4, 3.0, .45, E(("hp", 60), ("high", 4000, -4)), g=-9, ms=160, fo=1.2)]], contact=.01, want=-10, near=60, far=900, longest=2.6, crest=11, wobble=.02)
+CLOTH, STEEL_ = E(("hp", 200), ("high", 7000, -3)), E(("hp", 600), ("high", 8000, -4))
+shot("pistol_out", F, "a pistol comes out of a belt or a coat", [[L(555307, 1.9, 2.45, 2.119, CLOTH), L(473087, 17.9, 18.35, 17.989, STEEL_, g=-4, ms=70)]], contact=.10, want=-25, near=6, far=35, longest=.5, crest=18)
+shot("pistol_in", F, "a pistol goes back into a belt", [[L(555307, 4.65, 5.0, 4.830, CLOTH), L(473087, 22.4, 22.85, 22.463, STEEL_, g=-5, ms=40)]], contact=.10, want=-26, near=6, far=35, longest=.5, crest=18)
+shot("hand_wood", F, "a flat hand on a table", [[L(452621, h - .01, h + .11, h, E(("hp", 70), ("high", 2500, 6)), fo=.06), L(555307, 1.95, 2.35, 2.119, E(("hp", 200), ("lp", 2500)), g=-7, fo=.1)] for h in (17.113, 14.824)], contact=.02, want=-23, near=7, far=45, longest=.25, crest=17)

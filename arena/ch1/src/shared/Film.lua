@@ -5,6 +5,7 @@
 -- Film.stop()          ends the running film now, everything is cleaned up
 -- Stage.play("intro") does the same: whoever wants a scene only needs Stage
 local RS = game:GetService("ReplicatedStorage")
+local ContentProvider = game:GetService("ContentProvider")
 local Encoding = game:GetService("EncodingService")
 local here = script.Parent
 local Core = require(here:WaitForChild("CutCore"))
@@ -184,6 +185,10 @@ local function begin(name)
 	self.folder.Parent = workspace
 	self.things = Things.new(map)
 	self.lamps = Lamps.new()
+	task.spawn(function() -- pictures and meshes of everything, also of what comes later
+		pcall(ContentProvider.PreloadAsync, ContentProvider, { self.folder, self.things.folder, self.things.store })
+		self.loaded = true
+	end)
 	return self
 end
 function Run:clean()
@@ -204,10 +209,11 @@ end
 
 -- a cut: other place, other light, other lamps, all in this one picture
 function Run:cut(shot)
-	self.now = shot
+	self.now, self.late = shot, Look.late[shot.id]
 	self.things:place(shot.place)
-	local air = Look.air[shot.place]
+	local air = Look.of(shot)
 	local lights = self.lamps:cut(Look.lamps[shot.id] or {})
+	self.lights = lights
 	Graphics.guest("filmLamp", nil)
 	if air then
 		Graphics.scene(air, lights)
@@ -317,6 +323,10 @@ function Run:frame(T, dt, still)
 	else
 		self.things.lookTurn = nil
 	end
+	if self.late and t >= self.late[1] then -- the light of the place changes in the middle of a picture: the main switch
+		self.late = nil
+		Graphics.scene(Look.of(shot, true), self.lights)
+	end
 	-- people
 	local men, tracks = self.poses, self.acting[shot.id] or {}
 	table.clear(men)
@@ -424,12 +434,16 @@ function Film.play(name, o)
 	if name == "intro" then -- the first part begins with empty hands
 		tool = false
 	end
-	local first = true
+	local first, patience = true, os.clock() + (name == "intro" and 5 or 0)
 	shell = Shell.open({
 		tag = name,
 		longest = 200,
 		skip = name ~= "home",
 		cam = function(dt)
+			if first and not run.loaded and not o.from and os.clock() < patience then -- the film begins black: a slow phone loads its pictures there
+				shell:frame(0, 1, 0)
+				return workspace.CurrentCamera.CFrame, 70
+			end
 			if not first then
 				T += dt
 			end

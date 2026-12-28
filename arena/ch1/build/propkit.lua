@@ -387,9 +387,8 @@ return function(K)
 				continue
 			end
 			local pivot = x:GetPivot()
-			local frame = CF(pivot.Position) -- axes of the model, not of the pivot
 			if f then
-				local way = frame * turn(h, f, k) * frame:Inverse()
+				local way = pivot * turn(h, f, k) * pivot:Inverse() -- in the space of the hinge: it may hang on a door that stands open already
 				if car then -- flat: what goes along is moved by hand
 					for _, n in { h.mesh, table.unpack(h.with) } do
 						local p = m:FindFirstChild(n) or m:FindFirstChild((string.gsub(h.mesh, "Door", "Win")))
@@ -408,8 +407,7 @@ return function(K)
 				local left = if h.kind == "slide"
 					then CF(v3(h.move, k) * (goal - (if now > 1.5 or now < 0 then 0 else now)))
 					else turn(h, goal, k) * turn(h, now, k):Inverse()
-				local own = x:GetPivot().Rotation
-				x:SetAttribute("Open", own:Inverse() * left * own)
+				x:SetAttribute("Open", left)
 				x:SetAttribute("Kind", if h.kind == "slide" then "slide" elseif h.small then "lever" else "door")
 				local flag = if type(o.flag) == "table" then o.flag[h.mesh] elseif first then o.flag else nil
 				if flag then

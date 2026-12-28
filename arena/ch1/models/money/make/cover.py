@@ -37,7 +37,7 @@ def made():
 
 
 def writer(o):
-    S = {'set': 'Tarp'}; a = both(o['Tarp']); write('CoveredWagon', {'Cloth': (a, S), 'Under': (o['Under'], S)}, colliders=[((0, 1.9, 0), (6.6, 3.7, 15.4)), ((0, 4.7, 2.7), (5.2, 2.1, 8.6))], tags=['cover'], attrs={'Kind': 'cloth', 'Slam': 'metal'}, note='estate car under a cloth nobody has moved for years. Front to -z. The saloon under a cloth is CoveredCar of the first map')
+    S = {'set': 'Tarp'}; write('CoveredWagon', {'Cloth': (o['Tarp'], S), 'Under': (o['Under'], S)}, colliders=[((0, 1.9, 0), (6.6, 3.7, 15.4)), ((0, 4.7, 2.7), (5.2, 2.1, 8.6))], tags=['cover'], attrs={'Kind': 'cloth', 'Slam': 'metal', 'DoubleSided': True}, note='estate car under a cloth nobody has moved for years. The cloth is one sheet: MeshPart.DoubleSided (K.prop does it by the attribute). Front to -z. The saloon under a cloth is CoveredCar of the first map')
 
 
 if __name__ == '__main__': steps('Tarp', U, {'Under': .45}, writer, margin=.003, made=made, reach=(.14, .34))

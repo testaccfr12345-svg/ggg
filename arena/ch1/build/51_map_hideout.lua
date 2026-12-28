@@ -13,7 +13,7 @@ end
 
 local LOOK = {
 	AsphaltWet = { "Asphalt", "M1_AsphaltWet" }, SlabWet = { "Concrete", "M1_SlabWet" }, ConcreteWet = { "Concrete", "M1_ConcreteWet" }, ConcreteDry = { "Concrete", "M1_ConcreteDry" }, Trim = { "Concrete", "M1_ConcreteWet", { 200, 204, 208 } },
-	BrickSoot = { "Brick", "M1_BrickSoot" }, BrickGrey = { "Brick", "M1_BrickGrey" }, Plaster = { "Concrete", "M1_Plaster" }, Plain = { "Concrete", "M1_Plaster" }, Tiles = { "CeramicTiles", "" }, Steel = { "Metal", "HitMetal" }, Wood = { "Wood", "HitWood" },
+	BrickSoot = { "Brick", "M1_BrickSoot" }, BrickGrey = { "Brick", "M1_BrickGrey" }, Plaster = { "Concrete", "M1_Plaster" }, Plain = { "Plaster", "" }, Tiles = { "CeramicTiles", "" }, Steel = { "Metal", "HitMetal" }, Wood = { "Wood", "HitWood" },
 }
 local HIDDEN = { CanCollide = false, CanQuery = false, Transparency = 1 }
 local GREY = { 128, 130, 132 }
@@ -158,7 +158,7 @@ local function standin(m, e, at) -- grey boxes of the right size, a frame stays 
 		return
 	end
 	for name, s in lk do
-		if e.only and not table.find(e.only, name) or s.alpha then
+		if s.alpha then
 			continue
 		end
 		local x, y, z, sx, sy, sz = s.at[1], s.at[2], s.at[3], math.max(s.size[1], 0.05), math.max(s.size[2], 0.05), math.max(s.size[3], 0.05)
@@ -181,7 +181,7 @@ function MADE.slats(m, at, e) -- 20 slats of the finished front, lowest first
 		s.Parent = m
 		M.meshes += 1
 		if i == e.bent then -- a piece of 2.2 studs is bent: he looks through the gap
-			local size, cf = s.Size, s.CFrame
+			local cf = s.CFrame
 			s:Destroy()
 			local gap = V(L.shopOrigin[1] - 3, cf.Position.Y, cf.Position.Z)
 			local x0, x1 = cf.Position.X - 6.55, cf.Position.X + 6.55
@@ -189,7 +189,6 @@ function MADE.slats(m, at, e) -- 20 slats of the finished front, lowest first
 				M:part(V(r[2] - r[1], 0.43, 0.1), V((r[1] + r[2]) / 2, gap.Y, gap.Z), { 74, 78, 80 }, "Metal", m, { Name = "Slat" .. i, CanCollide = false, CanQuery = false, CastShadow = true, MaterialVariant = "HitMetal" })
 			end
 			M:part(V(2.2, 0.4, 0.08), CF(gap.X, gap.Y - 0.36, gap.Z + 0.14) * A(rad(-62), 0, rad(3)), { 70, 72, 74 }, "Metal", m, { Name = "Slat" .. i, CanCollide = false, CanQuery = false, MaterialVariant = "HitMetal" })
-			size = nil
 		end
 	end
 	local p = M:part(V(13.1, 8.6, 0.3), at * CF(0, 4.3, 0), { 84, 80, 76 }, "Metal", m, { Name = "Solid", Transparency = 1 })
@@ -199,9 +198,6 @@ end
 local function build(e, m, at) -- fills the model m
 	if e.made then
 		MADE[e.made](m, at, e)
-	elseif e.box then
-		local p = body(e.name, e.box, "Metal", m)
-		return p
 	end
 	local own
 	if e.model and CAT[e.model] then
@@ -216,19 +212,19 @@ local function build(e, m, at) -- fills the model m
 				end
 			end
 		end
+	elseif e.model and K.has(e.model) and K.prop then -- any set of models/*, dressed by build/propkit.lua
+		local h = e.hinge or {}
+		own = K.prop(e.model, { near = e.near, scale = e.scale, solid = e.solid == nil, flag = h.flag, sound = h.sound })
 	elseif e.model and K.has(e.model) then
 		own = K.model(e.model, if e.near then "Precise" else nil)
 		for _, p in own:GetChildren() do
-			if e.only and not table.find(e.only, p.Name) then
-				p:Destroy()
-			else
-				dress(p, L.looks[e.model] and L.looks[e.model][p.Name] or {})
-				p.CastShadow = not e.soot and p.Transparency < 0.1
-			end
+			dress(p, L.looks[e.model] and L.looks[e.model][p.Name] or {})
+			p.CastShadow = not e.soot and p.Transparency < 0.1
 		end
 	end
+	local props = own and own:GetAttribute("Made") ~= nil -- from K.prop: scale, bodies and seats are done
 	if own then
-		if e.scale then
+		if e.scale and not props then
 			own:ScaleTo(e.scale)
 		end
 		own:PivotTo(at)
@@ -249,7 +245,9 @@ local function build(e, m, at) -- fills the model m
 	if e.parts then
 		parts(m, at, e.parts)
 	end
-	solid(m, at, e.solid or (e.model and not CAT[e.model] and L.solid[e.model]) or {})
+	if not (props and e.solid == nil) then
+		solid(m, at, e.solid or (e.model and not CAT[e.model] and e.stand ~= "door" and L.solid[e.model]) or {})
+	end
 	for _, r in e.ramp or {} do -- x at the top, x at the foot, y foot, y top, z0, z1
 		local w = K.new("WedgePart", nil, { Name = "Ramp", Anchored = true, Transparency = 1, Material = Enum.Material.Metal, CanTouch = false, CastShadow = false })
 		w.Size = V(r[6] - r[5], r[4] - r[3], math.abs(r[2] - r[1]))
@@ -264,7 +262,7 @@ local function build(e, m, at) -- fills the model m
 		local h = m:FindFirstChildWhichIsA("BasePart")
 		K.new("PointLight", h, { Name = "Glow", Color = Color3.fromRGB(e.glow[1][1], e.glow[1][2], e.glow[1][3]), Brightness = e.glow[2], Range = e.glow[3], Shadows = false })
 	end
-	for name, s in e.seats or {} do
+	for name, s in not props and e.seats or {} do
 		M:part(V(1.6, 0.3, 1.6), at * CF(s[1], s[2] - 0.15, s[3]), { 40, 42, 46 }, "Fabric", m, { Name = name, Transparency = 1, CanCollide = false, CanQuery = false })
 	end
 end
@@ -292,13 +290,12 @@ for _, e in L.own do
 			at *= A(rad(e.rot[1]), rad(e.rot[2]), rad(e.rot[3]))
 		end
 	end
-	local m = K.new("Model", nil, { Name = e.name })
-	local one = build(e, m, at)
-	if one then -- a single invisible box
-		one.Parent = F.Moving
-		words(one, e, at)
+	if e.box then -- a single invisible box
+		words(body(e.name, e.box, "Metal", "Moving"), e, at)
 		continue
 	end
+	local m = K.new("Model", nil, { Name = e.name })
+	build(e, m, at)
 	m.WorldPivot = at
 	words(m, e, at)
 	if e.split then -- parts of it hang on flags of their own

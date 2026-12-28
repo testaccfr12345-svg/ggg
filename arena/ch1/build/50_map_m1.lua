@@ -21,7 +21,7 @@ local function v3(t)
 end
 local function attr(o, t)
 	for k, v in t or {} do
-		o:SetAttribute(k, v)
+		o:SetAttribute(k, if type(v) == "table" then v3(v) else v)
 	end
 	return o
 end
@@ -156,6 +156,31 @@ function MADE.shutter(m, at) -- 20 slats, lowest first, and the hasp of the new 
 	M:part(V(0.62, 0.3, 0.07), at * CF(0, 0.42, 0.13), { 118, 120, 122 }, "Metal", m, { Name = "Hasp", CanCollide = false, CanQuery = false })
 	M:part(V(0.12, 0.34, 0.12), at * CF(0, 0.5, 0.2), { 150, 152, 154 }, "Metal", m, { Name = "Staple", CanCollide = false, CanQuery = false })
 end
+function MADE.rollgate(m, at) -- the car gate: 16 long, on three wheels, five panels of the same wire as the rope gate
+	local STEEL = { 70, 74, 78 }
+	local function bar(a, b, thick)
+		M:bar(at * a, at * b, thick, STEEL, "Metal", m).Name = "Bar"
+	end
+	for _, y in { 0.42, 8.18 } do
+		bar(V(0, y, -8.05), V(0, y, 8.05), 0.24)
+	end
+	for i = 0, 5 do
+		bar(V(0, 0.42, -8.05 + i * 3.22), V(0, 8.18, -8.05 + i * 3.22), 0.2)
+	end
+	bar(V(0.05, 0.5, -8), V(0.05, 8.1, -4.83), 0.12) bar(V(0.05, 0.5, 8), V(0.05, 8.1, 4.83), 0.12)
+	local wire = K.finished("RopeGateWingL").Wire
+	for i = 0, 4 do
+		local w = wire:Clone()
+		w.CFrame = at * CF(0, 4.3, -6.44 + i * 3.22) * A(0, rad(90), 0)
+		w.Parent = m
+		M.meshes += 1
+	end
+	for _, z in { -7, 0, 7 } do
+		local w = M:part(V(0.16, 0.5, 0.5), at * CF(0.1, 0.25, z), { 40, 42, 44 }, "Metal", m, { Name = "Wheel", CanCollide = false, CanQuery = false })
+		w.Shape = Enum.PartType.Cylinder
+	end
+	group(M:part(V(0.3, 8.2, 16.2), at * CF(0, 4.1, 0), STEEL, "Metal", m, { Name = "Solid", Transparency = 1 }), "SeeThrough")
+end
 function MADE.lock(m, at) -- the only new thing on this front
 	local p = item("It_Padlock", 1.7)
 	p:PivotTo(at)
@@ -175,7 +200,7 @@ function MADE.ammo(m, at) -- an open carton with 24 rounds standing in it, 6 x 4
 	M:part(V(0.86, 0.02, 0.56), at * CF(0, 0.5, -0.36) * A(rad(-64), 0, 0), { 112, 88, 62 }, "Cardboard", m, { Name = "Flap", CanCollide = false })
 	for x = 0, 5 do
 		for z = 0, 3 do
-			local r = M:part(V(0.2, 0.085, 0.085), at * CF(-0.33 + x * 0.132, 0.33, -0.2 + z * 0.133) * A(0, 0, rad(90)), { 196, 152, 74 }, "Metal", m, { Name = "Round", CanCollide = false, CanQuery = false })
+			local r = M:part(V(0.2, 0.085, 0.085), at * CF(-0.33 + x * 0.132, 0.33, -0.2 + z * 0.133) * A(0, 0, rad(90)), { 164, 124, 62 }, "Metal", m, { Name = "Round", CanCollide = false, CanQuery = false })
 			r.Shape = Enum.PartType.Cylinder
 		end
 	end
@@ -261,13 +286,13 @@ function PAPER.photo(m, at) -- half burnt, on the shelves in the skip
 	b.Parent = m
 end
 function PAPER.clip(m, at) -- a burnt steel cabinet beside the pickup. The paper is left because it lay in its top drawer
-	local STEEL = { 60, 52, 47 }
+	local STEEL = { 64, 58, 54 }
 	local function box(x0, x1, y0, y1, z0, z1, c)
-		return M:part(V(x1 - x0, y1 - y0, z1 - z0), CF(16.85 + (x0 + x1) / 2, (y0 + y1) / 2, -73.35 + (z0 + z1) / 2), c or STEEL, "CorrodedMetal", m, NO)
+		return M:part(V(x1 - x0, y1 - y0, z1 - z0), CF(16.85 + (x0 + x1) / 2, (y0 + y1) / 2, -73.35 + (z0 + z1) / 2), c or STEEL, "Metal", m, NO)
 	end
 	box(-0.85, -0.79, 0.15, 3.95, -0.7, 0.7) box(0.79, 0.85, 0.15, 3.95, -0.7, 0.7) box(-0.85, 0.85, 3.89, 3.95, -0.7, 0.7) box(-0.85, 0.85, 0.15, 3.95, -0.7, -0.64) box(-0.79, 0.79, 0.15, 0.3, -0.7, 0.62)
 	for i, y in { 0.34, 1.26, 2.18 } do -- three shut drawers, the top one is pulled out
-		box(-0.77, 0.77, y, y + 0.88, -0.6, 0.7, { 66 - i * 3, 58 - i * 3, 52 - i * 3 })
+		box(-0.77, 0.77, y, y + 0.88, -0.6, 0.7, { 76 - i * 5, 68 - i * 5, 62 - i * 5 })
 		box(-0.3, 0.3, y + 0.55, y + 0.62, 0.7, 0.82, { 92, 88, 84 })
 	end
 	box(-0.75, 0.75, 3.14, 3.2, 0.72, 2, { 52, 46, 42 }) box(-0.77, -0.71, 3.14, 3.82, 0.5, 2) box(0.71, 0.77, 3.14, 3.82, 0.5, 2) box(-0.77, 0.77, 3.1, 3.86, 1.96, 2.04) box(-0.3, 0.3, 3.5, 3.57, 2.04, 2.16, { 92, 88, 84 })
@@ -275,7 +300,7 @@ function PAPER.clip(m, at) -- a burnt steel cabinet beside the pickup. The paper
 		box(x - 0.09, x + 0.09, 0, 0.15, -0.6, -0.42, { 24, 24, 25 }) box(x - 0.09, x + 0.09, 0, 0.15, 0.42, 0.6, { 24, 24, 25 })
 	end
 	local b = item("It_Clipboard", 1.02)
-	b:PivotTo(CF(16.86, 3.24, -72.02) * A(rad(4), rad(8), 0))
+	b:PivotTo(CF(16.86, 3.62, -72.02) * A(rad(31), rad(7), 0)) -- leans in the drawer, the clip up
 	b.Parent = m
 end
 for _, p in L.papers do

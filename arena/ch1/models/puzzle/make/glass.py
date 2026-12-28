@@ -40,8 +40,7 @@ def tube(d, ang):
     """what is seen of the tube outside of the glass: black, two thin turned rings catch a little light from above on the left"""
     lit = .5 + .5 * np.cos(ang - np.radians(-128))
     ring = np.exp(-((d + .030) / .006) ** 2) * 30 * lit ** 2 + np.exp(-((d + .075) / .010) ** 2) * 13 * lit
-    v = 3 + ring
-    return np.dstack([v, v, v * 1.03])
+    return np.dstack([ring, ring, ring * 1.03])
 
 
 W = 1024
@@ -58,5 +57,5 @@ d1, d2 = 1 - np.hypot(x - W / 2 + off, y - H / 2) / R, 1 - np.hypot(x - W / 2 - 
 k = 26  # both circles run softly into each other at the two corners
 d = np.log(np.exp(k * d1) + np.exp(k * d2)) / k
 d = np.where(np.maximum(d1, d2) > .12, np.maximum(d1, d2), d)
-v = np.full(d.shape, 3.0)
+v = np.zeros(d.shape)
 save("Ui_GlassTwo", np.dstack([v, v, v]), edge(d))

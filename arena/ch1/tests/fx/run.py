@@ -22,11 +22,15 @@ def main():
     name, rest = a[0], a[1:]
     place = WORK / "fx.rbxl"
     if build or not place.exists():
-        r = subprocess.run([sys.executable, str(CH1 / "tools/build.py"), str(place), "--map", "none"], capture_output=True, text=True)
-        print("\n".join(l for l in r.stdout.splitlines() if "FxIds" in l or "effects" in l or "PROBLEM Repl" in l or "ERROR" in l))
-        if not place.exists():
+        new = place.with_name(f"fx_{os.getpid()}.rbxl")  # others may be playing the old one right now
+        r = subprocess.run([sys.executable, str(CH1 / "tools/build.py"), str(new), "--map", "none"], capture_output=True, text=True)
+        print("\n".join(l for l in r.stdout.splitlines() if "PROBLEM" in l or "ERROR" in l)[:1500])
+        if not new.exists():
             print(r.stdout[-1500:], r.stderr[-1500:])
             return 2
+        new.replace(place)
+        if a == ["only"]:
+            return 0
     opt = {k[4:]: v for k, v in os.environ.items() if k.startswith("OPT_")}
     body = f"""local DAY, LEVEL = {'true' if os.environ.get('DAY') else 'false'}, {os.environ.get('LEVEL', '3')}
 local OPT = game:GetService("HttpService"):JSONDecode({json.dumps(json.dumps(opt))})

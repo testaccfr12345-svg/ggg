@@ -149,7 +149,7 @@ function Loader.begin(o)
 end
 
 -- ============================================================ what has to be there before he sees it
-local once = false -- sounds and pictures of the whole game: only the first time
+local once = false -- the sounds of the whole game are here
 local function things(map)
 	local list, seen = {}, {}
 	local function add(o, id)
@@ -185,20 +185,17 @@ local function things(map)
 			scan(model)
 		end
 	end
-	if not once then
-		once = true
-		for _, name in { "Mix", "Voice" } do
-			local fn = name == "Mix" and "list" or "warm"
-			local ok, more = pcall(function()
-				return Late.has(name, fn) and Late.get(name)[fn](workspace:GetAttribute("Mission"))
-			end)
-			for _, s in ok and type(more) == "table" and more or {} do
-				if typeof(s) == "Instance" and s:IsA("Sound") then
-					add(s, s.SoundId)
-				end
+	for name, fn in { Mix = "list", Voice = "warm" } do -- all short sounds the first time, the voices of this part every time
+		local ok, more = pcall(function()
+			return not (name == "Mix" and once) and Late.has(name, fn) and Late.get(name)[fn](workspace:GetAttribute("Mission"))
+		end)
+		for _, s in ok and type(more) == "table" and more or {} do
+			if typeof(s) == "Instance" and s:IsA("Sound") then
+				add(s, s.SoundId)
 			end
 		end
 	end
+	once = true
 	return list
 end
 local function spots(map) -- where he will look first: the engine only gets the last pictures of a surface when it has to draw it

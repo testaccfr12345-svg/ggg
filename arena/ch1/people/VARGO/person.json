@@ -16,5 +16,21 @@
   {"type": "chain", "metal": "gold", "on": "outer", "low": 0.36, "wide": 0.34, "hangs": "medal"},
   {"type": "bracelet", "side": "left", "metal": "gold"},
   {"type": "ring", "square": true, "side": "left", "x": -0.2}
- ]
+ ],
+ "build": {
+  "fbx": "VARGO.fbx",
+  "textures": {"C": "VARGO_C.png", "N": "VARGO_N.png", "R": "VARGO_R.png", "F": "VARGO_F.png"},
+  "triangles": 2434,
+  "pixels_per_stud": 167,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.0384, 2.066, 1.171], "offset": [0.0, 0.033, -0.0105], "triangles": 854},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.028, 2.0, 1.052], "offset": [-0.012, 0.0, 0.0], "triangles": 94},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.052], "offset": [0.012, 0.0, 0.0], "triangles": 94},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0354, 2.0015, 1.0833], "offset": [-0.0129, 0.0158, 0.011], "triangles": 190},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0346, 1.7405, 1.0833], "offset": [0.0133, 0.1463, 0.011], "triangles": 116},
+   "Hair": {"block": "Head", "size": [1.261, 0.6963, 1.2563], "offset": [0.0, 0.0635, 0.0088], "triangles": 176},
+   "Hat": {"block": "Head", "size": [1.9703, 0.5093, 2.32], "offset": [0.0, 0.5917, 0.0], "triangles": 910}
+  }
+ }
 }

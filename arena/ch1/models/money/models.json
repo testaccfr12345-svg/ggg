@@ -6,19 +6,9 @@
   "hinges": "kind turn: degrees about axis at the point at; slide: studs along axis; open = [shut, open], 0 = the way it was built; `with` = meshes that go along; swing, spin (speed = degrees a second), dial (step = degrees per number), scale",
   "colliders": "boxes {at, size, yaw}. A door leaf has its own box in hinges[].collider",
   "catalog": "catalog.json beside this file = the same models in the form of arena/ch1/build/data/catalog.json (K.finished, Map:put)",
-  "names": "registered with tools/assets.py as <name>, <name>/<mesh>, pictures MN_*"
+  "names": "in the table of assets as <name>, <name>/<mesh>, pictures MN_*. After a change: python3 arena/ch1/tools/models.py register money. In a map: K.prop(name) or M:prop(name, place)"
  },
  "sets": {
-  "Cash": {
-   "C": "tex/T_Cash_C.png",
-   "N": "tex/T_Cash_N.png",
-   "R": "tex/T_Cash_R.png"
-  },
-  "Laundry": {
-   "C": "tex/T_Laundry_C.png",
-   "N": "tex/T_Laundry_N.png",
-   "R": "tex/T_Laundry_R.png"
-  },
   "MN_Bag": {
    "C": "tex/MN_Bag_C.png",
    "N": "tex/MN_Bag_N.png",
@@ -36,36 +26,60 @@
    "R": "tex/MN_ChurchGlass_R.png"
   },
   "MN_ChurchSmall": {},
-  "MN_ChurchStone": {},
-  "MN_ChurchWood": {},
-  "MN_Concrete": {},
+  "MN_ChurchStone": {
+   "C": "tex/MN_ChurchStone_C.png",
+   "N": "tex/MN_ChurchStone_N.png",
+   "R": "tex/MN_ChurchStone_R.png"
+  },
+  "MN_ChurchWood": {
+   "C": "tex/MN_ChurchWood_C.png"
+  },
+  "MN_Concrete": {
+   "C": "tex/MN_Concrete_C.png",
+   "N": "tex/MN_Concrete_N.png",
+   "R": "tex/MN_Concrete_R.png"
+  },
   "MN_Doors": {
    "C": "tex/MN_Doors_C.png",
    "N": "tex/MN_Doors_N.png",
    "R": "tex/MN_Doors_R.png"
   },
-  "MN_Garage": {},
+  "MN_Garage": {
+   "C": "tex/MN_Garage_C.png",
+   "N": "tex/MN_Garage_N.png",
+   "R": "tex/MN_Garage_R.png"
+  },
+  "MN_Laundry": {
+   "C": "tex/MN_Laundry_C.png",
+   "N": "tex/MN_Laundry_N.png",
+   "R": "tex/MN_Laundry_R.png"
+  },
   "MN_Marks": {
    "C": "tex/MN_Marks_C.png",
    "R": "tex/MN_Marks_R.png"
   },
-  "Safe": {
-   "C": "tex/T_Safe_C.png",
-   "N": "tex/T_Safe_N.png",
-   "R": "tex/T_Safe_R.png"
+  "MN_Safe": {
+   "C": "tex/MN_Safe_C.png",
+   "N": "tex/MN_Safe_N.png",
+   "R": "tex/MN_Safe_R.png"
   },
-  "SafeDial": {
-   "C": "tex/T_SafeDial_C.png",
-   "N": "tex/T_SafeDial_N.png",
-   "R": "tex/T_SafeDial_R.png"
+  "MN_SafeDial": {
+   "C": "tex/MN_SafeDial_C.png",
+   "N": "tex/MN_SafeDial_N.png",
+   "R": "tex/MN_SafeDial_R.png"
   },
-  "Screens": {
-   "C": "tex/T_Screens_C.png"
+  "MN_Screens": {
+   "C": "tex/MN_Screens_C.png"
   },
-  "Tech": {
-   "C": "tex/T_Tech_C.png",
-   "N": "tex/T_Tech_N.png",
-   "R": "tex/T_Tech_R.png"
+  "MN_Tech": {
+   "C": "tex/MN_Tech_C.png",
+   "N": "tex/MN_Tech_N.png",
+   "R": "tex/MN_Tech_R.png"
+  },
+  "M1T_Small": {
+   "C": "asset:M1T_Small_C",
+   "N": "asset:M1T_Small_N",
+   "R": "asset:M1T_Small_R"
   }
  },
  "models": [
@@ -3822,7 +3836,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Body": {
-     "set": "Laundry",
+     "set": "MN_Laundry",
      "triangles": 1338,
      "size": [
       3.2,
@@ -3836,7 +3850,7 @@
      ]
     },
     "DoorLow": {
-     "set": "Laundry",
+     "set": "MN_Laundry",
      "triangles": 456,
      "size": [
       2.2818,
@@ -3850,7 +3864,7 @@
      ]
     },
     "DoorTop": {
-     "set": "Laundry",
+     "set": "MN_Laundry",
      "triangles": 456,
      "size": [
       2.2818,
@@ -3905,11 +3919,11 @@
     }
    },
    "textures": [
-    "Laundry"
+    "MN_Laundry"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       3.5,
       0.0
@@ -3966,7 +3980,8 @@
     "Kind": "machine"
    },
    "castShadow": true,
-   "note": "pipe on top goes into the ceiling (7.6 high)"
+   "note": "pipe on top goes into the ceiling (7.6 high)",
+   "kind": "machine"
   },
   {
    "name": "IroningPress",
@@ -3982,7 +3997,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Body": {
-     "set": "Laundry",
+     "set": "MN_Laundry",
      "triangles": 961,
      "size": [
       4.1,
@@ -3996,7 +4011,7 @@
      ]
     },
     "Head": {
-     "set": "Laundry",
+     "set": "MN_Laundry",
      "triangles": 618,
      "size": [
       4.1,
@@ -4011,11 +4026,11 @@
     }
    },
    "textures": [
-    "Laundry"
+    "MN_Laundry"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       1.4,
       -0.1
@@ -4052,7 +4067,8 @@
    "attributes": {
     "Kind": "machine"
    },
-   "castShadow": true
+   "castShadow": true,
+   "kind": "machine"
   },
   {
    "name": "Washer",
@@ -4068,7 +4084,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Body": {
-     "set": "Laundry",
+     "set": "MN_Laundry",
      "triangles": 859,
      "size": [
       2.9,
@@ -4082,7 +4098,7 @@
      ]
     },
     "Door": {
-     "set": "Laundry",
+     "set": "MN_Laundry",
      "triangles": 456,
      "size": [
       2.2164,
@@ -4117,11 +4133,11 @@
     }
    },
    "textures": [
-    "Laundry"
+    "MN_Laundry"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       2.12,
       0.0
@@ -4160,7 +4176,8 @@
    "attributes": {
     "Kind": "machine"
    },
-   "castShadow": true
+   "castShadow": true,
+   "kind": "machine"
   },
   {
    "name": "WasherRow",
@@ -4176,7 +4193,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Body": {
-     "set": "Laundry",
+     "set": "MN_Laundry",
      "triangles": 3473,
      "size": [
       8.82,
@@ -4211,11 +4228,11 @@
     }
    },
    "textures": [
-    "Laundry"
+    "MN_Laundry"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       2.12,
       0.0
@@ -4237,7 +4254,144 @@
     "Kind": "machine"
    },
    "castShadow": true,
-   "note": "three washers side by side, doors shut, the right one is OUT OF ORDER"
+   "note": "three washers side by side, doors shut, the right one is OUT OF ORDER",
+   "kind": "machine"
+  },
+  {
+   "name": "LaundryCart",
+   "file": "LaundryCart.fbx",
+   "group": "money",
+   "size": [
+    2.6,
+    2.9879,
+    2.0151
+   ],
+   "low": [
+    -1.3,
+    0.0096,
+    -1.0076
+   ],
+   "high": [
+    1.3,
+    2.9976,
+    1.0076
+   ],
+   "foot": 0.0096,
+   "triangles": 542,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cart": {
+     "set": "M1T_Small",
+     "triangles": 542,
+     "size": [
+      2.6,
+      2.9879,
+      2.0151
+     ],
+     "offset": [
+      0.0,
+      1.5036,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M1T_Small"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.5,
+      0.0
+     ],
+     "size": [
+      2.6,
+      3.0,
+      1.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "cloth",
+   "attributes": {
+    "Kind": "cloth"
+   },
+   "castShadow": true,
+   "note": "canvas cart on wheels, full of washing"
+  },
+  {
+   "name": "ShopTrolley",
+   "file": "ShopTrolley.fbx",
+   "group": "money",
+   "size": [
+    1.6665,
+    3.0297,
+    2.9667
+   ],
+   "low": [
+    -0.8332,
+    0.0103,
+    -1.5347
+   ],
+   "high": [
+    0.8332,
+    3.04,
+    1.432
+   ],
+   "foot": 0.0103,
+   "triangles": 578,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Cart": {
+     "set": "M1T_Small",
+     "triangles": 578,
+     "size": [
+      1.6665,
+      3.0297,
+      2.9667
+     ],
+     "offset": [
+      0.0,
+      1.5251,
+      -0.0514
+     ]
+    }
+   },
+   "textures": [
+    "M1T_Small"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      1.6,
+      3.1,
+      2.9
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "cart",
+   "attributes": {
+    "Kind": "cart"
+   },
+   "castShadow": true,
+   "note": "along z, the one who pushes stands at the end with the red bar"
   },
   {
    "name": "CashBlock",
@@ -4253,7 +4407,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Cash": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 1396,
      "size": [
       3.4565,
@@ -4268,7 +4422,7 @@
     }
    },
    "textures": [
-    "Cash"
+    "MN_Cash"
    ],
    "colliders": [],
    "hinges": [],
@@ -4278,7 +4432,8 @@
     "Kind": "cash"
    },
    "castShadow": true,
-   "note": "60 bundles, for shelves and tables"
+   "note": "60 bundles, for shelves and tables",
+   "kind": "cash"
   },
   {
    "name": "CashBundle",
@@ -4294,7 +4449,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Bundle": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 44,
      "size": [
       0.84,
@@ -4309,7 +4464,7 @@
     }
    },
    "textures": [
-    "Cash"
+    "MN_Cash"
    ],
    "colliders": [],
    "hinges": [],
@@ -4317,7 +4472,8 @@
    "tags": [],
    "attributes": {},
    "castShadow": true,
-   "note": "one bundle, 0.84 x 0.12 x 0.36. The band says ALDER 2000"
+   "note": "one bundle, 0.84 x 0.12 x 0.36. The band says ALDER 2000",
+   "kind": ""
   },
   {
    "name": "CashHeap",
@@ -4333,7 +4489,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Cash": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 1722,
      "size": [
       2.3171,
@@ -4348,7 +4504,7 @@
     }
    },
    "textures": [
-    "Cash"
+    "MN_Cash"
    ],
    "colliders": [],
    "hinges": [],
@@ -4358,7 +4514,8 @@
     "Kind": "cash"
    },
    "castShadow": true,
-   "note": "bundles as they fall: floor, tote, back of the van"
+   "note": "bundles as they fall: floor, tote, back of the van",
+   "kind": "cash"
   },
   {
    "name": "CashLoose",
@@ -4374,7 +4531,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Notes": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 300,
      "size": [
       4.0883,
@@ -4389,7 +4546,7 @@
     }
    },
    "textures": [
-    "Cash"
+    "MN_Cash"
    ],
    "colliders": [],
    "hinges": [],
@@ -4397,7 +4554,8 @@
    "tags": [],
    "attributes": {},
    "castShadow": true,
-   "note": "15 loose notes on the floor, both sides visible"
+   "note": "15 loose notes on the floor, both sides visible",
+   "kind": ""
   },
   {
    "name": "CashSafe",
@@ -4413,7 +4571,7 @@
    "pivot": "same as SafeBig: foot of the safe, middle",
    "meshes": {
     "Shelf1": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 1482,
      "size": [
       2.6007,
@@ -4427,7 +4585,7 @@
      ]
     },
     "Shelf2": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 1842,
      "size": [
       2.6032,
@@ -4441,7 +4599,7 @@
      ]
     },
     "Shelf3": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 822,
      "size": [
       0.879,
@@ -4456,7 +4614,7 @@
     }
    },
    "textures": [
-    "Cash"
+    "MN_Cash"
    ],
    "colliders": [],
    "hinges": [],
@@ -4466,7 +4624,8 @@
     "Kind": "cash"
    },
    "castShadow": false,
-   "note": "three meshes: take them away one by one while the bags are filled"
+   "note": "three meshes: take them away one by one while the bags are filled",
+   "kind": "cash"
   },
   {
    "name": "CashStack",
@@ -4482,7 +4641,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Cash": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 402,
      "size": [
       0.8795,
@@ -4497,7 +4656,7 @@
     }
    },
    "textures": [
-    "Cash"
+    "MN_Cash"
    ],
    "colliders": [],
    "hinges": [],
@@ -4505,7 +4664,8 @@
    "tags": [],
    "attributes": {},
    "castShadow": true,
-   "note": "11 to 13 bundles"
+   "note": "11 to 13 bundles",
+   "kind": ""
   },
   {
    "name": "CashTable",
@@ -4521,7 +4681,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Cash": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 2265,
      "size": [
       5.7212,
@@ -4536,7 +4696,7 @@
     }
    },
    "textures": [
-    "Cash"
+    "MN_Cash"
    ],
    "colliders": [],
    "hinges": [],
@@ -4546,7 +4706,8 @@
     "Kind": "cash"
    },
    "castShadow": true,
-   "note": "lies on a table top of 6 x 2.5 (FoldingTable, top y 2.45). Free place for the MoneyCounter at x 0.35, z -0.55"
+   "note": "lies on a table top of 6 x 2.5 (FoldingTable, top y 2.45). Free place for the MoneyCounter at x 0.35, z -0.55",
+   "kind": "cash"
   },
   {
    "name": "CrtMonitor",
@@ -4562,7 +4723,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Body": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 515,
      "size": [
       1.52,
@@ -4576,7 +4737,7 @@
      ]
     },
     "Screen": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -4613,12 +4774,12 @@
     }
    },
    "textures": [
-    "Screens",
-    "Tech"
+    "MN_Screens",
+    "MN_Tech"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       0.75,
       -0.05
@@ -4641,7 +4802,8 @@
     "Kind": "screen"
    },
    "castShadow": true,
-   "note": "Screen = own mesh, picture cell 9 of Screens (or a SurfaceGui, LightInfluence 0)"
+   "note": "Screen = own mesh, picture cell 9 of Screens (or a SurfaceGui, LightInfluence 0)",
+   "kind": "screen"
   },
   {
    "name": "FridayEnvelope",
@@ -4657,7 +4819,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Envelope": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 58,
      "size": [
       0.98,
@@ -4672,7 +4834,7 @@
     }
    },
    "textures": [
-    "Cash"
+    "MN_Cash"
    ],
    "colliders": [],
    "hinges": [],
@@ -4680,7 +4842,8 @@
    "tags": [],
    "attributes": {},
    "castShadow": true,
-   "note": "the brown envelope a shop pays with, open, notes look out"
+   "note": "the brown envelope a shop pays with, open, notes look out",
+   "kind": ""
   },
   {
    "name": "Keyboard",
@@ -4696,7 +4859,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Keys": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 217,
      "size": [
       1.6738,
@@ -4711,14 +4874,15 @@
     }
    },
    "textures": [
-    "Tech"
+    "MN_Tech"
    ],
    "colliders": [],
    "hinges": [],
    "lights": [],
    "tags": [],
    "attributes": {},
-   "castShadow": false
+   "castShadow": false,
+   "kind": ""
   },
   {
    "name": "Keypad",
@@ -4734,7 +4898,7 @@
    "pivot": "middle, back on the wall (z 0)",
    "meshes": {
     "Box": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 762,
      "size": [
       0.58,
@@ -4806,7 +4970,7 @@
     }
    },
    "textures": [
-    "Tech"
+    "MN_Tech"
    ],
    "colliders": [],
    "hinges": [],
@@ -4818,7 +4982,8 @@
     "Kind": "keypad"
    },
    "castShadow": false,
-   "note": "the keys 1 4 7 0 are rubbed bare. LedGreen is dark now: colour 80,255,110 when open. Middle of the pad 3.6 over the floor"
+   "note": "the keys 1 4 7 0 are rubbed bare. LedGreen is dark now: colour 80,255,110 when open. Middle of the pad 3.6 over the floor",
+   "kind": "keypad"
   },
   {
    "name": "Laptop",
@@ -4834,7 +4999,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Base": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 180,
      "size": [
       1.208,
@@ -4848,7 +5013,7 @@
      ]
     },
     "Lid": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 108,
      "size": [
       1.2,
@@ -4862,7 +5027,7 @@
      ]
     },
     "Screen": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -4880,12 +5045,12 @@
     }
    },
    "textures": [
-    "Screens",
-    "Tech"
+    "MN_Screens",
+    "MN_Tech"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       0.04,
       0.0
@@ -4926,7 +5091,8 @@
     "Kind": "laptop"
    },
    "castShadow": false,
-   "note": "Screen = cell 10 of Screens or a SurfaceGui"
+   "note": "Screen = cell 10 of Screens or a SurfaceGui",
+   "kind": "laptop"
   },
   {
    "name": "Ledger",
@@ -4942,7 +5108,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Book": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 128,
      "size": [
       1.05,
@@ -4956,7 +5122,7 @@
      ]
     },
     "Pen": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 60,
      "size": [
       0.4038,
@@ -4971,7 +5137,7 @@
     }
    },
    "textures": [
-    "Cash"
+    "MN_Cash"
    ],
    "colliders": [],
    "hinges": [],
@@ -4983,7 +5149,8 @@
     "Kind": "paper"
    },
    "castShadow": true,
-   "note": "the open book of the Fridays: Fri 7 with one line crossed out (Marco's), Fri 14 without it. A thing to look at (secret)"
+   "note": "the open book of the Fridays: Fri 7 with one line crossed out (Marco's), Fri 14 without it. A thing to look at (secret)",
+   "kind": "paper"
   },
   {
    "name": "MoneyBag",
@@ -5183,7 +5350,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Body": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 464,
      "size": [
       1.5,
@@ -5197,7 +5364,7 @@
      ]
     },
     "Wheels": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 288,
      "size": [
       0.65,
@@ -5211,7 +5378,7 @@
      ]
     },
     "Notes": {
-     "set": "Cash",
+     "set": "MN_Cash",
      "triangles": 128,
      "size": [
       0.85,
@@ -5245,12 +5412,12 @@
     }
    },
    "textures": [
-    "Cash",
-    "Tech"
+    "MN_Cash",
+    "MN_Tech"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       0.65,
       0.0
@@ -5288,7 +5455,8 @@
     "Kind": "counter"
    },
    "castShadow": true,
-   "note": "number on the display is made of small glowing strokes"
+   "note": "number on the display is made of small glowing strokes",
+   "kind": "counter"
   },
   {
    "name": "MoneyDoor",
@@ -5480,7 +5648,7 @@
    "pivot": "middle of the foot, back at z -0.75",
    "meshes": {
     "Shelf": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 5210,
      "size": [
       5.966,
@@ -5513,7 +5681,7 @@
      ]
     },
     "Screen1": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -5530,7 +5698,7 @@
      ]
     },
     "Screen2": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -5547,7 +5715,7 @@
      ]
     },
     "Screen3": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -5564,7 +5732,7 @@
      ]
     },
     "Screen4": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -5581,7 +5749,7 @@
      ]
     },
     "Screen5": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -5598,7 +5766,7 @@
      ]
     },
     "Screen6": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -5615,7 +5783,7 @@
      ]
     },
     "Screen7": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -5632,7 +5800,7 @@
      ]
     },
     "Screen8": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -5649,7 +5817,7 @@
      ]
     },
     "Screen9": {
-     "set": "Screens",
+     "set": "MN_Screens",
      "glow": 1.0,
      "material": "SmoothPlastic",
      "screen": true,
@@ -5667,12 +5835,12 @@
     }
    },
    "textures": [
-    "Screens",
-    "Tech"
+    "MN_Screens",
+    "MN_Tech"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       2.8,
       0.0
@@ -5694,7 +5862,8 @@
     "Kind": "screens"
    },
    "castShadow": true,
-   "note": "nine screens as own meshes, Screen1 top left to Screen9 bottom right. Tape under each: FRONT MACHINES BACK DOOR / STAIRS COUNT SAFE / LANE ROOF HALL. Screen8 has no signal"
+   "note": "nine screens as own meshes, Screen1 top left to Screen9 bottom right. Tape under each: FRONT MACHINES BACK DOOR / STAIRS COUNT SAFE / LANE ROOF HALL. Screen8 has no signal",
+   "kind": "screens"
   },
   {
    "name": "Mouse",
@@ -5710,7 +5879,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Mouse": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 130,
      "size": [
       0.2167,
@@ -5725,14 +5894,15 @@
     }
    },
    "textures": [
-    "Tech"
+    "MN_Tech"
    ],
    "colliders": [],
    "hinges": [],
    "lights": [],
    "tags": [],
    "attributes": {},
-   "castShadow": false
+   "castShadow": false,
+   "kind": ""
   },
   {
    "name": "SafeBig",
@@ -5748,7 +5918,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Body": {
-     "set": "Safe",
+     "set": "MN_Safe",
      "triangles": 947,
      "size": [
       3.8,
@@ -5762,7 +5932,7 @@
      ]
     },
     "Door": {
-     "set": "Safe",
+     "set": "MN_Safe",
      "triangles": 1691,
      "size": [
       3.365,
@@ -5776,7 +5946,7 @@
      ]
     },
     "Handle": {
-     "set": "Safe",
+     "set": "MN_Safe",
      "triangles": 785,
      "size": [
       1.2269,
@@ -5790,7 +5960,7 @@
      ]
     },
     "Bolts": {
-     "set": "Safe",
+     "set": "MN_Safe",
      "triangles": 246,
      "size": [
       0.52,
@@ -5804,7 +5974,7 @@
      ]
     },
     "Dial": {
-     "set": "SafeDial",
+     "set": "MN_SafeDial",
      "triangles": 598,
      "size": [
       0.75,
@@ -5819,12 +5989,12 @@
     }
    },
    "textures": [
-    "Safe",
-    "SafeDial"
+    "MN_Safe",
+    "MN_SafeDial"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       2.5,
       -0.05
@@ -5911,7 +6081,8 @@
     "Kind": "safe"
    },
    "castShadow": true,
-   "note": "shelves: floor y 0.98, 1.98, 3.05; inside 2.6 wide, z -1.3 to 0.7. Cash for it: CashSafe (same pivot). Take cover behind it, it is 5 high"
+   "note": "shelves: floor y 0.98, 1.98, 3.05; inside 2.6 wide, z -1.3 to 0.7. Cash for it: CashSafe (same pivot). Take cover behind it, it is 5 high",
+   "kind": "safe"
   },
   {
    "name": "ServerRack",
@@ -5927,7 +6098,7 @@
    "pivot": "middle of the foot",
    "meshes": {
     "Body": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 2785,
      "size": [
       2.05,
@@ -5941,7 +6112,7 @@
      ]
     },
     "Door": {
-     "set": "Tech",
+     "set": "MN_Tech",
      "triangles": 194,
      "size": [
       1.98,
@@ -6014,11 +6185,11 @@
     }
    },
    "textures": [
-    "Tech"
+    "MN_Tech"
    ],
    "colliders": [
     {
-     "position": [
+     "at": [
       0.0,
       3.35,
       0.0
@@ -6058,7 +6229,8 @@
     "Kind": "server"
    },
    "castShadow": true,
-   "note": "LedsA and LedsB blink one after the other. Place for the hack"
+   "note": "LedsA and LedsB blink one after the other. Place for the hack",
+   "kind": "server"
   }
  ],
  "groups": {
@@ -6104,6 +6276,12 @@
    "TubeLampGarage",
    "WheelStop"
   ],
+  "laundry": [
+   "DryerStack",
+   "IroningPress",
+   "Washer",
+   "WasherRow"
+  ],
   "money house": [
    "CashBlock",
    "CashBundle",
@@ -6126,12 +6304,6 @@
    "Mouse",
    "SafeBig",
    "ServerRack"
-  ],
-  "laundry": [
-   "DryerStack",
-   "IroningPress",
-   "Washer",
-   "WasherRow"
   ]
  },
  "arrangements": {

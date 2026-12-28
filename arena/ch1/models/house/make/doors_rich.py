@@ -12,19 +12,19 @@ for i in range(n): s.box((lw / n * (i + .5), lh / 2 + .015, 0), (lw / n - .015, 
 for y in (1.1, 5.9): strap(s, y, 3.2, lt)
 for y in (.35, 3.0, 4.4, 6.95):
     for i in range(n):
-        for sg in ('z', '-z'): rivet(s, (lw / n * (i + .5), y, (1 if sg == 'z' else -1) * lt / 2), .085, sg)
+        for sg in ('z', '-z'): clavo(s, (lw / n * (i + .5), y, (1 if sg == 'z' else -1) * lt / 2), .085, sg)
 A.add('leaf', s, floating=True, moving=True)
 s = Shape(); frame(s, W, H, D, 'hframe', J, stop=(-D / 2 + .22, ZF - lt - .01), cas=HC); hinges(s, -W / 2 + J, ZF + .02, (1.1, 5.9), 'iron', .06, .42); A.add('frame', s)
 # ---- double door: the right leaf (x > 0), its fields are the salt pans of the desk again. Hinge at x = +3.8
-W2, H2 = 8.0, 10.0; w2, h2, t2 = W2 / 2 - J - .015, H2 - J - .03, .28; s = Shape(); a, b, c, e = framed(s, w2, h2, t2, 'hdoor', (1,), (1, 1.9), stile=.52, top=.55, foot=.95, mid=.62, panels=False)[0], None, None, None
-hol = framed(Shape(), w2, h2, t2, 'hdoor', (1,), (1, 1.9), stile=.52, top=.55, foot=.95, mid=.62, panels=False)
+W2, H2 = 8.0, 10.0; w2, h2, t2 = W2 / 2 - J - .015, H2 - J - .03, .28; s = Shape(); 
+hol = framed(s, w2, h2, t2, 'hdoor', (1,), (1, 1.9), stile=.52, top=.55, foot=.95, mid=.62, panels=False)
 def pans(s, box, cells, t):
     x0, y0, x1, y1 = box
     for a, b, c, d in cells: panel(s, x0 + (x1 - x0) * a, y0 + (y1 - y0) * b, x0 + (x1 - x0) * c, y0 + (y1 - y0) * d, t - .02, 'hpan', deep=.10, field=0, rim=.05, slope=.05)
 pans(s, hol[0], [(0, 0, .58, .55), (.58, 0, 1, .55), (0, .55, .36, 1), (.36, .55, 1, 1)], t2); pans(s, hol[1], [(0, 0, 1, .22), (0, .22, .42, .62), (.42, .22, 1, .46), (.42, .46, 1, .62), (0, .62, .62, 1), (.62, .62, 1, 1)], t2)
 for y in (.55, 3.62, h2 - .3):
     for i in range(5):
-        for sg in ('z', '-z'): rivet(s, (.30 + (w2 - .60) * i / 4, y, (1 if sg == 'z' else -1) * t2 / 2), .10, sg)
+        for sg in ('z', '-z'): clavo(s, (.30 + (w2 - .60) * i / 4, y, (1 if sg == 'z' else -1) * t2 / 2), .10, sg)
 s.box((w2 + .02, h2 / 2, t2 / 2 + .04), (.26, h2 - .1, .08), 'hframe', .02, grain='y'); A.add('leaf2', s, floating=True, moving=True)
 s = Shape(); frame(s, W2, H2, D, 'hframe', J, stop=(-D / 2 + .2, ZF - t2 - .01), cas=[(x * 1.15, y * 1.2) for x, y in HC]); hinges(s, -W2 / 2 + J, ZF + .02, (1.2, 4.6, 8.4), 'iron', .07, .5); hinges(s, W2 / 2 - J, ZF + .02, (1.2, 4.6, 8.4), 'iron', .07, .5); A.add('frame2', s)
 # ---- glazed leaf for the balcony: slim bars, a wooden foot
@@ -37,7 +37,7 @@ s = Shape(); frame(s, W2, H2, D, 'sashwood', J, stop=(-D / 2 + .2, ZF - t3 - .01
 s = Shape()
 for sg in (1, -1):
     s.lathe((0, 0, 0), [(.24, 0), (.24, .02), (.16, .05), (.07, .07), (0, .10)], 'iron', 10, 'z', RX(180) if sg < 0 else None, share='rose')
-    s.tube([(.30 * math.cos(math.pi * 2 * i / 12), -.30 + .30 * math.sin(math.pi * 2 * i / 12), sg * .09) for i in range(12)], .038, 'iron', 6, closed=True, share='bigring')
+    s.tube([(.30 * math.cos(math.pi * 2 * i / 10), -.30 + .30 * math.sin(math.pi * 2 * i / 10), sg * .09) for i in range(10)], .038, 'iron', 5, closed=True, share='bigring')
 A.add('ring', s, floating=True, cull=False)
 s = Shape()
 for sg in (1, -1): s.box((0, 0, sg * .015), (.20, 1.25, .03), 'iron', .012, skip='z' if sg > 0 else 'Z', twin='z', share='lp'); s.tube(curve([(0, -.42, sg * .02), (0, -.30, sg * .20), (0, .30, sg * .20), (0, .42, sg * .02)], 3), .045, 'iron', 6, share='bow', caps=False)
@@ -46,8 +46,7 @@ for R in (False, True):
     sx = -1 if R else 1; T = lambda x=0, y=0, z=0: at(x * sx, y, z, mx=R); HX = W / 2 - J
     M = Model('DoorHacienda' + ('R' if R else ''), 'hinge, foot. The leaf turns to +z', 'thick planks with forged nails and strap hinges.' + (' Hinge on the right.' if R else ' Hinge on the left (seen from +z).'), kind='Wood', tags=['door'], group='2 doors')
     M.part('Frame', put(A['frame'], T(HX, 0, -ZF))); M.part('Leaf', put(A['leaf'], T(.015, 0, -lt / 2)))
-    lat = [put(A['latch'], T(lw - .42, 3.5, z) if z == 0 else T(lw - .42, 3.5, z)) for z in ()]
-    M.part('Handle', [dict(put(A['latch'], T(lw - .42, 3.5, -lt / 2)))]); v = M.parts['Handle'][0][0]; v['p'] = v['p'] + np.where(v['p'][..., 2:] > -lt / 2, 1, -1) * np.array([0, 0, lt / 2]); M.hinge('Leaf', (0, 0, 0), (0, 1, 0), (0, 105 if R else -105)); M.hin[-1]['with'] = ['Handle']
+    M.part('Handle', put(A['latch'], T(lw - .42, 3.5, -lt / 2))); v = M.parts['Handle'][0][0]; v['p'] = v['p'] + np.where(v['p'][..., 2:] > -lt / 2, 1, -1) * np.array([0, 0, lt / 2]); M.hinge('Leaf', (0, 0, 0), (0, 1, 0), (0, 105 if R else -105)); M.hin[-1]['with'] = ['Handle']
     M.solid(((lw / 2 + .015) * sx, lh / 2, -lt / 2), (lw, lh, lt), mesh='Leaf')
     for x in (HX - W / 2 + J / 2, HX + W / 2 - J / 2): M.solid((x * sx, H / 2, -ZF), (J, H, D))
     M.solid((HX * sx, H - J / 2, -ZF), (W, J, D)); M.e['hole'] = {'at': r4((HX * sx, H / 2, -ZF)), 'size': [W, H, D]}; M.write()

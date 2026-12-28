@@ -55,7 +55,12 @@ end
 -- ===== things that move with a flag
 local door = M:thing("Door", { Kind = "door", Flag = "door1", Open = CFrame.Angles(0, math.rad(100), 0), Seconds = 0.9, Sound = "door_open", SoundShut = "door_shut" }) -- opens away from you, hinge at its left edge
 M:part(V(5, 7.4, 0.3), V(0, 3.7, 20.5), { 96, 70, 52 }, "Wood", door, { Name = "Leaf" })
-M:part(V(0.2, 0.2, 0.5), V(2.1, 3.4, 20.5), { 180, 170, 150 }, "Metal", door, { Name = "Handle", CanCollide = false })
+local handle = K.new("Model", door, { Name = "Handle" }) -- moves by itself and goes along with the door
+M:part(V(0.9, 0.12, 0.12), V(1.75, 3.4, 20.2), { 180, 170, 150 }, "Metal", handle, { Name = "Bar", CanCollide = false })
+handle.WorldPivot = CF(2.1, 3.4, 20.2)
+for k, v in { Kind = "lever", Flag = "door1", Open = CFrame.Angles(0, 0, math.rad(-40)) } do
+	handle:SetAttribute(k, v)
+end
 door.WorldPivot = CF(-2.5, 0, 20.5)
 local shutter = M:thing("Shutter", { Kind = "shutter", Flag = "shutter1", Open = 7, Top = 8.6, Grip = 0.47, Seconds = 1.7, Sound = "shutter_up" })
 for i = 0, 19 do
@@ -133,6 +138,13 @@ for i = 0, 2 do
 	M:part(V(0.12, 4.6, 0.9), CF(43.6, 7, 30) * CFrame.Angles(math.rad(60 * i), 0, 0) * CFrame.Angles(0, math.rad(24), 0), { 128, 136, 132 }, "Metal", fan, { Name = "Blade", CanCollide = false })
 end
 fan.WorldPivot = CF(43.6, 7, 30)
+local chain = M:part(V(0.2, 3, 0.2), V(-30, 9.5, 30), { 120, 124, 128 }, "Metal", "Props", { Name = "Chain", CanCollide = false }) -- always swings a little
+chain.PivotOffset = CF(0, 1.5, 0)
+chain:SetAttribute("Swing", 10)
+chain:SetAttribute("SwingAxis", V(0, 0, 1))
+local plate = M:part(V(6, 1.4, 0.2), V(-10, 8.6, 21.2), { 150, 146, 132 }, "Metal", "Props", { Name = "LooseSign", CanCollide = false }) -- knocks in the wind until the first shot
+plate:SetAttribute("Knock", true)
+plate:SetAttribute("KnockUntil", "loud")
 local cam = M:thing("Camera", { Kind = "camera", Id = "cam1", Follow = true }, "Props")
 M:part(V(0.5, 0.5, 1.2), CF(24, 8.4, -9.2) * CFrame.Angles(0, math.pi, 0), { 70, 74, 78 }, "Metal", cam, { Name = "Head", CanCollide = false })
 local barrel = M:part(V(2, 3, 2), V(20, 1.5, -40), { 88, 66, 52 }, "CorrodedMetal", "Props", { Name = "Barrel" })

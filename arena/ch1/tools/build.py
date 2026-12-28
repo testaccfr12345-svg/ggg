@@ -84,7 +84,14 @@ class Step:
 
 
 def manifest():
-    return [Step(l) for l in (BUILD / "manifest.txt").read_text().splitlines() if l.strip() and not l.startswith("#")]
+    lines = {}
+    for l in (BUILD / "manifest.txt").read_text().splitlines():
+        if l.strip() and not l.startswith(("#", "<<<<", "====", ">>>>")):
+            name = l.split()[0]
+            if name in lines:  # two lines for one step: a merge of two computers. The later one counts
+                core.say(f"[build] build/manifest.txt names {name} twice, the later line counts")
+            lines[name] = l
+    return [Step(l) for l in lines.values()]
 
 
 def sha(*x):
@@ -136,10 +143,9 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
     table = Table().d
     lost = assets.missing()
     if lost:
-        core.say(f"{len(lost)} assets are not in the store, filling it (tools/assets.py fill)")
-        _, bad = assets.fill()
+        _, bad = assets.fill(only=lost)
         if bad:
-            core.say("still missing: " + "; ".join(bad[:5]))
+            core.say(f"[build] {len(bad)} assets have no source file any more: " + "; ".join(x.split(":")[0] for x in bad[:6]))
     steps = manifest()
     maps = [s.flags["map"] for s in steps if "map" in s.flags]
     if only and only != "none" and only not in maps:
@@ -151,7 +157,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
     CACHE.mkdir(parents=True, exist_ok=True)
     used_hash = lambda names: sha(*[n + (json.dumps(props.get(n[5:])) + propkit if n.startswith("prop:") else json.dumps(table.get(n))) for n in sorted(names)])
     keys, lines, times = {}, [], []
-    with core.Window(base, who="build " + Path(out).name, wait=wait) as w:
+    with core.Window(base, who="build " + Path(out).name, wait=wait, seat="build") as w:
         t1 = time.time()
         kit(w, table, props, f"{{ dev = {str(dev).lower()}, map = {quote(only) if only else 'nil'} }}")
         more = []
@@ -190,7 +196,17 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
             if how == "built":
                 w.lua("_G.BUILD_DATA = {}\n" + "\n".join(f"_G.BUILD_DATA[ {quote(k)} ] = {quote(v)}" for k, v in data.items()) + "\n" + HEAD + "K.used = {}")
                 try:
-                    printed, _ = w.lua(HEAD + code)
+                    try:
+                        printed, _ = w.lua(HEAD + code)
+                    except LuaError as e:
+                        if "models.py register" not in str(e):
+                            raise
+                        gone = [n for n, p in props.items() if n not in table or any(f"{n}/{k}" not in table for k in p["meshes"])]
+                        core.say(f"[build] {len(gone)} new models come into the table first")
+                        models.register(gone, quiet=True)
+                        table.update(Table().d)
+                        w.lua(HEAD + "K.start(game:GetService('HttpService'):JSONDecode(" + quote(json.dumps(table)) + ")) K.lines()")
+                        printed, _ = w.lua(HEAD + code)
                 except LuaError as e:
                     failed(friendly(str(e), "build/" + s.name))
                     continue

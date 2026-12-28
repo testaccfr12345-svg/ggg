@@ -64,6 +64,7 @@ def solids():
                 out.append(Solid("BeltSide", p["cf"][0], p["cf"][2] + f[2], .3, l / m * .96, y - 1.4, y + 1.3))
     for t in L["things"]:
         for p in t["parts"]:
+            if p.get("group") == "PlayerWall": continue
             if p.get("solid", True): x0, x1, y0, y1, z0, z1 = p["b"]; out.append(Solid(t["n"], (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, y0, y1, door=t["a"].get("Flag"), see=p.get("group") == "SeeThrough" or p["look"] == "wire", what="thing"))
     return out
 
@@ -114,7 +115,7 @@ def node(nodes, x, y, z, far=.8):
     return best and best[1]
 
 
-DOORS = ("rampdoor", "gate", "office", "nephew", "nephewout", "lockerS", "lockerW", "cage")
+DOORS = ("rampdoor", "gate", "office", "nephew", "nephewout", "lockerS", "lockerW", "cage", "smalldoor")
 
 
 def ray(a, b, shut=DOORS):
@@ -138,7 +139,7 @@ def ray(a, b, shut=DOORS):
 
 
 MARKS = {m["n"]: m for m in L["marks"]}
-MEN = ("CONTA", "NEPHEW", "GOYO", "M2_", "Leave", "Pass", "LampWork", "RampSwitch", "Conta", "Nephew", "CarOut", "FenceWalk")
+MEN = ("CONTA", "NEPHEW", "GOYO", "M2_", "Leave", "Pass", "LampWork", "RampSwitch", "Conta", "Nephew", "CarOut", "FenceWalk", "Loud")
 OUT = ("VanSeat",)                                                   # inside of the van
 
 

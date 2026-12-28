@@ -8,6 +8,7 @@
 --	Boss, Bodyguard: places = { marks } (where he can stand), dark = "ZONE" (he puts the lights of it out when it begins). Bodyguard: lamps = { ids of RS.Look } (he stays out of their light and puts them out, 3 s each; when all of them burn he has nowhere to stand).
 --	Boss: last = "Mark" (there his last phase begins: he walks at you in the open). Attributes for the picture: Life 0..1, Phase, Tap 1 2 3 + TapAt (his ring on wood), Tell (0.8 s before the Bodyguard strikes: his watch glows)
 --	data.kinds[kind] = other numbers for all men of a kind in this mission.
+--	data.fix = { [lamp id or zone] = "Mark" }: where one stands to turn a lamp on again (else the mark Fix_<id>, Fix_<zone>, else under the lamp). 4 s, looking where the mark looks: his back is free
 -- LOOPS: data.loops[WHO] = { { mark = "A1", from = 2, to = 5, ["do"] = "look" | "search" | "stand", line = "id", act = "name", speed = 3 }, ... }. Without a loop he stands guard where he was born. On a test ground: attribute Patrol = name of a folder with parts 1, 2, 3 or "MarkA MarkB".
 -- STATES (attribute State): calm · suspicious (stops, looks) · curious (goes and looks) · alert (he knows, the gun comes up) · combat · search · flee · beaten (gave up: PeopleAnim draws him, he still walks and sits when he is told)
 -- ORDERS (Hub.order(WHO or group, what, where, more), director: { "order", WHO, what, where, more }):
@@ -45,9 +46,9 @@ local BASE = { -- what every man is without a word
 }
 -- What the gun does in anybody's hands. hit = of all bullets so many hit at the near and the far end of `reach` when you stand (the owner: 50 to 65 of 100 for the soldier)
 local GUN = {
-	AKM = { burst = { 8, 16 }, gap = 0.1, pause = { 0.25, 0.65 }, hit = { 0.65, 0.50 }, reach = { 15, 75 }, mag = 30, reload = 2.6, dmg = 5, limb = 3.5, head = 10, like = 28, blade = 14 },
-	USP = { burst = { 3, 5 }, gap = 0.30, pause = { 0.7, 1.2 }, hit = { 0.52, 0.40 }, reach = { 15, 75 }, mag = 12, reload = 1.8, dmg = 9, limb = 6, head = 16, like = 26, blade = 6 },
-	UZI = { burst = { 7, 13 }, gap = 0.075, pause = { 0.7, 1.2 }, hit = { 0.50, 0.20 }, reach = { 12, 60 }, mag = 32, reload = 2.0, dmg = 4.5, limb = 3, head = 9, like = 18, blade = 10 },
+	AKM = { burst = { 8, 16 }, gap = 0.1, pause = { 0.25, 0.65 }, hit = { 0.65, 0.50 }, reach = { 15, 75 }, mag = 30, reload = 2.6, dmg = 6, limb = 4, head = 12, like = 28, blade = 14 },
+	USP = { burst = { 3, 5 }, gap = 0.28, pause = { 0.6, 1.0 }, hit = { 0.55, 0.42 }, reach = { 15, 75 }, mag = 12, reload = 1.8, dmg = 9, limb = 6, head = 16, like = 26, blade = 6 },
+	UZI = { burst = { 7, 13 }, gap = 0.075, pause = { 0.5, 0.9 }, hit = { 0.56, 0.22 }, reach = { 12, 60 }, mag = 32, reload = 2.0, dmg = 5, limb = 3.5, head = 10, like = 18, blade = 10 },
 	R870 = { burst = { 1, 2 }, gap = 1.15, pause = { 1.3, 1.9 }, hit = { 0.80, 0.30 }, reach = { 9, 48 }, pellets = 8, dmg = 5, limb = 4, head = 7, mag = 6, reload = 0.62, like = 12, blade = 20, miss = 1 },
 	DEAGLE = { burst = { 1, 3 }, gap = 0.45, pause = { 0.9, 1.5 }, hit = { 0.50, 0.34 }, reach = { 15, 70 }, mag = 7, reload = 2.2, dmg = 22, limb = 15, head = 32, like = 24, blade = 6, miss = 1 },
 }
@@ -55,7 +56,7 @@ GUN.DEAGLE_GOLD = GUN.DEAGLE
 -- What he is like
 local KIND = {
 	Soldier = {},
-	Gunman = { gun = "USP", body = "GUARD_A", skill = 0.8, k = 0.6, sight = 70, hearWalk = 13, hearRun = 27, react = { 0.5, 0.8 }, pause = { 0.9, 1.5 }, forget = 6, search = 20, call = 1.8, run = 13, stroll = 3 },
+	Gunman = { gun = "USP", body = "GUARD_A", skill = 0.8, k = 0.6, sight = 70, hearWalk = 13, hearRun = 27, react = { 0.5, 0.8 }, pause = { 0.7, 1.2 }, forget = 6, search = 20, call = 1.8, run = 13, stroll = 3 },
 	Uzi = { gun = "UZI", body = "GUARD_B", k = 0.8, sight = 90, react = { 0.35, 0.55 }, run = 13, restless = true },
 	Heavy = { -- does not hide. Slow, and the pump tells you how long you have
 		gun = "R870", body = "HEAVY", style = "walker", health = 260, k = 0.8, sight = 90, react = { 0.45, 0.7 }, walk = 3.6, side = 2.4, run = 7, keep = 7, call = 1.2, tough = 75, flinch = 0.25, forget = 10, noGrab = true,
@@ -757,6 +758,17 @@ local function calm(E, t)
 	end
 	if E.moving then
 		Senses.free(E)
+		if t > (E.glanceAt or 0) then -- on his way he looks to the side now and then, with a lamp more often. Then ahead again
+			local lamp = E.model:GetAttribute("Light")
+			if E.aimAt or not lamp and math.random() < 0.55 then
+				Senses.ahead(E)
+				E.glanceAt = t + (lamp and rnd(0.7, 1.5) or rnd(1.5, 3))
+			else
+				local a = rnd(0.45, 1.05) * (math.random() < 0.5 and -1 or 1)
+				Senses.aim(E, E.hrp.Position + (E.hrp.CFrame.Rotation * CFrame.Angles(0, a, 0)).LookVector * 40 + V3(0, 1, 0))
+				E.glanceAt = t + rnd(0.9, 1.7)
+			end
+		end
 		return
 	elseif E.aimAt then
 		Senses.follow(E, E.aimAt, math.rad(75)) -- the head looks around, he only steps around when it is behind him
@@ -810,14 +822,17 @@ local function calm(E, t)
 		return
 	end
 	E.atMark = nil
-	E.aimAt = nil
+	Senses.ahead(E)
+	E.glanceAt = t + rnd(1, 2)
 	local D = Senses.data()
 	local m = D.marks and D.marks[line.mark]
 	local stops = (line.to or line.from or 8) > 0.05 -- from = 0, to = 0: a corner he only walks round
 	local turned = stops and not (m and m[4] == nil) -- a mark without a look: he stands there as he came
 	Senses.go(E, turned and line.cf or line.cf.Position + V3(0, 3, 0), line.speed or E.C.stroll, function(ok)
 		if E.alive and E.state == "calm" then
-			point(E, line, now())
+			if stops then
+				point(E, line, now())
+			end
 			if line.reach then
 				Hub.reached(E.model, tostring(line.mark))
 			end
@@ -846,7 +861,9 @@ local function curious(E, t)
 		local here = E.hrp.Position
 		if c.lamp then -- he knows where the switch is
 			local l = c.lamp
-			local cf = Senses.mark("Fix_" .. l.id) or l.zone and Senses.mark("Fix_" .. l.zone)
+			local named = Senses.data().fix or {}
+			local mark = named[l.id] or named[l.zone or ""] or l.fix
+			local cf = mark and Senses.mark(mark) or Senses.mark("Fix_" .. l.id) or l.zone and Senses.mark("Fix_" .. l.zone)
 			local under = cf or Senses.under(l.at) or c.at
 			Senses.go(E, under, E.C.walk, function()
 				if E.check ~= c then
@@ -1161,16 +1178,19 @@ function STYLE.walker(E, threat, tHead, t)
 	end
 	E.backing = false
 	if E.visible then
-		if E.moving and (dist < C.like or t < (E.standUntil or 0)) then
-			Senses.stop(E)
-		elseif not E.moving and t >= (E.standUntil or 0) then
-			if dist > C.like + 2 then
-				local goal = Senses.ground(threat + flat(here - threat).Unit * (C.like - 1), 6)
-				if goal then
-					Senses.go(E, inside(E, goal), C.walk)
-				end
+		if E.moving then
+			if dist < C.like or t > (E.walkUntil or 0) then -- some steps, then he stands for a shot or two
+				Senses.stop(E)
+				E.standUntil = t + rnd(1.4, 2.4)
 			end
-			E.standUntil = t + rnd(2.2, 3.6)
+		elseif t >= (E.standUntil or 0) then
+			local goal = dist > C.like + 2 and Senses.ground(threat + flat(here - threat).Unit * (C.like - 1), 6)
+			if goal then
+				E.walkUntil = t + rnd(1.6, 2.8)
+				Senses.go(E, inside(E, goal), C.walk)
+			else
+				E.standUntil = t + rnd(1.4, 2.4)
+			end
 		end
 		return
 	end
@@ -1878,7 +1898,7 @@ function ORDERS.walk(E, where, more)
 	clean(E)
 	settle(E)
 	E.waitUntil, E.still = now() + 1e6, true
-	E.aimAt = nil
+	Senses.ahead(E)
 	walkTo(E, where, type(more) == "table" and more.speed or tonumber(more) or E.C.stroll, function()
 		E.waitUntil = 0
 	end)
@@ -2346,8 +2366,13 @@ local function spawnAt(sp)
 		elseif phases then
 			m:SetAttribute("Life", math.max(0, hp / C.health))
 		end
-		if hp <= 0 then -- this blow ends him: he learns nothing any more, a man who never saw you has not seen you
-			return
+		if hp <= 0 then
+			task.delay(0.15, function() -- the engine forgets to say Died now and then (anchored, just born)
+				if E.alive and hum.Health <= 0 then
+					E.finish()
+				end
+			end)
+			return -- this blow ends him: he learns nothing any more, a man who never saw you has not seen you
 		end
 		E.hurtAt = t
 		local from = m:GetAttribute("HitFrom")

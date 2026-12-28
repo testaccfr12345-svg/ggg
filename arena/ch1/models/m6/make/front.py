@@ -22,7 +22,7 @@ for y in (Y0 + .5, 5.2, Y1 - .55): s.box((0, y, .52), (4.5, .13, .07), 'forged',
 for i in range(7): x = -2.04 + 4.08 * i / 6; s.tube([(x, Y0 + .1, .62), (x, Y0 + .5, .95), (x, Y0 + 1.3, .92), (x, Y0 + 2.3, .55), (x, Y1 - .15, .52)], .055, 'forged', 4, share='bar%d' % (i % 2), caps=False, turn=0)
 s.box((0, Y0 + .5, .93), (4.5, .13, .07), 'forged', share='fb'); A.add('low', s, floating=True, group='low')
 # ---- kitchen: wide low window, steel hood of the oven, clay pipe
-s = Shape(); surround(s, 2.6, 4.2, 7.8, w=.45, d=.24, key=False); sash(s, 2.6, 4.2, 7.8, rows=2)
+s = Shape(); surround(s, 2.6, 4.2, 7.8, w=.45, d=.24, key=False); sash(s, 2.6, 4.2, 7.8, rows=2); s.grid(lambda u, v: (-2.5 + 5.0 * u, 4.25 + 1.75 * v, -.36 + .05 * math.sin(2 * math.pi * 9 * u)), 27, 1, 'linen', px=.6); s.tube([(-2.6, 6.0, -.36), (2.6, 6.0, -.36)], .03, 'brass', 4, caps=False)
 for i in range(9): x = -2.4 + 4.8 * i / 8; s.tube([(x, 4.25, .16), (x, 7.75, .16)], .05, 'forged', 4, share='kb', caps=False, turn=0)
 for y in (4.9, 7.1): s.box((0, y, .16), (5.1, .12, .07), 'forged', skip='xX', share='fb')
 for i in range(4): s.cyl((4.3, 1.55 + 2.95 * i, .24), .19, 2.9, 'tile_', 'y', 7, caps='', share='pipe%d' % (i % 2)); s.cyl((4.3, 2.9 + 2.95 * i, .24), .235, .22, 'tile_', 'y', 7, share='sleeve')
@@ -30,7 +30,7 @@ s.tube([(4.3, .3, .24), (4.3, .16, .30), (4.3, .1, .55)], .19, 'tile_', 7); s.bo
 # ---- kitchen door: stone frame, little roof on two arms, bell on a chain
 s = Shape(); pr = [(0, -.1), (0, .20), (.08, .28), (.60, .28), (.70, .18), (.70, 0)]; s.sweep([(-2.78, 0, 0), (-2.78, 8.05, 0), (2.78, 8.05, 0), (2.78, 0, 0)], pr, 'basalt', up=(0, 0, 1), share='kf'); s.box((0, .11, .75), (6.4, .22, 1.5), 'basalt', .05, skip='y')
 for sx in (-1, 1): s.box((sx * 2.9, 9.05, 1.10), (.30, .34, 2.2), 'beam', .04, share='arm', skip='z'); s.tube([(sx * 2.9, 7.5, .1), (sx * 2.9, 8.2, .55), (sx * 2.9, 8.9, 1.55)], .15, 'beam', 4, share='brace'); s.box((sx * 2.9, 8.2, .09), (.34, 1.9, .18), 'beam', .03, skip='z', share='post')
-R = RX(24); s.box((0, 9.78, 1.12), (7.0, .14, 2.75), 'beam', rot=R, grain='z'); s.box((0, 9.30, 2.2), (6.6, .26, .24), 'beam', .03); s.tube([(3.95, 6.9, .1), (3.95, 7.0, .5), (3.95, 6.86, .56)], .04, 'forged', 4); s.lathe((3.95, 6.28, .54), [(0, .56), (.10, .55), (.15, .40), (.20, .16), (.29, 0), (.24, .02)], 'brass', 9); s.tube([(3.95, 6.30, .54), (3.97, 5.6, .54), (3.95, 4.7, .55)], .025, 'forged', 4); A.add('kdoor', s, floating=True, group='kdoor')
+R = RX(24); s.box((0, 9.78, 1.12), (7.0, .14, 2.75), 'beam', rot=R, grain='z'); s.box((0, 9.30, 2.2), (6.6, .26, .24), 'beam', .03); s.tube([(3.95, 6.9, .1), (3.95, 7.0, .5), (3.95, 6.86, .56)], .04, 'forged', 4); s.lathe((3.95, 6.28, .54), [(0, .06), (.24, .02), (.29, 0), (.20, .16), (.15, .40), (.10, .55), (0, .56)], 'brass', 9); s.tube([(3.95, 6.30, .54), (3.97, 5.6, .54), (3.95, 4.7, .55)], .025, 'forged', 4); A.add('kdoor', s, floating=True, group='kdoor')
 # ---- upper window: like a door, hole 3.4 x 8, stone step, iron rail, two louvred shutters
 X2, Y2, Y3 = 1.7, .7, 8.7
 s = Shape(); surround(s, X2, Y2, Y3, w=.55, d=.28, sill=False); s.box((0, Y2 - .22, .52), (5.4, .42, 1.6), 'basalt', .07, skip='z'); s.prism([(0, 0), (.9, 0), (.8, -.2), (.3, -.42), (0, -.44)], -1.9, 1.9, 'basalt', at=(0, Y2 - .43, 0), plane='zy', skip='z', grain='x'); sash(s, X2, Y2, Y3); drape(s, X2, Y2, Y3, 1); A.add('high', s, floating=True, group='high')
@@ -38,12 +38,12 @@ s = Shape(); [s.box((0, y, 1.14), (4.7, .10, .10), 'forged', share='rb') for y i
 for i in range(11): x = -2.32 + 4.64 * i / 10; s.tube([(x, Y2 + .0 if i in (0, 10) else Y2 + .35, 1.14), (x, Y2 + 2.8, 1.14)], .045, 'forged', 4, share='rbar', caps=False, turn=0)
 A.add('rail', s, floating=True, group='high2', cull=False)
 s = Shape(); w, h = 1.70, 7.9; [s.box((w / 2 + sx * (w / 2 - .13), h / 2, 0), (.26, h, .16), 'shutwood', skip='', grain='y', twin='z', share='us') for sx in (-1, 1)]; [s.box((w / 2, y, 0), (w - .52, .34, .16), 'shutwood', skip='xX', twin='z', share='ur') for y in (.17, h * .52, h - .17)]
-for a, b in ((.34, h * .52 - .17), (h * .52 + .17, h - .34)): n = 11; [s.box((w / 2, a + (b - a) * (i + .5) / n, 0), (w - .52, .05, .30), 'shutwood', rot=RX(38), skip='xXzZ', share='ul%d' % (i % 3)) for i in range(n)]
+for a, b in ((.34, h * .52 - .17), (h * .52 + .17, h - .34)): n = 11; [s.box((w / 2, a + (b - a) * (i + .5) / n, 0), (w - .52, .05, .30), 'shutwood', rot=RX(38), skip='xX', share='ul%d' % (i % 3)) for i in range(n)]
 s.box((.2, 1.3, .1), (.5, .12, .05), 'forged', skip='z', share='uh'); s.box((.2, h - 1.3, .1), (.5, .12, .05), 'forged', skip='z', share='uh'); A.add('shutter', s, floating=True, cull=False)
 s = Shape(); surround(s, 2.02, 1.5, 9.5, w=.70, d=.30, sill=False); s.box((0, 1.02, .16), (5.6, .46, .60), 'basalt', .06, skip='z'); A.add('hole4', s, floating=True)
 s = Shape(); s.box((0, 10.95, .25), (9.6, .62, .56), 'basalt', .06, skip='z'); s.box((0, 11.35, .33), (9.9, .22, .74), 'basalt', .05, skip='z'); [s.prism([(0, 0), (.5, 0), (.42, -.5), (.12, -.95), (0, -1)], -.22, .22, 'basalt', .03, at=(sx * 4.72, 11.24, 0), plane='zy', skip='z', share='hb') for sx in (-1, 1)]; A.add('hole8', s, floating=True)
 def rt(name, r0, r1, l, n=4): # one tile, laid with the round side up, narrow end at the back
-    s = Shape(); s.grid(lambda u, v: ((r0 + (r1 - r0) * v) * math.cos(math.pi * (1 - u)), (r0 + (r1 - r0) * v) * math.sin(math.pi * u) * .9, l * v), n, 1, 'tile_', flip=True); s.add([((r1 * k) * math.cos(math.pi * (1 - i / n)), r1 * k * math.sin(math.pi * i / n) * .9, l) for k in (.8, 1) for i in range(n + 1)], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], [[(.2 * i, 0), (.2 * i + .2, 0), (.2 * i + .2, .1), (.2 * i, .1)] for i in range(n)], 'tile_', px=.7); A.add(name, s, floating=True, cull=False)
+    s = Shape(); s.grid(lambda u, v: ((r0 + (r1 - r0) * v) * math.cos(math.pi * (1 - u)), (r0 + (r1 - r0) * v) * math.sin(math.pi * u) * .9, l * v), n, 1, 'tile_', flip=True); s.add([((r1 * k) * math.cos(math.pi * (1 - i / n)), r1 * k * math.sin(math.pi * i / n) * .9, l) for k in (.8, 1) for i in range(n + 1)], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], [[(.2 * i, 0), (.2 * i + .2, 0), (.2 * i + .2, .1), (.2 * i, .1)] for i in range(n)], 'tile_', px=.7); s.add([(r1 * .82 * math.cos(math.pi * (1 - i / n)), r1 * .82 * math.sin(math.pi * i / n) * .9, l - .07) for i in range(n + 1)], [tuple(range(n, -1, -1))], [[(.1 * i, .5) if i % 2 else (.1 * i, .6) for i in range(n, -1, -1)]], 'mortar', px=.5); A.add(name, s, floating=True, cull=False)
 [rt('t%d' % k, .33, .40, 1.5) for k in range(3)]
 A.bake()
 # ------------------------------------------------------------------------------------------------ bays
@@ -60,10 +60,10 @@ def wall(half, top, holes=(), deep=.45):
             m = (deep, 0) if nx else (0, deep); s.add([(*p, 0), (*q, 0), (*q, -deep), (*p, -deep)], [(3, 2, 1, 0)], [[(p[0] + m[0], p[1] + m[1]), (q[0] + m[0], q[1] + m[1]), q, p]], 'basalt', k=0)
     return flat(s, 'M6_Wall2' if top else 'M6_Wall1', lambda u: np.stack([(u[:, 0] + 5) / 20 + half * .5, u[:, 1] / 12], 1))
 def pane(x, y0, y1, z): s = Shape(); s.box((0, (y0 + y1) / 2, z), (2 * x, y1 - y0, .03), 'basalt', skip='zxXyY'); return plain(s)
-LIT = dict(color=(226, 204, 164), material='Neon'); DARK = dict(color=(20, 25, 32), material='Glass')
+LIT = dict(color=(224, 192, 156), material='Neon'); DARK = dict(color=(20, 25, 32), material='Glass')
 PV = 'lower edge, middle, on the OUTSIDE face of the wall. +z = garden; the room wall (1 thick) lies behind it at z -1..0'; UP = ' Upper floor: stands at y 12.'
 def bay(name, w, trim, note, win=None, kind='Stone', up=False, holes=None, light=None):
-    M = Model(name, PV + (UP if up else ''), note, kind=kind, group=G1); M.part('Wall', w); trim and M.part('Trim', trim)
+    M = Model(name, PV + (UP if up else ''), note, kind=kind, group=G1, attrs={'DoubleSided': True} if 'KitchenDoor' in name else None); M.part('Wall', w); trim and M.part('Trim', trim)
     if win: x, y0, y1 = win; M.part('Lit', pane(x, y0, y1, -.43), **LIT); M.part('Dark', pane(x, y0, y1, -.27), **DARK); M.e['either'] = ['Lit', 'Dark']; M.e['litNote'] = 'keep ONE of the two meshes: Lit = lamp on, Dark = black window'; M.e['breaks'] = ['Dark']
     for h in holes or (): M.e['hole'] = {'at': r4(((h[0] + h[2]) / 2, (h[1] + h[3]) / 2, -.5)), 'size': [round(h[2] - h[0], 3), round(h[3] - h[1], 3), 1.0]}
     if not holes: M.solid((0, 6, -.5), (10, 12, 1))

@@ -4,11 +4,10 @@ local Rules = {}
 
 -- ===== switches =====
 Rules.SWITCH = {
-	BLOOD = false, -- true = one tiny red puff (0.1 s) on a clean heavy or counter. Water does the job, so it stays off
 	KNOCKDOWN = true, -- false = he only stumbles, nobody falls before the end (milder)
 	HEAVY_OPENS = true, -- a heavy goes half through a guard
 	LOCK = true, -- the view follows him softly
-	GUN_KILLS = true, -- the one shot in the struggle ends him (FistKeys.DISARM). false = it passes your ear, you kick him down and he lives (FistKeys.DISARM_LIFE)
+	GUN_KILLS = true, -- the one shot in the struggle ends him (FistKeys.DISARM). false = it passes your ear, you kick him down and he lives (FistKeys.DISARM_LIFE). GameRules.GUN_KILLS decides
 	STRUGGLE = true, -- Nuevo goes for his pistol and one can take it out of his hand. false = he is simply beaten and it falls beside him
 	SECOND = true, -- the first time a fist would finish you, you go down and get up again
 	CAM_MOVE = 0.6, CAM_TURN = 0.45, -- share of the head movement in FistKeys (the user wants little)
@@ -87,7 +86,7 @@ Rules.CONTACT = { side = 0.55, home = 2.2, homeFor = 0.09, face = 2.20, guard = 
 -- the attribute Man of the model says which line. life = what your fists take off him (his Humanoid keeps its own 100 for bullets and blades). hard = damage, tell = length of his tells, poise = balance, circle = studs per second to the side.
 -- sloppy = what wild hammering is worth against him (else FACTOR.sloppy). moods = { from this share of life down, mood }. falls = he goes down once at this share. ends = share at which the fists are over: how = "out" (he is out) or "pistol". first = what he starts with, 1.2 s after the fight began
 Rules.MAN = {
-	brawler = { life = 165, hard = 0.85, tell = 1, poise = 100, moods = { { 1, "cold" }, { 0.62, "angry" }, { 0.38, "scared" } }, falls = 0.62, ends = 0.22, how = "out", circle = 2.4, teaches = true, first = { "jab", "haymaker" } }, -- Beto. teaches = the first big blows of the player's life come with a warning (FIRST)
+	brawler = { life = 155, hard = 0.76, tell = 1, poise = 100, moods = { { 1, "cold" }, { 0.62, "angry" }, { 0.38, "scared" } }, falls = 0.62, ends = 0.22, how = "out", circle = 2.4, teaches = true, first = { "jab", "haymaker" } }, -- Beto. teaches = the first big blows of the player's life come with a warning (FIRST)
 	bull = { life = 85, hard = 1.5, sloppy = 0.5, tell = 1.15, poise = 135, moods = { { 1, "cold" }, { 0.55, "angry" } }, ends = 0, how = "out", circle = 1.7, stance = 1.2, first = { "power" } }, -- the loader
 	helper = { life = 120, hard = 0.9, tell = 1.05, poise = 85, moods = { { 1, "nervous" }, { 0.6, "angry" } }, ends = 0.1, how = "out", circle = 2.6, first = { "one_two" } }, -- anybody: half a minute at most
 	guard = { life = 160, hard = 1.1, tell = 0.95, poise = 120, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.5, ends = 0.1, how = "out", circle = 2.2, stance = 1.1, first = { "one_two", "power" } }, -- a bodyguard: calm, quick, heavy
@@ -104,7 +103,7 @@ Rules.MOOD = {
 	scared = { style = "scared", pace = 1.25, gap = { 1.0, 1.9 }, ring = 7.0, guard = { 0.10, 0.75, 0.15 }, damage = 0.9, likes = { three = 5, jab = 3, shove = 3, lunge = 1 } },
 }
 Rules.READ = { sameSide = 2, more = 3 } -- you slip to the same side so often: wide ones get so much more weight
-Rules.TWO = { apart = 70, back = 1.2, wait = 0.5 } -- a second man: degrees between them, how much farther he stands, how long the first has to be down before he comes
+Rules.TWO = { apart = 40, back = 1.2, wait = 0.5, damage = 0.8, seen = 50, behind = 1.4 } -- nobody strikes from outside of `seen` degrees of my view before he was there so long (behind). A second man: degrees between them (he stays at the edge of the picture), how much farther he stands, how long the first has to be down before he comes
 -- you hide behind the guard for longer than this: he answers with one of these
 Rules.TURTLE = { after = 0.9, likes = { shove = 6, body3 = 4, haymaker = 2, jab = 1 } }
 Rules.LOW = { after = 1.0, likes = { shove = 5, body3 = 4, uppercut = 3 } } -- you stay crouched
@@ -144,4 +143,8 @@ Rules.SPEED = { walk = 9, side = 8.5, back = 7.5, punching = 0.6, blocking = 0.5
 Rules.LOCK = { gap = 9, angle = 40, touch = 7, pad = 4.5, mouse = 2.2, most = 110, mostMouse = 45, quiet = 0.12, inPunch = 1.6 }
 Rules.NEAR = 2.4 -- no head comes closer to the eye than this
 
+local game_ = script and script.Parent and script.Parent:FindFirstChild("GameRules")
+if game_ then -- the switches of the whole game win
+	Rules.SWITCH.GUN_KILLS = require(game_).GUN_KILLS
+end
 return Rules

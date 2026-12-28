@@ -9,7 +9,7 @@
 --   ride car, seat | { seat, pose } (sits in a vehicle; out again with place)
 --   follow "you" | WHO, { near, side, speed }     beside WHO, { side = 1 right -1 left, gap }     leave mark, speed (walks there and is gone)     escape Run1, { speed, near }
 --   Street only: phone mark · story mark · run mark (hunts, comes there first) · attack · flee mark · calm
--- Answers: Hub.reached(model, mark) for walk, sit, leave, flee, story and every mark of an escape. The mark of an escape: attributes By = run jump vault slide balance drop, High, Stumble, Wait (see CHANGES)
+-- Answers: Hub.reached(model, mark) for walk, sit, leave, flee, story and every mark of an escape. The mark of an escape: attributes By = run jump vault slide balance drop, High, Stumble, Wait, Stop = seconds (he does Act there with Hold in his hand, on_phone if it says nothing, until you are close)
 -- data.cues[line id] or Temper.cues: what his body does when he says this line
 local SSS = game:GetService("ServerScriptService")
 local RS = game:GetService("ReplicatedStorage")
@@ -207,15 +207,17 @@ end
 local function hark(me) -- the hum breaks off, he stands still and listens: whoever takes a step now is heard
 	local H = me.sheet.hum
 	set(me, "Hum", nil)
-	act(me, "hark", H[3])
+	pose(me, "stand")
 	me.C.ear = 2
 	pause(me, H[3])
 	me.C.ear = nil
+	pose(me, "sweep")
 	me.harkAt = now() + rnd(H[1], H[2])
 end
 function DO.shovel(me, e) -- a few strokes, then the next place
 	travel(me, e.mark, { speed = me.stroll })
-	pose(me, "shovel")
+	pose(me, "sweep")
+	set(me, "Hold", "shovel")
 	local hums = me.sheet.hum
 	me.harkAt = me.harkAt or hums and now() + rnd(hums[1], hums[2])
 	for _ = 1, e.times or 4 do
@@ -225,7 +227,6 @@ function DO.shovel(me, e) -- a few strokes, then the next place
 			end
 			set(me, "Hum", true)
 		end
-		act(me, "scoop", 2.2)
 		pause(me, rnd(2.4, 3))
 	end
 	pose(me, "stand")
@@ -905,7 +906,7 @@ function ORDER.beside(me, whom, more) -- two people walk and talk
 	end)
 end
 
-local WAITS = 45 -- studs: farther behind you may not be, or he waits at the next mark where he can
+local WAITS, SAFE = 45, 18 -- studs: farther behind you may not be, or he waits at the next mark where he can. Nearer than that he stops for nothing
 function ORDER.escape(me, where, more)
 	local o = type(more) == "table" and more or { speed = tonumber(more) }
 	local prefix, n = string.match(name(where) or "", "^(.-)(%d+)$")
@@ -913,7 +914,7 @@ function ORDER.escape(me, where, more)
 	n = tonumber(n)
 	while n and place(prefix .. n) do
 		local k = prefix .. n
-		table.insert(list, { name = k, at = place(k).Position, cf = place(k), by = trait(k, "By") or "run", high = trait(k, "High"), stumble = trait(k, "Stumble"), wait = trait(k, "Wait") })
+		table.insert(list, { name = k, at = place(k).Position, cf = place(k), by = trait(k, "By") or "run", high = trait(k, "High"), stumble = trait(k, "Stumble"), wait = trait(k, "Wait"), stop = trait(k, "Stop"), act = trait(k, "Act"), hold = trait(k, "Hold") })
 		n += 1
 	end
 	if #list < 2 then
@@ -956,9 +957,13 @@ function ORDER.escape(me, where, more)
 		return along(me.hrp.Position - UP * 3, mine, mine) - s
 	end
 	local keep, top = o.near or 24, o.speed or 20 -- you run 20: at this distance he is as fast as you
-	local function pace()
+	local function pace(plank)
 		local g = gap()
-		return math.clamp(top + (keep - g) * 0.3, top * 0.6, top * 1.22) * (now() < slow and 0.4 or 1)
+		local v = math.clamp(top + (keep - g) * 0.4, top * 0.6, top * 1.35)
+		if plank then -- carefully, but not with you right behind him
+			v = math.clamp(8 + (keep - g) * 0.7, 8, 17)
+		end
+		return v * (now() < slow and 0.4 or 1)
 	end
 	base(me, "escape", function()
 		set(me, "Mood", "afraid")
@@ -970,7 +975,9 @@ function ORDER.escape(me, where, more)
 		me.free = true
 		held(me, true) -- you can not push him off a roof
 		if flat(me.hrp.Position, list[1].at) > 1 then
-			step(me, list[1].at, { through = true, pace = pace, speed = top, shy = false })
+			step(me, list[1].at, { through = true, pace = function()
+				return pace()
+			end, speed = top, shy = false })
 		end
 		for i = 1, #list do
 			local a, b = list[i], list[i + 1]
@@ -992,6 +999,23 @@ function ORDER.escape(me, where, more)
 				look(me, false)
 				turnTo(me, b.at, true)
 			end
+			if a.stop and gap() > SAFE then -- he has something to do there (phones), as long as you let him
+				step(me, a.at, { speed = 5, shy = false })
+				turnTo(me, a.at + a.cf.LookVector * 20, true)
+				set(me, "Hold", a.hold or "none")
+				if BASE[a.act or "on_phone"] then
+					pose(me, a.act or "on_phone")
+				else
+					act(me, a.act, a.stop)
+				end
+				local over = now() + a.stop
+				while now() < over and gap() > SAFE do
+					pause(me, 0.1)
+				end
+				pose(me, "stand")
+				set(me, "Hold", "none")
+				turnTo(me, b.at, true)
+			end
 			if a.stumble and gap() > 14 then
 				slow = now() + 0.9
 				act(me, "stumble", 1)
@@ -1001,7 +1025,7 @@ function ORDER.escape(me, where, more)
 				-- how he comes to the next mark: straight on he runs through it, before a plank he stops, round a corner he is slower. A roof has an edge
 				local c = list[i + 2]
 				local turn = c and ((b.at - a.at) * FLAT).Unit:Dot(((c.at - b.at) * FLAT).Unit) or 1
-				local halt = not c or b.by == "balance" or b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS
+				local halt = not c or b.by == "balance" or b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS or b.stop and gap() > SAFE
 				local out = 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1)
 				local plank = a.by == "balance"
 				local low = math.min(a.at.Y, b.at.Y) - 4
@@ -1015,7 +1039,7 @@ function ORDER.escape(me, where, more)
 						end)
 						low = -1e9
 					end
-					return math.min(plank and 8 or 1e3, pace(), halt and 1e3 or math.sqrt(out * out + 52 * rest))
+					return math.min(pace(plank), halt and 1e3 or math.sqrt(out * out + 52 * rest))
 				end
 				if plank then
 					pose(me, "balance")
@@ -1027,21 +1051,24 @@ function ORDER.escape(me, where, more)
 				end
 			else
 				local down = a.at.Y - b.at.Y
-				if a.by == "slide" then
-					act(me, "slide", (b.at - me.hrp.Position + UP * 3).Magnitude / 22)
+				if a.by == "slide" then -- by one hand along the cable
+					pose(me, "hang")
 					await(me, function(done)
 						me.walk:line(b.at, 22, done)
 					end)
+					pose(me, "stand")
+					act(me, "land", 0.35)
 				else
 					local how = a.by == "vault" and { speed = 14, rise = math.max(0.7, (a.high or 3) - 1.6) } or a.by == "drop" and { speed = 9, rise = 0.25 } or { speed = math.max(17, me.walk.speed), rise = 1.1 }
 					await(me, function(done)
 						local T = me.walk:leap(b.at, how, done)
 						act(me, a.by == "vault" and "vault" or "jump", T)
 					end)
-					act(me, down > 7 and "roll" or "land", down > 7 and 0.7 or 0.35)
+					act(me, "land", down > 7 and 0.7 or 0.35)
 				end
 			end
 		end
+		me.walk.speed = math.min(me.walk.speed, 5) -- one step more, he stays on that mark
 		look(me, "you")
 		turnTo(me, list[#list].cf.Position + list[#list].cf.LookVector * 40, true)
 		look(me, nil)

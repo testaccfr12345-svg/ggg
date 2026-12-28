@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_voices.py outdir [outdir2 ...] [--prints] : is everybody one person, and is nobody somebody else?
+"""check_voices.py [outdir ...] [--prints] : is everybody one person, and is nobody somebody else?
 
 Joins the finished lines of a person to pieces of 5 to 8 seconds (one short line alone says little) and compares the speaker prints
 (ECAPA, cosine, 1 = the same recording):
@@ -14,11 +14,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from vs.where import CODE, own_python  # noqa: E402
+from vs.where import CODE, ROOT, own_python  # noqa: E402
 if __name__ == "__main__":
     own_python()
 for _k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
-    os.environ[_k] = os.environ.get("VOICE_THREADS", "1")
+    os.environ[_k] = os.environ.setdefault("VOICE_THREADS", "2")
 import numpy as np  # noqa: E402
 
 SR = 44100
@@ -47,10 +47,11 @@ def unit(v):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("dirs", nargs="+")
+    ap.add_argument("dirs", nargs="*", help="nothing = <studio>/lines")
     ap.add_argument("--prints", action="store_true")
     ap.add_argument("--cast", default=os.path.join(CODE, "cast.json"))
     a = ap.parse_args()
+    a.dirs = a.dirs or [os.path.join(ROOT, "lines")]
     from vs import audio as A
     from vs.judge import Speaker
     sp = Speaker()
@@ -90,6 +91,8 @@ def main():
         print(f"{w:12s} {r['lines']:4d} {r['seconds']:6.1f} {o}  {r['nearest'] or 0:.2f} {r['nearest_who'] or '':12s} {r['pitch'] or 0:6.0f} Hz"
               + ("   <-- too close" if r["own"] is not None and r["nearest"] and r["nearest"] > r["own"] - 0.1 else ""))
     print(f"{len(odd)} lines sound more like somebody else:", "; ".join(f"{o['id']} ({o['own']} own, {o['other']} {o['sounds_like']})" for o in odd) or "none")
+    if odd:
+        print("Make them again: python3 say.py --redo --ids", ",".join(o["id"] for o in odd))
     json.dump(dict(people=rows, odd=odd, matrix={w: {o: round(float(mean[w] @ mean[o]), 3) for o in who} for w in who}),
               open(os.path.join(a.dirs[0], "voices.json"), "w", encoding="utf-8"), indent=1)
     if a.prints:

@@ -1498,29 +1498,35 @@
    "tags": [
     "wood"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
    "note": "boards run along x"
   },
   {
    "name": "PalletStack",
    "file": "PalletStack.fbx",
    "family": "docks",
-   "size": [4.204, 3.84, 3.581],
+   "size": [4.204, 3.201, 3.581],
    "foot": 0.0,
-   "triangles": 1920,
+   "triangles": 1680,
    "pivot": "middle of the foot",
    "meshes": {
     "Pallets": {
      "set": "DK_Goods",
-     "triangles": 1920,
-     "size": [4.204, 3.84, 3.5807],
-     "offset": [0.0158, 1.92, 0.0078]
+     "triangles": 1680,
+     "size": [4.204, 3.201, 3.5807],
+     "offset": [0.0158, 1.6005, 0.0078]
     }
    },
    "colliders": [
     {
-     "at": [0, 1.92, 0],
-     "size": [4.05, 3.84, 3.4],
+     "at": [0, 1.6, 0],
+     "size": [4.05, 3.2, 3.4],
      "yaw": 0
     }
    ],
@@ -1530,8 +1536,14 @@
     "cover",
     "wood"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "wood",
-   "note": "cover for a crouching man"
+   "attributes": {
+    "Kind": "wood"
+   },
+   "note": "seven pallets, 3.2 high: cover for a crouching man"
   },
   {
    "name": "PierLadder",
@@ -1878,7 +1890,7 @@
    "family": "docks",
    "size": [8.46, 8.902, 18.72],
    "foot": 0.0,
-   "triangles": 6793,
+   "triangles": 6805,
    "pivot": "middle on the ground, front = -z",
    "meshes": {
     "Body": {
@@ -1889,7 +1901,7 @@
     },
     "Cargo": {
      "set": "DK_VanIn",
-     "triangles": 1137,
+     "triangles": 1149,
      "size": [6.5651, 6.5, 11.045],
      "offset": [0.0, 5.2, 3.1025]
     },
@@ -2119,7 +2131,8 @@
      "open": 62,
      "with": [
       "GlassFR"
-     ]
+     ],
+     "openCFrame": [4.7993, 4.5, -5.0434, 0.4695, 0.0, 0.8829, 0.0, 1.0, 0.0, -0.8829, 0.0, 0.4695]
     },
     {
      "mesh": "DoorFL",
@@ -2128,26 +2141,30 @@
      "open": -62,
      "with": [
       "GlassFL"
-     ]
+     ],
+     "openCFrame": [-4.7993, 4.5, -5.0434, 0.4695, 0.0, -0.8829, 0.0, 1.0, 0.0, 0.8829, 0.0, 0.4695]
     },
     {
      "mesh": "GlassFR",
      "at": [3.27, 3, -5.98],
      "axis": [0, 1, 0],
-     "open": 62
+     "open": 62,
+     "openCFrame": [4.7735, 5.9827, -4.9903, 0.4695, 0.0, 0.8829, 0.0, 1.0, 0.0, -0.8829, 0.0, 0.4695]
     },
     {
      "mesh": "GlassFL",
      "at": [-3.27, 3, -5.98],
      "axis": [0, 1, 0],
-     "open": -62
+     "open": -62,
+     "openCFrame": [-4.7735, 5.9827, -4.9903, 0.4695, 0.0, -0.8829, 0.0, 1.0, 0.0, 0.8829, 0.0, 0.4695]
     },
     {
      "mesh": "DoorRR",
      "at": [2.76, 4.8, 8.87],
      "axis": [0, 1, 0],
      "open": 108,
-     "max": 250
+     "max": 250,
+     "openCFrame": [3.0065, 4.85, 10.2515, -0.309, 0.0, 0.9511, 0.0, 1.0, 0.0, -0.9511, 0.0, -0.309]
     },
     {
      "mesh": "DoorRL",
@@ -2157,20 +2174,23 @@
      "max": -250,
      "with": [
       "GlassRL"
-     ]
+     ],
+     "openCFrame": [-3.0136, 4.85, 10.2045, -0.309, 0.0, -0.9511, 0.0, 1.0, 0.0, 0.9511, 0.0, -0.309]
     },
     {
      "mesh": "GlassRL",
      "at": [-2.76, 4.8, 8.87],
      "axis": [0, 1, 0],
-     "open": -108
+     "open": -108,
+     "openCFrame": [-3.069, 5.9, 10.2417, -0.309, 0.0, -0.9511, 0.0, 1.0, 0.0, 0.9511, 0.0, -0.309]
     },
     {
      "mesh": "SideDoor",
      "slide": true,
      "axis": [0.084, 0, 1],
      "open": 4.35,
-     "note": "first .36 out (+x), then back (+z)"
+     "note": "first .36 out (+x), then back (+z)",
+     "openCFrame": [3.5199, 4.46, 4.67, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
     },
     {
      "mesh": "WheelFR",
@@ -2249,8 +2269,13 @@
    "tags": [
     "vehicle"
    ],
+   "textures": [
+    "DK_VanIn",
+    "DK_VanOut"
+   ],
    "kind": "metal",
    "attributes": {
+    "Kind": "metal",
     "WheelRadius": 1.15,
     "Seats": {
      "Driver": [-1.62, 3.35, -3.6],
@@ -2277,16 +2302,16 @@
    "name": "SaltPallet",
    "file": "SaltPallet.fbx",
    "family": "docks",
-   "size": [4.195, 3.731, 3.545],
+   "size": [4.222, 3.204, 3.528],
    "foot": 0.0,
-   "triangles": 2641,
+   "triangles": 2284,
    "pivot": "middle of the foot",
    "meshes": {
     "Sacks": {
      "set": "DK_Goods",
-     "triangles": 2401,
-     "size": [4.1951, 3.2677, 3.5453],
-     "offset": [0.0163, 2.0975, -0.0007]
+     "triangles": 2044,
+     "size": [4.2223, 2.7407, 3.5275],
+     "offset": [0.0263, 1.834, -0.0036]
     },
     "Pallet": {
      "set": "DK_Goods",
@@ -2297,8 +2322,8 @@
    },
    "colliders": [
     {
-     "at": [0, 1.95, 0],
-     "size": [4.1, 3.55, 3.45],
+     "at": [0, 1.72, 0],
+     "size": [4.1, 2.96, 3.45],
      "yaw": 0
     },
     {
@@ -2312,8 +2337,14 @@
    "tags": [
     "cover"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
-   "note": "pallet with 33 sacks, cover for a crouching man"
+   "attributes": {
+    "Kind": "salt"
+   },
+   "note": "pallet with 30 sacks, 3.2 high: cover for a crouching man"
   },
   {
    "name": "SaltSackA",
@@ -2343,7 +2374,13 @@
    "tags": [
     "breakable"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
   },
   {
@@ -2374,7 +2411,13 @@
    "tags": [
     "breakable"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
   },
   {
@@ -2405,7 +2448,13 @@
    "tags": [
     "breakable"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
   },
   {

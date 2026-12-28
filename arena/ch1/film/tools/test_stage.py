@@ -14,7 +14,7 @@ def main():
     for w in want:
         M = 'Map_M1' if w == 6 else 'Map_LabB'; P[M] = P.get(M) or (ready[0] if ready and w == 6 else place.make(quiet=True, map_=M, sets=w == 6))
         s = 'local s = Instance.new("LocalScript") s.Name = "StageTest" s.Source = [====[local WHICH = %d\n%s]====] s.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerScripts")' % ({5: 4, 6: 5}.get(w, w), code)
-        o = dict(key=['Return@4.6', 'Return@5.3']) if w == 4 else dict(tap=['422,195@4.6', '422,195@5.3']) if w == 5 else {}
+        o = dict(key=['Return@4.6', 'Return@5.3']) if w == 4 else dict(tap=['422,195@4.6', '790,36@5.3']) if w == 5 else {}
         r = play.run(P[M], secs=LONG[w], device='none', fps=30, quick=True, client=[s + '@0.4'], server=[] if w == 6 else ['require(game:GetService("ServerScriptService").Maps).load("Map_LabB")@0.3'], limit=3000, **o)
         L = [l.split('  —')[0].replace('[Client] ', '') for l in r['prints'] if 'TEST' in l]; print(f'--- {w}: {r["took"]:.0f} s'); print('\n'.join(L)); wrong += sum('WRONG' in l for l in L) + (not any('TEST done' in l for l in L))
         for k in ('errors', 'warnings'):

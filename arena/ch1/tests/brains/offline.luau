@@ -10,7 +10,7 @@ for i = 2, #args do
 	local k, v = string.match(args[i], "^(%w+)=(.*)$")
 	local x = tonumber(v) or v == "true" or (if v == "false" then false else v)
 	if v == "false" then x = false end
-	if k == "secs" and TEST ~= "fight" then SECS = x elseif k == "all" then ALL = true elseif k == "runs" then RUNS = x else W[k] = x end
+	if k == "secs" then SECS = x + 10 W.secs = x elseif k == "all" then ALL = true elseif k == "runs" then RUNS = x else W[k] = x end
 end
 
 local SHARED, SERVER = { "SoldierMoves", "Clock", "Places", "Sweep", "Barks", "GameRules" }, { "EnemyHub", "Vitals", "Senses", "Stealth", "Maps" }
@@ -18,7 +18,11 @@ local text = {} -- reading a file yields to the tool, so all of it happens befor
 for _, n in SHARED do text[HERE .. "src/shared/" .. n .. ".lua"] = fs.readFile(HERE .. "src/shared/" .. n .. ".lua") end
 for _, n in SERVER do text[HERE .. "src/server/" .. n .. ".lua"] = fs.readFile(HERE .. "src/server/" .. n .. ".lua") end
 text.AI = fs.readFile(HERE .. "src/server/SoldierAI.server.lua")
-text.test = fs.readFile(HERE .. "tests/brains/lib.lua") .. fs.readFile(HERE .. "tests/brains/" .. TEST .. ".lua")
+do
+	local test, lib = fs.readFile(HERE .. "tests/brains/" .. TEST .. ".lua"), fs.readFile(HERE .. "tests/brains/lib.lua")
+	for x in string.gmatch(test, "%-%- use ([%w_]+)") do lib ..= "local " .. x .. " = (function()\n" .. fs.readFile(HERE .. "tests/brains/" .. x .. ".lua") .. "\nreturn L end)()\n" end
+	text.test = lib .. test
+end
 
 local function world()
 	local now, DT = 0, 1 / 30
@@ -452,8 +456,8 @@ local function world()
 	for _, n in SERVER do module(SSS, n, HERE .. "src/server/" .. n .. ".lua") end
 	module(SSS, "Walker", nil, function() return { body = function(name, cf, parent, health) return body(name, cf, health) end } end)
 	local function folder(box, name) local f = new("Folder") f.p.Name = name f.Parent = box return f end
-	module(folder(RS, "Look"), "Yard", nil, function() return G.YardLook end)
-	module(folder(RS, "Missions"), "YARD", nil, function() return G.YardMission end)
+	module(folder(RS, "Look"), "Yard1", nil, function() return G.YardLook1 end)
+	module(folder(RS, "Missions"), "YARD1", nil, function() return G.YardMission1 end)
 	local guns = folder(RS, "MenGuns")
 	for _, n in { "AKM", "USP", "UZI", "R870", "DEAGLE", "DEAGLE_GOLD" } do local g = new("Model") g.p.Name = n local b = new("Part") b.p.Name = "Body" b.p.Parent = g table.insert(g.kids, b) g.p.PrimaryPart = b g.Parent = guns end
 	local over = false

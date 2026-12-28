@@ -1,5 +1,7 @@
--- made by alley_data.py (S1 S2 S3 in the AMBER of plan 4.7), do not edit by hand. Studs, colours 0..255
+-- the first light list, of the old alley. The street of today: RS.Look.Map_M1 and RS.Look.Map_Hideout. Both take two things from here (LookKit): panes, more. Studs, colours 0..255
 return {
+	panes = { { 31.2, 48.8, 1.8, 9.2, -59.85 } }, -- rain runs down the window of Hollis
+	more = { N1 = { sign = "NeonDiner", glow = { -5, 17.2, 2.2 } } }, -- middle of the neon letters, the light itself hangs lower
 	tour = {
 		{ "P01_start", true },
 		{ "P02_mouth", true },

@@ -26,7 +26,7 @@ local function chase() -- more than 70 studs behind him for 6 s: he is gone
 			left -= math.min(dt, 0.2)
 			if left <= 0 then
 				left = data.lost.seconds
-				task.spawn(Kit.back)
+				Kit.event("lost") -- black, the mission starts again from the checkpoint
 			end
 		else
 			left = data.lost.seconds
@@ -36,9 +36,18 @@ local function chase() -- more than 70 studs behind him for 6 s: he is gone
 end
 local function yard() -- he looks down where the cap lay
 	local play = Kit.new()
-	local at, t = Kit.at("CapFalls"), 0
-	play:on(RunService.Heartbeat, function(dt)
+	local at, t, edge = Kit.at("CapFalls"), 0, Kit.at("Hold")
+	local lead = 2.2
+	play:step(function(dt)
 		local eye = workspace.CurrentCamera.CFrame
+		local root = Kit.root()
+		lead -= dt
+		if at and edge and root and lead > 0 and (root.Position - edge).Magnitude < 9 then -- his look is led there, softly
+			local y0, p0 = Kit.angles(eye.LookVector)
+			local y1, p1 = Kit.angles(at - eye.Position)
+			local k = math.min(1, dt * 2.4)
+			Control.turn(Kit.off(y0, y1) * k, (p1 - p0) * k)
+		end
 		local d = at and at - eye.Position
 		t = d and d.Magnitude < 60 and d.Unit:Dot(eye.LookVector) > 0.94 and t + dt or 0
 		if t > 0.35 then
@@ -50,7 +59,7 @@ local function yard() -- he looks down where the cap lay
 end
 local function wanted() -- name of the play, how it starts
 	local beat = workspace:GetAttribute("Beat")
-	if workspace:GetAttribute("Mission") ~= "M3" or workspace:GetAttribute("Phase") ~= "play" then
+	if workspace:GetAttribute("Mission") ~= "M3" or workspace:GetAttribute("Phase") ~= "play" or Control.owner("camera") == "down" then -- after a fall it is black for two seconds, then everything is given back at once: only then
 		return nil
 	elseif beat == "three" or beat == "caps" then
 		return beat, function()
@@ -128,4 +137,9 @@ end
 for _, name in ipairs({ "Mission", "Phase", "Beat", "Run", "MapReady" }) do
 	workspace:GetAttributeChangedSignal(name):Connect(later)
 end
+Control.onChange(function(thing)
+	if thing == "camera" then
+		later()
+	end
+end)
 later()

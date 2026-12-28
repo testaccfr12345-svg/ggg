@@ -15,7 +15,7 @@ local b = Y.man("TWO", "Soldier", 21, 20, 21, 10, { group = "Y", light = true, k
 Y.track(a, 1) Y.track(b, 1)
 local worst, loud = { 0, 0, 0 }, false
 task.spawn(function()
-	while true do
+	while not Y.dead do
 		for i, m in { a, b, map:FindFirstChild("Cam_cam1") } do worst[i] = math.max(worst[i], m:GetAttribute("Aware") or 0) if Y.st(m) == "alert" or Y.st(m) == "combat" then loud = true end end
 		task.wait()
 	end
@@ -51,9 +51,10 @@ Y.check(not loud and Y.news.spotted == nil, "nobody has seen him so far")
 task.wait(1)
 -- now the camera: not through the light of its lamp, but dark. He waits behind the low crate until both men are away
 Y.Hub.order("ONE", "guard", "L1") Y.Hub.order("TWO", "guard", "R1") -- (sent to the other end of the yard)
-Y.sneak({ { 6.3, -18.5 } }, 20)
+Y.player(-80, 80, -80, 0) -- out of sight until both stand there
 Y.wait(function() return Y.news.dummy or (a.HumanoidRootPart.Position.Z > 20 and b.HumanoidRootPart.Position.Z > 20) end, 40, "both men are away from the gate")
 Y.check(not loud, "still nobody")
+Y.player(6.3, -18.5, 0, -30) task.wait(0.4)
 Y.Stealth.flag("dark_GATE", true)
 worst = { 0, 0, 0 }
 Y.walk({ { 4, -24 }, { 1, -36 }, { -8, -40 } }, 6)
@@ -73,9 +74,9 @@ Y.wait(function() return loud end, 6, "the men come")
 Y.check(Y.news["alarm:Y"] ~= nil and Y.Stealth.level("Y") == 2, "alarm in the yard")
 -- he hides: they search, give up, go back to their rounds, but stay careful
 Y.god = true
-Y.player(-27, -56, -20, -56) Y.crouch(true)
-Y.wait(function() return Y.st(a) == "search" or Y.st(b) == "search" end, 30, "they search")
-Y.player(120, 120, 0, 120) -- he got away
+task.wait(3)
+Y.player(-190, 190, -190, 230) Y.crouch(true) -- he got away
+Y.wait(function() return Y.st(a) == "search" and Y.st(b) == "search" end, 40, "they search")
 Y.wait(function() return Y.st(a) == "calm" and Y.st(b) == "calm" end, 60, "calm again")
 task.wait(4)
 Y.check(Y.Stealth.level("Y") == 1, "calm, but careful", Y.Stealth.level("Y"))

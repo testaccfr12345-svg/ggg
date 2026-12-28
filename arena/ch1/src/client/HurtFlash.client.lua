@@ -41,8 +41,16 @@ for _, e in ipairs({ { 1, 0.28, 0, 0, 90 }, { 1, 0.28, 0, 0.72, -90 }, { 0.2, 1,
 	f.Parent = gui
 	edges[#edges + 1] = f
 end
--- an arc is the upper end of a circle line, a gradient hides the rest. The whole circle turns to the shooter (a turned gradient would be cut off at its corners: no arc for slanting shots)
+-- an arc is the end of a circle line that points to the shooter: a gradient turns to him and hides the rest. Turned, a gradient is longer (corner to corner),
+-- so the arc lies farther inside of it: one row of numbers for every eighth of the way to 45 degrees, or slanting shots would have no arc
 local arcs, arcAt = {}, 0
+local LONG, BENT = math.sqrt(2) - 1, {}
+for i = 0, 8 do
+	local function at(degrees) -- where on the gradient the circle is, so far beside its end
+		return 0.5 - 0.5 * math.cos(math.rad(degrees)) / (1 + LONG * i / 8)
+	end
+	BENT[i] = seq(0, 0, math.max(0.002, at(0)), 0, at(20), 0.2, at(35), 1, 1, 1)
+end
 local function arc()
 	local f = Instance.new("Frame")
 	f.AnchorPoint, f.Position, f.Size, f.SizeConstraint = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.56, 0.56), Enum.SizeConstraint.RelativeYY
@@ -54,10 +62,10 @@ local function arc()
 	s.Color, s.Thickness = Color3.fromRGB(190, 26, 22), 7
 	s.Parent = f
 	local g = Instance.new("UIGradient")
-	g.Rotation, g.Transparency = 90, seq(0, 0, 0.03, 0.2, 0.09, 1, 1, 1)
+	g.Transparency = BENT[0]
 	g.Parent = s
 	f.Parent = gui
-	return { frame = f, stroke = s, born = -10, much = 1 }
+	return { frame = f, stroke = s, turn = g, bent = 0, born = -10, much = 1 }
 end
 for i = 1, 4 do
 	arcs[i] = arc()
@@ -145,7 +153,12 @@ RunService:BindToRenderStep("HurtFlash", Enum.RenderPriority.Camera.Value + 3, f
 		if see then
 			local d = a.from - camera.CFrame.Position
 			local look, right = camera.CFrame.LookVector * Vector3.new(1, 0, 1), camera.CFrame.RightVector
-			a.frame.Rotation = math.deg(math.atan2(d:Dot(right), d:Dot(look.Magnitude > 0.01 and look.Unit or look)))
+			local way = math.atan2(d:Dot(right), d:Dot(look.Magnitude > 0.01 and look.Unit or look))
+			a.turn.Rotation = 90 + math.deg(way)
+			local bent = math.floor((math.abs(math.sin(way)) + math.abs(math.cos(way)) - 1) / LONG * 8 + 0.5)
+			if a.bent ~= bent then
+				a.bent, a.turn.Transparency = bent, BENT[bent]
+			end
 			local fade = age < 0.08 and 0.15 or 0.15 + 0.85 * ((age - 0.08) / (ARC_TIME - 0.08)) ^ 1.5
 			a.stroke.Transparency = 1 - (1 - fade) * a.much
 			a.stroke.Thickness = math.max(4, camera.ViewportSize.Y * 0.015)

@@ -60,7 +60,7 @@ def wedge(n, x0, x1, y0, y1, z0, z1, up, look=None, to="Ground", **o):
 
 
 def steps(n, x0, x1, y0, y1, z0, z1, up, count, look, to="Ground"):
-    wedge(n + "Ramp", x0, x1, y0, y1, z0, z1, up, **({} if look == "grate" else {"a": {"Surface": True}}))      # steel steps are open: eyes and bullets go through
+    wedge(n + "Ramp", x0, x1, y0, y1, z0, z1, up, mat=LOOKS[look][0], a={"Noise": 1.2} if look == "grate" else {"Surface": True})      # steel steps are open: eyes and bullets go through
     for i in range(count):
         h0, h1 = y0 + (y1 - y0) * i / count, y0 + (y1 - y0) * (i + 1) / count
         if up in "+x-x":
@@ -146,9 +146,9 @@ box("Quay", -64, 60, -9, F, -76, -46, "quay"); box("QuayRoad", 60, 262, -9, F, -
 box("Water", -330, 420, -6, -5, -420, -76, "water", solid=False)
 
 # ===== THE HALL: 70 x 90 inside, 26 to the eaves. South wall: the only door and the hatch of the belt. North wall: the gate, straight at the end of lane 2
-S_DOOR, S_HATCH, N_GATE = (-12.25, -7.75, F, 11.55), (-31.5, -26.5, 10.9, 18.6), (-6, 6, F, 14)
+S_DOOR, S_HATCH, N_GATE, N_SMALL = (-12.25, -7.75, F, 11.55), (-31.5, -26.5, 10.9, 18.6), (-6, 6, F, 14), (-29.25, -24.75, F, 11.55)
 box("PlinthS", -36, 36, 0, F, 46, 46.35, "plinth", "Buildings")
-wall("WallS", "x", 45, 1, -36, 36, F, EAVE, "tin", [S_DOOR, S_HATCH]); wall("WallN", "x", -46, 1, -36, 36, F, EAVE, "tin", [N_GATE])
+wall("WallS", "x", 45, 1, -36, 36, F, EAVE, "tin", [S_DOOR, S_HATCH]); wall("WallN", "x", -46, 1, -36, 36, F, EAVE, "tin", [N_GATE, N_SMALL])
 wall("WallW", "z", -36, 1, -45, 45, F, EAVE, "tin"); wall("WallE", "z", 35, 1, -45, 45, F, EAVE, "tin")
 for z in (-46, 45):                                                    # gables
     for s in (-1, 1): wedge("Gable", *((-36, 0) if s < 0 else (0, 36)), EAVE, RIDGE, z, z + 1, "+x" if s < 0 else "-x", "tin", "Buildings", tall=True)
@@ -242,8 +242,8 @@ prop("Bench", 28.6, F, -40.5, 0)
 # CAGE: crates north, east and south. He keeps them dry up here; it did not help
 prop("GunStack", 21.6, G, 21.8, 0, n="GunStack1"); prop("GunStack", 32.4, G, 28.0, 90, n="GunStack2"); prop("GunStack", 24.2, G, 36.0, 0, n="GunStack3"); prop("GunRack", 30.2, G, 20.0, 0); prop("WorkBench", 17.2, G, 37.4, 180, s=.8)
 # OFFICE. He sits with his back to both doors. The desk stands free: opposite him one sees his face in the lamp and behind him the light under the nephew's door
-prop("SteelDesk", 28.2, G, -38.2, -90); prop("OfficeChair", 23.9, G, -38.2, 90)
-for i, z in enumerate((-43.6, -41.9)): prop("FilingCabinet", 33.6, G, z, -90, n=f"FilingCabinet{i + 1}")
+prop("SteelDesk", 28.2, G, -37.2, -90); prop("OfficeChair", 23.9, G, -37.2, 90)
+for i, x in enumerate((33.9, 32.2)): prop("FilingCabinet", x, G, -43.6, 0, n=f"FilingCabinet{i + 1}")
 prop("Cot", 13.2, G, -41.4, 0, s=.94); prop("OfficeChair", 15.4, G, -43.4, 150, n="NephewChair")
 
 # ===== RAMP: the dock before the only door, steel ramp for the loader, steps down to the switch
@@ -253,7 +253,7 @@ wedge("SteelRamp", -7.95, -2.05, 0, F, 51, 66.6, "-z", "steel", "Buildings"); bo
 # ===== THE BELT: 40 long, from the hopper in the yard up to the hatch. Rubber is quiet, its boards hide a crouching man, but the moon is on it
 BZ0, BZ1, BY0, BY1 = 46, 84, .9, 12.0
 bl, ba = math.hypot(BZ1 - BZ0, BY1 - BY0), math.degrees(math.atan2(BY1 - BY0, BZ1 - BZ0))
-wedge("BeltWalk", -31, -27, BY0, BY1, BZ0, BZ1, "-z", None, a={"Noise": .2})
+wedge("BeltWalk", -31, -27, BY0, BY1, BZ0, BZ1, "-z", None, mat="Rubber", a={"Noise": .2})
 part("Belt", (4, .3, bl), cf(-29, (BY0 + BY1) / 2 - .16, (BZ0 + BZ1) / 2, pitch=ba), "rubber")
 for x in (-31.15, -26.85): part("BeltSide", (.3, 2.4, bl), cf(x, (BY0 + BY1) / 2 + .7, (BZ0 + BZ1) / 2, pitch=ba), "steel", solid=True)
 for z in (56, 66, 76):
@@ -313,11 +313,13 @@ def leaf(n, flag, hinge, x0, x1, y0, y1, z0, z1, angle, look="door", **a):
 thing("FenceFlap", "swing", [CUT[0], 0, 107], parts=[("Wire", (*CUT, 0, 6.4, 106.93, 107.07), "wire", W)], Flag="fence", Angle=78, Sound="gate_creak")
 leaf("RampDoor", "rampdoor", (S_DOOR[0], F, 45.5), S_DOOR[0], S_DOOR[1], F, S_DOOR[3], 45.35, 45.65, 96)
 leaf("LockerDoorW", "lockerW", (21, F, -38), 20.85, 21.15, F, 11.5, -38, -33.5, 100); leaf("LockerDoorS", "lockerS", (28, F, -29), 23.5, 28, F, 11.5, -29.15, -28.85, 96)
-leaf("OfficeDoor", "office", (17.35, G, -31.6), 17.2, 17.5, G, 25.5, -35.9, -31.6, 96); leaf("NephewDoor", "nephew", (17.35, G, -43.9), 17.2, 17.5, G + .55, 25.2, -43.9, -39.8, -94, "plaster"); leaf("NephewStairs", "nephewout", (11.9, G, -36.2), 11.9, 16.2, G, 25.5, -36.35, -36.05, 96)
+leaf("OfficeDoor", "office", (17.35, G, -31.6), 17.2, 17.5, G, 25.5, -35.9, -31.6, -96); leaf("NephewDoor", "nephew", (17.35, G, -43.9), 17.2, 17.5, G + .55, 25.2, -43.9, -39.8, -94, "plaster"); leaf("NephewStairs", "nephewout", (11.9, G, -36.2), 11.9, 16.2, G, 25.5, -36.35, -36.05, 96)
 leaf("CageDoor1", "cage", (11.48, G, CAGE1[0]), 11.4, 11.56, G, 25.1, *CAGE1, 96, "wire", Sound="gate_creak"); leaf("CageDoor2", "cage", (11.48, G, CAGE2[1]), 11.4, 11.56, G, 25.1, *CAGE2, -96, "wire", Sound="gate_creak")
-leaf("FarDoor", "cage", (-15.9, F, -36.2), -15.98, -15.82, F, 11.4, -36.2, -31.6, 96, "wire", Sound="gate_creak"); noway(-16, -11.1, 11.4, 18, -36.4, -31.4)
+leaf("FarDoor", "cage", (-15.9, F, -36.2), -15.98, -15.82, F, 11.4, -36.2, -31.6, -96, "wire", Sound="gate_creak"); noway(-16, -11.1, 11.4, 18, -36.4, -31.4)
+leaf("SmallDoor", "smalldoor", (N_SMALL[0], F, -45.5), N_SMALL[0], N_SMALL[1], F, 11.5, -45.65, -45.35, -96)      # after a loud hall the two from the truck come in here. You do not get out by it before the gate is open
+thing("SmallDoorStop", None, [-27, F, -45], parts=[("Stop", (N_SMALL[0], N_SMALL[1], F, 14, -45.3, -44.9), "dark", {"tr": 1, "group": "PlayerWall"})], Flag="gate", On="open")
 thing("QuayGate", "shutter", [0, F, -45.5], parts=[("Slat", (N_GATE[0], N_GATE[1], F + .9 + i * .5, F + .9 + i * .5 + .48, -45.6, -45.4), "steel") for i in range(18)], Flag="gate", Open=9.1, Top=14.2, Seconds=3.2, Sound="shutter_up")
-thing("MainSwitch", "lever", [8.4, 9.0, -44.6], parts=[("Arm", (8.25, 8.55, 9.0, 10.4, -44.75, -44.45), "red", NS)], Flag="power_all", Open=[-70, 0, 0], Sound="lever"); box("MainSwitchBox", 7.5, 9.3, 7.4, 10.8, -45, -44.7, "steel", "Buildings", solid=False)
+thing("MainSwitch", "lever", [8.4, 9.0, -44.6], parts=[("Arm", (8.25, 8.55, 9.0, 10.4, -44.75, -44.45), "red", NS)], Flag="power_all", Open=[150, 0, 0], Sound="lever"); box("MainSwitchBox", 7.5, 9.3, 7.4, 10.8, -45, -44.7, "steel", "Buildings", solid=False)
 thing("NailLid", "door", [12.8, F + 1.87, -40.3], parts=[("Lid", (10.43, 15.17, F + 1.72, F + 2.0, -40.35, -38.45), "wood", NS)], Flag="crate", Open=[-104, 0, 0], Seconds=.7, Sound="crate_open")
 LS = (8.9, 15.6, -17.4)                                                   # the lamp of the stairs hangs under catwalk C: when it breaks he walks round the landing to it, his back to the steps
 LANES = [("lane1", -23.6, 15.2, 3.0), ("lane2", -.6, 15.2, -2.0), ("lane3", 23.6, 15.2, 1.0)]
@@ -332,11 +334,11 @@ thing("SilentPistol", "item", [33.4, F + 4, -36.9], to="Props", parts=[("Gun", (
 thing("BootsSign", None, [20.6, F + 5, -39.6], to="Props", parts=[("Paper", (20.56, 20.7, F + 4.2, F + 5.8, -40.2, -39.0), "paper", NS)])
 # on the desk (top 20.9): lamp, phone with answering machine, tray with the envelope, the list, Tito's phone when you put it down; beside it the grey case
 DT = G + 2.92
-thing("DeskLamp", None, [28.6, DT, -40.5], to="Props", parts=[("Lamp", (28.4, 28.8, DT, DT + 1.7, -40.7, -40.3), "dark", NS), ("Glow", (27.8, 28.3, DT + 1.45, DT + 1.6, -40.75, -40.25), "glow", NS)])
-thing("DeskPhone", None, [28.8, DT, -36.2], to="Props", parts=[("Phone", (28.3, 29.3, DT, DT + .4, -36.7, -35.7), "dark", NS), ("Machine", (28.4, 29.2, DT, DT + .25, -35.5, -35.1), "steel", NS)]); thing("Tray", None, [29.0, DT, -38.6], to="Props", parts=[("Tray", (28.4, 29.6, DT, DT + .12, -39.4, -37.8), "steel", NS)])
-thing("Envelope", "item", [29.0, DT + .1, -38.6], to="Props", parts=[("Paper", (28.6, 29.4, DT + .13, DT + .2, -39.2, -38.0), "paper", NS)], Id="envelope"); thing("CrateList", None, [27.4, DT, -38.2], to="Props", parts=[("Paper", (26.9, 27.8, DT, DT + .03, -38.8, -37.6), "paper", NS)])
-thing("TitoPhone", "show", [27.6, DT, -36.6], parts=[("Phone", (27.4, 27.75, DT, DT + .06, -37.0, -36.3), "dark", NS)], Flag="put_down")
-thing("GreyCase", "hide", [31.6, G, -43.8], parts=[("Case", (30.6, 32.4, G, G + 1.1, -44.4, -43.2), "steel", NS)], Flag="case"); thing("GreyCaseOpen", "show", [28.2, DT, -38.4], parts=[("Case", (27.3, 29.1, DT + .2, DT + .7, -39.1, -37.7), "steel", NS)], Flag="case")
+thing("DeskLamp", None, [28.8, DT, -34.9], to="Props", parts=[("Lamp", (28.6, 29.0, DT, DT + 1.7, -35.1, -34.7), "dark", NS), ("Glow", (28.0, 28.5, DT + 1.45, DT + 1.6, -35.15, -34.65), "glow", NS)])
+thing("DeskPhone", None, [28.8, DT, -39.4], to="Props", parts=[("Phone", (28.3, 29.3, DT, DT + .4, -39.9, -38.9), "dark", NS), ("Machine", (28.4, 29.2, DT, DT + .25, -38.7, -38.3), "steel", NS)]); thing("Tray", None, [29.0, DT, -36.8], to="Props", parts=[("Tray", (28.4, 29.6, DT, DT + .12, -37.6, -36.0), "steel", NS)])
+thing("Envelope", "item", [29.0, DT + .1, -36.8], to="Props", parts=[("Paper", (28.6, 29.4, DT + .13, DT + .2, -37.4, -36.2), "paper", NS)], Id="envelope"); thing("CrateList", None, [27.4, DT, -37.2], to="Props", parts=[("Paper", (26.9, 27.8, DT, DT + .03, -37.8, -36.6), "paper", NS)])
+thing("TitoPhone", "show", [27.6, DT, -39.0], parts=[("Phone", (27.4, 27.75, DT, DT + .06, -39.4, -38.7), "dark", NS)], Flag="put_down")
+thing("GreyCase", "hide", [26.6, G, -44.0], parts=[("Case", (25.7, 27.5, G, G + 1.1, -44.6, -43.4), "steel", NS)], Flag="case"); thing("GreyCaseOpen", "show", [28.2, DT, -38.0], parts=[("Case", (27.3, 29.1, DT + .2, DT + .7, -38.7, -37.3), "steel", NS)], Flag="case")
 thing("WallClock", None, [34.8, 24.6, -38.2], to="Props", parts=[("Clock", (34.7, 34.95, 24, 25.2, -38.8, -37.6), "white", NS)]); prop("NoticeBoardStand", 34.9, 22.8, -34.2, -90, n="NoticeBoard")
 thing("CleanAK", "item", [30.2, G + 2.5, 20.4], to="Props", parts=[("Gun", (28.8, 31.6, G + 2.3, G + 2.7, 20.35, 20.55), "dark", NS)], Id="ak")
 CH = [("charge1", 21.6, G + 1.9, 23.8, 0, 1), ("charge2", 30.4, G + 1.9, 28.0, -1, 0), ("charge3", 24.2, G + 1.9, 34.0, 0, -1)]
@@ -354,7 +356,7 @@ lamp("ramp", "barn", -10, 12.4, 49, WARM, 5, 32, 124, (0, -.96, .28), "ramp", 10
 for id, x, y, z in LANES: lamp(id, "bulb", x, y - .3, z, BULB, 4.2, 34, 118, D, id, 10.5, shadow=1)
 lamp("stairs", "bulb", LS[0], LS[1] - .3, LS[2], BULB, 4.4, 34, 128, D, "stairs", 11.5, shadow=1)
 lamp("locker", "tube", 28, 12.6, -37, TUBE, 2.4, 22, 150, D, "locker", 9)
-lamp("desk", "desk", 28.05, DT + 1.4, -40.4, BULB, 3.4, 16, 126, (0, -.92, .4), "office", 6, shadow=1); lamp("office", "bulb", 25.5, 26.6, -38, BULB, 1.8, 28, 0, None, "office", 10); lamp("nephew", "bulb", 14.2, 26.4, -40.6, WARM, 2.2, 20, 0, None, "nephew", 0)
+lamp("desk", "desk", 28.25, DT + 1.4, -34.95, BULB, 3.4, 16, 126, (-.05, -.92, -.4), "office", 6, shadow=1); lamp("office", "bulb", 25.5, 26.6, -38, BULB, 1.8, 28, 0, None, "office", 10); lamp("nephew", "bulb", 14.2, 26.4, -40.6, WARM, 2.2, 20, 0, None, "nephew", 0)
 lamp("cage", "tube", 23, 26.4, 29, TUBE, 2.8, 30, 150, D, "cage", 11)
 lamp("loader", "head", 23.6, 8.8, 76.6, COLD, 4.4, 46, 78, (-.72, -.5, .1), "loader", None, shadow=1); lamp("road", "cobra", -26, 20.9, 111, [255, 206, 150], 4.2, 46, 92, (0, -1, .1), "road", 18)
 lamp("quay1", "flood", -9, 22, -46.6, COLD, 3.4, 58, 100, (.12, -.8, -.58), "quay", 20, shadow=2); lamp("quay2", "flood", 34, 22, -46.6, COLD, 3.2, 58, 100, (.1, -.8, -.6), "quay", 20, shadow=1); lamp("truck", "head", 3.4, 8.4, -57.6, WARM, 2.6, 26, 110, (-.75, -.66, .1), "truck", 8)
@@ -366,6 +368,7 @@ for i, (x, z) in enumerate(SKY[:4]): lamp(f"moon{i + 1}", "moon", x, RIDGE - abs
 area("DOCKROAD", -30, 30, 0, 9, 107.4, 130.8); area("SALTYARD", -40.5, 40.5, 0, 9, 46.5, 105.6); area("RAMP", -26.5, -1.5, 0, 12, 46.5, 66.8); area("RAMP", -31, -27, 5, 16, 46, 68)      # the upper half of the belt counts as RAMP too
 area("HALL", -35, 35, F, 16.5, -45, 44.8); area("LOCKER", 21.4, 35, F, 12.5, -44.9, -29.4); area("STAIRS", AX0, 22, F, 18, -31, -14.6); area("STAIRTOP", CX0, 17.1, G, 27, -35.9, -31); area("GALLERY", CX0, CX1, G, 27, -31, SZ1); area("GALLERY", WX0, CX0, G, 27, SZ0, SZ1); area("GALLERY", WX0, WX1, G, 27, -20, SZ0)
 area("OFFICE", 17.6, 35, G, 27, -44.9, -31.5); area("CAGE", 11.7, 35, G, 27, 19.2, 38.8); area("LOOKOUT", WX0, WX1, G, 27, -20, 14); area("GATE", -7, 7, F, 14, -45.9, -38); area("QUAY", -44, 58, F, 14, -75.9, -46.6); area("VAN", 52, 61, F, 14, -68, -51)
+area("RADIO", 5, 23, F, 27, -45, -14, Quiet=.4)      # the nephew's radio covers steps on the iron
 area("LANE1", -31.3, -15.8, F, 16, -20, 29); area("LANE2", -7.5, 7.5, F, 16, -20, 31); area("LANE3", 15.8, 31.3, F, 16, -13, 31); area("BOARDS", -10, 1, 0, 6, 66, 107); area("LOADER", 28, 40, 0, 9, 52, 104)
 # the player: start and checkpoints
 mark("PlayerStart", 2.6, 0, 118.5, -4, 60); mark("FENCE", -1.6, 0, 111.4, -6, 60); mark("RAMP", -12.4, 0, 69.4, -10, 46); mark("LOCKER", 23.2, F, -35.6, 30, -38); mark("OFFICE", 9, G, -34, 17, -34); mark("CAGE", 9, G, 27.0, 20, 28); mark("QUAY", -3.4, F, -41.6, 6, -60); mark("HALLIN", -10, F, 42.3, -10, 20); mark("VAN", 57.0, F, -60, 70, -60)
@@ -382,10 +385,11 @@ for i, (id, x, y, z) in enumerate(LANES): mark("LampWork" + str(i + 1), x + .4, 
 mark("LampWorkStairs", LS[0] - .4, F, LS[2] - .6, 0, -17)
 mark("M2_6", 14.8, 8, -17.3, 24, -14); mark("M2_6_1", 14.8, 8, -17.3, 24, -14); mark("M2_6_2", 24.0, F, -17.4, 24, 0); mark("BeltTop", -29, 11.2, 42.8, -26, 0)
 # the office: he sits, back to both doors. Where they go afterwards
-mark("CONTA", 23.9, G, -38.2, 40, -38.2, Seat=True); mark("ContaStand", 24.2, G, -34.4, 30, -36); mark("ContaCase", 30.6, G, -41.6, 31.6, -44); mark("ContaKnock", 19.2, G, -41.8, 17, -41.8); mark("NEPHEW", 15.4, G, -43.4, 13, -38, Seat=True); mark("NephewFeet", 16.0, G, -41.8, 18, -41.8); mark("ScenePlayer", 32.0, G, -36.6, 24, -39)
+mark("CONTA", 23.9, G, -37.2, 40, -37.2, Seat=True); mark("ContaStand", 24.4, G, -40.6, 30, -39); mark("ContaCase", 26.4, G, -41.8, 26.6, -44); mark("ContaKnock", 19.2, G, -41.8, 17, -41.8); mark("NEPHEW", 15.4, G, -43.4, 13, -38, Seat=True); mark("NephewFeet", 16.0, G, -41.8, 18, -41.8); mark("ScenePlayer", 32.0, G, -40.4, 23.9, -37.4)
 mark("Leave1", 14.2, G, -38.6, 14.2, -30); mark("Leave2", 14.6, G, -33.4, 14.8, -20); mark("Leave3", 14.8, 8, -17.3, 24, -17.3); mark("Leave4", 24.6, F, -17.4, 24, -26); mark("Leave5", 18.6, F, -26.5, 0, -32); mark("Leave6", 5.6, F, -31.6, 0, -44)
 # seen from the catwalk: Conta and the nephew cross the light and pass the two men at the truck, GOYO three steps behind
 mark("Lookout", -9, G, -8, -1, -46); mark("Pass1", 1.6, F, -39.5, -1, -50); mark("Pass2", -1.0, F, -47.6, 0, -50); mark("Pass3", 6, F, -49.8, 40, -49.8); mark("Pass4", 26, F, -53.4, 60, -56); mark("Pass5", 62, F, -54.4, 90, -54.4)
+mark("Loud1", -27, F, -49.4, -27, -40); mark("Loud2", -23.6, F, -49.0, -27, -44); mark("LoudIn1", -27, F, -40.6, -10, -20); mark("LoudIn2", -24.4, F, -37.6, 0, -20)
 mark("M2_7", 3.2, F, -48.4, -2, -30); mark("M2_8", 8.4, F, -42.8, 8.4, -50); mark("M2_7In", -2.6, F, -40.6, -6, -10); mark("M2_8In", 3.4, F, -33.6, 0, 0)
 # the quay
 mark("M2_9", 1.6, F, -61.2, -2, -46); mark("M2_10", 28.2, F, -58.6, 0, -50); mark("M2_10_1", 21, F, -66.4, 0, -66); mark("M2_11", 40, F, -48.6, 0, -49); mark("M2_11_1", 26, F, -52.2, 0, -49); mark("M2_12", 43.6, F, -48.9, 0, -50); mark("M2_12_1", 41.4, F, -54.4, 0, -52)
@@ -395,7 +399,7 @@ use("vandooropen", .9, 5.4, 126.4, Verb="OPEN", Reach=6); use("sticker", -2.6, 6
 use("fence", -1.8, 3.4, 107, Verb="CUT", Hold=1.5, Flag="fence", Reach=6); use("switch", -24.5, 4.2, 46.7, Verb="PRESS", Again=True, Reach=6); use("rampdoor", -8.4, 7.4, 45.9, Verb="OPEN", Flag="rampdoor", Toggle=True, VerbOn="CLOSE", Reach=6)
 for i, (id, x, y, z) in enumerate(LANES): use(f"cord{i + 1}", x + .78, F + 5.0, z, Verb="PULL", Again=True, Reach=4.5)
 use("crate", 12.8, F + 2.1, -38.3, Verb="OPEN", Hold=1.0, Flag="crate", Reach=6.5); use("lockerW", 20.8, F + 3.4, -34.2, Verb="OPEN", Flag="lockerW", Toggle=True, VerbOn="CLOSE"); use("lockerS", 24.2, F + 3.4, -28.9, Verb="OPEN", Flag="lockerS", Toggle=True, VerbOn="CLOSE"); use("pistol", 33.0, F + 4.0, -36.8, Verb="TAKE", Reach=6); use("boots", 20.5, F + 5, -39.6, Verb="READ", Reach=6)
-use("office", 17.2, G + 3.4, -35.2, Verb="OPEN", Flag="office", Reach=6); use("put_down", 27.6, DT + .2, -36.8, Verb="PUT DOWN", Reach=7); use("receiver", 28.8, DT + .4, -36.2, Verb="HOLD", Reach=7); use("envelope", 29.0, DT + .2, -38.6, Verb="TAKE", Label="ENVELOPE", Reach=7); use("list", 27.4, DT + .1, -38.2, Verb="READ", Reach=7); use("cage", 11.4, G + 3.4, 24.2, Verb="OPEN", Flag="cage", Reach=6.5)
+use("office", 17.2, G + 3.4, -35.2, Verb="OPEN", Flag="office", Reach=6); use("put_down", 27.6, DT + .2, -39.0, Verb="PUT DOWN", Reach=7); use("receiver", 28.8, DT + .4, -39.4, Verb="HOLD", Reach=7); use("envelope", 29.0, DT + .2, -36.8, Verb="TAKE", Label="ENVELOPE", Reach=7); use("list", 27.4, DT + .1, -37.2, Verb="READ", Reach=7); use("cage", 11.4, G + 3.4, 24.2, Verb="OPEN", Flag="cage", Reach=6.5)
 for n, x, y, z, dx, dz in CH: use(n, x, y, z, Verb="HOLD", Hold=1.5, Reach=6)
 use("ak", 30.2, G + 2.6, 20.6, Verb="TAKE", Reach=6.5); use("climb", 59.8, F + 4.0, -60, Verb="CLIMB IN", Reach=7); use("pulldoor", 60.6, F + 5.0, -60, Verb="PULL", Hold=1.4, Reach=8)
 # ways of the vehicles
@@ -404,11 +408,60 @@ path("vanquay", [(40, 4, -60), (69.4, 4, -60)], Speed=16, Stop=True); path("vano
 # cameras: from here the pictures of this map are taken, and what the film of 2.10 needs
 CAMS = {
     "P1_van": ((-1.4, 6.6, 126.4), (-6, 9, 60)), "P2_yard": ((-1.8, 2.8, 101), (-6, 6, 60)), "P3_ramp": ((-24.4, 2.8, 61), (-12, 8, 46)), "P4_hallin": ((-10, 8.5, 42.5), (8, 13, -20)), "P5_lane3": ((23.5, 6.8, 29), (23.5, 9, -20)),
-    "P6_stairs": ((25.8, 8.5, -27.6), (12, 12.5, -17)), "P7_office": ((32.4, 22.5, -35.4), (22, 20.6, -40.6)), "P8_cage": ((12.6, 22.5, 36.6), (28, 19.6, 24)), "P9_lookout": ((-9, 22.5, 2), (0, 7.5, -48)), "P10_quay": ((-3, 8.5, -43), (30, 7, -62)),
+    "P6_stairs": ((26.4, 8.5, -27.4), (11, 13.2, -17.4)), "P7_office": ((32.2, 22.5, -40.6), (21.5, 20.2, -38.2)), "P8_cage": ((12.6, 22.5, 36.6), (28, 19.6, 24)), "P9_lookout": ((-7.4, 22.5, -11), (3, 7, -50)), "P10_quay": ((-3.6, 8.5, -44.6), (16, 7.4, -66)),
     "P11_overview": ((-75, 95, 120), (0, 0, 20)), "P12_blast": ((150, 9.2, -60), (20, 16, -30)), "P13_belt": ((-29, 14.6, 50), (0, 2, 95)), "P14_belttop": ((-29, 13.6, 41), (-18, 8, 0)), "P15_catwalk": ((9, 22.5, 12), (9, 20, -34)), "P16_van": ((26, 8.5, -52), (66, 8, -60)),
 }
 for k, (a, b) in CAMS.items(): L.setdefault("cams", {})[k] = {"pos": r3(a), "look": r3(b)}
 for k, (a, b) in {"CamVanBack": ((62.5, 9.2, -60), (0, 16, -30)), "CamBlast": CAMS["P12_blast"], "CamRed": ((219, 9.4, -60), (240, 13, -60.5))}.items(): mark(k, a[0], a[1] - 4.5, a[2], b[0], b[2])
+
+# which lamps burn first where the camera is: zone, x0, x1, z0, z1, y0, y1. More than nine never burn at once
+BOXES = [("Office", 17.2, 35, -45, -31, 17, 28), ("Nephew", 11.3, 17.2, -45, -36, 17, 28), ("Cage", 11.4, 35, 19, 39, 17, 28), ("Upstairs", -36, 36, -46, 46, 17, 34), ("Locker", 21, 35, -45, -29, 3, 14), ("Lane1", -36, -11.7, -21, 46, 3, 17), ("Lane3", 11.7, 36, -21, 46, 3, 17), ("Lane2", -11.7, 11.7, -21, 46, 3, 17), ("North", -36, 36, -46, -21, 3, 17),
+         ("QuayW", -64, 27, -80, -46, -6, 40), ("QuayE", 27, 262, -80, -46, -6, 40), ("Ramp", -36, 2, 46, 70, -1, 20), ("Yard", -42, 42, 46, 107, -1, 20), ("Road", -140, 140, 104, 145, -1, 20)]
+BURN = {
+    "Road": "ramp loader road", "Yard": "loader ramp road", "Ramp": "ramp loader road", "Lane1": "lane1 big1 big3 moon1 moon2 lane2 big2 office stairs", "Lane2": "lane2 stairs big2 big4 lane1 lane3 moon3 office quay1", "Lane3": "lane3 stairs big6 lane2 cage office big4 locker moon3",
+    "North": "stairs lane3 lane2 big5 big4 big3 big6 locker quay1 moon4", "Locker": "locker stairs lane3 big6 big5", "Office": "desk office nephew lane3 stairs big6 big5 lane2", "Nephew": "nephew office desk", "Cage": "cage lane3 lane2 office big2 big1 stairs", "Upstairs": "office lane2 lane1 lane3 stairs cage big2 big4 big5 quay1 truck",
+    "QuayW": "quay1 truck quay2 big5", "QuayE": "quay2 truck quay1 big5",
+}
+GROUND = [("Road", -140, 140, 107, 143, 0, "asphalt"), ("Yard", -41, 41, 46, 107, 0, "dry"), ("Hall", -36, 36, -46, 46, F, "dry"), ("Upstairs", -36, 36, -46, 46, G, "dry"), ("Quay", -64, 262, -76, -46, F, "concrete")]
+
+
+def lua(v, deep=0):
+    """a table as Luau text"""
+    if v is None: return "nil"
+    if isinstance(v, bool): return "true" if v else "false"
+    if isinstance(v, (int, float)): return f"{v:.5g}"
+    if isinstance(v, str): return json.dumps(v)
+    if isinstance(v, (list, tuple)): return "{ " + ", ".join(lua(x) for x in v) + " }"
+    return "{ " + ", ".join(f"{k} = {lua(x)}" for k, x in v.items() if x is not None) + " }"
+
+
+def lookfile():
+    row = lambda x: "\n".join("\t\t" + lua(r) + "," for r in x)
+    known = {l["id"] for l in L["lamps"]}
+    assert all(i in known for v in BURN.values() for i in v.split())
+    return f"""-- made by maps/Map_M2/layout.py, do not edit by hand. Light and air of the docks (night, fog, no rain), the form of AlleyData. zoneBoxes: name, x0, x1, z0, z1, y0, y1. lamps: flag = burns only while F_<flag> is set, lit = radius on the floor in which one is seen
+return {{
+	rain = 0,
+	look = {lua({k: v for k, v in SKYLOOK.items()})},
+	ground = {{
+{row(GROUND)}
+	}},
+	ramps = {{ {{ "SteelRamp", -8, -2, 66.6, 51, 0, 4 }}, {{ "Belt", -31, -27, 84, 46, 0.9, 12 }} }},
+	zoneBoxes = {{
+{row(BOXES)}
+	}},
+	zones = {{
+{chr(10).join(f"{chr(9)}{chr(9)}{k} = {lua(v.split())}," for k, v in BURN.items())}
+	}},
+	first = "Road",
+	lamps = {{
+{row([{k: l[k] for k in ("id", "kind", "pos", "color", "brightness", "range", "angle", "zone", "flicker", "aim", "shadow", "lit", "flag")} for l in L["lamps"]])}
+	}},
+	glints = {{}}, covers = {{ {{ "Hall", -36, 36, 0, 34, -46, 46 }} }}, curtains = {{}}, steam = {{}}, tour = {{ {{ "P1_van", true }}, {{ "P4_hallin", true }}, {{ "P10_quay", true }} }},
+	cams = {lua(L["cams"])},
+}}
+"""
+
 
 L["looks"], L["stand"] = LOOKS, {k: {"look": v[0], "col": [r3(c) for c in v[1]]} for k, v in STAND.items()}
 SKYLOOK = dict(ClockTime=10, Latitude=75, Brightness=.5, Ambient=[74, 84, 102], OutdoorAmbient=[92, 106, 130], EnvDiffuse=.3, EnvSpecular=.6, Exposure=.35, ShiftTop=[200, 215, 255], AtmoDensity=.36, AtmoOffset=0, AtmoHaze=1.8, AtmoColor=[70, 82, 102], AtmoDecay=[46, 54, 70], CCContrast=.03, CCSaturation=-.06, CCBrightness=.01, CCTint=[250, 252, 255], BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)
@@ -420,4 +473,5 @@ if __name__ == "__main__":
         assert m["n"] not in seen, "two marks " + m["n"]
         seen[m["n"]] = 1
     (HERE / "layout.json").write_text(json.dumps(L, separators=(",", ":")) + "\n")
+    (CH1 / "src/shared/Look/Map_M2.lua").write_text(lookfile())
     print(f"layout.json: {len(L['blocks'])} boxes, {len(L['parts'])} turned parts, {len(L['wedges'])} slopes, {len(L['props'])} props, {len(L['things'])} things, {len(L['marks'])} marks, {len(L['areas'])} areas, {len(L['uses'])} uses, {len(L['walls'])} player walls, {len(L['lamps'])} lamps")

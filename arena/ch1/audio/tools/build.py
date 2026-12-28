@@ -10,7 +10,7 @@ Two kinds of files. Roblox keeps a sound file under 384,000 bytes unpacked in th
 A longer file is read from the disk while it plays: nearly no memory, a few hundredths of a second late: beds, loops, long sounds.
 (numbers: DFIntMinSoundStreamSizeBytes 512000, DFIntMinSoundCompressedStreamSizeBytes 384000 in the public list of client settings, read 2026-12-28)
 """
-import hashlib, importlib, json, sys, time
+import hashlib, importlib, inspect, json, shutil, sys, time
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -24,7 +24,7 @@ FILES = {  # file: (what it is, short = kept in memory, quality of the ogg at mo
     "HitMoves": dict(short=True, what="foley of a gym bag, coats, shoes, a blade on wood and metal"),
     "HitThings": dict(short=True, what="doors, glass, metal, wood, boxes, bottles"),
     "HitHands": dict(short=True, what="phone, paper, keys, locks, switches, beeps of real devices, coins, bags"),
-    "HitWork": dict(short=True, what="doors, drawers, gates, chains, things that break and fall, a switch box"),
+    "HitWork": dict(short=True, what="drawers, gates, chains, things that break and fall, a switch box, a rifle"),
     "HitAir": dict(short=False, what="rain, storm, town, harbour, square and rooms"),
     "HitPlaces": dict(short=False, what="small machines and water at their places, low beds of machines and wind"),
     "HitFar": dict(short=False, what="thunder, dogs, trains, bells, cars, a van, alarms, the intro film"),
@@ -35,13 +35,17 @@ EDGE, GAP, GAP_LONG = 0.25, 0.15, 0.30  # loop: so much of itself in front and b
 PEAK = -3.0
 CACHE = kit.WORK / "pieces"
 PACKS = kit.AUDIO / "packs"
-RECIPES = ["moves", "things", "hands", "work", "air", "places", "deep", "far", "film"]
+RECIPES = ["moves", "things", "hands", "work", "air", "places", "deep", "far", "film", "names"]
 
 
 def load():
     for r in RECIPES:
         if (HERE.parent / "recipes" / f"{r}.py").exists():
             importlib.import_module(r)
+
+
+# only what changes the samples counts for the memory of finished pieces
+WORKSHOP = "".join(inspect.getsource(getattr(kit, f)) for f in "hp lp _biquad bell low high E fade pitch env dry clean limit lufs _k lufsi peak _layer _take _seam _even make cut add ramp level".split())
 
 
 def _mark(name):
@@ -58,7 +62,7 @@ def _mark(name):
         if isinstance(v, dict):
             return {k: flat(x) for k, x in v.items() if k not in ("want", "near", "far", "what", "wobble", "file")}
         return repr(v)
-    return hashlib.sha1((repr(flat(t)) + (HERE / "kit.py").read_text()).encode()).hexdigest()[:16]
+    return hashlib.sha1((repr(flat(t)) + WORKSHOP).encode()).hexdigest()[:16]
 
 
 def piece(name):
@@ -159,15 +163,23 @@ def pack(only=None):
         secs = len(x) / SR
         if secs > LONGEST:
             raise SystemExit(f"{f}: {secs:.0f} s, Roblox takes {LONGEST:.0f}")
-        p = PACKS / f"{f}.ogg"
-        # measured: at 32 kHz quality 3 sounds nearer to the original than 48 kHz quality 1.5 with the same number of bytes
-        for q, sr in ([(q, SR) for q in (6, 5.5, 5, 4.5, 4, 3.5, 3)] + [(q, 32000) for q in (5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1)] if about["short"] else [(4, SR)]):
-            kit.write(p, x, q, sr)
-            size = p.stat().st_size
-            if not about["short"] or size <= SMALL:
-                break
+        p, new = PACKS / f"{f}.ogg", kit.WORK / f"new_{f}.ogg"
+        if about["short"]:
+            # measured: at 32 kHz quality 3 sounds nearer to the original than 48 kHz quality 1.5 with the same number of bytes. The best one that is small enough:
+            ways = [(q, SR) for q in (6, 5.5, 5, 4.5, 4, 3.5, 3)] + [(q, 32000) for q in (5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1)]
+            lo, hi = 0, len(ways) - 1
+            while lo < hi:
+                m = (lo + hi) // 2
+                kit.write(new, x, *ways[m])
+                lo, hi = (lo, m) if new.stat().st_size <= SMALL else (m + 1, hi)
+            q, sr = ways[lo]
         else:
+            q, sr = 4, SR
+        kit.write(new, x, q, sr)
+        size = new.stat().st_size
+        if about["short"] and size > SMALL:
             print(f"!! {f} is {size} bytes at the lowest quality: too much for one file that stays in the memory")
+        shutil.move(new, p)  # whoever reads the old one goes on reading it
         # what really is in the file now
         y = kit.read(p)
         assert abs(len(y) - len(x)) < 2000, (f, len(y), len(x))
@@ -185,6 +197,8 @@ def pack(only=None):
             if t["kind"] == "same" and t["file"] == f:
                 o = sounds[t["of"]]
                 sounds[n] = {**o, "what": t["what"], "want": t["want"], "near": t["near"], "far": t["far"], "volume": round(float(o["volume"] * lin(t["want"] - o["want"])), 3), "same": t["of"]}
+                if t["only"]:
+                    sounds[n].update({k: [o[k][i - 1] for i in t["only"]] for k in ("at", "long", "loud", "peak", "used")})
         book[f] = dict(what=about["what"], short=about["short"], secs=round(secs, 2), bytes=size, quality=q, rate=sr, channels=2 if y.ndim == 2 else 1, peak=round(top, 1), sounds=sounds)
         print(f"{f:10} {secs:6.1f} s  {size / 1000:7.0f} kB  q {q} {sr // 1000} kHz  {len(sounds):3} names {sum(len(v['at']) for v in sounds.values() if "same" not in v):4} pieces  peak {top:.1f} dB" + ("" if about["short"] is False or size <= SMALL else "  TOO BIG"))
     J.write_text(json.dumps(book, indent=0) + "\n")

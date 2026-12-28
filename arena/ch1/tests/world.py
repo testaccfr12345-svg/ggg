@@ -2,6 +2,8 @@
 """world.py lab|m1|m2 .. [RUN ...] [--log] [--start M1:PISTOL] [--chaos N] [--lag S] [--secs N]: the bots of run.py in a simulated world, no engine: a whole part in a few seconds.
 For every change of the director, MissionClient, Props or a mission file. The truth is still tests/run.py.
 A new part needs only its bot: tests/bot_m2.lua, its first line `-- runs: quiet loud` names the runs (workspace attribute Run_). The maps come out of the real build steps.
+`world.py check M2` = is everything there that the mission names: words, lines, marks, boxes, uses, men, ways.
+`world.py maps [Map_M2 ..]` = does a map speak the language of Props (kinds, flags, uses, marks).
 --chaos 10 = ten times with pauses, app away, quit + CONTINUE and falls at random moments: it has to get to the end all the same. `world.py saves` = he leaves and comes back, with a slow store and one that is down."""
 import argparse, json, re, subprocess, sys, time
 from pathlib import Path
@@ -73,22 +75,105 @@ def literal(v):
 # the real BuildKit without the engine: a mesh is a part of its size, a picture is only a name
 KIT = """local Content = { fromUri = function(x) return x end }
 local K = (function() local script = make("ModuleScript", "BuildKit") %s
-end)() K.start(IDS) K.data = function(f) return deep(DATA[string.match(f, "[^/]+$")] or error("no data " .. f)) end K.folder(SS, "Maps") K.folder(RSs, "Look")
+end)() K.start(IDS) K.data = function(f) return deep(DATA[string.match(f, "[^/]+$")] or error("no data " .. f)) end K.folder(SS, "Maps") K.folder(RSs, "Look") K.require = function(f) return LUA[string.match(f, "[^/]+$")]() end
 """
 
 
-def maps(part):
+# what Props, Maps, Places and Drive would stumble over in a map
+LINT = """
+local KIND = {} for w in string.gmatch("door slide lever shutter swing gate drop spin show hide item dark car lamp neon bottle glass radio camera bin can barrel alarm sheet dog", "%S+") do KIND[w] = true end
+local MOVER = {} for w in string.gmatch("door slide lever shutter swing gate drop spin show hide dark", "%S+") do MOVER[w] = true end
+for _, map in SS.Maps:GetChildren() do
+	local n, flags, ids = 0, {}, {}
+	local function bad(x, text) n += 1 rawprint(string.format("%s %s: %s", map.Name, x and string.gsub(x:GetFullName(), "^.-%.Maps%.[^%.]+%.", "") or "", text)) end
+	for _, x in map:GetDescendants() do
+		if x:IsA("BasePart") or x:IsA("Model") then
+			local kind, flag, on = x:GetAttribute("Kind"), x:GetAttribute("Flag"), x:GetAttribute("On")
+			local use = x.Parent and (x.Parent.Name == "Uses" or x.Parent.Name == "Marks" or x.Parent.Name == "Areas")
+			if kind and not KIND[kind] and x.Parent.Name ~= "Loop" then bad(x, "nobody knows Kind = " .. tostring(kind)) end
+			if type(flag) == "string" and flag ~= "" and not use and not x:GetAttribute("Noise") and not x:GetAttribute("Room") then
+				flags[string.gsub(flag, "^!", "")] = true
+				if not kind and not on and not x:GetAttribute("Spin") and x:GetAttribute("Flag") and not x:FindFirstChildWhichIsA("Light", true) then bad(x, "Flag " .. flag .. " without Kind or On: nothing happens") end
+				if not string.match(flag, "^!?[%w_]+$") then bad(x, "a flag may only have letters, digits and _: " .. flag) end
+				if kind and MOVER[kind] and x:IsA("Model") and not x:FindFirstChildWhichIsA("BasePart", true) then bad(x, "is empty") end
+				local o = x:GetAttribute("Open")
+				if (kind == "door" or kind == "slide" or kind == "lever") and typeof(o) ~= "CFrame" and not x:GetAttribute("Move") and not x:GetAttribute("Angle") and kind == "slide" then bad(x, "slide needs Open (CFrame) or Move (Vector3)") end
+				if kind == "shutter" and not x:GetAttribute("Top") then bad(x, "shutter without Top: it is seen over its drum") end
+			end
+			local id = x:GetAttribute("Id")
+			if id and kind and kind ~= "item" then if ids[id] then bad(x, "two things with Id " .. tostring(id)) end ids[id] = true end
+			if x:IsA("Model") and kind == "car" and not x:FindFirstChild("Body", true) and not x.PrimaryPart then bad(x, "a car without Body and without PrimaryPart") end
+		elseif x:IsA("Light") and x:GetAttribute("Flag") then
+			flags[string.gsub(x:GetAttribute("Flag"), "^!", "")] = true
+		end
+	end
+	local box = map:FindFirstChild("Uses")
+	for _, u in box and box:GetChildren() or {} do
+		if not u:GetAttribute("Verb") then bad(u, "a use without Verb") end
+		local f = u:GetAttribute("Flag")
+		if type(f) == "string" and f ~= "" and not flags[f] and not string.match(f, "^dark_") then bad(u, "sets the flag " .. f .. ", nothing in the map follows it") end
+	end
+	local seen = {}
+	for _, m in map:FindFirstChild("Marks") and map.Marks:GetChildren() or {} do if seen[m.Name] then bad(m, "two marks with one name") end seen[m.Name] = true end
+	for _, name in { "Marks", "Areas", "Uses" } do if not map:FindFirstChild(name) then bad(nil, "has no folder " .. name) end end
+	if not map:FindFirstChild("PlayerStart") and not seen.PlayerStart then bad(nil, "has no PlayerStart") end
+	local function count(f) return map:FindFirstChild(f) and #map[f]:GetChildren() or 0 end
+	rawprint(string.format("%s %s: %d things, %d marks, %d areas, %d uses, %d paths, %d to look at", n == 0 and "OK " or "LOOK", map.Name, #map:GetDescendants(), count("Marks"), count("Areas"), count("Uses"), count("Paths"), n))
+end
+"""
+
+
+def lint(names):
+    """world.py maps [Map_M2 ..]: does every map speak the language of Props, Maps and Places"""
+    out = []
+    for l in (BUILD / "manifest.txt").read_text().splitlines():
+        m = re.search(r"makes=(\S*Maps\.Map_\S+)", l)
+        for n in re.findall(r"Map_\w+", m[1]) if m and not l.startswith("#") else []:
+            if (not names or n in names) and n not in out:
+                out.append(n)
+    for n in out:
+        code = "local rawprint = print\n" + (HERE / "bot_world.luau").read_text().replace("LAG_VALUE", "0") + "\n" + (HERE / "bot_fakes.luau").read_text() + "\n" + "\n".join(maps("", {n})) + LINT
+        f = core.SCRATCH / f"runs/bots/lint_{n}.luau"
+        f.write_text(code)
+        r = subprocess.run([str(core.LUAU / "luau"), str(f)], capture_output=True, text=True, timeout=120)
+        print((r.stdout + r.stderr).strip()[-3000:])
+    return 0
+
+
+def check(part):
+    """world.py check M2: everything the mission names is there"""
+    server, client = (SRC / "server/MissionServer.server.lua").read_text(), (SRC / "client/MissionClient.client.lua").read_text()
+    words = lambda text, table: "{" + ",".join(f"[{json.dumps(w)}]=true" for w in sorted(set(re.findall(rf'^function {table}\.(\w+)|^{table}\["(\w+)"\]', text, re.M)) | {("hack", ""), ("pick", ""), ("dial", "")}) for w in w if w) + "}"
+    out = ["local rawprint = print", (HERE / "bot_world.luau").read_text().replace("LAG_VALUE", "0"), (HERE / "bot_fakes.luau").read_text()]
+    for n in ("Clock", "Places", "Lines", "Loot"):
+        out.append(f"module({n!r}, RSs, function(script)\n{(SRC / 'shared' / (n + '.lua')).read_text()}\nend)")
+    out.append('module("VoiceData", RSs, function() return {} end)')
+    out += [f"module({f.stem!r}, Missions, function(script)\n{f.read_text()}\nend)" for f in sorted((SRC / "missions").glob("*.lua"))]
+    out += maps(part)
+    out.append(f"local ID, ACTS, SHOWS = {part.upper()!r}, {words(server, 'ACT')}, {words(client, 'SHOW')}\n" + (HERE / "bot_check.luau").read_text())
+    f = core.SCRATCH / f"runs/bots/check_{part}.luau"
+    f.write_text("\n".join(out))
+    r = subprocess.run([str(core.LUAU / "luau"), str(f)], capture_output=True, text=True, timeout=120)
+    text = (r.stdout + r.stderr).strip()
+    print(text[-9000:])
+    return 0 if "\nOK " in "\n" + text else 1
+
+
+def maps(part, only=None):
     """the maps this part speaks of, out of their real build steps"""
     text = "".join(f.read_text() for f in (SRC / "missions").glob(f"{part.upper()}*.lua")) + "".join(re.findall(rf"^\t{part.upper()} = .*$", (SRC / "missions/Chapter.lua").read_text(), re.M))
-    ids = {k: {x: v[x] for x in ("id", "kind", "meshes", "mesh", "size", "at") if x in v} for k, v in json.loads((HERE.parent / "assets/ids.json").read_text()).items()}
+    ids = {k: {x: v[x] for x in ("id", "kind", "meshes", "mesh", "size", "at") if x in v} for f in sorted((HERE.parent / "assets").glob("ids*.json")) for k, v in json.loads(f.read_text()).items() if isinstance(v, dict)}
     want, out = set(re.findall(r"Map_\w+", text)), ["local IDS = " + literal(ids) + " function Inst:CreateMeshPartAsync() return Instance.new('MeshPart') end"]
+    want = only or want
     if part.upper().startswith("H"):
         want.add("Map_Hideout")
-    for l in (BUILD / "manifest.txt").read_text().splitlines():
+    steps = {l.split()[0]: l for l in (BUILD / "manifest.txt").read_text().splitlines() if l.strip() and not l.startswith("#")}  # merged twice: the last line counts
+    for l in steps.values():
         w = l.split()
-        if not l.startswith("#") and len(w) > 1 and any(m in x for x in w if x.startswith("makes=") for m in want):
+        if len(w) > 1 and want & set(re.findall(r"Map_\w+", " ".join(x for x in w if x.startswith("makes=")))):
             data = {Path(x).name: json.loads((HERE.parents[2] / x).read_text()) for x in w[1:] if x.endswith(".json") and (HERE.parents[2] / x).exists()}
-            out.append("do local DATA = " + literal(data) + "\n" + KIT % (BUILD / "kit.lua").read_text() + "local mk = (function() " + (BUILD / "mapkit.lua").read_text() + "\nend)() mk(K)\n" + (BUILD / w[0]).read_text() + "\nend")
+            code = {Path(x).name: (HERE.parents[2] / x).read_text() for x in w[1:] if x.endswith(".lua") and "/" in x and (HERE.parents[2] / x).exists()}
+            out.append("do local DATA = " + literal(data) + " local LUA = {} " + "".join(f"LUA[{json.dumps(k)}] = function()\n{v}\nend\n" for k, v in code.items()) + KIT % (BUILD / "kit.lua").read_text() + "local mk = (function() " + (BUILD / "mapkit.lua").read_text() + "\nend)() mk(K)\n" + (BUILD / w[0]).read_text() + "\nend")
     return out
 
 
@@ -122,7 +207,7 @@ def bundle(part, run, lag, extra, secs, start):
 function T.untilTrue(fn, s, what) local e = NOW + (s or 10) while not fn() do if NOW > e then error("waited in vain for " .. tostring(what)) end task.wait() end end
 function T.look(at) camera._p.props.CFrame = CFrame.lookAt(camera.CFrame.Position, at) end function T.crouch() end function T.wait(s) return task.wait(s) end
 """
-    script("bot", T + (HERE / RUNS[part][0]).read_text())
+    script("bot", T + (HERE / "bot_kit.luau").read_text() + "\n" + (HERE / RUNS[part][0]).read_text())
     script("chaos", CHAOS)
     out.append(f"""
 local dt, max = 1 / 30, {secs}
@@ -183,7 +268,7 @@ def saves(lag):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("part", choices=[*RUNS, "saves"])
+    p.add_argument("part", choices=[*RUNS, "saves", "maps", "check"])
     p.add_argument("runs", nargs="*")
     p.add_argument("--lag", type=float, default=0.05)
     p.add_argument("--secs", type=float, default=1500)
@@ -192,8 +277,10 @@ def main():
     p.add_argument("--set", default="", help="Luau that runs before everything")
     p.add_argument("--chaos", type=int, default=0, help="so many runs with random pauses, falls, quits")
     a = p.parse_args()
-    if a.part == "saves":
-        return saves(a.lag)
+    if a.part in ("saves", "maps"):
+        return saves(a.lag) if a.part == "saves" else lint(a.runs)
+    if a.part == "check":
+        return max([check(x) for x in a.runs] or [0])
     lost = 0
     jobs = [(r, a.set, 0) for r in a.runs or RUNS[a.part][1]] if not a.chaos else [(r, f"{a.set} _G.CHAOS = {s} _G.CALM = {7 if a.part == 'm1' else 1}", s) for s in range(1, a.chaos + 1) for r in a.runs or RUNS[a.part][1][:1]]
     for r, extra, s in jobs:

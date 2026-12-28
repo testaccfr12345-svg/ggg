@@ -2,11 +2,12 @@
 """say.py [files ...] [outdir] : speaks every line with the voice of its person and checks every take by listening.
 
 Without files: all words of the game (src/missions/*_Words.lua) and the shouts of the guards. Without outdir: <studio>/lines.
-Finished lines stay finished: start it again and it goes on where it stopped, and only lines whose words, mood or voice changed are made again.
+Finished lines stay finished: start it again and it goes on where it stopped. Lines whose words, mood or voice changed are made again,
+and lines that never got a good take get new tries.
 
 A line: {"id": "M2_CONTA_01", "who": "CONTA", "text": "...", "say": "...", "mood": "calm threat", "fx": "dry"}
   say   optional, what is really spoken when it differs from the text on screen. *word* = lean on this word,
-        [short pause] [pause] [long pause] = 0.25, 0.5 and 1 second of nothing
+        [short pause] [pause] [long pause] = 0.25, 0.5 and 1 second of nothing (the gap that is there gets longer)
   mood  free words, see vs/moods.py
   fx    dry whisper shout phone radio head room hall. Phone, radio, head and rooms are NOT in the files, because the game puts
         them on top (Mix.lua). With --chain they are.
@@ -40,10 +41,14 @@ if "--listen" in sys.argv or "--refinish-job" in sys.argv:    # before numpy and
 import numpy as np  # noqa: E402
 from vs import words  # noqa: E402
 from vs.danger import danger  # noqa: E402
+from vs.judge import syllables  # noqa: E402
 
-VERSION = 3
+VERSION = 3                                                     # another number makes every line again
 SR = 44100
-PAUSE = {"short": ("\ue003", 0.25), "": ("\ue004", 0.5), "long": ("\ue005", 1.0)}      # marks the engine knows
+PAUSE = {"short": 0.25, "": 0.5, "long": 1.0}
+# One or two words alone often come out wrong. They are spoken in front of a second sentence or behind one, and cut out where it is silent.
+CARRIER = {"en_us": ("Seven birds flew over the quiet river.", "The river was quiet that morning."),
+           "es": ("Siete pájaros volaron sobre el río.", "El río estaba tranquilo esa mañana.")}
 FX = ("dry", "phone", "radio", "whisper", "shout", "head", "room", "hall")
 NAMES = ("vargo", "marco", "sal", "elena", "rosa", "beto", "tito", "memo", "nuevo", "conta", "goyo", "flaco", "rafa", "daniel", "hermano",
          "rulo", "roolo", "tio", "tee", "loader")
@@ -71,19 +76,30 @@ def person(cast, who):
 
 
 def spoken(line):
-    """The text for the engine: no stage directions, always an end mark."""
+    """What the voice says: no stage directions, always an end mark. -> text, pauses [(words before it, seconds)]"""
     t = (line.get("say") or line.get("text") or "").strip()
-    marks = "".join(p[0] for p in PAUSE.values())
-    t = re.sub(r"\s*[\[\(](short |long |)(?:pause|beat)[\]\)]\s*", lambda m: PAUSE[m.group(1).strip().lower()][0] + " ", t, flags=re.I).strip()
-    t = t.strip(marks + " ")
+    t = re.sub(r"\s*[\[\(](short |long |)(?:pause|beat)[\]\)]\s*", lambda m: f" \ue000{m.group(1).strip().lower()}\ue001 ", t, flags=re.I).strip()
     t = re.sub(r"\*?[\[\(<][^\]\)>]*[\]\)>]\*?", " ", t)
     t = t.replace("…", "...").replace("—", ", ").replace("–", ", ").replace("“", '"').replace("”", '"').replace("’", "'")
-    t = re.sub(r"^\.\.\.\s*", "", re.sub(r"\s+", " ", t)).strip()
+    out, gaps = [], []
+    for w in t.split():
+        m = re.fullmatch("\ue000(.*)\ue001", w)
+        if not m:
+            out.append(w)
+        elif out:
+            gaps.append((len(out), PAUSE[m.group(1)]))
+            if out[-1][-1] not in ".!?,;:*\"":                  # without a mark there would be no gap at all
+                out[-1] += ","
+    gaps = [g for g in gaps if g[0] < len(out)]
+    t = " ".join(out)
+    lead = len(t.split()) and re.match(r"\.\.\.\s*", t)
+    if lead:                                                    # "...Yeah." the dots are for the eye
+        t = t[lead.end():]
     if t.isupper() and len(t) > 3:
         t = t.capitalize()
     if t and t[-1] not in ".!?,\"'*":
         t += "."
-    return t[:1].upper() + t[1:]
+    return t[:1].upper() + t[1:], gaps
 
 
 def spanish(text):
@@ -105,7 +121,8 @@ def plan(line, cast, rnd):
     """What the engine gets for this line in this round. Later rounds play the mood softer, that is what most often helps."""
     from vs.moods import recipe
     who, p = person(cast, line["who"])
-    text, strong = lean(spoken(line))
+    text, gaps = spoken(line)
+    text, strong = lean(text)
     soft = [1.0, 0.8, 0.55, 0.3, 0.0][min(rnd, 4)]
     mood = line.get("mood") or p.get("mood") or ""
     if line.get("fx") == "whisper" and "whisper" not in mood:
@@ -117,18 +134,33 @@ def plan(line, cast, rnd):
     for src in (r["controls"], p.get("always") or {}):
         for k, v in src.items():
             c[k] = c.get(k, 0.0) + v
-    job = dict(text=text, controls=c, laci=True, emb=p["_emb"], language="es" if spanish(text) else "en_us")
-    if strong and rnd < 2 and len(text.split()) > 2:           # one or two words: the engine speaks them in front of a sentence and cuts them off
+    lang = "es" if spanish(text) else "en_us"
+    job = dict(text=text, controls=c, laci=True, emb=p["_emb"], language=lang)
+    if strong and rnd < 2:
         job["spans"] = [dict(start=a, end=b, controls={"emphasis_nv_nodur.emphasis": 3.2, "mood.arousal": 0.8}) for a, b in strong]
     if p.get("rate") is not None:
-        job["condition_buckets"] = {"speaking_rate": int(max(0, min(29, p["rate"] + r["rate"] * 1.6)))}
+        hurry = 3 * rnd if line.get("longest") else 0          # the film does not wait: faster in every round
+        job["condition_buckets"] = {"speaking_rate": int(max(0, min(29, p["rate"] + r["rate"] * 1.6 + hurry)))}
     job.update(p.get("sampling") or {})
-    return who, p, text, r, job
+    n, syl = len(text.split()), syllables(text)
+    carrier = CARRIER[lang] if n <= 2 or syl <= 3 or (rnd > 0 and syl <= 6) else None
+    return who, p, text, r, dict(job=job, gaps=gaps, carrier=carrier)
+
+
+def with_carrier(x, k):
+    """The text of take number k: the sentence stands behind the line in one take and before it in the next one."""
+    job, c = x["job"], x["carrier"]
+    if not c:
+        return job
+    if k % 2 == 0:
+        return dict(job, text=job["text"] + " " + c[0])
+    n = len(c[1]) + 1
+    return dict(job, text=c[1] + " " + job["text"], **({"spans": [dict(q, start=q["start"] + n, end=q["end"] + n) for q in job["spans"]]} if job.get("spans") else {}))
 
 
 def seeds(line, rnd, n):
     h = int(hashlib.sha1(line["id"].encode()).hexdigest()[:8], 16)
-    return [(h + 7919 * (rnd * 100 + k)) & 0x7FFFFFFF for k in range(n)]
+    return [(h + 7919 * (rnd * 100 + k) + 104729 * line.get("again", 0)) & 0x7FFFFFFF for k in range(n)]
 
 
 # ------------------------------------------------------------------ step 1: takes
@@ -136,23 +168,37 @@ def make_takes(lines, cast, rnd, n, work, threads):
     from vs import z3
     todo = []
     for l in lines:
-        job = plan(l, cast, rnd)[4]
-        for s in seeds(l, rnd, n):
+        x = plan(l, cast, rnd)[4]
+        for k, s in enumerate(seeds(l, rnd, n)):
             f = os.path.join(work, f"{l['id']}~{l['key']}~{rnd}~{s}.npy")
             if not os.path.exists(f):
-                todo.append((f, s, job))
-    if not todo:
-        return
-    with z3.Server(threads=threads, batch=4), ThreadPoolExecutor(6) as pool:
+                todo.append((f, s, with_carrier(x, k)))
+    for _ in range(4):
+        if not todo:
+            return
+        gone, again = [], []
+
         def one(q):
             f, s, job = q
+            if gone:
+                again.append(q)
+                return
             try:
                 c = z3.codes(seed=s, **job)
                 if len(c) > 2:
                     np.save(f, c.astype(np.int16))
+            except OSError as e:                                 # the server is not there any more (killed for lack of memory?)
+                gone.append(str(e))
+                again.append(q)
             except Exception as e:
                 print("  take failed:", os.path.basename(f), str(e)[:160], flush=True)
-        list(pool.map(one, todo))
+        with z3.Server(threads=threads, batch=4), ThreadPoolExecutor(6) as pool:
+            list(pool.map(one, todo))
+        todo = again
+        if gone:
+            print(f"  the speech server stopped ({gone[0][:80]}), {len(todo)} takes to go, starting it again", flush=True)
+    if todo:
+        raise SystemExit("the speech server stops again and again: is there enough memory (2 GB)?")
 
 
 # ------------------------------------------------------------------ step 2: listen
@@ -161,11 +207,20 @@ class Listener:
         from vs.judge import Words, Speaker
         self.w, self.s = Words(), Speaker()
 
-    def __call__(self, x, text, line, p, want, loud=0.0):
-        from vs import audio as A
-        from vs.judge import measure, sounds_like, word_error
+    def __call__(self, x, text, line, p, want, loud=0.0, carrier=None, behind=True, gaps=()):
+        """-> the sound of the line (without the sentence that helped to speak it, with its pauses), what was measured"""
+        from vs.judge import add_pauses, cut_carrier, measure, sounds_like, word_error
+        heard, timed = self.w.timed(x, SR)
+        deep = 99.0
+        if carrier:
+            q = cut_carrier(x, SR, timed, carrier[0 if behind else 1], behind)
+            if q is None or len(q[0]) < 0.15 * SR:
+                return x, dict(score=50.0, bad=["words"], asr=heard, wer=1.0, f0=0.0, f0_sd=0.0, voiced=0.0, rate=0.0, sim=0.0, pause_max=0.0, fall=0.0)
+            x, heard, deep = q
+        if gaps:
+            x = add_pauses(x, SR, timed, text, gaps)
         m, bad = measure(x, SR, text), []
-        m["asr"] = self.w.hear(x, SR)
+        m["asr"] = heard
         m["wer"] = min(word_error(t, m["asr"], NAMES) for t in (text, (line.get("text") or text).replace("*", "")))
         if spanish(text):                                        # the recogniser knows only English
             m["wer"] = 0.0 if sounds_like(text, m["asr"]) >= 0.6 else 1.0
@@ -173,17 +228,18 @@ class Listener:
         whisper = want == "whisper"
         if m["wer"] > (0.0 if n <= 3 else (0.13 if n <= 8 else 0.16)) + 1e-6:
             bad.append("words")
-        if m["fall"] < 0.03:
+        if m["fall"] < 0.03 or deep < 20:
             bad.append("cut off")
-        asked = max([s for c, s in PAUSE.values() if c in text], default=0.0)
+        asked = max([s for _, s in gaps], default=0.0)
         if m["pause_max"] > asked + (1.15 if sum(text.count(c) for c in ".!?,;:") > 1 else 0.75):
             bad.append("pause")
         if m["clip"] > 0.0006:
             bad.append("clipping")
         if n > 2 and not 1.6 <= m["rate"] <= 9.5:
             bad.append("speed")
-        if m["lufs"] < -46:
-            bad.append("too quiet")
+        over = (m["voice"] / p.get("speed", 1.0) + 0.08) / line["longest"] if line.get("longest") else 0.0
+        if over > 1.1:
+            bad.append("too long")
         off = 0.0                                                # how far his pitch is from where it should be, in octaves
         if p.get("f0") and m["f0"] > 0 and not whisper and m["voice"] > 0.5:
             lo, hi = p["f0"][0], p["f0"][1] * (1.0 + 0.3 * loud)     # who shouts or is afraid speaks higher
@@ -196,11 +252,11 @@ class Listener:
         # right words first, then the person, then a living melody, an end that rings out and no holes
         s = 6.0 * m["wer"] + 1.6 * (1 - m["sim"]) + 1.5 * len(bad)
         s += 0.35 * max(0.0, 1.6 - m["f0_sd"]) + 0.15 * max(0.0, m["f0_sd"] - 5.0) + 0.8 * max(0.0, m["pause_max"] - 0.7)
-        s += 5.0 * max(0.0, 0.10 - m["fall"]) + 1.5 * off
+        s += 5.0 * max(0.0, 0.10 - m["fall"]) + 1.5 * off + 4.0 * max(0.0, over - 1.0)
         if whisper:
             s += 1.2 * max(0.0, m["voiced"] - 0.25)
         m["score"], m["bad"] = float(s), bad
-        return m
+        return x, m
 
 
 def mouth(x, sr=SR, per=12):
@@ -212,10 +268,20 @@ def mouth(x, sr=SR, per=12):
     return "".join(str(int(round(9 * a ** 1.15))) for a in v)
 
 
-def finish(x, p, fx):
+def level(x):
+    """Every take at the same loudness, so that checks and effects work the same on quiet and on loud ones. -> sound, how loud it was"""
+    from vs import audio as A
+    was = A.lufs(x, SR)
+    return x * np.float32(10 ** (float(np.clip(-23.0 - was, -20, 30)) / 20)), was
+
+
+def finish(x, p, fx, longest=None):
     """Speed, pitch, throat -> chain -> 30 ms ends -> equal loudness. The mouth follows the dry voice."""
-    from vs import fx as F
-    dry = F.trim(F.body(x, SR, p.get("speed", 1.0), p.get("pitch", 0.0), p.get("throat", 1.0)))
+    from vs import audio as A, fx as F
+    dry = F.body(level(x)[0], SR, p.get("speed", 1.0), p.get("pitch", 0.0), p.get("throat", 1.0))
+    dry = F.trim(dry, soft=0.04 if A.fall(dry, SR) < 0.07 else 0.0)            # an end like a cut tape gets a softer one
+    if longest and len(dry) / SR > longest:                  # a line of the film: up to 12 % faster, the pitch stays
+        dry = F.trim(F.rubber(dry, SR, tempo=min(1.12, len(dry) / SR / (longest - 0.01))))
     e = p.get("eq") or {}
     z = np.asarray(F.FX[fx](dry, warm=e.get("warm", 0.0), air=e.get("air", 0.0)), np.float32)
     if len(z) > len(dry):                                    # rooms ring out
@@ -250,15 +316,19 @@ def listen(jobfile):
     hear, zac = Listener(), Zac("keep2_plain", int(os.environ.get("VOICE_THREADS", "1")))
     os.makedirs(os.path.join(out, "codes"), exist_ok=True)
     for l in J["lines"]:
-        who, p, text, r, _ = plan(l, cast, rnd)
+        who, p, text, r, x = plan(l, cast, rnd)
+        gaps, carrier = x["gaps"], x["carrier"]
         old, best, tries = l.get("old"), None, 0
         c = r["controls"]
         loud = min(1.0, max(0.0, c.get("delivery.loud", 0) / 1.5, c.get("emotions.scared", 0) / 4.0, c.get("mood.arousal", 0) / 2.0))
-        fs = [os.path.join(work, f"{l['id']}~{l['key']}~{rnd}~{s}.npy") for s in seeds(l, rnd, J["takes"])]
-        fs = [f for f in fs if os.path.exists(f)]
-        for f, x in zip(fs, zac.decode([np.load(f) for f in fs]) if fs else []):
+        fs = [(os.path.join(work, f"{l['id']}~{l['key']}~{rnd}~{s}.npy"), k) for k, s in enumerate(seeds(l, rnd, J["takes"]))]
+        fs = [q for q in fs if os.path.exists(q[0])]
+        for (f, k), x in zip(fs, zac.decode([np.load(f) for f, _ in fs]) if fs else []):
             tries += 1
-            m = hear(x, text, l, p, r["want"], loud)
+            x, was = level(x)
+            x, m = hear(x, text, l, p, r["want"], loud, carrier, k % 2 == 0, gaps)
+            if was < -46:
+                m["bad"].append("too quiet")
             m["seed"], m["f"] = int(f.rsplit("~", 1)[1][:-4]), f
             if J["keep"]:
                 os.makedirs(os.path.join(out, "takes"), exist_ok=True)
@@ -267,17 +337,20 @@ def listen(jobfile):
                 best = (x, m)
         tries += (old or {}).get("takes", 0)
         if best is None and not old:
-            d = dict(who=who, by=l["by"], text=l.get("text"), ok=False, bad=["no take"], score=99.0, takes=tries, rounds=rnd + 1, key=l["key"], src=l["src"])
+            d = dict(who=who, by=l["by"], text=l.get("text"), ok=False, bad=["no take"], score=99.0, again=l.get("again", 0), takes=tries, rounds=rnd + 1, key=l["key"], src=l["src"])
         elif best is None or (old and (bool(old["bad"]), old["score"]) <= (bool(best[1]["bad"]), best[1]["score"]) and old.get("file")):
-            d = dict(old, takes=tries, rounds=rnd + 1)
+            d = dict(old, takes=tries, rounds=rnd + 1, again=l.get("again", 0))
         else:
             x, m = best
             fx = chain(l, r, p, J["dry"])
-            y, mo = finish(x, p, fx)
+            y, mo = finish(x, p, fx, l.get("longest"))
             A.save(os.path.join(out, l["id"] + ".wav"), y)
-            np.save(os.path.join(out, "codes", l["id"] + ".npy"), np.load(m["f"]).astype(np.int16))     # 1 kB: enough to finish it again
+            if carrier or gaps:                                   # was cut or stretched by hand: keep the sound itself
+                A.save(os.path.join(out, "codes", l["id"] + ".wav"), x)
+            else:
+                np.save(os.path.join(out, "codes", l["id"] + ".npy"), np.load(m["f"]).astype(np.int16))      # 1 kB: enough to finish it again
             d = dict(who=who, by=l["by"], text=l.get("text"), say=text, mood=l.get("mood"), fx=l.get("fx"), chain=fx, file=l["id"] + ".wav", src=l["src"],
-                     extra=bool(l.get("extra")), duration=round(len(y) / SR, 3), heard=m["asr"], word_error=round(m["wer"], 3), seed=m["seed"], round=rnd,
+                     extra=bool(l.get("extra")), again=l.get("again", 0), duration=round(len(y) / SR, 3), heard=m["asr"], word_error=round(m["wer"], 3), seed=m["seed"], round=rnd,
                      rounds=rnd + 1, takes=tries, pitch=round(m["f0"] * 2 ** (p.get("pitch", 0.0) / 12), 1), pitch_spread=round(m["f0_sd"], 2),
                      voiced=round(m["voiced"], 2), rate=round(m["rate"], 2), same_voice=round(m["sim"], 3), pause=round(m["pause_max"], 2),
                      end=round(m["fall"], 3), lufs=round(A.lufs(y, SR), 2), peak=round(A.true_peak_db(y, SR), 2), score=round(m["score"], 3),
@@ -293,12 +366,13 @@ def refinish(jobfile):
     cast, out = load_cast(J["cast"]), J["out"]
     zac = Zac(J["decoder"], int(os.environ.get("VOICE_THREADS", "1")))
     for l in J["lines"]:
-        f, d = os.path.join(out, "codes", l["id"] + ".npy"), l["old"]
-        if not d or not os.path.exists(f):
+        f, g, d = os.path.join(out, "codes", l["id"] + ".npy"), os.path.join(out, "codes", l["id"] + ".wav"), l["old"]
+        if not d or not (os.path.exists(f) or os.path.exists(g)):
             continue
         who, p, text, r, _ = plan(l, cast, d.get("round", 0))
         fx = chain(l, r, p, J["dry"])
-        y, mo = finish(zac.decode([np.load(f)])[0], p, fx)
+        x = A.load(g, SR)[0] if os.path.exists(g) and (not os.path.exists(f) or os.path.getmtime(g) > os.path.getmtime(f)) else zac.decode([np.load(f)])[0]
+        y, mo = finish(x, p, fx, l.get("longest"))
         A.save(os.path.join(out, l["id"] + ".wav"), y)
         d.update(duration=round(len(y) / SR, 3), fx=l.get("fx"), chain=fx, lufs=round(A.lufs(y, SR), 2), peak=round(A.true_peak_db(y, SR), 2), mouth=mo,
                  key=l["key"])
@@ -330,6 +404,8 @@ def main():
         raise SystemExit("more than one folder for the result: " + " ".join(rest))
     out = os.path.abspath(rest[0] if rest else os.path.join(ROOT, "lines"))
     cast = load_cast(a.cast)
+    if a.cast == ap.get_default("cast"):
+        cast["men"] = words.men_table(cast["men"])
     if files:
         L = words.read(files, cast.get("men"))
     else:
@@ -348,14 +424,20 @@ def main():
     only_i = {i.strip() for i in a.ids.split(",") if i.strip()}
     known = {l["id"] for l in L}
     moved = {r["key"]: i for i, r in rep.items() if i not in known and r.get("ok") and r.get("file")}      # same words, but the line has a new id
-    todo = []
+    todo, limits = [], words.longest()
+    f = os.path.join(CODE, "play.json")                         # how to play lines whose stage direction the machine does not understand
+    notes = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
     for l in L:
+        q = notes.get(l["id"])
+        if q and q["text"] == l["text"]:
+            l.update({k: q[k] for k in ("mood", "say") if q.get(k)})
         w, p = person(cast, l["who"])
+        l["longest"] = limits.get(l["id"])
         l["fx"] = (l.get("fx") or "").strip().lower() or None
         if l["fx"] and l["fx"] not in FX:
             raise SystemExit(f"{l['id']}: unknown fx {l['fx']!r}")
         l["key"] = hashlib.sha1(json.dumps([VERSION, w, l.get("text"), l.get("say"), l.get("mood"), l["fx"], a.dry, {
-            k: v for k, v in p.items() if k[0] != "_" and k not in NOT_IN_KEY}, hashlib.sha1(p["_emb"].tobytes()).hexdigest()],
+            k: v for k, v in p.items() if k[0] != "_" and k not in NOT_IN_KEY}, l["longest"], hashlib.sha1(p["_emb"].tobytes()).hexdigest()],
             sort_keys=True).encode()).hexdigest()[:10]
         if (only_w and w not in only_w) or (only_i and l["id"] not in only_i):
             continue
@@ -368,21 +450,25 @@ def main():
             continue
         if not (r and r.get("key") == l["key"]) and l["key"] in moved and not a.redo:
             i = moved.pop(l["key"])
-            for d, e in ((out, ".wav"), (os.path.join(out, "codes"), ".npy")):
+            for d, e in ((out, ".wav"), (os.path.join(out, "codes"), ".npy"), (os.path.join(out, "codes"), ".wav")):
                 if os.path.exists(os.path.join(d, i + e)):
                     shutil.copyfile(os.path.join(d, i + e), os.path.join(d, l["id"] + e))
             r = rep[l["id"]] = dict(rep[i], file=l["id"] + ".wav", by=l["by"], src=l["src"])
             store()
         if r and r.get("key") == l["key"] and not a.redo and (not r.get("file") or os.path.exists(os.path.join(out, r["file"]))):
-            if r["ok"] or r.get("rounds", 1) >= a.rounds:
+            if r["ok"]:
                 continue
-            l["old"], l["rnd"] = r, r.get("rounds", 1)
+            tired = r.get("rounds", 1) >= a.rounds                # had all its rounds in an earlier run: a new run tries again with other seeds
+            l["old"], l["rnd"], l["again"] = r, 0 if tired else r.get("rounds", 1), r.get("again", 0) + tired
         if a.redo:
+            l["again"] = (r or {}).get("again", 0) + 1            # other seeds than the last time
             for f in glob.glob(os.path.join(work, glob.escape(l["id"]) + "~*.npy")):
                 os.remove(f)
         todo.append(l)
+    f = os.path.join(CODE, "allow.txt")
+    may = {q.split()[0] for q in open(f, encoding="utf-8") if q.strip() and q[0] != "#"} if os.path.exists(f) else set()
     for l in L:
-        for why, word in danger(f"{l.get('text') or ''} / {l.get('say') or ''}"):
+        for why, word in danger(f"{l.get('text') or ''} / {l.get('say') or ''}") if l["id"] not in may else []:
             print(f"  DANGER {l['id']}: {why}: {word!r} in {l.get('text')!r} (pack.py leaves it out until it is allowed)")
     print(f"{len(L)} lines, {len(todo)} to do", flush=True)
     if a.list:

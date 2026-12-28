@@ -13,21 +13,27 @@ from wear import Box, sh, light, thread
 KIND = {
     "shirt": dict(cloth="cotton", off=0.024, hem=-0.60, tuck=True, collar="closed", yoke=True, pockets=["chest"], close="buttons", cuff=0.15),
     "blouse": dict(cloth="cotton", off=0.022, hem=-0.60, tuck=True, collar="small", vee=0.66, vw=0.22, pockets=[], close="buttons", cuff=0.11),
+    "tank": dict(cloth="cotton", off=0.020, hem=-0.60, tuck=True, collar="tank", pockets=[], close=None, sleeves="none"),
     "tee": dict(cloth="cotton", off=0.022, hem=-0.60, tuck=True, collar="crew", pockets=[], close=None, sleeves="short"),
     "polo": dict(cloth="cotton", off=0.024, hem=-0.88, tuck=False, collar="small", vee=0.60, vw=0.20, pockets=[], close="polo", sleeves="short"),
     "sweater": dict(cloth="knit", off=0.030, hem=-0.90, tuck=False, collar="crew", pockets=[], close=None, ribs=True),
     "turtle": dict(cloth="knit", off=0.026, hem=-0.90, tuck=False, collar="turtle", pockets=[], close=None, ribs=True),
     "hoodie": dict(cloth="cotton", off=0.034, hem=-0.92, tuck=False, collar="hood", pockets=["kangaroo"], close=None, ribs=True),
     "track": dict(cloth="nylon", off=0.032, hem=-0.90, tuck=False, collar="stand", vee=0.70, vw=0.17, pockets=["welt"], close="zip", ribs=True, stripes=2),
+    "jacket": dict(cloth="cotton", off=0.034, hem=-0.90, tuck=False, collar="stand", vee=0.62, vw=0.20, pockets=["welt"], close="zip", ribs=True),
+    "flannel": dict(cloth="cotton", off=0.028, hem=-0.95, tuck=False, collar="open", open=0.13, vee=0.35, vw=0.32, pockets=["flaps"], close="open", cuff=0.13, buttons=(206, 198, 182), pattern=("check", (34, 30, 32), 0.30, 0.75)),
     "leather": dict(cloth="leather", off=0.036, hem=-0.92, tuck=False, collar="jacket", open=0.11, vee=0.20, vw=0.33, pockets=["slant"], close="zipopen", panels=True, cuff=0.10),
     "denim": dict(cloth="denim", off=0.034, hem=-0.84, tuck=False, collar="jacket", open=0.12, vee=0.30, vw=0.33, pockets=["flaps", "welt"], close="open", band=0.12, panels=True, yoke=True, cuff=0.13),
     "canvas": dict(cloth="canvas", off=0.040, hem=-0.96, tuck=False, collar="up", open=0.10, vee=0.40, vw=0.30, pockets=["patch", "flaps"], close="zipopen", yoke=True, cuff=0.12),
     "parka": dict(cloth="nylon", off=0.042, hem=-1.0, tuck=False, collar="stand", vee=0.74, vw=0.16, pockets=["flap2"], close="stormflap", hooddown=True, yoke=True, long=0.62),
-    "blazer": dict(cloth="wool", off=0.036, hem=-0.98, tuck=False, collar="lapel", open=0.05, vee=-0.12, vw=0.27, pockets=["flap2", "breast"], close="twobuttons"),
+    "blazer": dict(cloth="wool", off=0.036, hem=-0.98, tuck=False, collar="lapel", open=0.010, vee=-0.10, vw=0.27, pockets=["flap2", "breast"], close="twobuttons"),
     "coat": dict(cloth="wool", off=0.042, hem=-1.0, tuck=False, collar="lapel", open=0.20, vee=0.06, vw=0.32, pockets=["flap2"], close="coat", long=-0.42),
     "cardigan": dict(cloth="knit", off=0.034, hem=-0.95, tuck=False, collar="none", open=0.09, vee=0.05, vw=0.31, pockets=["patch"], close="cardigan", ribs=True, edge=True),
     "waistcoat": dict(cloth="wool", off=0.040, hem=-0.598, tuck=False, collar="none", open=0.006, vee=0.15, vw=0.31, pockets=["welt2"], close="waistcoat", sleeves="none", backcloth="satin", points=0.09),
     "canvasvest": dict(cloth="canvas", off=0.040, hem=-0.90, tuck=False, collar="low", open=0.17, vee=0.35, vw=0.31, pockets=["patch", "flaps"], close="zipopen", sleeves="none", yoke=True),
+    "smock": dict(cloth="cotton", off=0.034, hem=-1.0, tuck=False, collar="small", vee=0.62, vw=0.22, pockets=["patch"], close="buttons", long=0.10, cuff=0.10),
+    "raincoat": dict(cloth="nylon", off=0.040, hem=-1.0, tuck=False, collar="stand", vee=0.74, vw=0.16, pockets=["flap2"], close="stormflap", hooddown=True, long=0.35),
+    "dress": dict(cloth="cotton", off=0.022, hem=-1.0, tuck=False, collar="crew", neck=0.22, neckw=0.40, pockets=[], close=None, sleeves="short", waist=True),
     "overall": dict(cloth="canvas", off=0.030, hem=-1.0, tuck=False, collar="jacket", open=0.0, vee=0.18, vw=0.33, pockets=["flaps"], close="zip", yoke=True, sleeves="rolled", overall=True),
     "apron": dict(cloth="canvas", off=0.040, hem=-1.0, tuck=False, collar="none", apron=True, sleeves="none", pockets=[], close=None, long=0.30),
 }
@@ -91,8 +97,8 @@ def top(p, s, layers):
         fr = L.front
         if s.get("yoke"):
             for sd in (-1, 1):
-                cl.seam(x, [(L.side(sd, 0.0), 0.62), (L.back(-sd * 0.0) if False else sd * (x.L / 2 + 0.02), 0.62)], 0.009)
-                cl.stitch(x, [(L.side(sd, 0.0), 0.595), (sd * (x.L / 2 + 0.02), 0.595)], th, k=0.5)
+                cl.seam(x, [(L.side(sd), 0.62), (-sd * (x.L / 2 + 0.02), 0.62)], 0.009)
+                cl.stitch(x, [(L.side(sd), 0.595), (-sd * (x.L / 2 + 0.02), 0.595)], th, k=0.5)
         if s.get("panels"):
             for sd in (-1, 1):
                 cl.seam(x, [(fr(sd * 0.56), 0.45), (fr(sd * 0.44), y0)], 0.010)
@@ -132,8 +138,18 @@ def top(p, s, layers):
         elif s.get("ribs"):
             ribs(x, 1 - smooth(x.B, y0 + 0.13, y0 + 0.14))
             cl.seam(x, [(-x.L / 2, y0 + 0.135), (x.L / 2, y0 + 0.135)], 0.008)
-        elif s["tuck"] is False and not s.get("long"):
+        elif s["tuck"] is False and not s.get("long") and not s.get("waist"):
             cl.hem(x, y0, th if s["cloth"] != "wool" else None, 0.007, 0.065)
+        if s.get("waist"):  # a dress: a seam round the middle
+            cl.seam(x, [(-9, -0.42), (9, -0.42)], 0.008)
+        if s["collar"] == "tank":  # wide straps, the arm holes and the neck show skin
+            q = np.hypot((np.abs(x.X) - 1.02) / 0.34, np.clip(0.46 - x.Y, 0, 9) / 0.30)
+            on = smooth(1 - q, -0.02, 0.02) * (np.abs(x.A) < x.L)
+            d = (q - 1) * 0.32
+            x.c = x.c * (1 - on[..., None]) + col(p.skin) * 0.94 * on[..., None]
+            x.z *= 1 - on
+            x.mul(1 - 0.35 * np.exp(-((d / 0.014) ** 2)) - 0.22 * np.exp(-(((d - 0.045) / 0.007) ** 2)))
+            w.round_neck(x, L, p.skin, s, 0.30, 0.36)
         if s["collar"] == "crew":
             w.round_neck(x, L, p.skin, s, s.get("neck", 0.15), s.get("neckw", 0.40))
         if cut and not s.get("apron"):  # the front edges
@@ -145,16 +161,16 @@ def top(p, s, layers):
                     m = smooth(0.115 - d, 0, 0.004)
                     t = np.abs(((x.B / 0.045) % 1) - 0.5) * 2
                     x.mul(1 - m * 0.30 * (1 - t))
-                    cl.seam(x, [(a + sd * -0.115 if False else a - np.sign(a) * -0.115, b) for a, b in e], 0.006)
+                    cl.seam(x, [(a + np.sign(a) * 0.115, b) for a, b in e], 0.006)
                 elif s["cloth"] != "wool" and gap > 0.02:
                     cl.stitch(x, [(a + np.sign(a) * 0.050, b) for a, b in e[:2]] + [(e[2][0] + np.sign(e[2][0]) * 0.055, e[2][1])], th, k=0.5)
                 cl.edge_wear(x, np.exp(-((d / 0.014) ** 2)), None, 0.30 * s.get("worn", 0.45))
         w.tidy_cloth(x, box, s)
         # under the arms and below the head it is darker
+        x.mul(1 - 0.22 * np.exp(-(((x.B - y1) / 0.10) ** 2)) * np.exp(-((x.X / 0.52) ** 4)))
         x.mul(1 - 0.10 * smooth(np.abs(x.A), L.fx - 0.10, L.fx + 0.02) * (np.abs(x.A) < L.q))
 
-    lower = dict(tuck=(-0.985, 0.985, 0.49))["tuck"]
-    box = Box(p, "Clothes_Torso", "top_" + kind, -1 - ox, 1 + ox, 0.5 + off, y0, y1, paint, inner=lower, hole=("front",) if cut else ())
+    box = Box(p, "Clothes_Torso", "top_" + kind, -1 - ox, 1 + ox, 0.5 + off, y0, y1, paint, inner=(-0.985, 0.985, 0.49), hole=("front",) if cut else ())
     box.chart.paint = lambda x: paint(x, box.land)
     # ---------------------------------------------------------------- front with its opening
     x1 = box.x1 - box.c
@@ -173,6 +189,12 @@ def top(p, s, layers):
             box.plate("front", Q, 0.0, 0.0, edges=list(range(len(low) - 1)) + [n - 3 + 0, n - 2, n - 1][1:], sink=d, both=True)
     # ---------------------------------------------------------------- shoulders
     def pl(x):
+        if s["collar"] == "tank":
+            cl.plain(x, p.skin, 0.55)
+            m = smooth(0.13 - np.abs(np.abs(x.A) - 0.55), -0.004, 0.004)
+            x.tint(m, col(c), 1)
+            x.mul(1 - 0.35 * np.exp(-(((np.abs(np.abs(x.A) - 0.55) - 0.13) / 0.014) ** 2)))
+            return
         cl.cloth(x, s["cloth"], c if not s.get("chestcolor") else s["chestcolor"])
         if s.get("pattern"):
             cl.pattern(x, *s["pattern"])
@@ -182,6 +204,11 @@ def top(p, s, layers):
                 cl.seam(x, [(sd * 0.55, 0.06), (sd * 1.05, 0.02)], 0.006, dark=0.25)
         cl.dirt(x, np.full_like(x.A, 0.3), k=0.25 * s.get("dirt", 0.35))
     z = box.z
+    pl0 = pl
+
+    def pl(x):
+        pl0(x)
+        x.mul(1 - 0.50 * np.exp(-((np.maximum(np.hypot(x.X, x.Z) - 0.52, 0) / 0.13) ** 2)))  # round the neck
     if cut and not s.get("apron"):
         box.lid(pl, [(box.x0, -z), (-vw, -z), (-vw + 0.02, -0.28), (vw - 0.02, -0.28), (vw, -z), (box.x1, -z), (box.x1, z), (box.x0, z)], weight=0.55)
     elif not s.get("apron"):
@@ -220,7 +247,7 @@ def top(p, s, layers):
     if cz in ("open", "coat", "cardigan", "waistcoat", "twobuttons"):
         rb = 0.040 if cz == "coat" else 0.028
         bx, ys = {"open": (-(gap + 0.05), np.arange(0.22, y0 + 0.05, -0.24)), "coat": (-(gap + 0.12), [-0.08, -0.40, -0.72]), "cardigan": (-(gap + 0.055), np.arange(0.0, y0 + 0.05, -0.23)),
-                  "waistcoat": (-0.040, np.arange(vb - 0.07, y0 + 0.10, -0.140)), "twobuttons": (-(gap + 0.07), [-0.20, -0.48])}[cz]
+                  "waistcoat": (-0.040, np.arange(vb - 0.07, y0 + 0.10, -0.140)), "twobuttons": (-(gap + 0.05), [-0.17, -0.44])}[cz]
         metal = cz == "open"
         w.buttons(box, [bx], ys, s.get("buttons", (150, 122, 78) if metal else sh(c, 0.5) if light(c) > 60 else (74, 70, 66)), rb, 0.0, metal=metal)
     # ---------------------------------------------------------------- pockets lie flat on the wall and carry its picture
@@ -263,7 +290,8 @@ def top(p, s, layers):
     elif co == "lapel":
         w.lapels(box, cs, gap, vee, vw, 1.15 if kind == "coat" else 1.0)
     if co == "hood" or s.get("hooddown"):
-        hood_down(p, box, cs)
+        if s.get("own_hood") or (p.d.get("hat") or {}).get("type") != "hood":  # a hood on the head does not lie behind as well
+            hood_down(p, box, cs)
         if co == "hood":
             w.neck_ring(box, "crew", 0.555, 0.578, 0.99, 1.062, lambda x: (cl.cloth(x, s["cloth"], sh(c, 0.92)), None)[1])
             strings(p, box, s)
@@ -276,12 +304,12 @@ def top(p, s, layers):
 
 
 # ================================================================ what looks out in the middle
-def inner_front(p, s, wide, y0, box, name="inner"):
-    """the front of what he wears under an open garment: only what can be seen"""
+def inner_front(p, s, wide, y0, box, rim, name="inner"):
+    """the front of what he wears under an open garment: only what can be seen. rim = edge of the opening"""
     o = 0.010
     b = Box.__new__(Box)
     b.p, b.piece, b.pair = p, "Clothes_Torso", False
-    b.x0, b.x1, b.z, b.y0, b.y1, b.c, b.m = -1, 1, 0.5 + o, y0, 1 + o, 0.0, 0.0
+    b.x0, b.x1, b.z, b.y0, b.y1, b.c, b.m, b.steps = -1, 1, 0.5 + o, y0, 1 + o, 0.0, 0.0, []
     skin = s["type"] == "skin"
     vee, vw = s.get("vee"), s.get("vw", 0.22)
     closed = s.get("collar") == "closed"
@@ -306,7 +334,11 @@ def inner_front(p, s, wide, y0, box, name="inner"):
                 fx = 9.0
                 front = staticmethod(lambda q: -q)
             w.round_neck(x, L_, p.skin, s, s.get("neck", 0.15), s.get("neckw", 0.40), 1 + o)
-        x.mul(1 - 0.16 * smooth(np.abs(x.A), wide * 0.4, wide))  # in the shadow of the jacket
+        for sd in (-1, 1):  # in the shadow of the jacket
+            q = x.near([(sd * a, b_) for a, b_ in rim], 0.16)
+            if q:
+                x.c[q[0]] *= (1 - 0.60 * np.exp(-q[1] / 0.035))[..., None]
+        x.mul(1 - 0.10 * smooth(np.abs(x.A), wide * 0.4, wide))
     q = [(-wide, y0), (wide, y0), (wide, b.y1), (-wide, b.y1)]
     b.plate("front", q, 0.0, 0.0, paint=paint, name=name, edges=[])
     b.plate("top", [(-wide, -b.z), (wide, -b.z), (wide, -0.2), (-wide, -0.2)], 0.0, 0.0, paint=lambda x: (cl.cloth(x, "plain" if skin else s["cloth"], s["color"] if s.get("collar") != "crew" else p.skin), None)[1], name=name + "top", edges=[], weight=0.4)
@@ -349,7 +381,7 @@ def sleeves(p, s, name="sleeve"):
         out = L.side(-1)
         cl.seam(x, [(L.side(1), y0), (L.side(1), 1.1)], 0.008, dark=0.28)
         if s.get("panels") or s["cloth"] in ("wool", "leather"):
-            cl.seam(x, [(L.back(0.16) if L.back(0.16) else 0, y0), (L.back(0.16), 1.1)], 0.007, dark=0.26)
+            cl.seam(x, [(L.back(0.16), y0), (L.back(0.16), 1.1)], 0.007, dark=0.26)
         if s.get("stripes"):
             for i in range(s["stripes"]):
                 a = out + (i - (s["stripes"] - 1) / 2) * 0.11
@@ -379,6 +411,7 @@ def sleeves(p, s, name="sleeve"):
     def ring(ya, yb, q, name, pt):
         r = Box(p, "Clothes_%sArm", name, b.x0 - q, 0.5 + 0.004, b.z + q, ya, yb, pt, inner=(-0.495, 0.495, 0.495), upper=(b.x0 + 0.008, 0.49, b.z - 0.008), weight=0.9, pair=True)
         r.chart.paint = lambda x: pt(x, r.land, r)
+        b.steps.append(("band", (ya, yb), q))
         return r
     if cuff:
         cc = s.get("cuff_color", c)
@@ -395,6 +428,13 @@ def sleeves(p, s, name="sleeve"):
                 w.edges(x, r, 1.0, False)
         r = ring(y0 - 0.004, y0 + cuff, 0.010, "cuff", pc)
         w.buttons(r, [-0.22], [y0 + cuff / 2], s.get("buttons", sh(cc, 0.6) if light(cc) > 60 else (74, 70, 66)), 0.024, 0.0, face="back", metal=s["cloth"] == "denim", name="cuffb")
+    if s.get("roll_hem"):  # a thick sewn edge, as on the soldier
+
+        def ph(x, L, r=None):
+            cl.cloth(x, s["cloth"], sh(c, 1.10))
+            if r:
+                w.edges(x, r, 1.0, False)
+        ring(y0 - 0.006, y0 + 0.072, 0.016, "sleevehem", ph)
     if how in ("rolled",):
         rc = s.get("roll_color", c)
 
@@ -451,10 +491,6 @@ def coat_legs(p, s, torso, gap):
     b.chart.paint = lambda x: paint(x, b.land)
     x0 = b.x0 + b.c
     b.plate("front", [(x0, y0), (g, y0), (g, 1.0), (x0, 1.0)], 0.0, 0.0, edges=[0, 1], sink=o - 0.021)
-    if gap > 0.02 or True:  # the slit behind: a thin dark line down the middle, so the two halves can part
-        pass
-    if s["type"] == "coat":
-        w.buttons(b, [g - 0.12], [0.62], s.get("buttons", sh(c, 0.5) if light(c) > 60 else (74, 70, 66)), 0.040, 0.0) if False else None
     return b
 
 
@@ -480,7 +516,7 @@ def apron(p, s, box, th):
     y0 = s["long"]
     b = Box.__new__(Box)
     b.p, b.piece, b.pair = p, "Clothes_%sLeg", True
-    b.x0, b.x1, b.z, b.y0, b.y1, b.c, b.m = -0.5, 0.5, box.z, y0, 1.0, 0.0, 0.0
+    b.x0, b.x1, b.z, b.y0, b.y1, b.c, b.m, b.steps = -0.5, 0.5, box.z, y0, 1.0, 0.0, 0.0, []
     b.plate("front", [(-0.28, y0), (0.5, y0), (0.5, 1.0), (-0.28, 1.0)], 0.0, 0.0, paint=pt, name="skirt", sink=0.02)
 
 
@@ -497,7 +533,10 @@ def hood_down(p, box, s):
         cl.seam(x, [(0, -3), (0, 3)], 0.010)
         x.mul(1 - 0.22 * smooth(x.B, 0.55, 0.38))
     P = [(-0.60, 1.10), (0.60, 1.10), (0.62, 0.86), (0.50, 0.58), (0.20, 0.36), (-0.20, 0.36), (-0.50, 0.58), (-0.62, 0.86)]
-    box.plate("back", P, 0.085, 0.0, paint=pt, name="hood", sink=0.03)
+    piece = "HoodDown" if s.get("own_hood") else None
+    if piece:
+        p.pieces.setdefault(piece, dict(block="Torso", grids=[]))
+    box.plate("back", P, 0.085, 0.0, paint=pt, name="hood", sink=0.03, piece=piece)
     ch = p.chart("hoodtop", 1.24, 0.5, lambda x: (cl.cloth(x, s["cloth"], sh(c, 0.92)), None)[1], 0.35)
     z = box.z
     V = [(-0.60, 1.10, z + 0.085), (0.60, 1.10, z + 0.085), (0.66, 1.05, 0.05), (-0.66, 1.05, 0.05), (0.70, box.y1, -0.02), (-0.70, box.y1, -0.02), (0.60, box.y1, z), (-0.60, box.y1, z)]
@@ -508,7 +547,7 @@ def hood_down(p, box, s):
     n = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
     m = V[T].mean(1) - np.array([0, 0.9, 0.2])
     T = np.where(((n * m).sum(1) < 0)[:, None], T[:, ::-1], T)
-    box.add(Mesh(V, T, UV, ch, smooth=30))
+    box.add(Mesh(V, T, UV, ch, smooth=30), piece)
 
 
 def strings(p, box, s):
