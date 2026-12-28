@@ -1031,3 +1031,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: The Hit: new people Vargo and Elena shown, REJECTED the body: "R6 avatars only", same hair, hats, clothes are OK, the face must be good. People kit is being rebuilt.
 - 2026-12-28: The Hit: yes to 3 more cloud computers (faster, costs more usage). Vargo's face: 3 options sent, 3 is the default until he picks.
 - 2026-12-28: The Hit: Vargo's face = 2 (grey moustache, simple dark eyes). Same face style for all people.
+- 2026-12-28: The Hit: upload of finished models, pictures, voices = YES. Voices packed: 2 to 5 sounds in total, everything one person says lies in one sound.

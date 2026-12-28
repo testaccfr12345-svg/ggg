@@ -21,6 +21,12 @@
 -- Flames.breath(at or nil, { wind = Vector3 }) -> handle            nil = my own. handle.pace = 1 calm .. 2 after running, handle:say() a word goes out into the cold
 -- Flames.drops(glass, { kind = "rain" | "salt", rain = 1 }) -> handle     drops on a pane. handle:rain(0..1) · handle:wipe(0..1) where the wiper is right now · handle.speed = studs a second of the car
 -- Flames.wisp(at, seconds) -> handle                                a thread of smoke
+-- Flames.map(map)                                                   what a map has tagged comes to life (MapLife calls it once the map stands), CollectionService:
+--     Candle (part: flame on its upper side, or attachment; attribute Size) · Motes (attachment or part with Long, R0, R1: cone along its front; without Long the part is the box) · Steam (blows along its front, Strength)
+--     Fire (part: width and height of the flames) · Papers (Kind paper or money, Every = seconds, Wind = Vector3: a few now and then)     attribute Lamp = id: goes out with that lamp of Graphics
+-- Flames.draft(dir, strength, seconds)                              the gust for all candles there are
+-- Flames.word({ "fx", name, place, more .. })                       the director's word fx: fuse THING · dying THING · papers MARK money 40 · steam THING 1 · metal THING · draft MARK 0.8 · candles out | light · breath on | off | WHO
+--                                                                   blast MARK 1 · blastfar MARK 1 · wave MARK 0.5 · off (all of it)
 -- Flames.clear()                                                    everything of Flames, Debris and Blast
 -- Flames.fx                                                         tools for Debris and Blast, see below
 local RS = game:GetService("ReplicatedStorage")
@@ -1229,5 +1235,161 @@ function Flames.drops(glass, o)
 	end
 	return self
 end
+
+-- ===== what a map brings along, and what the director says =====
+local churches, stood = {}, {}
+Fx.onReset(function()
+	churches, stood = {}, {}
+end)
+local function top(p) -- middle of the upper side, however the part lies
+	if p:IsA("Attachment") then
+		return p.WorldPosition
+	end
+	local s, cf = p.Size, p.CFrame
+	return cf.Position + UP * (math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z) / 2
+end
+local EACH = {
+	Motes = function(x)
+		local long = x:GetAttribute("Long")
+		return Flames.motes(x, long and { dir = spot(x).LookVector, long = long, r0 = x:GetAttribute("R0"), r1 = x:GetAttribute("R1"), color = x:GetAttribute("Color") } or { box = x:IsA("BasePart") and x.Size or V3(8, 6, 8), color = x:GetAttribute("Color") })
+	end,
+	Steam = function(x)
+		return Flames.steam(x, { strength = x:GetAttribute("Strength") })
+	end,
+	Fire = function(x)
+		local s = x:IsA("BasePart") and x.Size or V3(4, 4, 1)
+		return Flames.fire(spot(x) * CFrame.new(0, -s.Y / 2, 0), s.X, s.Y, { heat = x:GetAttribute("Heat") })
+	end,
+	Papers = function(x)
+		local every = x:GetAttribute("Every") or 9
+		return Fx.live({
+			things = {}, next = Fx.now + random() * 3, anchor = x,
+			step = function(self, _, now)
+				if now >= self.next then
+					self.next = now + every * between(0.6, 1.5)
+					if (spot(x).Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 110 then
+						Flames.papers(x, { kind = x:GetAttribute("Kind"), count = x:GetAttribute("Count") or 5, up = 2, wind = x:GetAttribute("Wind") or V3(5, 0, 2), box = x:IsA("BasePart") and x.Size or nil })
+					end
+				end
+			end,
+		})
+	end,
+}
+function Flames.map(map)
+	if not map or stood[map] then
+		return
+	end
+	stood[map] = true
+	local Tags = game:GetService("CollectionService")
+	local candles = {}
+	for _, x in Tags:GetTagged("Candle") do
+		if x:IsDescendantOf(map) then
+			local size = x:GetAttribute("Size") or 0.36
+			candles[size] = candles[size] or {}
+			table.insert(candles[size], top(x))
+		end
+	end
+	for size, list in candles do
+		table.insert(churches, Flames.candles(list, { size = size }))
+	end
+	local lamps = {}
+	for tag, fn in EACH do
+		for _, x in Tags:GetTagged(tag) do
+			if x:IsDescendantOf(map) then
+				local h = fn(x)
+				local id = x:GetAttribute("Lamp")
+				if id then
+					table.insert(lamps, { h, id, 1 })
+				end
+			end
+		end
+	end
+	if #lamps > 0 then -- dust is only seen while its lamp burns
+		local Kit = require(RS:WaitForChild("LookKit"))
+		Fx.live({
+			next = 0,
+			step = function(self, _, now)
+				if now < self.next then
+					return
+				end
+				self.next = now + 0.1
+				for _, l in lamps do
+					local lamp = Kit.lamp and Kit.lamp[l[2]]
+					local v = lamp and clamp(lamp.power or 1, 0, 1) or 1
+					if math.abs(v - l[3]) > 0.05 or v == 0 and l[3] ~= 0 then
+						l[3] = v
+						l[1]:dim(v)
+					end
+				end
+			end,
+		})
+	end
+end
+function Flames.draft(dir, strength, seconds)
+	for _, c in churches do
+		c:draft(dir, strength, seconds)
+	end
+end
+
+local cold = {} -- who breathes visibly: name -> handle
+function Flames.word(a)
+	local name, where, more = a[2], a[3], a[4]
+	local Places = require(RS:WaitForChild("Places"))
+	local function thing()
+		return where and (Places.thing and Places.thing(where) or Places.man and Places.man(where) or Places.mark(where)) or nil
+	end
+	if name == "off" then
+		Flames.clear()
+	elseif name == "fuse" then
+		Flames.fuse(thing(), { strength = tonumber(more) })
+	elseif name == "dying" then
+		Flames.dying(thing(), {})
+	elseif name == "papers" then
+		Flames.papers(thing(), { kind = more, count = tonumber(a[5]) })
+	elseif name == "steam" then
+		Flames.steam(thing(), { strength = tonumber(more) })
+	elseif name == "metal" then
+		local cf = spot(thing())
+		Flames.metal({ Position = cf.Position, Normal = cf.LookVector }, -cf.LookVector)
+	elseif name == "draft" then
+		local cf = Places.mark(where)
+		Flames.draft(cf and cf.LookVector or Vector3.zAxis, tonumber(more) or 0.8, tonumber(a[5]))
+	elseif name == "candles" then
+		for _, c in churches do
+			for i in c.flames do
+				if where == "out" then
+					c:out(i)
+				else
+					c:light(i)
+				end
+			end
+		end
+	elseif name == "breath" then
+		local who = where == "off" and nil or where
+		if who == nil then
+			for _, h in cold do
+				h:stop()
+			end
+			cold = {}
+		else
+			local man = who ~= "on" and Places.man and Places.man(who) or nil
+			if cold[who] then
+				cold[who]:stop()
+			end
+			cold[who] = Flames.breath(man and (man:FindFirstChild("Head") or man) or nil, {})
+		end
+	elseif name == "blast" or name == "blastfar" or name == "wave" then
+		local Blast = require(RS:WaitForChild("Blast"))
+		local at = Places.thing and Places.thing(where) or Places.mark(where)
+		if name == "wave" then
+			Blast.wave(at, tonumber(more) or 0.5)
+		else
+			(name == "blast" and Blast.near or Blast.far)(at, tonumber(more))
+		end
+	end
+end
+Fx.onReset(function()
+	cold = {}
+end)
 
 return Flames
