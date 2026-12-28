@@ -862,3 +862,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Real game map, characters, zombies, torch. Mine: hand-placed poses and number of zombies, extra lights, bigger torch flame, light colour grading. Not blind tested yet.
 - Zombies with open brains only far in the back (safer for Roblox moderation).
 - How: `promo/sc/live/run/thA.sh <frame> "960x540 3" <out>` with `n_thA.s.luau`, `n_thA.c.luau`, settings in `thv.*.luau`, then `thumb/grade2.py`. About 50 s per picture. Other scenes can be made the same way.
+- His answer to the night horde: "could be better". RULE: ALWAYS run agents who think like under-18 players (would they click?) BEFORE sending him a thumbnail; if they would not click, fix it first and test again.

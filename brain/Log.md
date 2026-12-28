@@ -1007,3 +1007,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Thumbnail round 6: new real-size shark picture did best of all ours (top 3 for 4 of 6 fake players, never called cheap). Draft sent, waiting for his approval, nothing uploaded.
 - 2026-12-28: He rejected the shark thumbnail: "slop". Next: real shots from the real game map in the engine, like the promo video.
 - 2026-12-28: New thumbnail sent: night zombie horde with torch, made in the real game engine. Waiting for his opinion, nothing uploaded.
+- 2026-12-28: Night horde thumbnail: "could be better". Rule: always test thumbnails with agents acting as under-18 players before sending, fix until they click.
