@@ -1,11 +1,12 @@
 -- LEADER NOTE 2 (delete after reading): the map team makes the roof run longer right now (corridor through a house, a turn back, a blocked way; perfect runner 40 to 45 s, normal 60 to 70 s). Run<n> gets more numbers: take marks, last number and checkpoints from the map, never type "Run26". Do the run beat last. News on top of maps/Map_M3/README.md.
--- LEADER NOTE (delete after reading): story/script_m3.json + M3_Words.lua changed at 22:03. Lines M3_M3_2_01 are now M3_2_01 (some renumbered, 2 new), papers are posts / twentyone / book, scenes are m3_post, m3_wave ..., text M3_R01 is new, she rings on until all three are down, after 90 s in caps he looks up by himself. Read the beats again.
+-- LEADER NOTE (delete after reading): story/script_m3.json + M3_Words.lua changed at 22:03. Lines M3_2_01 are now M3_2_01 (some renumbered, 2 new), papers are posts / twentyone / book, scenes are m3_post, m3_wave ..., text M3_R01 is new, she rings on until all three are down, after 90 s in caps he looks up by himself. Read the beats again.
 -- THE HIT, Mission 3 HIS EYES: the beats. case > three > bell > caps > seen > run > hold > book
 -- Words: M3_Words (script). Men, uses, numbers: M3_Data. Talks: M3_Scenes. What his hands and eyes do (binoculars, bell, photo, strap, HOLD): M3_Play.client with M3_Kit, M3_Glass, M3_Bell, M3_Grip.
--- The client sees the flags of the map (F_..) and answers with events: glass:<WHO> he kept somebody in the middle · breath · bell:heard bell:twelve bell:thirteen · hit:<WHO> · strap:done · looked
--- Flags that count later (facts too): bellMiss = Vargo's men heard a shot, or the red cap could count thirteen · letGo = he put the gun away
+-- The client sees the flags of the map (F_..) and answers with events: glass:<WHO> he kept somebody in the middle · breath · bell:heard bell:twelve bell:thirteen · hit:<WHO> · strap:done · looked · lost
+-- Flags that count later (field keep: they become facts): bellMiss = Vargo's men heard a shot, or the red cap could count thirteen · letGo = he put the gun away
 local data = require(script.Parent.M3_Data)
 local Scenes = require(script.Parent.M3_Scenes)
+local W = require(script.Parent.M3_Words)
 local SSS, SS = game:GetService("ServerScriptService"), game:GetService("ServerStorage")
 
 local FAR = { "M3_1", "M3_2", "M3_3" }
@@ -105,7 +106,7 @@ local case = {
 			end
 		end,
 		{ "checkpoint", "CASE", now = true }, { "peace", "on", pace = 12 }, { "objective", 1 }, { "music", "PLACE" },
-		{ "spawn", "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" }, { "act", "SPY", "write", 900, { hold = "book" } },
+		{ "spawn", "M3_1", "M3_2", "M3_3", "SQUARE", "SPY" }, { "act", "SPY", "write", 900, { hold = "book" } },
 		{ "wait", 1 }, { "text", "M3_U01", wait = true }, tell("post"),
 	},
 	on = {
@@ -166,7 +167,7 @@ local three = {
 		["done:shade"] = { function(G)
 			S.shaded = G.time
 		end },
-		["done:noon"] = { { "text", "M3_U05", wait = true }, { "go", "bell" } },
+		["done:noon"] = { { "go", "bell" } },
 	},
 }
 
@@ -206,7 +207,7 @@ local bell = {
 		["breath"] = { tell("still") },
 		["bell:heard"] = { function(G)
 			S.heard = true
-			G.run({ set("bellMiss"), set("heard"), { "fact", "bellMiss" } })
+			G.run({ set("bellMiss"), set("heard") })
 			for _, who in ipairs({ "M3_2", "M3_1", "M3_3" }) do -- one line in all: the first who still stands
 				if G.alive(who) > 0 then
 					G.event("heard:" .. who)
@@ -219,9 +220,8 @@ local bell = {
 			over(G, 12)
 		end },
 		["bell:twelve"] = { { "text", "M3_U06" } },
-		["bell:thirteen"] = { set("bellMiss"), set("thirteen"), { "fact", "bellMiss" }, function(G)
-			over(G, 4)
-		end },
+		["bell:thirteen"] = { set("bellMiss"), set("thirteen") }, -- she rings on until all three are down. The red cap has counted, too
+		["bell:creak"] = { again = true, { "cover", 1.3 } }, -- while it sounds nobody hears a shot
 		["hit:M3_1"] = drop("M3_1"), ["hit:M3_2"] = drop("M3_2"), ["hit:M3_3"] = drop("M3_3"),
 	},
 }
@@ -237,7 +237,7 @@ end
 local caps = {
 	enter = {
 		function(G)
-			S.seen = false
+			S.cap = nil
 			if there("AWM") then
 				G.play({ { "take", "AWM" } })
 			end
@@ -268,12 +268,28 @@ local caps = {
 	on = {
 		["glass:MarcoFrame"] = { tell("frame") },
 		["glass:ELENA"] = { { "act", "ELENA", "read_phone", 3, { hold = "phone" } }, { "text", "M3_U09" } },
-		["glass:SPY"] = { set("lead", false), { "act", "SPY", "turn_page", 1.2 }, { "wait", 0.7 }, set("print"), function(G) -- the peak comes into the sun
+		["glass:SPY"] = { function(G)
+			if S.cap or G.flags.bellMiss then
+				return
+			end
+			S.cap = true -- he turns a page: the peak comes into the sun
+			G.play({ set("lead", false), { "act", "SPY", "turn_page", 1.2 }, { "wait", 0.7 }, set("print") })
 			G.play(Scenes.list("thumb", { acts = { [2] = { { "act", "SPY", "shut_book", 0.6 }, { "look", "SPY", "M3_1" } }, [3] = { { "look", "SPY", "M3_2" } }, [4] = { { "look", "SPY", "M3_3" } }, [5] = { { "look", "SPY", "you" } } }, done = false }))
 			G.play({ { "go", "seen" } })
 		end },
+		["after:15"] = { function(G) -- out of the church, to the frame on the stall. When something was heard she stays inside
+			if not G.flags.bellMiss then
+				G.play({ { "spawn", "ELENA" }, { "order", "ELENA", "hold", "phone" }, { "walk", "ELENA", "ELENA", 4.4 } })
+			end
+		end },
 		["after:40"] = { { "text", "M3_U08" } },
 		["after:65"] = { { "hint" }, { "mark", "SPY", 6 } },
+		["after:90"] = { function(G) -- it is past twelve and nobody brings his money: he looks up by himself
+			if not S.cap then
+				S.cap = true
+				G.play({ { "look", "SPY", "you" }, set("lead", "SPY"), { "wait", 1.6 }, set("print"), Scenes.say("M3_YOU_04"), { "wait", 1.2 }, { "go", "seen" } })
+			end
+		end },
 	},
 }
 
@@ -286,22 +302,34 @@ local seen = {
 }
 
 -- ===== over the roofs
-local function chase(G) -- where he runs from: out of the stair door of the next roof, or a good piece ahead of you after a fall
-	local from = "Run1"
-	if G.flags.half then
-		from = ahead("CABLE", 24)
-		hub().order("SPY", "place", from)
-	else
-		hub().order("SPY", "place", where("SpyOut") and "SpyOut" or "Run1")
-		G.run({ set("spydoor") })
+local function chase(G) -- up the stairs of the next house and out of its door, or a good piece ahead of you after the cable
+	local spy = function(...)
+		hub().order("SPY", ...)
 	end
-	hub().order("SPY", "hold", G.flags.half and "none" or "phone")
-	hub().order("SPY", "escape", from)
+	spy("hold", G.flags.half and "none" or "phone")
 	if G.flags.half then
+		local from = ahead("CABLE", 24)
+		spy("place", from)
+		spy("escape", from)
 		return
 	end
+	spy("place", "SpyBorn")
+	local stop = G.time + W.scenes.m3_loft.order[1].wait
+	local n = 0
+	while G.time < stop and (G.pos - where("SpyOut")).Magnitude > 34 do -- you are quick: he comes at once
+		n += 1
+		if n % 4 == 0 then
+			G.run({ { "sound", "step_concrete", "SpyBorn" } })
+		end
+		if not G.wait(0.1) then
+			return
+		end
+	end
+	G.play({ set("spydoor"), { "wait", 0.15 } })
+	spy("place", "SpyOut")
+	spy("escape", "Run1")
 	G.event("loft")
-	G.run({ { "wait", 1.4 }, { "order", "M3_5", "look", "you" }, { "wait", 1.6 }, { "order", "M3_5", "attack" }, { "wait", 0.6 }, { "order", "M3_4", "attack" } })
+	G.play({ { "wait", 1.4 }, { "order", "M3_5", "look", "you" }, { "wait", 1.6 }, { "order", "M3_5", "attack" }, { "wait", 0.6 }, { "order", "M3_4", "attack" } })
 end
 local function roof(n) -- the last one he stood on: there he climbs up again
 	return { again = true, function()
@@ -361,7 +389,6 @@ end
 
 -- ===== the unfinished house: hold him
 local redcap = { -- what the two do while they talk. The numbers and pauses are the script's
-	[4] = { { "sound", "cloth_struggle", "SpyHang" } },
 	["M3_SPY_10"] = { set("capDown"), { "act", "SPY", "look_past", 1.2 } },
 }
 local after = {
@@ -377,16 +404,8 @@ local after = {
 	["M3_SPY_20"] = { { "look", "SPY", "you" } },
 	["M3_SPY_21"] = { { "order", "SPY", "pose", "stand" }, { "order", "SPY", "walk", "SpyDoor", 4 } },
 }
-local W = require(script.Parent.M3_Words)
-local function number(line)
-	for i, e in ipairs(W.scenes.redcap.order) do
-		if e.line == line or e[line] then
-			return i
-		end
-	end
-	return 1
-end
-after[number("M3_YOU_09") - 1] = { { "text", "M3_U10" }, { "look", "SPY", "you" } } -- your phone buzzes, he reads it upside down
+after[Scenes.at("redcap", "M3_YOU_09") - 1] = { { "look", "SPY", "you" } } -- your phone buzzes, he reads it upside down
+local GUN = Scenes.at("redcap", "gun")
 local LEAVES = { { "order", "SPY", "leave", "SpyGone", 6 } } -- while his steps are heard on the stairs
 local hold = {
 	enter = {
@@ -412,8 +431,8 @@ local hold = {
 		end
 	end,
 	on = {
-		["use:grab"] = { set("grab"), { "hint" }, function(G)
-			G.play(Scenes.list("redcap", { to = "M3_SPY_10", acts = redcap, done = false }))
+		["use:grab"] = { set("grab"), { "hint" }, { "wait", 1.2 }, function(G)
+			G.play(Scenes.list("redcap", { from = "M3_SPY_09", to = "M3_SPY_10", acts = redcap, done = false }))
 			G.play({ set("stairdoor"), { "spawn", "UZI" }, { "wait", 0.35 } })
 			local to = where("UziEdge") or where("Hold")
 			local d = (where("UZI") - to).Magnitude
@@ -441,16 +460,15 @@ local hold = {
 			end
 			S.pulled = true
 			G.play({ { "safe", "on" }, set("pulled"), { "blink", 0.4 }, { "place", "Pulled", cut = true }, { "order", "SPY", "place", "SpyUp" }, { "order", "SPY", "pose", "lie" }, set("bookLies"), { "wait", 0.8 }, { "peace", "on", pace = 9 } })
-			G.play(Scenes.list("redcap", { from = "M3_SPY_12", to = number("choice") - 1, acts = after, done = false }))
+			G.play(Scenes.list("redcap", { from = Scenes.at("redcap", "pull") + 1, to = GUN - 1, acts = after, done = false }))
 			G.play({ { "choice", "gun", wait = true } })
 		end },
-		["chose:gun:1"] = Scenes.answer("redcap", 1, { acts = { [number("choice") + 1] = LEAVES }, done = "gone" }),
-		["chose:gun:2"] = Scenes.answer("redcap", 2, { acts = { [number("choice") + 1] = LEAVES }, done = "gone" }),
+		["chose:gun:1"] = Scenes.answer("redcap", 1, { acts = { [GUN + 1] = LEAVES }, done = "gone" }),
+		["chose:gun:2"] = Scenes.answer("redcap", 2, { acts = { [GUN + 1] = LEAVES }, done = "gone" }),
 		["done:gone"] = { { "go", "book" } },
 	},
 }
 table.insert(hold.on["chose:gun:2"], 1, set("letGo"))
-table.insert(hold.on["chose:gun:2"], 2, { "fact", "letGo" })
 
 -- ===== his notebook, and the one answer
 local function asks(G) -- her first question. Once, when he has read it or did not want to
@@ -477,10 +495,10 @@ local book = {
 	end,
 	on = {
 		["use:uzi"] = { { "give", "Mini Uzi" }, { "caption", "uzi" }, set("uzi") },
-		["use:book"] = { { "secret", "M3_BOOK" }, function()
+		["use:book"] = { { "secret", "book" }, function()
 			S.reads = true
 		end },
-		["away:M3_BOOK"] = { { "wait", 1 }, asks },
+		["away:book"] = { { "wait", 2.4 }, asks },
 		["chose:answer:1"] = { { "text", "M3_Y01" }, { "wait", 1.8 }, { "text", "M3_U12" }, set("capDown", false), set("sent"), function(G)
 			S.sent = G.time
 		end },
@@ -493,43 +511,45 @@ local book = {
 }
 
 local on = { -- in every beat: what somebody says goes on while the next beat begins
-	["use:posts"] = { once = true, { "secret", "M3_POSTS" } },
+	["use:posts"] = { once = true, { "secret", "posts" } },
 	["post"] = Scenes.list("post", { acts = {
-		["M3_M3_2_01"] = { { "look", "M3_2", "you" } }, ["M3_M3_2_02"] = { { "look", "M3_2", false } }, ["M3_M3_2_03"] = { { "act", "M3_2", "read_phone", 2.5 } },
+		["M3_2_01"] = { { "look", "M3_2", "you" } }, ["M3_2_02"] = { { "look", "M3_2", false } }, ["M3_2_03"] = { { "act", "M3_2", "read_phone", 2.5 } },
 	} }),
 	["done:post"] = { function()
 		S.posted = true
 	end },
-	["wave"] = Scenes.list("wave", { to = "M3_M3_2_06", acts = {
-		["M3_M3_2_05"] = { { "look", "M3_2", "you" }, { "act", "M3_2", "shade_eyes", 2 } }, ["M3_M3_2_06"] = { { "act", "M3_2", "lift_hand", 3 } },
+	["wave"] = Scenes.list("wave", { to = "M3_2_06", acts = {
+		["M3_2_05"] = { { "look", "M3_2", "you" }, { "act", "M3_2", "shade_eyes", 2 } }, ["M3_2_06"] = { { "act", "M3_2", "lift_hand", 3 } },
 	} }),
-	["shade"] = Scenes.list("shade", { acts = { ["M3_M3_2_09"] = { { "look", "M3_2", "M3_1" } }, ["M3_M3_2_10"] = { { "look", "M3_2", "M3_3" } } } }),
-	["noon"] = Scenes.list("noon", { acts = { ["M3_M3_1_05"] = { { "act", "M3_1", "look_watch", 1.6 } }, ["M3_M3_2_12"] = { { "look", "M3_2", "you" } } } }),
+	["shade"] = Scenes.list("shade", { acts = { ["M3_2_09"] = { { "look", "M3_2", "M3_1" } }, ["M3_2_10"] = { { "look", "M3_2", "M3_3" } } } }),
+	["noon"] = Scenes.list("noon", { acts = { ["M3_1_05"] = { { "act", "M3_1", "look_watch", 1.6 } }, ["M3_2_12"] = { { "look", "M3_2", "you" } } } }),
 	["still"] = Scenes.list("still", { from = "M3_MARCO_01" }),
 	["five"] = Scenes.list("five"),
 	["frame"] = Scenes.list("frame", { acts = { [2] = { set("near", "MarcoFrame") }} }),
+	["lost"] = { { "fail" } }, -- too far behind him, or he let go: black, and once more from the checkpoint
 	["done:frame"] = { set("near", false) },
-	["loft"] = Scenes.list("loft"),
+	["loft"] = Scenes.list("loft", { from = 2 }), -- the first pause are his steps in the stairs
 	["call"] = Scenes.list("call", { acts = { ["M3_SPY_03"] = { { "order", "SPY", "hold", "phone" } }, ["M3_SPY_07"] = { { "order", "SPY", "hold", "none" } } } }),
 	["here"] = Scenes.list("here"),
 }
 for _, who in ipairs(FAR) do
-	for i, e in ipairs(W.scenes.heard.order) do
+	for i, e in ipairs(W.scenes.m3_heard.order) do
 		if e.line and W.lines[e.line].who == who then
 			on["heard:" .. who] = Scenes.list("heard", { from = i, to = i, done = false })
 		end
 	end
 end
 
+local HAS = { { "Knife", -1, -1 }, { "USP Compact", 12, 36 } }
 return {
 	id = "M3", version = 1, place = "CASE", start = "case", data = data, on = on,
-	people = { "M3_1", "M3_2", "M3_3", "M3_4", "M3_5", "UZI" }, papers = { "M3_POSTS", "M3_BOOK" },
+	people = { "M3_1", "M3_2", "M3_3", "M3_4", "M3_5", "UZI" }, papers = { "posts", "book" }, keep = { "bellMiss", "letGo" },
 	points = { -- workspace attribute Start = "M3:BELL": right there (tests)
-		BELL = { beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
-		RUN = { beat = "run", flags = { case = true, glass = true, rifle = true }, alive = { "SPY" } },
-		CABLE = { beat = "run", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
-		SHELL = { beat = "hold", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
-		END = { beat = "book", flags = { case = true, glass = true, rifle = true, half = true, edge = true, bookLies = true }, alive = {} },
+		BELL = { have = HAS, beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
+		RUN = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true }, alive = { "SPY" } },
+		CABLE = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
+		SHELL = { have = HAS, beat = "hold", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
+		END = { have = HAS, beat = "book", flags = { case = true, glass = true, rifle = true, half = true, edge = true, bookLies = true }, alive = {} },
 	},
 	beats = { case = case, three = three, bell = bell, caps = caps, seen = seen, run = run, hold = hold, book = book },
 }

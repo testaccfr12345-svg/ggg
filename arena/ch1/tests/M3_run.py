@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run
 
-run.RUNS["m3"] = ("Map_M3", "M3_bot.lua", {"quiet": 420, "loud": 420, "falls": 900, "nothing": 700})
+run.RUNS["m3"] = ("M3_bot.lua", ["quiet", "loud", "falls", "nothing"])
 a = sys.argv[1:]
 if "--puppets" in a:
     a.remove("--puppets")
@@ -21,7 +21,13 @@ a = [x for x in a if not x.startswith("--start=")]
 real_run = run.play.run
 
 
+where = "--where" in a  # says every second where he and the spy are
+a = [x for x in a if x != "--where"]
+
+
 def played(place, **o):
+    if where:
+        o["server"] = ['workspace:SetAttribute("Where", true)\n' + o["server"][0]] + o["server"][1:]
     if start:
         o["server"] = [f'workspace:SetAttribute("Start", "M3:{start}")\n' + o["server"][0]] + o["server"][1:]
     return real_run(place, **o)

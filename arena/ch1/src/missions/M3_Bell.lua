@@ -273,6 +273,7 @@ function Bell.start()
 			if creaked < n and t >= s - B.creak then
 				creaked = n
 				Kit.sound("rope_creak", spot)
+				Kit.event("bell:creak")
 			end
 			local u = math.clamp((t - s + B.creak) / B.creak, 0, 1)
 			hands.pull(u * u * (3 - 2 * u))
@@ -281,13 +282,9 @@ function Bell.start()
 				hands.ring()
 				flash = 1
 				n += 1
-				if n == twelve + 1 then
-					if #strokes == twelve and #men() > 0 and not heard then -- she rings once more. The red cap can count
-						Kit.event("bell:twelve")
-						strokes[n] = s + B.last
-					end
-				elseif n > twelve + 1 then
-					Kit.event("bell:thirteen")
+				if n > twelve and #men() > 0 and not heard then -- she rings on until the three are down. The red cap can count
+					Kit.event(n == twelve + 1 and "bell:twelve" or "bell:thirteen")
+					strokes[n] = s + B.last
 				end
 			end
 		else
