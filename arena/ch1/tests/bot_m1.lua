@@ -50,7 +50,7 @@ local function born(n) while not lives(n) do nap(0.2) end end
 local function struggle() -- fists 11.3: shot at 2.0, he is down at 3.1, the pistol is in the hand at 3.8 (one run without ShotAt: the mission has to notice the gun)
 	out("STRUGGLE") nap(2) if KIND ~= "late" then ask:InvokeServer("shot") end out("the shot in the struggle") nap(1.1) fall("NUEVO", "shot") nap(0.7) ask:InvokeServer("gun", 11)
 end
-local function hurt() out("I FALL") ask:InvokeServer("hurt") end
+local function hurt() ask:InvokeServer("safe", false) out("I FALL") ask:InvokeServer("hurt") end
 
 -- ===== pieces =====
 local W, R_ = 12, 20
@@ -120,6 +120,7 @@ local R, count = RUNS[KIND], {}
 local function on(what, a, b)
 	if what == "phase" then
 		out("PHASE", a, b and (b.id or b.cp) or "")
+		if a == "play" and workspace:GetAttribute("Bot") == "real" then task.spawn(function() ask:InvokeServer("safe", true) end) end
 		if a == "down" or a == "loading" or a == "menu" then plan += 1 player:Move(Vector3.zero) end
 		if a == "end" then
 			plan += 1

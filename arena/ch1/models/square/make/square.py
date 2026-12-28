@@ -4,6 +4,7 @@ import leaves, mats, ph
 from atlas import *
 from book import Book, Part
 from draw import *
+from PIL import ImageFont
 from geo import *
 from hide import seam_layer, beam
 from items import scuffs, r4_
@@ -438,8 +439,10 @@ def kiosk(b):
         for i in range(7): x = -2.6 + i * .87; h_ = .10 + .09 * r.random(); s.box((x, y + h_ / 2, z), (.66, h_, .42 if j else .5), 'newsprint', skip='y', share='stk'); mag((x, y + h_ + .006, z), rx(-90) @ rz(r.uniform(-4, 4)), .40 if j else .46)
     for y in (4.6, 5.7): s.box((0, y, -D / 2 + .42), (W - .5, .06, .62), 'kioskin', dens=.5, share='shf'); [mag((-2.55 + i * .85, y + .46, -D / 2 + .36), rx(-8), .62) for i in range(7)]
     h = S_.unit('hatch', w=.9, reach=1.5); L = 3.05; h.box((0, 0, L / 2), (W - .3, .07, L), 'kioskgreen', bev=.015, mats={'y': 'kioskin'}, dens=.85); [h.box((x, -.06, L / 2), (.08, .08, L - .2), 'kioskin', skip='Y', sw=True) for x in (-2.6, 0, 2.6)]; hh = Shape(S_); P = (0, 6.36, D / 2 + .02); hh.join(h, P, rx(-14)); [s.tube([(x, 5.3, D / 2 + .05), (x, 6.36 + sin(radians(14)) * 2.2 - .06, D / 2 + 2.12)], .035, 'galv', n=5, sw=True) for x in (-2.95, 2.95)]
-    n = Can(420, 60, seed=9); [n.poly([(14 + i * 40, 8), (40 + i * 40, 8), (36 + i * 40, 52), (18 + i * 40, 52)], None) for i in range(10)]; n.typed(20, 47, 380, 38, (214, 206, 176, 235), .64); n.rough(.42, .04); S_.decal(s, n.out(), (0, 7.45, D / 2), (1, 0, 0), (0, 1, 0), (4.4, .62), depth=.05, rough=.6)
-    b.model('Sq_Kiosk', {'Kiosk': Part(s, 'SQ_Street'), 'Hatch': Part(hh, 'SQ_Street')}, 'street', 'paper stand, front +z, papers on both sides. The sign on top is not readable on purpose', collide=[((0, 1.6, 0), (6.4, 3.2, 4.6), 0), ((0, 5.7, -1.8), (6.4, 5.4, .3), 0), ((-3.15, 5.7, 0), (.3, 5.4, 3.9), 0), ((3.15, 5.7, 0), (.3, 5.4, 3.9), 0), ((0, 8.4, .15), (7.1, .6, 4.8), 0)], hinges={'Hatch': {'at': list(P), 'axis': 'x', 'open': 0, 'closed': 104}}, spots={'keeper': (0, .2, -.4)}, kind='metal', cover=True)
+    n = Can(420, 60, ss=3, seed=9); fo = ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', 40 * 3); x = 24 * 3   # painted by hand with a stencil, half of it is gone (SIL Open Font License)
+    for ch in 'NEWSPAPERS': n.d.text((x, 31 * 3), ch, fill=(214, 206, 176, 240), font=fo, anchor='lm'); x += fo.getlength(ch) + 9 * 3
+    n.rough(.42, .04); S_.decal(s, n.out(), (0, 7.45, D / 2), (1, 0, 0), (0, 1, 0), (4.4, .62), depth=.05, rough=.6)
+    b.model('Sq_Kiosk', {'Kiosk': Part(s, 'SQ_Street'), 'Hatch': Part(hh, 'SQ_Street')}, 'street', 'paper stand, front +z, papers on both sides. The sign on top is half gone', collide=[((0, 1.6, 0), (6.4, 3.2, 4.6), 0), ((0, 5.7, -1.8), (6.4, 5.4, .3), 0), ((-3.15, 5.7, 0), (.3, 5.4, 3.9), 0), ((3.15, 5.7, 0), (.3, 5.4, 3.9), 0), ((0, 8.4, .15), (7.1, .6, 4.8), 0)], hinges={'Hatch': {'at': list(P), 'axis': 'x', 'open': 0, 'closed': 104}}, spots={'keeper': (0, .2, -.4)}, kind='metal', cover=True)
 
 
 like('concpost2', 'concrete'); add('slat2', col=(170, 140, 100), rough=.8, grime=.3, drip=0, dust=0)

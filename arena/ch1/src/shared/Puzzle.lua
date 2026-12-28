@@ -247,9 +247,7 @@ function hack.move(r, x, y)
 	end
 end
 function hack.up(r)
-	if r.game:up() then
-		hack.draw(r)
-	end
+	r.game:up()
 end
 function hack.key(r, dx, dy)
 	local e = r.game:key(dx, dy)
@@ -317,18 +315,17 @@ function pick.move(r, _, y)
 		r.game:want(r.from + (r.grip - y) / (LOOK.pick.travel * r.u))
 	end
 end
-function pick.up(r)
-	r.grip, r.falls = nil, true
+function pick.up(r) -- the nail stays where it is for a moment, then the spring pushes the pin down
+	r.grip, r.rest = nil, 0.35
 end
 function pick.steer(r, _, y, dt) -- a key or a stick is held
-	r.falls = false
 	r.game:want(r.game.goal + y * LOOK.pick.keySpeed * dt)
 	r.steers = true
 end
 function pick.step(r, dt)
 	local L, g = LOOK.pick, r.game
 	if r.steers then
-		r.steers, r.rest = false, 0.45 -- let go of the key: it stays for a moment, then the spring pushes it down
+		r.steers, r.rest = false, 0.35
 	elseif not r.grip then
 		r.rest = max(0, (r.rest or 0) - dt)
 		if r.rest <= 0 then

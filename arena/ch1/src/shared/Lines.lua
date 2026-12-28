@@ -18,8 +18,8 @@ local function book(id)
 	local b = books[id]
 	if not b then
 		b = {}
-		for _, tail in ipairs({ "_Words", "_Data" }) do
-			local m = Missions:FindFirstChild(id .. tail)
+		for _, name in ipairs({ id .. "_Words", id .. "_Data", string.match(id, "^H%d$") and "H_Words" or nil }) do -- the six visits share one script
+			local m = Missions:FindFirstChild(name)
 			if m then
 				table.insert(b, require(m))
 			end

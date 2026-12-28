@@ -32,7 +32,9 @@
    "R": "tex/MN_ChurchStone_R.png"
   },
   "MN_ChurchWood": {
-   "C": "tex/MN_ChurchWood_C.png"
+   "C": "tex/MN_ChurchWood_C.png",
+   "N": "tex/MN_ChurchWood_N.png",
+   "R": "tex/MN_ChurchWood_R.png"
   },
   "MN_Concrete": {
    "C": "tex/MN_Concrete_C.png",

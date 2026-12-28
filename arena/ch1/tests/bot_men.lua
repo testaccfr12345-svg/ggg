@@ -95,6 +95,7 @@ function DO.state(_, who, x) if men[who] then men[who].state(x) end end
 function DO.flee(_, who) if men[who] then men[who].flee() end end
 function DO.alive(_, who) return Hub.alive(who) end
 function DO.hurt(plr, n) return Vitals.hurt(plr, n or 500, nil, "bullet") end
+function DO.safe(plr, on) Vitals.safe(plr, "bot", on) end -- with real men (--real) the bot would lie on the ground all the time: only his plan may let him fall
 function DO.kill(plr) plr.Character.Humanoid.Health = 0 end -- past Vitals, as an old script would
 function DO.health(plr) return plr.Character.Humanoid.Health end
 function DO.shot(plr) plr:SetAttribute("ShotAt", Hub.now()) end

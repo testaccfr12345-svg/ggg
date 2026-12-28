@@ -121,6 +121,7 @@ do -- keys, the same boards
 		while h.locked do h:step(DT) end
 	end
 	h:up()
+	for _ = 1, 70 do h:step(DT) end
 	h.line = { h.from }
 	h.touched = true
 	for i = 2, #way do
@@ -140,8 +141,18 @@ do -- keys, the same boards
 	local c, r = g:where(w[1])
 	g:move(c - 0.5, r - 0.5)
 	check(#g.line == 1, "hack: back to the first field, line has " .. #g.line)
+	g:move(select(1, g:where(w[2])) - 0.5, select(2, g:where(w[2])) - 0.5)
 	g:up()
-	check(#g.line == 0 and not g.touched, "hack: finger up")
+	for _ = 1, 30 do g:step(DT) end
+	check(#g.line == 2, "hack: the line waits for the finger")
+	c, r = g:where(w[2])
+	g:down(c - 0.4, r - 0.6)
+	c, r = g:where(w[3])
+	g:move(c - 0.5, r - 0.5)
+	check(#g.line == 3, "hack: goes on where he stopped, line has " .. #g.line)
+	g:up()
+	for _ = 1, 70 do g:step(DT) end
+	check(#g.line == 0 and not g.touched, "hack: finger up for more than a second")
 end
 
 -- ===== PICK: the thumb goes up at an even speed and stops a reaction time after the click

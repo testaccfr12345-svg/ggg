@@ -15,6 +15,9 @@ local function P(name, size, cf, color, mat, more)
 	return p
 end
 Stage.part = P
+function Stage.adopt(m) -- a real map is the stage
+	map, Stage.map = m, m
+end
 Stage.ids = {} -- the lamps of this stage, in the order they get light
 local function lamp(id, at, look, color, bright, range, angle)
 	table.insert(Stage.ids, id)

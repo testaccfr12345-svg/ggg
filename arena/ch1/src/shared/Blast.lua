@@ -18,7 +18,7 @@
 -- Blast.WAVE = studs a second the pressure runs
 --
 -- What it changes in the map is put back with a new try (workspace.Run). Tags a map can give (CollectionService): BlastGap (invisible part in a door, window, crack: light, dust and fire come out of its front; attribute Crack = true: only light)
---   BlastRoof (the whole roof: part, model or all its sheets, or sheets with the attribute RoofPiece in the folder Buildings) · BlastSheet (part that flies off: door, roof sheet, board) · BlastHide (gone from then on) · BlastShow (only there from then on)
+--   BlastRoof (the whole roof: part, model or all its sheets and skylights. Without the tag: parts with the attribute RoofPiece or the name Skylight in the folder Buildings) · BlastSheet (part that flies off: door, roof sheet, board) · BlastHide (gone from then on) · BlastShow (only there from then on)
 --   Wave (hangs or stands loose) with the attribute Wave = "hang" (turns around its upper end) "car" (rocks on its springs, parts named Wheel stand) "pane" (rattles; breaks when it is near and has Breaks = "glass")
 local RS = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
@@ -354,7 +354,7 @@ local function lidOf(map)
 	end
 	if #list == 0 and map then
 		for _, p in (map:FindFirstChild("Buildings") or map):GetChildren() do
-			if p:IsA("BasePart") and p:GetAttribute("RoofPiece") then
+			if p:IsA("BasePart") and (p:GetAttribute("RoofPiece") or p.Name == "Skylight") then
 				table.insert(list, p)
 			end
 		end
@@ -499,19 +499,27 @@ local function hall(pos, size, o, far)
 			touch(p)
 			lidWas[i] = broken[p][1]
 		end
+		local over = RaycastParams.new()
+		over.FilterType, over.FilterDescendantsInstances = Enum.RaycastFilterType.Include, lid
 		local c = { cf * V3(-W / 2, H, -D / 2), cf * V3(W / 2, H, -D / 2), cf * V3(W / 2, H, D / 2), cf * V3(-W / 2, H, D / 2) }
 		for i, q in c do
 			local r = c[i % 4 + 1]
 			local mid = (q + r) / 2
 			local out = (mid - cf * V3(0, H, 0)).Unit
 			if out:Dot(eye - mid) > 0 then -- only the sides one can see
-				local turn_ = CFrame.fromMatrix(ZERO, (r - q).Unit, UP)
-				local a, b = keep(Fx.at(turn_ + q)), keep(Fx.at(turn_ + r))
-				local x = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = 0, Width1 = 0, FaceCamera = false, Color = ColorSequence.new(COLD), Brightness = 7, Enabled = false }))
-				x.Texture = ""
-				x.Parent = Fx.host()
-				table.insert(walls, { beam = x, a = a, b = b, q = q, r = r, now = -1 })
-				table.insert(eaves, { (r - q).Magnitude, Fx.aim(mid + out, out + UP * 0.12), (r - q).Unit })
+				local hit = workspace:Raycast(mid - out * 1.5 + UP * (60 * k), UP * (-80 * k), over)
+				local top = hit and mid + UP * (hit.Position.Y - mid.Y) or mid
+				local along = (r - q).Unit
+				for _, w in top.Y - mid.Y > 1.5 * k and { { q, top }, { top, r } } or { { q, r } } do -- under a gable the light stands on the two slopes
+					local way_ = (w[2] - w[1]).Unit
+					local turn_ = CFrame.fromMatrix(ZERO, way_, way_:Cross(UP):Cross(way_).Unit)
+					local a, b = keep(Fx.at(turn_ + w[1])), keep(Fx.at(turn_ + w[2]))
+					local x = keep(Fx.beam("Glow", { Attachment0 = a, Attachment1 = b, Width0 = 0, Width1 = 0, FaceCamera = false, Color = ColorSequence.new(COLD), Brightness = 7, Enabled = false }))
+					x.Texture = ""
+					x.Parent = Fx.host()
+					table.insert(walls, { beam = x, a = a, b = b, q = w[1] - way_ * 0.4, r = w[2] + way_ * 0.4, now = -1 })
+				end
+				table.insert(eaves, { (r - q).Magnitude, Fx.aim(mid + out, out + UP * 0.12), along })
 			end
 		end
 	end

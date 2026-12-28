@@ -2413,7 +2413,7 @@ local function spawnAt(sp)
 			if o.alive and (o.group == E.group or not E.group) then
 				left += 1
 				if o.state == "combat" and (o.hrp.Position - hrp.Position).Magnitude < 60 and Senses.clear(Senses.eye(o), hrp.Position) then
-					o.model:SetAttribute("BarkName", who and string.upper(string.sub(who, 1, 1)) .. string.lower(string.sub(who, 2)) or nil)
+					o.model:SetAttribute("BarkName", who and string.match(who, "^%a+$") and string.upper(string.sub(who, 1, 1)) .. string.lower(string.sub(who, 2)) or nil) -- M2_3 is no name
 					bark(o, "down")
 				end
 			end

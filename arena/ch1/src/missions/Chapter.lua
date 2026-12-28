@@ -18,12 +18,20 @@ local PARTS = {
 	M5 = { title = "HIS MONEY", map = "Map_M5", day = "Thursday the 27th", line = "A white front. The name is still under the paint.", guns = { "Desert Eagle", "M4A1" } },
 	M6 = { title = "VARGO", map = "Map_M6", day = "Friday the 28th", line = "One switch in the cellar. Four lamps upstairs.", guns = { "Gold Desert Eagle" } },
 }
-for i, day in ipairs({ "Saturday morning", "Sunday, 04:00", "Sunday evening", "Monday", "Friday the 28th", "Saturday the 29th" }) do -- the visits to the shop, one map for all of them. The title is its sign
-	PARTS["H" .. i] = { title = "MARCO'S AUTO", map = "Map_Hideout", kind = "visit", n = i, day = day, line = day, guns = {} }
+for i, day in ipairs({ "Saturday morning", "Sunday, 04:00", "Sunday evening", "Monday", "Friday the 28th", "Saturday the 29th" }) do -- the visits to the shop, one map for all of them
+	PARTS["H" .. i] = { title = "MARCO'S SHOP", map = "Map_Hideout", kind = "visit", n = i, day = day, line = day, guns = {} }
 	PARTS["M" .. i].kind, PARTS["M" .. i].n = "mission", i
 end
-for id, p in pairs(PARTS) do
+for id, p in pairs(PARTS) do -- title and line as the script has them (captions card, card_h1 .. of the _Words modules), what stands above is only for a part without a script
 	p.id = id
+	local box = script.Parent:FindFirstChild((p.kind == "visit" and "H" or id) .. "_Words")
+	local ok, W = pcall(function()
+		return box and require(box)
+	end)
+	local card = ok and type(W) == "table" and W.captions and W.captions[p.kind == "visit" and "card_h" .. p.n or "card"]
+	if card then
+		p.title, p.line = card.title or p.title, card.line or p.line
+	end
 end
 
 function Chapter.get(id)

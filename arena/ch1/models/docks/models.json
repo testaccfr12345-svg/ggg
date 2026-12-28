@@ -1143,15 +1143,15 @@
    "name": "GunCrate",
    "file": "GunCrate.fbx",
    "family": "docks",
-   "size": [5.11, 1.38, 1.93],
+   "size": [5.108, 1.38, 2.129],
    "foot": 0.0,
-   "triangles": 1562,
+   "triangles": 1658,
    "pivot": "middle of the foot",
    "meshes": {
     "Box": {
      "set": "DK_Goods",
      "triangles": 456,
-     "size": [5.1099, 1.21, 1.93],
+     "size": [5.1084, 1.21, 1.93],
      "offset": [0.0, 0.605, 0.0]
     },
     "Lid": {
@@ -1162,9 +1162,9 @@
     },
     "Guns": {
      "set": "DK_Goods",
-     "triangles": 962,
-     "size": [4.51, 0.46, 1.56],
-     "offset": [0.0, 0.82, 0.0]
+     "triangles": 1058,
+     "size": [4.51, 0.324, 2.0001],
+     "offset": [0.0, 0.7564, -0.1637]
     }
    },
    "colliders": [
@@ -1179,14 +1179,21 @@
      "mesh": "Lid",
      "at": [0, 1.22, -0.89],
      "axis": [1, 0, 0],
-     "open": -104
+     "open": -104,
+     "openCFrame": [0.0, 2.0884, -1.1168, 1.0, 0.0, 0.0, 0.0, -0.2419, 0.9703, 0.0, -0.9703, -0.2419]
     }
    ],
    "lights": [],
    "tags": [
     "wood"
    ],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
    "poses": {
     "closed": {
      "Lid": 0
@@ -1403,6 +1410,49 @@
     "Kind": "cloth"
    },
    "note": "three turns for the Bollard at the same place, the end hangs over the edge of the quay at z 3.5"
+  },
+  {
+   "name": "NailCrate",
+   "file": "NailCrate.fbx",
+   "family": "docks",
+   "size": [5.113, 1.86, 3.357],
+   "foot": 0.0,
+   "triangles": 840,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Crate": {
+     "set": "DK_Goods",
+     "triangles": 840,
+     "size": [5.1126, 1.86, 3.357],
+     "offset": [-0.0002, 0.93, -0.0007]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.24, 0],
+     "size": [4, 0.48, 3.34],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.17, 0],
+     "size": [4.7, 1.38, 1.85],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover",
+    "wood"
+   ],
+   "textures": [
+    "DK_Goods"
+   ],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "note": "closed gun crate on a pallet"
   },
   {
    "name": "NoticeBoard",
@@ -2299,6 +2349,48 @@
    "note": "Rosa's van, outside and inside. Base pose = everything shut. Load floor y 2.35, 5.5 high, 11 long, benches left (z -2.2..7) and right (z 2.6..7, seat at y 3.95). Glass and door with the same letters move together. RoomLamp, Head, Tail, Blink = Neon when they burn. Repainted laundry van: LAVANDERIA stands in relief under the grey"
   },
   {
+   "name": "SackHeap",
+   "file": "SackHeap.fbx",
+   "family": "docks",
+   "size": [3.951, 2.444, 3.695],
+   "foot": -0.305,
+   "triangles": 676,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sacks": {
+     "set": "DK_Goods",
+     "triangles": 676,
+     "size": [3.9514, 2.4436, 3.6949],
+     "offset": [0.1969, 0.9173, 0.1796]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.65, 0],
+     "size": [3.2, 1.3, 2.3],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.65, 0],
+     "size": [1.9, 0.8, 1.5],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "textures": [
+    "DK_Goods"
+   ],
+   "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
+   "note": "eleven sacks thrown on a heap"
+  },
+  {
    "name": "SaltPallet",
    "file": "SaltPallet.fbx",
    "family": "docks",
@@ -2489,8 +2581,57 @@
    "hinges": [],
    "lights": [],
    "tags": [],
+   "textures": [
+    "DK_Goods"
+   ],
    "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
    "note": "torn sack with the salt that ran out"
+  },
+  {
+   "name": "SaltTower",
+   "file": "SaltTower.fbx",
+   "family": "docks",
+   "size": [4.207, 6.396, 3.525],
+   "foot": 0.0,
+   "triangles": 2720,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Sacks": {
+     "set": "DK_Goods",
+     "triangles": 2240,
+     "size": [4.1915, 5.9318, 3.5245],
+     "offset": [0.0066, 3.4303, -0.0095]
+    },
+    "Pallets": {
+     "set": "DK_Goods",
+     "triangles": 480,
+     "size": [4.135, 3.67, 3.4436],
+     "offset": [0.0507, 1.835, -0.04]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 3.2, 0],
+     "size": [4.1, 6.4, 3.45],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "textures": [
+    "DK_Goods"
+   ],
+   "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
+   "note": "two loaded pallets on each other, 6.4 high"
   },
   {
    "name": "SlideDoor",

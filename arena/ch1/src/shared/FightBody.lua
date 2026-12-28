@@ -117,9 +117,10 @@ function Body.new(model)
 	end
 	local look = hrp.CFrame.LookVector
 	local p = hrp.Position
+	local size = model:GetScale() -- a big man: all numbers of the record are for size 1, only his places in the world are bigger
 	local self = setmetatable({
-		model = model, hrp = hrp, parts = parts, j = joints, mode = "fight", t = math.random() * 9,
-		pos = V3(p.X, 0, p.Z), y = p.Y - 3, yaw = math.atan2(-look.X, -look.Z), vel = ZERO, lead = ZERO, goal = nil, speed = 0, turn = 7, at = nil,
+		model = model, hrp = hrp, parts = parts, j = joints, size = size, mode = "fight", t = math.random() * 9,
+		pos = V3(p.X, 0, p.Z), y = p.Y - 3 * size, yaw = math.atan2(-look.X, -look.Z), vel = ZERO, lead = ZERO, goal = nil, speed = 0, turn = 7, at = nil,
 		n = table.create(WIDE, 0), a = table.create(WIDE, 0), out = {}, w = {}, c1 = {},
 		guardT = math.random() * 3, pace = 1, stance = 1, sway = math.random() * 9,
 		st = table.clone(Keys.STYLE.cold), goalStyle = Keys.STYLE.cold, handY = 0, handGoal = 0, coverK = 0,
@@ -134,7 +135,7 @@ function Body.new(model)
 		self.c1[k] = joints[k].C1
 	end
 	for i, k in ipairs({ "rl", "ll" }) do -- his boots are where they are
-		local sole = parts[k].CFrame * V3(0, -1, 0)
+		local sole = parts[k].CFrame * V3(0, -size, 0)
 		self.foot[i] = { x = sole.X, z = sole.Z, y = 0, yaw = self.yaw + HOME[i][3], t = 1, T = 0.15, air = false }
 	end
 	return self
@@ -359,9 +360,9 @@ function Body:approach(dt)
 	act.dir = d
 	local turn = (math.atan2(-d.X, -d.Z) - self.yaw + pi) % (2 * pi) - pi
 	self.yaw += clamp(turn, -4 * dt, 4 * dt)
-	local right = V3(-d.Z, 0, d.X)
+	local right, size = V3(-d.Z, 0, d.X), self.size
 	local function way(x, z) -- of his hips in the record, from the contact on
-		return right * (x - c.x) - d * (z - c.z)
+		return (right * (x - c.x) - d * (z - c.z)) * size
 	end
 	-- the point his fist is meant for: in front of my eye, seen from me his right hand comes past on my left
 	local p = act.points[i]
@@ -370,11 +371,11 @@ function Body:approach(dt)
 		act.points[i] = p
 	end
 	-- you are low: he bends down to you
-	act.deep = clamp(c.hip + c.from.Y - (p.Y - self.y), 0, 1.6)
+	act.deep = clamp(c.hip + c.from.Y - (p.Y - self.y) / size, 0, 1.6)
 	-- his hips then: just so far away that his arm reaches it straight, he never has to stretch
-	local from = CFrame.fromOrientation(c.bend - BEND * act.deep, c.turn, c.roll) * V3(c.x15, 1.52, 0)
-	local dx, dy = c.side - from.X, p.Y - self.y - (c.hip - SINK * act.deep - max(0, self.dip)) - from.Y
-	local deep = from.Z - sqrt(max(0.3, c.long * c.long - dx * dx - dy * dy))
+	local from = CFrame.fromOrientation(c.bend - BEND * act.deep, c.turn, c.roll) * V3(c.x15, 1.52, 0) * size
+	local dx, dy = c.side - from.X, p.Y - self.y - (c.hip - SINK * act.deep - max(0, self.dip)) * size - from.Y
+	local deep = from.Z - sqrt(max(0.3, c.long * c.long * size * size - dx * dx - dy * dy))
 	local H = (p - right * c.side) * FLAT + d * deep
 	local first = way(act.x0, act.z0)
 	local span = max(0.08, T - (i > 1 and 0.08 or 0.14) - act.from)
@@ -398,7 +399,7 @@ end
 
 -- ===== boots =====
 function Body:feet(dt, w)
-	local a, n = self.a, self.n
+	local a, n, size = self.a, self.n, self.size
 	local s, c = sin(self.yaw), cos(self.yaw)
 	local lead = self.lead
 	local speed = lead.Magnitude
@@ -415,7 +416,7 @@ function Body:feet(dt, w)
 			lift = max(0, a[o + 1] - 0.05) * w
 			turned += (a[27 + i] - turned) * w
 		end
-		local X, Z = px + c * hx + s * hz, pz - s * hx + c * hz
+		local X, Z = px + (c * hx + s * hz) * size, pz + (c * hz - s * hx) * size
 		if f.t < 1 then -- a step
 			f.t = min(1, f.t + dt / f.T)
 			local u, on = smooth(f.t), f.T * (1.6 - f.t)
@@ -452,7 +453,7 @@ function Body:feet(dt, w)
 	local dip = 0
 	for i = 1, 2 do
 		local f, o = self.foot[i], i == 1 and SR or SL
-		local x, z = f.x - px, f.z - pz
+		local x, z = (f.x - px) / size, (f.z - pz) / size
 		local lx, lz = x * c - z * s, x * s + z * c
 		n[o], n[o + 1], n[o + 2], n[27 + i] = lx, f.y, lz, f.yaw - self.yaw
 		local jx = lx - (i == 1 and 0.5 or -0.5) * cos(n[5])
@@ -471,8 +472,8 @@ local function curve(t, u)
 	return t[i + 1] + (t[i + 2] - t[i + 1]) * (u - i)
 end
 function Body:runs(dt, r)
-	local n = self.n
-	local v = max(3, (self.vel * FLAT).Magnitude)
+	local n, size = self.n, self.size
+	local v = max(3, (self.vel * FLAT).Magnitude) / size
 	local long = 2.02 * sqrt(v)
 	self.stride = (self.stride + dt * v / long) % 1
 	local p = self.stride * 2 * pi
@@ -501,7 +502,7 @@ function Body:runs(dt, r)
 		end
 		f.q = q
 		if r > 0.98 then
-			f.x, f.z, f.y, f.yaw, f.t, f.air = self.pos.X + c * 0.38 * x + s * z, self.pos.Z - s * 0.38 * x + c * z, y, self.yaw, 1, false
+			f.x, f.z, f.y, f.yaw, f.t, f.air = self.pos.X + (c * 0.38 * x + s * z) * size, self.pos.Z + (c * z - s * 0.38 * x) * size, y, self.yaw, 1, false
 			n[o], n[o + 1], n[o + 2], n[27 + i] = 0.38 * x, y, z, 0
 		else -- between fighting steps and running
 			mix(o, 0.38 * x)
@@ -528,9 +529,9 @@ function Body:write()
 	j.head.C0, j.ra.C0, j.la.C0, j.rl.C0, j.ll.C0 = inv * w.head * c1.head, inv * w.ra * c1.ra, inv * w.la * c1.la, inv * w.rl * c1.rl, inv * w.ll * c1.ll
 end
 function Body:put(base, nums) -- shows these 29 numbers from this place on the ground
-	local o, w = Clip.blocks(nums, self.out), self.w
+	local o, w, size = Clip.blocks(nums, self.out), self.w, self.size
 	for k in pairs(BLOCKS) do
-		w[k] = base * o[k]
+		w[k] = base * (size == 1 and o[k] or CF(o[k].Position * size) * o[k].Rotation)
 	end
 	local b = self.back
 	if b then
@@ -545,7 +546,7 @@ function Body:put(base, nums) -- shows these 29 numbers from this place on the g
 			end
 		end
 	end
-	self.hrp.CFrame = base * CF(nums[1], 3, nums[3])
+	self.hrp.CFrame = base * CF(nums[1] * size, 3 * size, nums[3] * size)
 	self:write()
 end
 function Body:blend(seconds, world) -- whatever comes next starts from the blocks as they are. world = they stay there meanwhile (he lies)
@@ -688,7 +689,7 @@ function Body:step(dt, eye)
 	end
 	self.lookK += (lead - self.lookK) * (1 - exp(-12 * dt))
 	local base = self:base()
-	local e = base:PointToObjectSpace(eye) - V3(0, n[2] + 2.5, 0)
+	local e = base:PointToObjectSpace(eye) / self.size - V3(0, n[2] + 2.5, 0)
 	local flat = sqrt(e.X * e.X + e.Z * e.Z)
 	if flat > 0.5 then
 		local yaw = clamp(math.atan2(-e.X, -e.Z), -1.22, 1.22)
@@ -796,7 +797,7 @@ function Body:step(dt, eye)
 	end
 	self.room = self.room:Lerp(want, 1 - exp(-28 * dt))
 	if self.room.Magnitude > 0.01 then
-		local go = base:VectorToObjectSpace(self.room)
+		local go = base:VectorToObjectSpace(self.room) / self.size
 		n[1] += go.X
 		n[3] += go.Z
 	end
@@ -827,7 +828,7 @@ function Body:step(dt, eye)
 			if on > 0 then
 				local left = act.A.hits[i][4] == "l"
 				local h, x = left and FL or FR, left and -1 or 1
-				local p = base:PointToObjectSpace(point)
+				local p = base:PointToObjectSpace(point) / self.size
 				p = V3(p.X - n[1], p.Y - n[2], p.Z - n[3])
 				local chest = CFrame.fromOrientation(n[4], n[5], n[6]) * CF(0, 1, 0)
 				local reach = p - chest * V3(1.5 * x, 0.52, 0)
@@ -858,17 +859,27 @@ function Body:step(dt, eye)
 end
 
 -- ===== going down, lying, getting up =====
+-- SoldierFall only knows men of size 1: for a big one it works in a world that is so much smaller
+local function small(cf, size)
+	return size == 1 and cf or CF(cf.Position / size) * cf.Rotation
+end
+local function world(size)
+	return size == 1 and wall or function(from, to)
+		local p, n = wall(from * size, to * size)
+		return p and p / size, n
+	end
+end
 function Body:fall(part, point, dir, power, vel)
-	local parts = {}
+	local parts, size = {}, self.size
 	for k in pairs(BLOCKS) do
-		parts[k] = self.w[k]
+		parts[k] = small(self.w[k], size)
 	end
 	self.act, self.goal, self.reel, self.slammed, self.arm, self.back = nil, nil, nil, nil, nil, nil
 	table.clear(self.pushes)
 	table.clear(self.hits)
-	local hit = { part = part or "head", point = point or parts.head.Position, dir = dir, power = power or 0.35 }
+	local hit = { part = part or "head", point = point and point / size or parts.head.Position, dir = dir, power = power or 0.35 }
 	for _ = 1, 10 do -- a man I knock out falls away from me or to the side, never over my feet
-		self.falling = Fall.new(parts, vel or ZERO, hit, wall, math.random(1, 1e6))
+		self.falling = Fall.new(parts, vel or ZERO, hit, world(size), math.random(1, 1e6))
 		local f = self.falling
 		if not f.overX or f.overX * dir.X + f.overZ * dir.Z > 0.1 then
 			break
@@ -878,7 +889,7 @@ function Body:fall(part, point, dir, power, vel)
 end
 function Body:down(dt)
 	self.since += dt
-	local f = self.falling
+	local f, size = self.falling, self.size
 	if self.mode == "falls" then
 		if f:step(min(dt, 1 / 20)) or self.since > 4 then
 			self.mode, self.since, self.chest = "lies", 0, f.parts.torso
@@ -888,7 +899,8 @@ function Body:down(dt)
 	end
 	local w = self.w
 	for k in pairs(BLOCKS) do
-		w[k] = f.parts[k]
+		local c = f.parts[k]
+		w[k] = size == 1 and c or CF(c.Position * size) * c.Rotation
 	end
 	self:write()
 	return f
@@ -896,17 +908,17 @@ end
 function Body:rest() -- he sits or lies there now, just as he is
 	local parts = {}
 	for k in pairs(BLOCKS) do
-		parts[k] = self.w[k]
+		parts[k] = small(self.w[k], self.size)
 	end
 	self.falling, self.mode, self.since, self.chest, self.back = { parts = parts, still = true }, "lies", 0, parts.torso, nil
 end
 function Body:shot(part, point, dir, power) -- a bullet or a push into the falling or lying man
-	local f = self.falling
+	local f, size = self.falling, self.size
 	if f then
 		if f.still then
-			self.falling = Fall.new(f.parts, ZERO, { part = part, point = point, dir = dir, power = power }, wall, math.random(1, 1e6))
+			self.falling = Fall.new(f.parts, ZERO, { part = part, point = point and point / size, dir = dir, power = power, limp = true }, world(size), math.random(1, 1e6))
 		else
-			f:hit(part, point, dir, power)
+			f:hit(part, point and point / size, dir, power)
 		end
 		self.mode, self.since = "falls", 0
 	end
@@ -921,14 +933,15 @@ function Body:rise(from) -- from how he lies back on his feet. from = where I st
 	local o = Clip.blocks(self.n, self.out)
 	local mine, his = t.UpVector * FLAT, o.torso.UpVector * FLAT -- where his head lies, in the world and in the record
 	self.yaw = math.atan2(mine.X, mine.Z) - math.atan2(his.X, his.Z)
-	local off = CFrame.Angles(0, self.yaw, 0) * (o.torso.Position * FLAT)
+	local size = self.size
+	local off = CFrame.Angles(0, self.yaw, 0) * (o.torso.Position * FLAT * size)
 	self.pos = (t.Position - off) * FLAT
 	local floor = ground(t.Position.X, t.Position.Y - 0.5, t.Position.Z, 3)
 	self.y = floor and floor.Position.Y or self.y
 	self.floor = self.y
 	-- where he will stand at the end: is there room? If not, everything moves over while he gets up
 	Clip.sample(p, u[3], self.n)
-	local stand = self:base() * V3(self.n[1], 0, self.n[3])
+	local stand = self:base() * V3(self.n[1] * size, 0, self.n[3] * size)
 	local lies = t.Position * FLAT
 	local shift = ZERO
 	local way = (stand - lies) * FLAT
@@ -961,11 +974,11 @@ function Body:gets(dt)
 	local n = Clip.sample(up.p, min(up.t, up.to), self.n)
 	self:put(self:base(), n)
 	if up.t >= up.to then -- into the guard, from here
-		local base = self:base()
-		local hip = base * V3(n[1], 0, n[3])
+		local base, size = self:base(), self.size
+		local hip = base * V3(n[1] * size, 0, n[3] * size)
 		for i = 1, 2 do
 			local o, f = i == 1 and SR or SL, self.foot[i]
-			local s = base * V3(n[o], 0, n[o + 2])
+			local s = base * V3(n[o] * size, 0, n[o + 2] * size)
 			f.x, f.z, f.y, f.t, f.air, f.yaw = s.X, s.Z, 0, 1, false, self.yaw + n[27 + i]
 		end
 		self.pos, self.up, self.falling = hip * FLAT, nil, nil

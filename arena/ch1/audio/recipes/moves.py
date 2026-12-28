@@ -1,4 +1,4 @@
-"""HitMoves: fists, bodies, cloth, shoes, the knife, falling guns. Short sounds that have to land on a frame: the file stays small, so Roblox keeps it in memory.
+"""HitMoves: fists, bodies, cloth, shoes, the knife (guns that fall lie in HitThings). Short sounds that have to land on a frame: the file stays small, so Roblox keeps it in memory.
 Foley of a gym bag, coats, shoes. No voice, no pain, nothing wet, no bones."""
 from kit import E, L, dry, shot
 
@@ -49,5 +49,5 @@ ROPE = E(("hp", 250), ("high", 8000, -3))
 shot("rope_cut", F, "the knife saws through a rope, three strokes, it lets go at .96", [[L(349847, 3.0, 3.86, 3.02, ROPE, g=-5, ms=40, fo=.05, fi=.01), L(349847, 11.70, 12.15, 11.789, E(("hp", 90), ("high", 8000, -3)), ms=860), L(231438, 85.6, 86.3, 85.9, ROPE, g=-8, ms=940)]], contact=.10, want=-21, near=8, far=40, longest=1.5, crest=18, wobble=0)
 # ---- guns that fall
 FLOOR = E(("hp", 70), ("high", 8000, -4))
-shot("rifle_fall", F, "a rifle falls on concrete", [[L(675009, .13, .75, .159, FLOOR, fo=.15)], [L(675009, 1.46, 2.1, 1.51, FLOOR, fo=.15)], [L(675009, 3.03, 3.68, 3.065, FLOOR, fo=.15)]], want=-17, near=9, far=80, longest=.65, crest=15)
-shot("pistol_fall", F, "a pistol falls on a hard floor", [[L(677157, .07, .6, .097, FLOOR, fo=.15)], [L(677157, 3.12, 3.8, 3.148, FLOOR, fo=.15)], [L(677157, 6.15, 6.75, 6.179, FLOOR, fo=.15)]], want=-19, near=8, far=70, longest=.65, crest=16)
+shot("rifle_fall", "HitThings", "a rifle falls on concrete", [[L(675009, .13, .75, .159, FLOOR, fo=.15)], [L(675009, 1.46, 2.1, 1.51, FLOOR, fo=.15)], [L(675009, 3.03, 3.68, 3.065, FLOOR, fo=.15)]], want=-17, near=9, far=80, longest=.65, crest=15)
+shot("pistol_fall", "HitThings", "a pistol falls on a hard floor", [[L(677157, .07, .6, .097, FLOOR, fo=.15)], [L(677157, 3.12, 3.8, 3.148, FLOOR, fo=.15)], [L(677157, 6.15, 6.75, 6.179, FLOOR, fo=.15)]], want=-19, near=8, far=70, longest=.65, crest=16)

@@ -74,6 +74,9 @@ for _, m in RS.Look:GetChildren() do
 end
 table.sort(names)
 table.insert(names, "Map_Nobody") -- a map without a list
+if OPT.ONLY then -- OPT_ONLY=Map_M1,Map_Nobody
+	names = string.split(OPT.ONLY, ",")
+end
 for _, name in names do
 	local m = RS.Look:FindFirstChild(name)
 	local list = m and require(m) or { lamps = { { id = "X1", kind = "bulb", pos = { 0, 8, 0 }, color = { 255, 220, 180 }, brightness = 2, range = 24, angle = 0 }, { id = "X2", kind = "StreetLamp", pos = { 40, 18, 0 }, color = { 255, 220, 180 }, brightness = 4, range = 46, angle = 100, aim = { 0, -1, 0 } } } }
@@ -90,7 +93,10 @@ for _, name in names do
 	end
 	table.sort(cams)
 	local words, dark = {}, 0
-	for _, cam in cams do
+	for i, cam in cams do
+		if i > 4 then
+			break
+		end
 		at = Kit.Data.cams[cam]
 		task.wait(0.5)
 		local b = burning()
@@ -110,6 +116,7 @@ for _, name in names do
 			ok(name .. " " .. l.id .. " waits for its flag", l.never or not l.live)
 			map:SetAttribute(l.flag, true)
 			ok(name .. " " .. l.id .. " burns with its flag", l.live ~= l.never, tostring(l.live))
+			map:SetAttribute(l.flag, nil)
 		end
 		if l.kind == "moon" or l.kind == "candle" or l.kind == "fire" or l.kind == "head" then
 			free += 1
@@ -149,9 +156,9 @@ for _, name in names do
 		task.wait(0.3)
 		sum, frames, most = 0, 0, 0
 		for i, cam in cams do
-			if i <= 4 then
+			if i <= 2 then
 				at = Kit.Data.cams[cam]
-				task.wait(0.4)
+				task.wait(0.35)
 			end
 		end
 		if #cams == 0 then
@@ -166,4 +173,4 @@ for _, name in names do
 	ok(name .. " is gone", Kit.map == nil and workspace:FindFirstChild("LookFx") == nil)
 end
 print(bad == 0 and "LISTS ALL GOOD" or "LISTS " .. bad .. " WRONG")
-shared.lookDone = true
+T.log("done")

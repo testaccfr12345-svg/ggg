@@ -816,12 +816,34 @@ function Senses.go(me, goal, speed, onDone, exact, tries) -- (tries: only for st
 		me.way = w
 	end)
 end
+local FREE = { V3(1, 0, 0), V3(-1, 0, 0), V3(0, 0, 1), V3(0, 0, -1), V3(0.7, 0, 0.7), V3(-0.7, 0, 0.7), V3(0.7, 0, -0.7), V3(-0.7, 0, -0.7) }
+local function loose(me, p) -- pressed against something: the direction in which he comes free
+	local away = ZERO
+	for _, d in ipairs(FREE) do
+		local r = workspace:Raycast(p - V3(0, 0.8, 0), d * 2.4, floor)
+		if r then
+			away -= d * (2.6 - r.Distance)
+		end
+	end
+	return away.Magnitude > 0.05 and away.Unit or me.hrp.CFrame.RightVector * (math.random() < 0.5 and 1 or -1)
+end
 local function step(me, t, dt) -- one walking man, every frame
 	local w, p = me.way, me.hrp.Position
+	if w.outUntil then
+		if t > w.outUntil then -- free again: a new way from here
+			local goal = w.look and CFrame.lookAt(me.moveGoal - V3(0, 3, 0), me.moveGoal - V3(0, 3, 0) + w.look) or me.moveGoal
+			Senses.go(me, goal, me.hum.WalkSpeed, w.onDone, w.exact, w.tries)
+		end
+		return
+	end
 	local points, i = w.points, w.i
 	local d = flat(points[i] - p)
 	local n = d.Magnitude
-	while i < #points and n < 1.7 do -- cuts the corner a little, like people do
+	while i < #points do -- cuts the corner a little, like people do. A sharp one less, or his shoulder hangs at the wall
+		local on = flat(points[i + 1] - points[i])
+		if n > (n > 0.05 and on.Magnitude > 0.05 and d:Dot(on) > 0.85 * n * on.Magnitude and 1.7 or 1.0) then
+			break
+		end
 		i += 1
 		w.i, w.best, w.bestAt = i, 1e9, t
 		d = flat(points[i] - p)
@@ -849,17 +871,16 @@ local function step(me, t, dt) -- one walking man, every frame
 			finish(me, w, false)
 			return
 		end
-		w.best, w.bestAt = 1e9, t
-		local goal = w.look and CFrame.lookAt(me.moveGoal - V3(0, 3, 0), me.moveGoal - V3(0, 3, 0) + w.look) or me.moveGoal
-		me.hrp.AssemblyLinearVelocity += me.hrp.CFrame.RightVector * (math.random() < 0.5 and 2 or -2)
-		Senses.go(me, goal, me.hum.WalkSpeed, w.onDone, w.exact, w.tries)
+		w.outUntil = t + 0.4
+		me.hum:MoveTo(p + loose(me, p) * 3)
 		return
 	end
 	if t - w.sent > 0.2 or w.sentI ~= i then -- MoveTo forgets its goal after 8 seconds
 		w.sent, w.sentI = t, i
 		local to = points[i]
 		if i < #points and n < 3 then -- already looks at the next corner: a bend, no zigzag
-			to = to:Lerp(points[i + 1], 0.35)
+			local cut = to:Lerp(points[i + 1], 0.35)
+			to = straight(p, V3(cut.X, p.Y, cut.Z)) and cut or to
 		end
 		me.hum:MoveTo(V3(to.X, p.Y, to.Z))
 	end

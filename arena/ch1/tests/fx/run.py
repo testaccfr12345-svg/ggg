@@ -2,7 +2,7 @@
 """run.py NAME [play.py options] : one film or test of the effects (tests/fx/NAME.lua) on the test stage, in the real engine.
   run.py logic --quick            numbers only
   run.py blast_near --shots 3,4 --scale 1        pictures near the real thing (--normal) and every frame is drawn, else the smoke has no past
-The place is built once into the scratch folder (--build builds it again). DAY=1 in the environment = the same by day, LEVEL=1..3 = quality level, more words: OPT_X=.. is OPT.X"""
+The place is built once into the scratch folder (--build builds it again). DAY=1 in the environment = the same by day, LEVEL=1..3 = quality level, more words: OPT_X=.. is OPT.X, OPT_PLACE=file.rbxl = that place"""
 import json, os, re, subprocess, sys
 from pathlib import Path
 
@@ -32,6 +32,8 @@ def main():
         if a == ["only"]:
             return 0
     opt = {k[4:]: v for k, v in os.environ.items() if k.startswith("OPT_")}
+    if opt.get("PLACE"):  # another place, one with a real map (build.py X.rbxl --map Map_M2)
+        place = Path(opt["PLACE"])
     body = f"""local DAY, LEVEL = {'true' if os.environ.get('DAY') else 'false'}, {os.environ.get('LEVEL', '3')}
 local OPT = game:GetService("HttpService"):JSONDecode({json.dumps(json.dumps(opt))})
 local Stage = (function()
