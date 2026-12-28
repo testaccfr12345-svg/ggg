@@ -88,8 +88,9 @@ local function use(id, no)
 	if shared.Use.shown() ~= id then wrong("no word on the screen for", id, "there is", tostring(shared.Use.shown()), "at", string.format("%.1f", far)) remote:FireServer("use", id) nap(0.4) return end
 	out("PRESS", id, tostring(select(2, shared.Use.shown())))
 	hud.UsePressed:Fire() nap((type(u) == "table" and u.hold or 0) + 0.15) hud.UseReleased:Fire() nap(0.6)
-	e = os.clock() + 8
-	while shared.Held.up() and os.clock() < e do nap(1.2) hud.UsePressed:Fire() nap(0.1) hud.UseReleased:Fire() end -- reads, turns the page, puts it away
+	if type(u) == "table" and (u.paper or u.photo) and not wait4(shared.Held.up, 2.5) then wrong("nothing in his hand:", id) end
+	e = os.clock() + 12
+	while shared.Held.up() and os.clock() < e do nap(1.6) shared.Held.close() end -- reads, turns the page, puts it away
 	if shared.Held.up() then wrong("does not go out of his hand:", id) shared.Held.close(true) end
 end
 local function tell(id) remote:FireServer("event", id) nap(0.1) end
@@ -153,14 +154,32 @@ function P.locked()
 	go("GardenHide2") heard("M6_16_02", 60) use("kitchen", true) fall("M6_5") fall("M6_16") nap(1) use("key") nap(0.5) go("NUEVO") use("kitchen") nap(1) go("KITCHEN")
 end
 function P.switch() if KIND ~= "loud" then use("S1") end use("cellar") nap(1) go("SWITCH") use("switch") nap(20) wrong("still in the cellar") end
-function P.marble() go("HALLM") crouch(true) heard("M6_10_03", 45) wait4(function() return flag("heavyGone") end, 8, "the big man leaves") nap(4) go("CARDS") end
+function P.marble(n)
+	if REAL then -- up, one look, back down on the stairs of the cellar until the big man goes to look for himself, then crouched over the marble. After three falls: with the gun
+		if (n or 1) > 3 then return P.marble_loud() end
+		crouch(true) go("HALLM") local a = map().Areas:FindFirstChild("CELLARUP") go((a.CFrame * CFrame.new(-a.Size.X * 0.1, -a.Size.Y / 2 + 7, 0)).Position)
+		wait4(function() return flag("heavyGone") or flag("loudHouse") end, 60, "the big man leaves") if flag("loudHouse") then return P.marble_loud() end nap(3)
+		local function lit() -- a light looks this way
+			for _, n in { "M6_7", "M6_8", "M6_9S" } do
+				local m = Places.man(n)
+				local d = m and (T.root().Position - m:GetPivot().Position)
+				if d and d.Magnitude < 42 and d.Unit:Dot(m:GetPivot().LookVector) > 0.55 then return true end
+			end
+		end
+		go("HALLM") local e = os.clock() + 25 while lit() and os.clock() < e do nap(0.1) end
+		local p = Path:CreatePath({ AgentRadius = 1.2, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 4 })
+		p:ComputeAsync(T.root().Position - Vector3.new(0, 2.4, 0), spot("CARDS"))
+		for _, w in p:GetWaypoints() do line(w.Position, 8) local e2 = os.clock() + 4 while lit() and os.clock() < e2 and not flag("loudHouse") do player:Move(Vector3.zero) nap(0.1) end if flag("loudHouse") then return P.marble_loud() end end
+		go("CARDS") return
+	end
+	crouch(true) go("HALLM") heard("M6_10_03", 45) wait4(function() return flag("heavyGone") end, 8, "the big man leaves") nap(4) go("CARDS") end
 function P.marble_loud() go("HALLM") nap(1) if not REAL then set("M6_7", "combat") nap(8) end
 	if REAL then more:InvokeServer("shot") fight({ "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" }) else for _, n in { "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" } do fall(n, "shot") end end
 	if not flag("loudHouse") then wrong("nobody came down") end go("CARDS") end
 function P.cards()
 	crouch(true) go("M6_12") if not flag("loudHouse") then heard(FACTS[KIND] and (FACTS[KIND].bags or 1) >= 2 and "M6_11_03" or "M6_12_02", 20) end
 	for _, n in { "M6_13", "M6_12", "M6_11" } do fall(n) end crouch(false)
-	use("cards") heard("M6_ELENA_08", 6)
+	use("cards") heard("M6_ELENA_08", 8) nap(2.6)
 	use("photo6") wait4(function() return map():GetAttribute("T_photo6") end, 3, "photo 6") nap(0.5)
 	go("FloorC5") use("longdoor") nap(1.2) if not flag("buzzed") then wrong("no message at the third door") end go("LAMPS") nap(10) wrong("still at the door") end
 function P.lamps()
@@ -198,7 +217,7 @@ function P.friday()
 	wait4(function() return flag("nutOut") end, 60, "the chain") use("phone", true) nap(KIND == "quiet" and 5 or 1) use("hand")
 	wait4(function() return flag("rings") end, 150, "the phone") nap(5) use("phone") nap(90) wrong("no end")
 end
-local QUIET = { hill = P.hill, roof = P.roof, door = function() P.down() P.kitchen() end, switch = P.switch, marble = P.marble, cards = P.cards, lamps = P.lamps, study = P.study, friday = P.friday }
+local QUIET = { hill = P.hill, roof = P.roof, door = function() P.down() P.kitchen() end, switch = P.switch, marble = function(n) P.marble(n) end, cards = P.cards, lamps = P.lamps, study = P.study, friday = P.friday }
 local function with(t) local r = table.clone(QUIET) for k, v in t do r[k] = v end return r end
 local function first(a, b) return function(n) if n == 1 then a() hurt() else b(n) end end end
 local RUNS = {
@@ -241,7 +260,7 @@ local function on(what, a, b)
 			if book.part ~= "H6" then wrong("the next part is", tostring(book.part)) end
 			local lines = 0 for _ in said do lines += 1 end
 			if KIND == "silent" and not said.M6_ELENA_07 then wrong("she does not answer herself") elseif KIND ~= "silent" and said.M6_ELENA_07 then wrong("she answers although he tapped") end
-			out(string.format("END at %d:%02d, %d falls, %d lines said, book: %s", T.now() // 60, T.now() % 60, _G.falls or 0, lines, table.concat(got, " "))) out("DONE")
+			out(string.format("END at %d:%02d, %d falls, %d lines said, book: %s", T.now() // 60, T.now() % 60, _G.falls or 0, lines, table.concat(got, " "))) out("DONE") task.delay(1.5, function() more:InvokeServer("stop") end)
 		elseif a == "down" then _G.falls = (_G.falls or 0) + 1 end
 	elseif what == "beat" then
 		out("BEAT", a, b and "again" or "") plan += 1 count[a] = (count[a] or 0) + 1 _G.LAST = a T.crouch(false) ask:InvokeServer("crouch", false)
@@ -262,4 +281,6 @@ T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the dire
 task.wait(0.5)
 if FACTS[KIND] then more:InvokeServer("facts", FACTS[KIND]) end
 out("PLAY M6", KIND, REAL and "real" or "puppets")
-remote:FireServer("play", "M6")
+local from = workspace:GetAttribute("From")
+if from then more:InvokeServer("point", from) end
+remote:FireServer("play", "M6", from ~= nil)
