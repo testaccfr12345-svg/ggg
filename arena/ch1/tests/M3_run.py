@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""M3_run.py [RUN ...] [options of run.py]: Mission 3 from the laundry to the end screen, nothing is drawn. Same as tests/run.py, bot = M3_bot.lua.
+  quiet    everybody on the bell, he puts the gun away · loud  a shot beside the bell, all men fight, he keeps the gun
+  falls    falls once after every checkpoint, lets go of the strap and of the red cap · nothing  wrong order, no shot, no answer: help and the thirteenth stroke have to bring him through
+Real brains by default, --puppets for men of straw."""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import run
+
+run.RUNS["m3"] = ("Map_M3", "M3_bot.lua", {"quiet": 420, "loud": 420, "falls": 900, "nothing": 700})
+a = sys.argv[1:]
+if "--puppets" in a:
+    a.remove("--puppets")
+else:
+    a.append("--real")
+sys.argv = [sys.argv[0], "m3"] + a
+if __name__ == "__main__":
+    try:
+        sys.exit(run.main())
+    except run.core.Trouble as e:
+        print("ERROR", e)
+        sys.exit(2)
