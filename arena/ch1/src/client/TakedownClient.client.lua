@@ -250,14 +250,8 @@ end
 
 -- ===== the prompt =====
 local press -- further down
-local REAL = debug.info(Use.add, "l") > 12 -- the module Use is there, not only the promise of it
-local handle, on -- the prompt that is shown, and for whom
-local plain -- the old round button
+local handle, on -- the word that stands at a man, and for whom
 local function show(q) -- q = { model, kind } or nil
-	if not REAL then
-		plain(q and q.kind)
-		return
-	end
 	local m, kind = q and q.model, q and q.kind
 	if on and (on.model ~= m or on.kind ~= kind) then
 		handle:remove()
@@ -276,46 +270,6 @@ local function show(q) -- q = { model, kind } or nil
 			end,
 		})
 	end
-end
-if not REAL then
-	local WHITE, DARK = Color3.fromRGB(233, 230, 225), Color3.fromRGB(28, 32, 28)
-	local function new(class, parent, props)
-		local o = Instance.new(class)
-		for k, v in pairs(props) do
-			o[k] = v
-		end
-		o.Parent = parent
-		return o
-	end
-	local touch = UIS.TouchEnabled
-	local D = touch and 68 or 58
-	local gui = new("ScreenGui", player:WaitForChild("PlayerGui"), { Name = "TakedownPrompt", ResetOnSpawn = false, ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, DisplayOrder = 6, Enabled = false })
-	local FONT = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold)
-	local button = new("TextButton", gui, {
-		Name = "Grab", Text = "", AutoButtonColor = false, Active = true, AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(D, D), BorderSizePixel = 0,
-		Position = touch and UDim2.new(1, -236, 1, -204) or UDim2.new(0.5, 0, 0.72, 0), BackgroundColor3 = DARK, BackgroundTransparency = 0.35,
-	})
-	new("UICorner", button, { CornerRadius = UDim.new(0.5, 0) })
-	new("UIStroke", button, { Color = Color3.new(1, 1, 1), Transparency = 0.1, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-	local word = new("TextLabel", button, { Name = "Word", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), FontFace = FONT, TextSize = touch and 15 or 13, TextColor3 = WHITE, Text = "GRAB" })
-	local shown = nil
-	plain = function(kind)
-		if shown ~= kind then
-			shown = kind
-			gui.Enabled = kind ~= nil
-			word.Text = kind == "knife" and "KNIFE" or "GRAB"
-		end
-	end
-	button.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
-			press()
-		end
-	end)
-	UIS.InputBegan:Connect(function(i, typed)
-		if not typed and i.KeyCode == Enum.KeyCode.E then
-			press()
-		end
-	end)
 end
 
 local cand, room = nil, { at = -9 } -- the man who could be grabbed now; the last look at the room around him

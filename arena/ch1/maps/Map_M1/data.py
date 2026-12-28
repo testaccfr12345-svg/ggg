@@ -71,16 +71,13 @@ FENCES = [  # name, box, slam: wire one looks and shoots through, nobody walks t
     ("RopeGateR", -7, -3.55, 0, 8.4, 39.45, 39.75), ("RopeGateL", 3.55, 7, 0, 8.4, 39.45, 39.75),
     ("YardFenceS", 62.85, 63.15, 0, 8.4, 110, 132), ("YardFenceN", 62.85, 63.15, 0, 8.4, 148, 160),
 ]
-BLOCKS = [  # name, box, yaw, material, slam: invisible bodies of small things that came without one. No bullet marks on them (their look is not a flat wall)
+BLOCKS = [  # name, box, yaw, material, slam: invisible bodies of small things whose model has none (parking meters, carts, pallets, tyres have their own). No bullet marks on them (their look is not a flat wall)
     ("Boxes", 4.7, 6.6, 0, 2.4, 14.2, 18.7, 0, "Cardboard", "shelf"), ("LockBoxes", 9.2, 11.9, 0, 3.2, 62.4, 66.3, 0, "Cardboard", "shelf"),
     ("BagA", -6.6, -4.7, 0, 2, 27.5, 29.3, 0, "Plastic", None), ("BagB", 4.5, 6.4, 0, 2, 31.5, 33.3, 0, "Plastic", None), ("BagC", 4.8, 6.4, 0, 1.8, 33.8, 35.4, 0, "Plastic", None),
-    ("BollardR", -6.7, -6.1, 0, 3.2, -1.5, -0.9, 0, "Metal", None), ("BollardL", 6.1, 6.7, 0, 3.2, -1.5, -0.9, 0, "Metal", None),
-    ("LaundryCart", 37.1, 39.7, 0, 3, -2.7, -0.9, 15, "Metal", "metal"), ("ShopCart", -6.9, -3.9, 0, 3.2, 42.5, 44.3, 70, "Metal", "metal"),
-    ("Pallets", 2.6, 6.6, 0, 1.5, 129, 133, 0, "WoodPlanks", "trip"), ("TyresYard", 3.7, 5.9, 0, 1.85, 155.1, 157.3, 0, "Rubber", "trip"), ("TyresGang", 54.7, 56.9, 0, 1.25, 102.9, 105.1, 0, "Rubber", "trip"), ("TyreStreet", -49.1, -46.9, 0, 0.7, -59.7, -57.5, 0, "Rubber", None),
     ("CratesAlley", -6.9, -5.1, 0, 1.7, 35.7, 37.5, 10, "Plastic", None), ("CratesGang", 55.1, 56.9, 0, 1.7, 71.6, 75.3, 0, "Plastic", None),
     ("ChairFire1", 32.6, 34.2, 0, 2.9, 149.6, 151.2, 0, "Plastic", None), ("ChairFire2", 41.8, 43.4, 0, 2.9, 150.6, 152.2, 0, "Plastic", None),
     ("CandlesFloor", 25.4, 28, 0, 0.9, -58.9, -57.9, 0, "Concrete", None),
-] + [("Meter%d" % i, x - 0.3, x + 0.3, 0, 4.2, z - 0.3, z + 0.3, 0, "Metal", None) for i, (x, z) in enumerate([(-36, -13.6), (-16, -13.6), (14, -13.6), (24, -13.6), (44, -13.6), (-40, -46.4), (0, -46.4), (44, -46.4)], 1)]
+]
 
 # ===================================================================== light. Its body (a finished model with the same id) hangs itself into the lamp. Brightness = Roblox Brightness
 WARM, TUBE, COLD, AMBER = (255, 220, 178), (222, 255, 232), (206, 224, 255), (255, 212, 164)
@@ -225,7 +222,7 @@ MARKS = {
     "TitoCover": (52, 0, 151.8, 22, 142, "TITO behind the cable drum"), "FlacoCover": (61.2, 0, 130.6, 22, 142, "FLACO behind the covered car"),
     "YardPost1": (56, 0, 147, 30, 142, "for more men: right of the gate"), "YardPost2": (47.5, 0, 136.5, 26, 140, "for more men: behind the middle barrier"), "YardPost3": (52, 0, 114, 30, 118, "for more men: they come through the gangway"), "YardPost4": (59, 0, 120, 40, 132, "for more men: between truck and fence"),
     # you, in the shop
-    "ShopTouch": (15, 0, -57.4, 15, -61, "you, hand on the shutter: TOUCH"), "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the bench: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),
+    "ShopTouch": (15, 0, -57.4, 15, -61, "you, hand on the shutter: TOUCH"), "ShopDoor": (18.05, 0, -57.4, 18.05, -61, "you, in front of the lock: UNLOCK, LIFT"), "ShopLamp": (15.6, 0, -63.6, 14.65, -65.2, "you, at the lamp: LIGHT"), "ShopPaper": (15.2, 0, -71.4, 17, -72, "you, at the cabinet: READ"), "ShopStreet": (17, 0, -62.6, 18, -40, "you, in his door, the last picture"),
     # vehicles
     "Pass1": (95, -0.6, -27, -95, -27, "passing car, start"), "Pass2": (-95, -0.6, -27, -120, -27, "passing car, end"),
     "Far1": (118, 0, 100, 118, 172, "headlights far away"), "Far2": (118, 0, 172, 118, 200, "headlights far away, end"),
@@ -254,7 +251,7 @@ USES = {  # place, words (attributes: head of Props.client.lua), what one sees t
     "lock": ((18.05, 1, -60.4), dict(Verb="UNLOCK", Hold=0.8, Need="keys"), "new padlock"),
     "shutter": ((18.05, 1.2, -60.5), dict(Verb="LIFT", Hold=1.2, Need="lock"), "roll door"),
     "light": ((14.65, 5.9, -65.2), dict(Verb="LIGHT", Need="shutter"), "cord of the lamp"),
-    "WO": ((17, 3.6, -72), dict(Verb="READ", Label="WORK ORDER", Need="light"), "clipboard in the open steel drawer of the burnt bench"),
+    "WO": ((17, 3.6, -72), dict(Verb="READ", Label="WORK ORDER", Need="light"), "clipboard in the open drawer of a burnt steel cabinet"),
 }
 PATHS = {  # vehicles: way, attributes
     "pass": (["Pass1", "Pass2"], dict(Speed=46)),
@@ -270,9 +267,11 @@ CAMS = {  # eyes of the art job: where, looks at
 # the air of the map, read by the look (attributes). A night with light rain. ClockTime 10: the "sun" is the moon, a picture sky goes black at night hours
 AIR = dict(ClockTime=10, Latitude=75, Brightness=0.3, Ambient=(66, 75, 93), OutdoorAmbient=(80, 92, 114), EnvDiffuse=0.2, EnvSpecular=1, Exposure=0.2, ShiftTop=(200, 215, 255), AtmoDensity=0.3, AtmoOffset=0, AtmoHaze=1.4,
            AtmoColor=(62, 72, 90), AtmoDecay=(44, 50, 64), CCContrast=0.03, CCSaturation=-0.06, CCBrightness=0.01, CCTint=(250, 252, 255), BloomIntensity=0.55, BloomSize=20, BloomThreshold=1.1)
-SHOPBODIES = [  # what one bumps into in the shop (the things of RS.Sets.ShopBurnt, moved to the map): box, material, slam
-    ("Bench", 12.3, 17.7, 0, 3.95, -74.05, -72.6, "Metal", "metal"), ("BenchDrawer", 16, 17.7, 0, 3.95, -72.6, -71.3, "Metal", "metal"),
-    ("BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal"), ("Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall"),
+SHOPBODIES = [  # what one bumps into in the shop (cabinet of the work order, then the things of RS.Sets.ShopBurnt, moved to the map): box, material, slam, yaw
+    ("Cabinet", 16, 17.7, 0, 3.95, -74.05, -71.3, "Metal", "metal", 0),
+    ("BurntPickup", 17.75, 23.15, 0, 4.4, -82.2, -68.4, "CorrodedMetal", "metal", 0), ("Pillar", 25.65, 27.25, 0, 10, -66.7, -65.1, "Concrete", "wall", 0),
+    ("BeamPile", 11.5, 14, 0, 2.6, -80.7, -71.9, "Wood", "trip", 0), ("BeamBroken", 20.35, 26.95, 0, 0.8, -64.8, -64, "Wood", "trip", -38),
+    ("BurntCabinet", 12.2, 14.7, 0, 5.7, -84.4, -82.85, "Metal", "metal", 0), ("BurntShelf", 17.05, 22.25, 0, 6.3, -85.9, -84.15, "Metal", "shelf", 0), ("MeltedChair", 22.9, 25, 0, 2, -69.6, -67.6, "Plastic", "trip", 0),
 ]
 
 # ===================================================================== for the look (RS.Look.Map_M1): ground that gets wet, roofs, which lamps burn where, shine on the ground, steam

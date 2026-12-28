@@ -2940,10 +2940,6 @@
    "group": "2 doors",
    "pivot": "middle of the hole, foot, on the +z face of the wall",
    "note": "glazed door to balcony or patio. Two leaves, both turn to +z.",
-   "breaks": [
-    "GlassL",
-    "GlassR"
-   ],
    "hole": {
     "at": [
      0.0,
@@ -2971,11 +2967,11 @@
     10.55,
     0.265
    ],
-   "triangles": 1448,
+   "triangles": 1449,
    "meshes": {
     "Frame": {
      "set": "Hs_DoorsB",
-     "triangles": 320,
+     "triangles": 321,
      "size": [
       9.1,
       10.55,
@@ -3202,11 +3198,14 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
+   "attributes": {},
+   "breaks": {
+    "GlassL": "glass",
+    "GlassR": "glass"
    }
   },
   {
@@ -3242,7 +3241,7 @@
     10.575,
     0.198
    ],
-   "triangles": 3476,
+   "triangles": 3480,
    "meshes": {
     "Frame": {
      "set": "Hs_DoorsB",
@@ -3260,7 +3259,7 @@
     },
     "LeafL": {
      "set": "Hs_DoorsB",
-     "triangles": 1150,
+     "triangles": 1152,
      "size": [
       3.935,
       9.74,
@@ -3288,7 +3287,7 @@
     },
     "LeafR": {
      "set": "Hs_DoorsB",
-     "triangles": 1150,
+     "triangles": 1152,
      "size": [
       3.935,
       9.74,
@@ -3431,12 +3430,11 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorGlass",
@@ -3887,11 +3885,11 @@
     8.0,
     0.265
    ],
-   "triangles": 1490,
+   "triangles": 1491,
    "meshes": {
     "Frame": {
      "set": "Hs_DoorsB",
-     "triangles": 230,
+     "triangles": 231,
      "size": [
       5.5,
       8.0,
@@ -4013,12 +4011,11 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorHaciendaR",
@@ -4053,11 +4050,11 @@
     8.0,
     0.265
    ],
-   "triangles": 1490,
+   "triangles": 1491,
    "meshes": {
     "Frame": {
      "set": "Hs_DoorsB",
-     "triangles": 230,
+     "triangles": 231,
      "size": [
       5.5,
       8.0,
@@ -4179,12 +4176,11 @@
      ]
     }
    ],
+   "kind": "wood",
    "tags": [
     "door"
    ],
-   "attributes": {
-    "Kind": "Wood"
-   }
+   "attributes": {}
   },
   {
    "name": "DoorSteel",

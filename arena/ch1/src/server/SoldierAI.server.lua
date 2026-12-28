@@ -1612,11 +1612,13 @@ local function combat(E, t)
 	end
 	if E.callAt and t >= E.callAt then -- he had the time to call the others
 		E.callAt = nil
-		bark(E, "alarm")
-		if E.group then
-			Stealth.alarm(true, E.group, threat)
+		if t - E.lastSeen < 2 then -- only who has seen you with his own eyes: who was only told does not tell it back
+			bark(E, "alarm")
+			if E.group then
+				Stealth.alarm(true, E.group, threat)
+			end
+			near(E, threat, 65)
 		end
-		near(E, threat, 65)
 	elseif E.visible and t - (E.toldAt or -9) > 4 and not E.callAt and E.group then
 		E.toldAt = t
 		Stealth.alarm(true, E.group, threat)
@@ -1910,6 +1912,16 @@ end
 function ORDERS.arriveQuiet(E, where)
 	ORDERS.walk(E, where, 4.5)
 end
+local function bound(E) -- new borders: what he had in mind out there does not count any more
+	E.cover, E.hunting, E.arrives = nil, false, false
+	if E.moving and not allowed(E, E.moveGoal) then
+		Senses.stop(E)
+	end
+	if not allowed(E, E.hrp.Position) then
+		local back = inside(E, E.hrp.Position)
+		Senses.go(E, back, HUNTS[E.state] and E.C.run or E.C.walk)
+	end
+end
 local THINGS = { none = true, knife = true, phone = true, box = true, pistol = true, rifle = true, shotgun = true, light = true, lightpistol = true, bag = true, laptop = true, book = true, key = true }
 function ORDERS.hold(E, where, more) -- a place to fight from, or (as ActorAI) what he has in his hand
 	if THINGS[where] then
@@ -1921,15 +1933,14 @@ function ORDERS.hold(E, where, more) -- a place to fight from, or (as ActorAI) w
 	if cf then
 		E.post = { at = cf.Position + V3(0, 3, 0), r = r }
 		E.home, E.homeLook, E.loop = E.post.at, CFrame.lookAt(E.post.at, E.post.at + cf.LookVector), nil
-		if (E.hrp.Position - E.home).Magnitude > r then
-			Senses.go(E, cf, HUNTS[E.state] and E.C.run or E.C.stroll)
-		end
+		bound(E)
 	else
 		E.post = nil
 	end
 end
 function ORDERS.area(E, where)
 	E.area = type(where) == "string" and where or nil
+	bound(E)
 end
 function ORDERS.light(E, where, more)
 	local v = where == nil and more or where
@@ -2015,9 +2026,12 @@ function ORDERS.place(E, where, more) -- at once, nobody sees it
 	if cf then
 		clean(E)
 		settle(E)
-		Senses.stop(E)
 		E.hrp.CFrame = cf + V3(0, 3, 0)
-		E.home, E.homeLook, E.still = E.hrp.Position, E.hrp.CFrame, true
+		Senses.stop(E) -- (his legs forget where they were going, seen from here)
+		Senses.aim(E, E.hrp.Position + cf.LookVector * 20 + V3(0, 1.2, 0))
+		Senses.face(E, E.aimAt)
+		E.home, E.homeLook, E.still, E.waitUntil = E.hrp.Position, E.hrp.CFrame, true, 0
+		E.lookUntil = now() + rnd(2, 4)
 		if type(more) == "string" then
 			E.model:SetAttribute("Pose", more)
 		end

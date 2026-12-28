@@ -66,10 +66,10 @@ def house(S, n, at=(0, 0, 0), rot=None):
     W, H, D = h['size']; p = np.array([[-W / 2, H + .02, 0], [W / 2, H + .02, 0], [W / 2, H + .02, -D], [-W / 2, H + .02, -D]], float) @ R0.T + at; u = np.array([[0, 0], [W / 10, 0], [W / 10, D / 10], [0, D / 10]], float); S.add(p[[[0, 1, 2], [0, 2, 3]]], np.tile([0, 1., 0], (2, 3, 1)), u[[[0, 1, 2], [0, 2, 3]]], ('SQ_RoofRed', 'SQ_RoofTar', 'SQ_RoofSlab')[len(n + str(W)) % 3 if n[0] != 'C' else 2]); return lo, hi
 
 
-def houses(out, W=2360, H=640, yaw=16, pitch=9, back=False, names=None):
+def houses(out, W=2360, H=640, yaw=16, pitch=9, back=False, names=None, eye=None, look=None, fov=30):
     d = json.load(open(OUT + '/models.json'))['about']['houses']; S = Scene(); x = 0; lo, hi = np.full(3, 1e9), np.full(3, -1e9)
     for n in (names or d): w = d[n]['size'][0]; a, b = house(S, n, (x + w / 2, 0, 0 if not back else 0), None if not back else ry(180)); x += w + 2.5; lo, hi = np.minimum(lo, a), np.maximum(hi, b)
-    S.man((x + 1.5, 0, 6)); hi[0] = max(hi[0], x + 4); S.ground(-.02, color=(170, 156, 134)); eye, look = frame([lo[0], 0, -2 if not back else 0], [hi[0], hi[1] + 2, 2 if not back else 20], 30, W / H, yaw, pitch, 1.02); S.render(out, W, H, eye, look, 30, ss=2, rays=5, dist=8)
+    S.man((x + 1.5, 0, 6)); hi[0] = max(hi[0], x + 4); S.ground(-.02, color=(170, 156, 134)); eye, look = frame([lo[0], 0, -2 if not back else 0], [hi[0], hi[1] + 2, 2 if not back else 20], 30, W / H, yaw, pitch, 1.02) if eye is None else (eye, look); S.render(out, W, H, eye, look, fov, ss=2, rays=5, dist=8)
 
 
 def cell_(e, w, h):
@@ -103,5 +103,5 @@ def sheet(out, family=None, cell=(232, 206), cols=10, names=None):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'sheet': sheet(a[1], a[2] if len(a) > 2 else None)
-    elif a[0] == 'houses': kw = dict(q.split('=', 1) for q in a[2:] if '=' in q); houses(a[1], int(kw.get('w', 1400)), int(kw.get('h', 460)), float(kw.get('yaw', 16)), float(kw.get('pitch', 9)), 'back' in a, kw['names'].split(',') if 'names' in kw else None)
+    elif a[0] == 'houses': kw = dict(q.split('=', 1) for q in a[2:] if '=' in q); houses(a[1], int(kw.get('w', 1400)), int(kw.get('h', 460)), float(kw.get('yaw', 16)), float(kw.get('pitch', 9)), 'back' in a, kw['names'].split(',') if 'names' in kw else None, *([np.array([float(q) for q in kw[k].split(',')]) for k in ('eye', 'look')] if 'eye' in kw else (None, None)), float(kw.get('fov', 30)))
     else: one(a[0], a[1].split(','), dict(q.split('=', 1) for q in a[2:] if '=' in q), {q for q in a[2:] if '=' not in q})

@@ -32,6 +32,7 @@ local function lamp(id, at, look, color, bright, range, angle)
 	P("Glass", V(0.9, 0.2, 0.9), CFrame.new(at - V(0, 0.3, 0)), color, M.Neon)
 	return l
 end
+Stage.lamp = lamp
 function Stage.look(day)
 	local D = require(game:GetService("ReplicatedStorage").LookKit).Data -- the look of the alley of Mission 1 is only borrowed: no rain, no steam, no roofs of it here
 	for _, k in { "steam", "glints", "covers", "curtains", "drips", "streams", "puddles", "runoff" } do

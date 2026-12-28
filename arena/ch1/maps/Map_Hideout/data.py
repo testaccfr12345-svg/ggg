@@ -296,7 +296,7 @@ add("SignBolt", at=(12.15, 10.72, -52.28), folder="Things", parts=[("c", 0.5, 0.
 add("SignNut", at=(12.15, 10.72, -52.12), attr={"Kind": "show", "Flag": "nutOnSign"}, parts=[("c", 0.14, 0.36, 0.36, 0, 0, 0, 0, 90, 0, (190, 150, 70), "Metal", "")])
 add("SignNoise", at=(12.4, 10.9, -52.6), folder="Things", attr={"Noise": "sign_knock", "Every": 4, "Flag": "-nutOnSign"}, parts=[("b", 0.3, 0.3, 0.3, 0, 0, 0, 0, 0, 0, DARK, "SmoothPlastic", "", 1)])
 # a platform ladder: he walks up from the left (west), rails keep him on it. Platform 3.9 high at x 11.2 to 13.4
-add("Ladder", at=(12.3, 0, -50.3), attr={"Kind": "show", "Flag": "ladder"}, solid=[(0, 3.8, 0, 2.3, 0.2, 2.2), (0.95, 1.85, 0, 0.3, 3.7, 2.0)], ramp=[(-1.1, -5.0, 0, 3.9, -1.1, 1.1)], rail=[(1.2, 6.2, 0, 0.2, 4.6, 2.6), (-1.9, 5.0, 1.2, 6.2, 7.0, 0.2), (-1.9, 5.0, -1.2, 6.2, 7.0, 0.2)], parts=[
+add("Ladder", at=(12.3, 0, -50.3), attr={"Kind": "show", "Flag": "ladder"}, solid=[(0.1, 3.8, 0, 2.5, 0.2, 3.0), (0.95, 1.85, 0, 0.3, 3.7, 2.0)], ramp=[(-1.1, -5.0, 0, 3.9, -1.5, 1.5)], rail=[(1.45, 6.2, 0, 0.2, 4.6, 3.2), (-1.7, 5.0, 1.6, 6.2, 7.0, 0.2), (-1.7, 5.0, -1.6, 6.2, 7.0, 0.2)], parts=[
     ("b", 2.3, 0.18, 2.2, 0, 3.81, 0, 0, 0, 0, STEEL, "Metal", "HitMetal"), *[("b", 0.16, 0.16, 5.55, -3.0, 1.95, z, 45, 90, 0, STEEL, "Metal", "HitMetal") for z in (-1.0, 1.0)], *[("b", 0.62, 0.1, 2.0, -1.45 - i * 0.78, 3.12 - i * 0.78, 0, 0, 0, 0, STEEL, "Metal", "HitMetal") for i in range(4)],
     *[("b", 0.14, 3.9, 0.14, 1.0, 1.9, z, 0, 0, 7, STEEL, "Metal", "HitMetal") for z in (-0.95, 0.95)], *[("b", 0.1, 2.2, 0.1, 1.05, 5.0, z, 0, 0, 0, STEEL, "Metal", "") for z in (-1.0, 1.0)], ("b", 0.1, 0.1, 2.1, 1.05, 6.05, 0, 0, 0, 0, STEEL, "Metal", "")])
 add("Wrench", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "show", "Flag": "wrenchThere"}, parts=[("b", 0.2, 0.12, 1.7, 0, 0.07, 0, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.6, 0.14, 0.4, 0, 0.08, -0.95, 0, 0, 0, STEEL, "Metal", "")])
@@ -319,7 +319,7 @@ for _n, _x0, _x1 in (("W", -31.5, -25.1), ("E", -17.1, -9.5)):
     add("SalBlindUp" + _n, at=(_m, 2.6, 0.98), attr={"Kind": "show", "Flag": "salBlinds"}, parts=[("b", _w - 0.1, 0.5, 0.14, 0, 5.1, 0, 0, 0, 0, (188, 180, 158), "SmoothPlastic", "")])
 add("Counter", at=(-22, 0, 10), folder="Things", solid=[(0, 1.7, 0, 15, 3.4, 2.4)], parts=[
     ("b", 15.3, 0.18, 2.7, 0, 3.31, 0, 0, 0, 0, (168, 160, 144), "Marble", ""), ("b", 15, 3.22, 2.2, 0, 1.61, 0.1, 0, 0, 0, GREEN, "SmoothPlastic", ""), ("b", 15.3, 0.12, 0.1, 0, 3.31, -1.36, 0, 0, 0, STEEL, "Metal", ""), ("b", 15, 0.4, 0.2, 0, 0.2, -1.02, 0, 0, 0, STEEL, "Metal", ""), ("c", 14.6, 0.16, 0.16, 0, 0.75, -1.45, 0, 0, 0, STEEL, "Metal", "")])
-for _i, _x in enumerate((-27.6, -25.0, -15.6)):
+for _i, _x in enumerate((-29.0, -26.6, -24.2)):
     add("SalStool%d" % (_i + 1), at=(_x, 0, 7.4), folder="Things", solid=[(0, 1.2, 0, 1.0, 2.4, 1.0)], parts=[("c", 0.24, 1.35, 1.35, 0, 2.3, 0, 0, 0, 90, RED, "SmoothPlastic", ""), ("c", 2.2, 0.26, 0.26, 0, 1.1, 0, 0, 0, 90, STEEL, "Metal", ""), ("c", 0.1, 1.2, 1.2, 0, 0.05, 0, 0, 0, 90, STEEL, "Metal", "")])
 for _n, _m, _x, _s in (("1", "KitchenBase", -30.2, 3), ("2", "Stove", -27.4, 2.2), ("3", "KitchenSink", -24.3, 3.6), ("4", "KitchenDrawers", -21.4, 1.8), ("5", "KitchenBase", -18.9, 3)):
     _st = _m == "Stove"

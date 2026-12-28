@@ -18,7 +18,7 @@ local Fall = require(RS:WaitForChild("SoldierFall"))
 local Steps = require(RS:WaitForChild("Steps"))
 
 local V3, CF, ZERO, FLAT = Vector3.new, CFrame.new, Vector3.zero, Vector3.new(1, 0, 1)
-local sin, cos, exp, sqrt, min, max, abs, rad, pi, clamp = math.sin, math.cos, math.exp, math.sqrt, math.min, math.max, math.abs, math.rad, math.pi, math.clamp
+local sin, cos, exp, sqrt, min, max, rad, pi, clamp = math.sin, math.cos, math.exp, math.sqrt, math.min, math.max, math.rad, math.pi, math.clamp
 local at, smooth = Motion.at, Motion.smooth
 local WIDE = 29
 local FR, FL, BR, BL, SR, SL = 10, 13, 16, 19, 22, 25 -- places in the 29 numbers (FightClip)

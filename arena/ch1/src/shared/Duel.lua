@@ -21,7 +21,7 @@ local Control = require(RS:WaitForChild("Control"))
 local GunHit = require(RS:WaitForChild("GunHit"))
 local MoveSounds = require(RS:WaitForChild("MoveSounds"))
 
-local V3, CF, ZERO, FLAT, UP = Vector3.new, CFrame.new, Vector3.zero, Vector3.new(1, 0, 1), Vector3.yAxis
+local V3, CF, FLAT, UP = Vector3.new, CFrame.new, Vector3.new(1, 0, 1), Vector3.yAxis
 local min, max, abs, exp, rad, cos, sin, clamp, random = math.min, math.max, math.abs, math.exp, math.rad, math.cos, math.sin, math.clamp, math.random
 local player = Players.LocalPlayer
 local Duel = {}
@@ -287,7 +287,7 @@ function Duel.target() -- the nearest one in front of me who still stands
 		if F.body.mode == "fight" and not F.gone then
 			local d = gapTo(F)
 			local score = d + angle(eye.LookVector, F.body.pos - root.Position) * 0.08
-			if not best or score < best then
+			if not best or score < far then
 				best, far = F, score
 			end
 		end

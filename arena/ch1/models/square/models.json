@@ -1489,6 +1489,20 @@
    "R": "tex/SQ_TownTrim_R.png",
    "px_per_stud": 39.4,
    "size": 1024
+  },
+  "SQ_RoofA": {
+   "C": "tex/SQ_RoofA_C.png",
+   "N": "tex/SQ_RoofA_N.png",
+   "R": "tex/SQ_RoofA_R.png",
+   "px_per_stud": 39.7,
+   "size": 1024
+  },
+  "SQ_RoofB": {
+   "C": "tex/SQ_RoofB_C.png",
+   "N": "tex/SQ_RoofB_N.png",
+   "R": "tex/SQ_RoofB_R.png",
+   "px_per_stud": 55.7,
+   "size": 1024
   }
  },
  "models": [
@@ -9712,6 +9726,2023 @@
     ]
    },
    "note": "stair along the back wall, rises 10 from -x to +x, 3.4 wide, open below. Lay an invisible ramp over the steps"
+  },
+  {
+   "name": "Rf_WaterTank",
+   "file": "Rf_WaterTank.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    4.8252,
+    7.72,
+    4.5
+   ],
+   "foot": 0.0,
+   "triangles": 1610,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Tank": {
+     "triangles": 1534,
+     "size": [
+      4.8252,
+      7.6699,
+      4.0385
+     ],
+     "offset": [
+      0.0074,
+      3.8851,
+      0.0
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Stand": {
+     "triangles": 76,
+     "size": [
+      4.5,
+      2.22,
+      4.5
+     ],
+     "offset": [
+      0.0,
+      1.11,
+      0.0
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.72,
+      0.0
+     ],
+     "size": [
+      3.7,
+      5.0,
+      3.7
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -1.55,
+      1.0,
+      0.0
+     ],
+     "size": [
+      0.7,
+      2.0,
+      4.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      1.55,
+      1.0,
+      0.0
+     ],
+     "size": [
+      0.7,
+      2.0,
+      4.0
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      2.1,
+      0.0
+     ],
+     "size": [
+      4.5,
+      0.25,
+      4.5
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "drip": [
+     2.35,
+     1.2,
+     0.4
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "plastic",
+   "note": "black water tank on a block stand (2.2 high, one can look and shoot under it)"
+  },
+  {
+   "name": "Rf_Cooler",
+   "file": "Rf_Cooler.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    6.2495,
+    3.7549,
+    4.2071
+   ],
+   "foot": -0.0149,
+   "triangles": 324,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Cooler": {
+     "triangles": 324,
+     "size": [
+      6.2495,
+      3.7549,
+      4.2071
+     ],
+     "offset": [
+      -0.6753,
+      1.8625,
+      0.1536
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.87,
+      0.0
+     ],
+     "size": [
+      3.6,
+      3.74,
+      3.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -2.8,
+      1.2,
+      0.0
+     ],
+     "size": [
+      1.6,
+      2.4,
+      1.5
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "hum": [
+     0.0,
+     2.0,
+     0.0
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "note": "swamp cooler, the big box of every hot border town; duct goes into the roof at -x"
+  },
+  {
+   "name": "Rf_GasTank",
+   "file": "Rf_GasTank.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    4.7,
+    2.93,
+    2.9821
+   ],
+   "foot": 0.0,
+   "triangles": 402,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Tank": {
+     "triangles": 402,
+     "size": [
+      4.7,
+      2.93,
+      2.9821
+     ],
+     "offset": [
+      0.0,
+      1.465,
+      0.5111
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.5,
+      0.0
+     ],
+     "size": [
+      4.6,
+      2.1,
+      1.9
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      2.6,
+      0.0
+     ],
+     "size": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "note": "house gas tank, 2.5 high"
+  },
+  {
+   "name": "Rf_GasBottle",
+   "file": "Rf_GasBottle.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    1.0,
+    3.28,
+    0.9749
+   ],
+   "foot": 0.0,
+   "triangles": 254,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Bottle": {
+     "triangles": 254,
+     "size": [
+      1.0,
+      3.28,
+      0.9749
+     ],
+     "offset": [
+      0.0,
+      1.64,
+      0.0
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      1.0,
+      3.2,
+      1.0
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "metal",
+   "note": "tall gas bottle"
+  },
+  {
+   "name": "Rf_SolarHeater",
+   "file": "Rf_SolarHeater.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    5.4,
+    4.5176,
+    4.21
+   ],
+   "foot": -0.0376,
+   "triangles": 554,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Heater": {
+     "triangles": 554,
+     "size": [
+      5.4,
+      4.5176,
+      4.21
+     ],
+     "offset": [
+      0.0,
+      2.2212,
+      -0.025
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.7,
+      -1.35
+     ],
+     "size": [
+      5.4,
+      1.6,
+      1.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      1.7,
+      0.4
+     ],
+     "size": [
+      5.2,
+      3.0,
+      1.6
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "glass",
+   "note": "water heater with glass tubes, front +z"
+  },
+  {
+   "name": "Rf_SolarPanel",
+   "file": "Rf_SolarPanel.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    6.6,
+    3.2007,
+    4.7614
+   ],
+   "foot": 0.0,
+   "triangles": 248,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Panels": {
+     "triangles": 248,
+     "size": [
+      6.6,
+      3.2007,
+      4.7614
+     ],
+     "offset": [
+      0.0,
+      1.6003,
+      0.0693
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.5,
+      -0.2
+     ],
+     "size": [
+      6.6,
+      2.9,
+      1.6
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "glass",
+   "note": "two panels on a frame, front +z"
+  },
+  {
+   "name": "Rf_Antenna",
+   "file": "Rf_Antenna.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    7.307,
+    9.7361,
+    6.3907
+   ],
+   "foot": -0.1357,
+   "triangles": 358,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Antenna": {
+     "triangles": 358,
+     "size": [
+      7.307,
+      9.7361,
+      6.3907
+     ],
+     "offset": [
+      0.04,
+      4.7323,
+      -1.0165
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.8,
+      0.0
+     ],
+     "size": [
+      0.2,
+      9.6,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "metal",
+   "note": "TV antenna with three wires, one rod is broken off"
+  },
+  {
+   "name": "Rf_DishBig",
+   "file": "Rf_DishBig.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    7.0713,
+    8.4035,
+    4.9345
+   ],
+   "foot": 0.0,
+   "triangles": 1386,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Dish": {
+     "triangles": 1224,
+     "size": [
+      7.0713,
+      5.6158,
+      4.4093
+     ],
+     "offset": [
+      0.0,
+      5.5956,
+      1.1843
+     ],
+     "set": "SQ_RoofB"
+    },
+    "Post": {
+     "triangles": 162,
+     "size": [
+      2.6944,
+      5.1286,
+      2.45
+     ],
+     "offset": [
+      -0.0575,
+      2.5643,
+      -0.3206
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.4,
+      0.0
+     ],
+     "size": [
+      0.6,
+      4.8,
+      0.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      5.4,
+      0.8
+     ],
+     "size": [
+      6.4,
+      5.0,
+      1.6
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Dish": {
+     "at": [
+      0,
+      4.8,
+      0.2
+     ],
+     "axis": "y",
+     "min": -60,
+     "max": 60
+    }
+   },
+   "kind": "metal",
+   "note": "old wire dish out of the eighties, 7 wide, looks to +z and up"
+  },
+  {
+   "name": "Rf_DishSmall",
+   "file": "Rf_DishSmall.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    1.9211,
+    3.0504,
+    2.0772
+   ],
+   "foot": 0.0,
+   "triangles": 328,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Dish": {
+     "triangles": 328,
+     "size": [
+      1.9211,
+      3.0504,
+      2.0772
+     ],
+     "offset": [
+      0.0418,
+      1.5252,
+      0.6886
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "tags": [
+    "breakable"
+   ],
+   "kind": "metal",
+   "note": "small dish"
+  },
+  {
+   "name": "Rf_PlankBridge",
+   "file": "Rf_PlankBridge.fbx",
+   "family": "roof",
+   "group": "ways",
+   "size": [
+    12.9059,
+    0.3334,
+    2.8083
+   ],
+   "foot": -0.0334,
+   "triangles": 220,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Planks": {
+     "triangles": 220,
+     "size": [
+      12.9059,
+      0.3334,
+      2.8083
+     ],
+     "offset": [
+      0.0493,
+      0.1333,
+      -0.0107
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.09,
+      0.0
+     ],
+     "size": [
+      12.4,
+      0.18,
+      2.72
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "wood",
+   "note": "three scaffold planks over a gap up to 11 wide, y 0 = roof edge"
+  },
+  {
+   "name": "Rf_LadderBridge",
+   "file": "Rf_LadderBridge.fbx",
+   "family": "roof",
+   "group": "ways",
+   "size": [
+    12.1,
+    0.2958,
+    1.5938
+   ],
+   "foot": 0.0092,
+   "triangles": 268,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Bridge": {
+     "triangles": 268,
+     "size": [
+      12.1,
+      0.2958,
+      1.5938
+     ],
+     "offset": [
+      0.15,
+      0.1571,
+      -0.0081
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.16,
+      0.0
+     ],
+     "size": [
+      11.8,
+      0.3,
+      1.7
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "wood",
+   "note": "ladder with one plank on it, laid across: narrow way for the chase, 12 long"
+  },
+  {
+   "name": "Rf_LadderWood",
+   "file": "Rf_LadderWood.fbx",
+   "family": "roof",
+   "group": "ways",
+   "size": [
+    1.5938,
+    11.8,
+    0.1617
+   ],
+   "foot": 0.0,
+   "triangles": 224,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Ladder": {
+     "triangles": 224,
+     "size": [
+      1.5938,
+      11.8,
+      0.1617
+     ],
+     "offset": [
+      -0.0081,
+      5.9,
+      0.0
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.9,
+      0.0
+     ],
+     "size": [
+      1.7,
+      11.8,
+      0.25
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "wood",
+   "note": "home made ladder, 11.8 long, upright, seen from +z; lean it with a turn about x"
+  },
+  {
+   "name": "Rf_LadderWall",
+   "file": "Rf_LadderWall.fbx",
+   "family": "roof",
+   "group": "ways",
+   "size": [
+    2.0533,
+    11.6,
+    2.595
+   ],
+   "foot": 0.0,
+   "triangles": 600,
+   "pivot": "wall, foot, middle",
+   "meshes": {
+    "Ladder": {
+     "triangles": 600,
+     "size": [
+      2.0533,
+      11.6,
+      2.595
+     ],
+     "offset": [
+      0.0,
+      5.8,
+      1.2875
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.8,
+      0.62
+     ],
+     "size": [
+      1.6,
+      11.6,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "metal",
+   "note": "steel ladder on a wall with cage, 11.6 high, wall at z 0"
+  },
+  {
+   "name": "Rf_Scaffold",
+   "file": "Rf_Scaffold.fbx",
+   "family": "roof",
+   "group": "ways",
+   "size": [
+    8.4,
+    7.615,
+    4.1
+   ],
+   "foot": 0.0,
+   "triangles": 428,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Scaffold": {
+     "triangles": 428,
+     "size": [
+      8.4,
+      7.615,
+      4.1
+     ],
+     "offset": [
+      0.0,
+      3.8075,
+      0.0
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      7.54,
+      0.0
+     ],
+     "size": [
+      8.4,
+      0.18,
+      3.4
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -3.8,
+      3.8,
+      -1.8
+     ],
+     "size": [
+      0.2,
+      7.6,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -3.8,
+      3.8,
+      1.8
+     ],
+     "size": [
+      0.2,
+      7.6,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      3.8,
+      3.8,
+      -1.8
+     ],
+     "size": [
+      0.2,
+      7.6,
+      0.2
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      3.8,
+      3.8,
+      1.8
+     ],
+     "size": [
+      0.2,
+      7.6,
+      0.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "metal",
+   "note": "one bay, 7.6 high, stacks on itself; planks on top at y 7.6"
+  },
+  {
+   "name": "Rf_StairHouse",
+   "file": "Rf_StairHouse.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    7.6,
+    11.1007,
+    9.04
+   ],
+   "foot": 0.0,
+   "triangles": 526,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Wall": {
+     "triangles": 34,
+     "size": [
+      6.6,
+      8.9,
+      7.6
+     ],
+     "offset": [
+      0.0,
+      4.45,
+      0.0
+     ],
+     "set": "SQ_Plaster"
+    },
+    "Trim": {
+     "triangles": 314,
+     "size": [
+      7.6,
+      11.1007,
+      9.04
+     ],
+     "offset": [
+      0.0,
+      5.5503,
+      0.32
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Door": {
+     "triangles": 98,
+     "size": [
+      4.36,
+      7.36,
+      0.31
+     ],
+     "offset": [
+      0.02,
+      3.76,
+      3.765
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Bulb": {
+     "triangles": 80,
+     "size": [
+      0.26,
+      0.26,
+      0.26
+     ],
+     "offset": [
+      -1.6,
+      7.5,
+      4.42
+     ],
+     "color": [
+      236,
+      228,
+      204
+     ],
+     "material": "SmoothPlastic",
+     "rough": 0.2
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.45,
+      -3.5
+     ],
+     "size": [
+      6.6,
+      8.9,
+      0.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      3.0,
+      4.45,
+      0.0
+     ],
+     "size": [
+      0.6,
+      8.9,
+      7.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -3.0,
+      4.45,
+      0.0
+     ],
+     "size": [
+      0.6,
+      8.9,
+      7.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -2.78,
+      4.45,
+      3.5
+     ],
+     "size": [
+      1.05,
+      8.9,
+      0.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      2.78,
+      4.45,
+      3.5
+     ],
+     "size": [
+      1.05,
+      8.9,
+      0.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      8.2,
+      3.5
+     ],
+     "size": [
+      4.5,
+      1.4,
+      0.6
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      9.06,
+      0.1
+     ],
+     "size": [
+      7.6,
+      0.4,
+      8.6
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Door": {
+     "at": [
+      -2.18,
+      0,
+      3.6799999999999997
+     ],
+     "axis": "y",
+     "closed": 0,
+     "open": -105
+    }
+   },
+   "lights": [
+    {
+     "at": [
+      -1.6,
+      7.4,
+      4.42
+     ],
+     "kind": "Point",
+     "color": [
+      255,
+      210,
+      150
+     ],
+     "range": 18,
+     "when": "night"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "stone",
+   "note": "little house over the stairs with a door 4.5 x 7.5. Wall takes the tint of the house"
+  },
+  {
+   "name": "Rf_PigeonLoft",
+   "file": "Rf_PigeonLoft.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    7.3,
+    6.7381,
+    5.1891
+   ],
+   "foot": 0.0,
+   "triangles": 486,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Loft": {
+     "triangles": 486,
+     "size": [
+      7.3,
+      6.7381,
+      5.1891
+     ],
+     "offset": [
+      0.0,
+      3.3691,
+      0.2555
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.8,
+      -1.75
+     ],
+     "size": [
+      6.4,
+      5.2,
+      0.3
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -3.1,
+      3.8,
+      0.0
+     ],
+     "size": [
+      0.2,
+      5.2,
+      3.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      3.1,
+      3.8,
+      0.0
+     ],
+     "size": [
+      0.2,
+      5.2,
+      3.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      3.8,
+      1.85
+     ],
+     "size": [
+      6.4,
+      5.2,
+      0.15
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      0.7,
+      0.0
+     ],
+     "size": [
+      6.4,
+      1.4,
+      3.8
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      6.4,
+      0.1
+     ],
+     "size": [
+      7.2,
+      0.3,
+      4.8
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "bird1": [
+     -0.4,
+     2.67,
+     2.4
+    ],
+    "bird2": [
+     1.2,
+     2.67,
+     2.5
+    ],
+    "bird3": [
+     2.5,
+     2.67,
+     2.3
+    ],
+    "sound": [
+     0.0,
+     3.6,
+     0.0
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "wood",
+   "note": "pigeon loft out of old doors, landing board in front (+z)"
+  },
+  {
+   "name": "Rf_Skylight",
+   "file": "Rf_Skylight.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    6.4,
+    2.24,
+    4.4
+   ],
+   "foot": 0.0,
+   "triangles": 324,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Frame": {
+     "triangles": 284,
+     "size": [
+      6.4,
+      2.24,
+      4.4
+     ],
+     "offset": [
+      0.0,
+      1.12,
+      0.0
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass1": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      -2.464,
+      1.59,
+      -1.04
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass2": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      -1.232,
+      1.59,
+      -1.04
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass3": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      0.0,
+      1.59,
+      -1.04
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass4": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      1.232,
+      1.59,
+      -1.04
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass5": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      2.464,
+      1.59,
+      -1.04
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass6": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      -2.464,
+      1.59,
+      1.04
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass7": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      -1.232,
+      1.59,
+      1.04
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass8": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      0.0,
+      1.59,
+      1.04
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass9": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      1.232,
+      1.59,
+      1.04
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass10": {
+     "triangles": 4,
+     "size": [
+      1.232,
+      1.12,
+      2.08
+     ],
+     "offset": [
+      2.464,
+      1.59,
+      1.04
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.5,
+      0.0
+     ],
+     "size": [
+      6.4,
+      1.0,
+      4.4
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      1.5,
+      0.0
+     ],
+     "size": [
+      6.2,
+      1.0,
+      2.4
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "glass",
+   "note": "roof light with ten wired panes, every pane is an own mesh and can break"
+  },
+  {
+   "name": "Rf_Dome",
+   "file": "Rf_Dome.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    3.2,
+    1.67,
+    3.2
+   ],
+   "foot": 0.0,
+   "triangles": 336,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Frame": {
+     "triangles": 80,
+     "size": [
+      3.2,
+      0.8,
+      3.2
+     ],
+     "offset": [
+      0.0,
+      0.4,
+      0.0
+     ],
+     "set": "SQ_RoofA"
+    },
+    "Glass": {
+     "triangles": 256,
+     "size": [
+      3.0,
+      0.85,
+      3.0
+     ],
+     "offset": [
+      0.0,
+      1.245,
+      0.0
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.8,
+      0.0
+     ],
+     "size": [
+      3.2,
+      1.6,
+      3.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "plastic",
+   "note": "milky plastic dome over a bath"
+  },
+  {
+   "name": "Rf_WashSink",
+   "file": "Rf_WashSink.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    4.69,
+    3.645,
+    1.952
+   ],
+   "foot": 0.0,
+   "triangles": 294,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Sink": {
+     "triangles": 294,
+     "size": [
+      4.69,
+      3.645,
+      1.952
+     ],
+     "offset": [
+      0.545,
+      1.8225,
+      -0.026
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.3,
+      0.0
+     ],
+     "size": [
+      3.6,
+      2.6,
+      1.9
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "drip": [
+     -0.75,
+     3.25,
+     -0.45
+    ]
+   },
+   "tags": [
+    "cover"
+   ],
+   "kind": "stone",
+   "note": "concrete sink with washboard and a bucket, 2.6 high"
+  },
+  {
+   "name": "Rf_BlockStack",
+   "file": "Rf_BlockStack.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    5.4629,
+    3.26,
+    2.2502
+   ],
+   "foot": 0.01,
+   "triangles": 1672,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Blocks": {
+     "triangles": 1672,
+     "size": [
+      5.4629,
+      3.26,
+      2.2502
+     ],
+     "offset": [
+      0.6795,
+      1.64,
+      0.029
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.35,
+      0.0
+     ],
+     "size": [
+      4.1,
+      2.65,
+      2.1
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -0.6,
+      2.95,
+      -0.3
+     ],
+     "size": [
+      2.6,
+      0.65,
+      1.4
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "stone",
+   "note": "blocks for the floor that was never built, 2.7 to 3.3 high"
+  },
+  {
+   "name": "Rf_RebarColumn",
+   "file": "Rf_RebarColumn.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    1.2322,
+    5.9851,
+    1.05
+   ],
+   "foot": 0.0,
+   "triangles": 230,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Column": {
+     "triangles": 230,
+     "size": [
+      1.2322,
+      5.9851,
+      1.05
+     ],
+     "offset": [
+      0.0911,
+      2.9926,
+      0.0
+     ],
+     "set": "SQ_RoofA"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.85,
+      0.0
+     ],
+     "size": [
+      1.05,
+      1.7,
+      1.05
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "stone",
+   "note": "stump of a column with iron rods: the owner hopes for a second floor"
+  },
+  {
+   "name": "Rf_DryRack",
+   "file": "Rf_DryRack.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    14.9,
+    7.4,
+    4.4
+   ],
+   "foot": 0.0,
+   "triangles": 134,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Rack": {
+     "triangles": 134,
+     "size": [
+      14.9,
+      7.4,
+      4.4
+     ],
+     "offset": [
+      0.0,
+      3.7,
+      0.0
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      -7.0,
+      3.7,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.4,
+      0.3
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      7.0,
+      3.7,
+      0.0
+     ],
+     "size": [
+      0.3,
+      7.4,
+      0.3
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "spots": {
+    "line1": [
+     0.0,
+     7.0,
+     -1.9
+    ],
+    "line2": [
+     0.0,
+     7.0,
+     0.0
+    ],
+    "line3": [
+     0.0,
+     7.0,
+     1.9
+    ]
+   },
+   "kind": "metal",
+   "note": "two posts with three lines, 14 wide: hang Sq_WashLineSheets on spots.line1 to line3"
+  },
+  {
+   "name": "Rf_Pipes",
+   "file": "Rf_Pipes.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    10.0,
+    0.68,
+    1.5
+   ],
+   "foot": 0.0,
+   "triangles": 168,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Pipes": {
+     "triangles": 168,
+     "size": [
+      10.0,
+      0.68,
+      1.5
+     ],
+     "offset": [
+      0.0,
+      0.34,
+      0.4
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.32,
+      0.3
+     ],
+     "size": [
+      10.0,
+      0.64,
+      1.2
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "metal",
+   "note": "three pipes along x, 10 long, fit to each other"
+  },
+  {
+   "name": "Rf_PipeVent",
+   "file": "Rf_PipeVent.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    3.61,
+    3.8499,
+    0.9048
+   ],
+   "foot": 0.2328,
+   "triangles": 276,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Pipes": {
+     "triangles": 276,
+     "size": [
+      3.61,
+      3.8499,
+      0.9048
+     ],
+     "offset": [
+      -0.195,
+      2.1577,
+      0.2676
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "size": [
+      0.5,
+      4.0,
+      0.5
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -0.6,
+      0.3,
+      0.3
+     ],
+     "size": [
+      3.0,
+      0.6,
+      1.0
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "kind": "metal",
+   "note": "end of the pipes: vent with a goose neck, valve"
+  },
+  {
+   "name": "Rf_VentTurbine",
+   "file": "Rf_VentTurbine.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    1.92,
+    2.74,
+    1.9
+   ],
+   "foot": 0.0,
+   "triangles": 482,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Base": {
+     "triangles": 160,
+     "size": [
+      1.9,
+      1.44,
+      1.9
+     ],
+     "offset": [
+      0.0,
+      0.72,
+      0.0
+     ],
+     "set": "SQ_RoofB"
+    },
+    "Head": {
+     "triangles": 322,
+     "size": [
+      1.92,
+      1.32,
+      1.8719
+     ],
+     "offset": [
+      0.0,
+      2.08,
+      0.0
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.4,
+      0.0
+     ],
+     "size": [
+      1.7,
+      2.8,
+      1.7
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "hinges": {
+    "Head": {
+     "at": [
+      0,
+      1.42,
+      0
+     ],
+     "axis": "y",
+     "free": true,
+     "speed": 160
+    }
+   },
+   "kind": "metal",
+   "attributes": {
+    "spin": 160
+   },
+   "note": "wind vent, Head turns all the time"
+  },
+  {
+   "name": "Rf_Billboard",
+   "file": "Rf_Billboard.fbx",
+   "family": "roof",
+   "group": "roof",
+   "size": [
+    19.52,
+    14.8422,
+    4.9207
+   ],
+   "foot": -0.1422,
+   "triangles": 318,
+   "pivot": "foot, middle",
+   "meshes": {
+    "Frame": {
+     "triangles": 316,
+     "size": [
+      19.52,
+      14.8422,
+      4.9207
+     ],
+     "offset": [
+      0.0,
+      7.2789,
+      -2.3304
+     ],
+     "set": "SQ_RoofB"
+    },
+    "Front": {
+     "triangles": 2,
+     "size": [
+      19.4,
+      10.4,
+      0.0
+     ],
+     "offset": [
+      0.0,
+      9.4,
+      0.1
+     ],
+     "set": "SQ_RoofB"
+    }
+   },
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      9.4,
+      0.0
+     ],
+     "size": [
+      19.4,
+      10.4,
+      0.3
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      0.0,
+      3.9,
+      -1.4
+     ],
+     "size": [
+      19.4,
+      0.2,
+      1.9
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -8.1,
+      2.0,
+      -0.35
+     ],
+     "size": [
+      0.4,
+      4.0,
+      0.4
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      -2.7,
+      2.0,
+      -0.35
+     ],
+     "size": [
+      0.4,
+      4.0,
+      0.4
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      2.7,
+      2.0,
+      -0.35
+     ],
+     "size": [
+      0.4,
+      4.0,
+      0.4
+     ],
+     "yaw": 0.0
+    },
+    {
+     "at": [
+      8.1,
+      2.0,
+      -0.35
+     ],
+     "size": [
+      0.4,
+      4.0,
+      0.4
+     ],
+     "yaw": 0.0
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "note": "big board, one stands behind it (-z): walkway at y 4, struts, the picture on the front is bleached and has no words"
   }
  ]
 }

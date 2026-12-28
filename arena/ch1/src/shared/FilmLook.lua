@@ -70,13 +70,13 @@ local function lamp(o)
 	return o
 end
 local function bulb(b, range, off) -- the work lamp on its cord, off = film second of the click
-	return lamp({ name = "bulb", kind = "point", color = BULB, bright = b or 12, range = range or 18, shadow = true, now = function(l, _, T, seen)
+	return lamp({ name = "bulb", kind = "point", color = BULB, bright = b or 3, range = range or 17, shadow = true, now = function(l, _, T, seen)
 		l.at = seen.bulb
 		l.b = off and T >= off and 0 or l.bright
 	end })
 end
 local function torch(b, range, angle)
-	return lamp({ name = "torch", kind = "spot", color = WHITE, bright = b or 22, range = range or 26, angle = angle or 22, shadow = true, now = function(l, _, _, seen)
+	return lamp({ name = "torch", kind = "spot", color = WHITE, bright = b or 5, range = range or 26, angle = angle or 24, shadow = true, now = function(l, _, _, seen)
 		l.b = seen.torch and l.bright or 0
 		if seen.torch then
 			l.at, l.to = seen.torch.at, seen.torch.to
@@ -84,23 +84,23 @@ local function torch(b, range, angle)
 	end })
 end
 local function fill(b, range) -- so weak that nobody sees it: it only keeps the dark side of a face from being a black hole on a phone
-	return lamp({ name = "fill", kind = "point", color = rgb(150, 170, 200), bright = b or 3, range = range or 12, now = function(l, _, _, seen)
+	return lamp({ name = "fill", kind = "point", color = rgb(150, 170, 200), bright = b or 0.5, range = range or 12, now = function(l, _, _, seen)
 		l.at = seen.camera * V(0, 0, 2)
 	end })
 end
 local function fire(k)
-	return lamp({ name = "fire1", kind = "spot", at = V(0, 4.2, -8), to = V(0, 2.5, 30), color = rgb(255, 120, 40), bright = 28 * (k or 1), range = 60, angle = 120, shadow = true, now = function(l, _, T)
+	return lamp({ name = "fire1", kind = "spot", at = V(0, 4.2, -8), to = V(0, 2.5, 30), color = rgb(255, 120, 40), bright = 24 * (k or 1), range = 60, angle = 120, shadow = true, now = function(l, _, T)
 		l.b = l.bright * Look.fire(T)
-	end }), lamp({ name = "fire2", kind = "point", at = V(0, 3, 2), color = rgb(255, 140, 50), bright = 10 * (k or 1), range = 28, now = function(l, _, T)
+	end }), lamp({ name = "fire2", kind = "point", at = V(0, 3, 2), color = rgb(255, 140, 50), bright = 4 * (k or 1), range = 28, now = function(l, _, T)
 		l.b = l.bright * Look.fire(T)
 		l.at = V(0, 3 + 0.25 * (Look.fire(T) - 1), 2)
 	end })
 end
 local function carLamps(b)
-	return lamp({ name = "head", kind = "spot", color = WHITE, bright = b or 35, range = 45, angle = 50, now = function(l, _, _, seen)
+	return lamp({ name = "head", kind = "spot", color = WHITE, bright = b or 9, range = 45, angle = 50, now = function(l, _, _, seen)
 		l.b = seen.carLit and l.bright or 0
 		l.at, l.to = seen.car * V(0, 2, -8), seen.car * V(0, 0.2, -30)
-	end }), lamp({ name = "tail", kind = "point", color = rgb(255, 30, 20), bright = 19, range = 20, now = function(l, _, _, seen)
+	end }), lamp({ name = "tail", kind = "point", color = rgb(255, 30, 20), bright = 4, range = 18, now = function(l, _, _, seen)
 		l.b = seen.carLit and l.bright or 0
 		l.at = seen.car * V(0, 2.2, 8.6)
 	end })
@@ -108,9 +108,9 @@ end
 local function street(name, x, z, b) -- a street lamp of the map, burning in the film too
 	return lamp({ name = name, kind = "spot", at = V(x, 20.6, z), to = V(x, 0, z), color = rgb(255, 206, 150), bright = b or 5, range = 46, angle = 92 })
 end
-local bounce = lamp({ name = "bounce", kind = "point", at = V(1, 3.55, -9.6), color = rgb(255, 238, 214), bright = 8, range = 7 }) -- the bright metal throws the torch back into his face
-local cartBounce = lamp({ name = "cartBounce", kind = "point", at = V(-4.75, 3.35, -5.3), color = rgb(255, 226, 190), bright = 13, range = 9, now = function(l, t, T) -- the steel top of the cart throws the lamp up into his eyes
-	l.b = (2 + l.bright * math.max(0, -Look.swing(T) / 15)) * E(t, 1.9, 2.6)
+local bounce = lamp({ name = "bounce", kind = "point", at = V(1, 3.55, -9.6), color = rgb(255, 238, 214), bright = 1.3, range = 7 }) -- the bright metal throws the torch back into his face
+local cartBounce = lamp({ name = "cartBounce", kind = "point", at = V(-4.75, 3.35, -5.3), color = rgb(255, 226, 190), bright = 3, range = 9, now = function(l, t, T) -- the steel top of the cart throws the lamp up into his eyes
+	l.b = (0.3 + l.bright * math.max(0, -Look.swing(T) / 15)) * E(t, 1.9, 2.6)
 end })
 local window = lamp({ name = "window", kind = "spot", at = V(3.2, 9.5, -16), to = V(-0.5, 1, 1), color = rgb(150, 175, 235), bright = 5, range = 46, angle = 60, shadow = true })
 local neon = lamp({ name = "neon", kind = "point", at = V(6, 6, -14), color = rgb(255, 58, 44), bright = 4, range = 20 })
@@ -128,37 +128,37 @@ local f1, f2 = fire()
 local h, r = carLamps()
 Look.lamps = {
 	S01 = {},
-	S02 = { torch(), bulb(), bounce, fill(2) },
-	S03 = { torch(16, 26, 30), bulb(), fill(2) },
-	S04 = { bulb() },
-	S05 = { bulb(), torch(20, 26, 26), fill(3) },
+	S02 = { torch(), bulb(2), bounce, fill() },
+	S03 = { torch(4, 26, 30), bulb(2), fill() },
+	S04 = { bulb(2) },
+	S05 = { torch(4.5, 26, 26), bulb(2), fill() },
 	S06 = { bulb(), fill() },
-	S07 = { bulb(), fill(2) },
+	S07 = { bulb(), fill() },
 	S08 = { bulb() },
-	S09 = { bulb(), fill(2) },
+	S09 = { bulb(), fill() },
 	S10 = { bulb() },
 	S11 = { bulb(), fill() },
 	S12 = { bulb(), fill() },
 	S13 = { bulb(), fill() },
 	S14 = { bulb(), cartBounce, fill() },
-	S15 = { bulb(12, 18, 57.9), r },
-	S16 = { torch(), bulb(), late, fill(2) },
-	S17 = { bulb(16, 22), lamp({ name = "spill", kind = "spot", at = V(0, 6, -6), to = V(0, 2, 16), color = rgb(255, 196, 130), bright = 14, range = 40, angle = 100, shadow = true }), street("street1", 14, 21, 3) },
+	S15 = { bulb(3, 17, 57.9), r },
+	S16 = { torch(), bulb(2), late, fill() },
+	S17 = { bulb(6, 22), lamp({ name = "spill", kind = "spot", at = V(0, 6, -6), to = V(0, 2, 16), color = rgb(255, 196, 130), bright = 7, range = 40, angle = 100, shadow = true }), street("street1", 14, 21, 3) },
 	S18 = { f1, f2, street("street1", 14, 21) },
 	S19 = { f1, f2, street("street1", 14, 21) },
-	S20 = { f1, f2, h, r, lamp({ name = "cabin", kind = "spot", color = rgb(255, 130, 46), bright = 11, range = 12, angle = 50, now = function(l, _, T, seen)
+	S20 = { f1, f2, h, r, lamp({ name = "cabin", kind = "spot", color = rgb(255, 130, 46), bright = 5, range = 12, angle = 50, now = function(l, _, T, seen)
 		l.at, l.to = seen.car * V(5.5, 4.4, 2), seen.car * V(-1, 3.7, 2.3)
 		l.b = l.bright * Look.fire(T)
 	end }) },
 	S21 = { f1, f2, r, street("street1", -20, 21), street("street2", 50, 21) },
 	S22 = { f1, f2 },
 	S23 = {},
-	S24 = { torch(36, 24, 20) },
-	S25 = { torch(36, 24, 24) },
-	S26 = { window, neon, lamp({ name = "paper", kind = "point", at = V(-4.6, 7.2, 1.4), color = rgb(255, 190, 120), bright = 12, range = 9 }), phone(18, 7, 3.9) },
-	S28 = { phone(11, 7), neon },
-	S29 = { window, neon, phone(11, 7, nil, 2.4) },
-	S30 = { phone(7, 6) }, -- on top of the lamps of the street
-	HOME = { bulb(15, 24) },
+	S24 = { torch(9, 24, 22) },
+	S25 = { torch(9, 24, 26) },
+	S26 = { window, neon, lamp({ name = "paper", kind = "point", at = V(-4.6, 7.2, 1.4), color = rgb(255, 190, 120), bright = 3, range = 9 }), phone(5, 7, 3.9) },
+	S28 = { phone(3, 7), neon },
+	S29 = { window, neon, phone(3, 7, nil, 2.4) },
+	S30 = { phone(2.5, 6) }, -- on top of the lamps of the street
+	HOME = { bulb(6, 24) },
 }
 return Look

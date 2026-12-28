@@ -133,12 +133,13 @@ function Things.new(map)
 		for i = 1, 20 do
 			local s = slats and slats:FindFirstChild("Slat" .. i)
 			if s then
-				self.things[tag .. "Slat" .. i] = { parts = { s }, offs = { CF() }, on = false }
+				self.things[tag .. "Slat" .. i] = { parts = { s }, offs = { CF() }, on = true } -- it stands there already: who does not ask for it sees it go
 			end
 		end
 		local lamp = shop:FindFirstChild("Lamp")
 		if lamp then
 			self.things[tag .. "Lamp"] = thing(lamp, CF(Things.SHOP * HOOK), true)
+			self.things[tag .. "Lamp"].on = true
 			self.glass = self.glass or {}
 			table.insert(self.glass, lamp:FindFirstChild("Glass"))
 		end

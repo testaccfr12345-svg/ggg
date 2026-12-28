@@ -665,7 +665,7 @@ end
 local function stepAlive(r, dt, two)
 	local a = r.a
 	if r.away then -- he got loose, or he has stopped acting: from where the blocks are now back into his own life
-		r.away, r.back, r.yaw = nil, { t = 0 }, nil
+		r.away, r.back, r.yaw, r.half, r.last = nil, { t = 0 }, nil, nil, nil
 		for n, jt in pairs(r.j) do
 			r.back[n] = jt.C0
 		end
@@ -746,6 +746,7 @@ local function stepAlive(r, dt, two)
 		r.half = true
 	else
 		j.root.C0, j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0, j.gun.C0 = J.root, J.neck, J.rs, J.ls, J.rh, J.lh, J.gun
+		r.half = nil
 		r.last = two and { root = J.root, neck = J.neck, rs = J.rs, ls = J.ls, rh = J.rh, lh = J.lh, gun = J.gun } or nil
 	end
 	if r.mag then

@@ -88,7 +88,7 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |ShopTouch|15, 0, -57.4|15, -61|you, hand on the shutter: TOUCH|
 |ShopDoor|18.05, 0, -57.4|18.05, -61|you, in front of the lock: UNLOCK, LIFT|
 |ShopLamp|15.6, 0, -63.6|14.65, -65.2|you, at the lamp: LIGHT|
-|ShopPaper|15.2, 0, -71.4|17, -72|you, at the bench: READ|
+|ShopPaper|15.2, 0, -71.4|17, -72|you, at the cabinet: READ|
 |ShopStreet|17, 0, -62.6|18, -40|you, in his door, the last picture|
 |Pass1|95, -0.6, -27|-95, -27|passing car, start|
 |Pass2|-95, -0.6, -27|-120, -27|passing car, end|
@@ -125,7 +125,7 @@ x+ is on your **left** when you walk into the alley (+z). Road -0.6, sidewalk, a
 |lock|18.05, 1, -60.4|UNLOCK, hold 0.8 s, needs keys|new padlock|
 |shutter|18.05, 1.2, -60.5|LIFT, hold 1.2 s, needs lock|roll door|
 |light|14.65, 5.9, -65.2|LIGHT, needs shutter|cord of the lamp|
-|WO|17, 3.6, -72|READ WORK ORDER, needs light|clipboard in the open steel drawer of the burnt bench|
+|WO|17, 3.6, -72|READ WORK ORDER, needs light|clipboard in the open drawer of a burnt steel cabinet|
 <!-- end -->
 
 Things of fallen men (pistol, keys, thread) lie where `Loot` puts them, not here.

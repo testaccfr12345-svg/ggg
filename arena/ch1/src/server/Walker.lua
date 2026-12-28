@@ -32,6 +32,18 @@ end
 local function ahead(yaw)
 	return Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
 end
+-- Both go over the net with every change: only what one can see is written
+local function face(w, exactly)
+	if exactly or math.abs(wrap(w.yaw - w.told)) > 0.006 then
+		w.told = w.yaw
+		w.align.CFrame = CFrame.Angles(0, w.yaw, 0)
+	end
+end
+local function stride(w)
+	if w.speed == 0 or math.abs(w.hum.WalkSpeed - w.speed) > 0.05 then
+		w.hum.WalkSpeed = w.speed
+	end
+end
 
 -- ===== the body
 local OFF = { "Climbing", "Swimming", "FallingDown", "Ragdoll", "Seated", "Flying" } -- a walking man needs none of them, and without them nothing throws him over
@@ -103,10 +115,10 @@ function Walker.new(m)
 	align.MaxTorque, align.Responsiveness = 1e6, 60
 	local w = setmetatable({
 		model = m, root = root, hum = m:FindFirstChildOfClass("Humanoid"), align = align,
-		yaw = yawOf(root.CFrame.LookVector), spin = 0, speed = 0, still = 0, dodge = 0, wait = 0, thin = 0, near = 0, best = math.huge, stuck = 0, tries = 0,
+		yaw = yawOf(root.CFrame.LookVector), spin = 0, speed = 0, still = 0, dodge = 0, wait = 0, thin = 0, near = 0, best = math.huge, stuck = 0, tries = 0, told = 9,
 		mode = nil, fixed = false, held = false, -- fixed: he sits, held: somebody else has him
 	}, Walker)
-	align.CFrame = CFrame.Angles(0, w.yaw, 0)
+	face(w, true)
 	align.Parent = root
 	pcall(root.SetNetworkOwner, root, nil)
 	all[w] = true
@@ -382,7 +394,7 @@ function Walker:put(cf)
 	drop(self)
 	self.speed, self.spin = 0, 0
 	self.yaw = yawOf(cf.LookVector)
-	self.align.CFrame = CFrame.Angles(0, self.yaw, 0)
+	face(self, true)
 	self.hum:Move(Vector3.zero)
 	self.root.CFrame = CFrame.new(cf.Position + FEET) * CFrame.Angles(0, self.yaw, 0)
 	self.root.AssemblyLinearVelocity = Vector3.zero
@@ -430,7 +442,7 @@ function Walker:hold(on)
 		self.root.Anchored = true
 	elseif not self.fixed then
 		self.yaw, self.spin, self.speed = yawOf(self.root.CFrame.LookVector), 0, 0 -- he may stand somewhere else now
-		self.align.CFrame = CFrame.Angles(0, self.yaw, 0)
+		face(self, true)
 		loose(self)
 	end
 end
@@ -445,7 +457,7 @@ local function steer(w, want, dt, quick) -- turns like a man: starts, turns, slo
 		by, w.spin = left, 0
 	end
 	w.yaw = wrap(w.yaw + by)
-	w.align.CFrame = CFrame.Angles(0, w.yaw, 0)
+	face(w, by == left)
 	return math.abs(left)
 end
 local function each(w, fn) -- everybody else who has a body here, and you
@@ -504,7 +516,7 @@ local function walk(w, dt)
 	local run = w.speed > 8
 	if not pts then -- the way is still being looked for
 		w.speed = math.max(0, w.speed - 12 * dt)
-		w.hum.WalkSpeed = w.speed
+		stride(w)
 		return
 	end
 	-- where he is on his way
@@ -574,7 +586,7 @@ local function walk(w, dt)
 		go = go:Lerp((pts[#pts] - here) * FLAT / miss, 1 - rest / 1.2)
 		go = go.Magnitude > 0.1 and go.Unit or ahead(w.yaw)
 	end
-	w.hum.WalkSpeed = w.speed
+	stride(w)
 	w.hum:Move(w.speed > 0.02 and go or Vector3.zero)
 	if o.through and rest < math.max(0.4, w.speed * dt) or not o.through and rest < 1.5 + (o.slack or 0) and (miss < (o.slack or 0.05) + 0.06 or rest < 0.4 and w.speed < 0.25 and want < 0.3) then
 		if not o.through then
@@ -629,7 +641,7 @@ function Walker:step(dt)
 	elseif mode then
 		if mode == "turn" then
 			self.speed = math.max(0, self.speed - 14 * dt)
-			self.hum.WalkSpeed = self.speed
+			stride(self)
 			if steer(self, self.to, dt, self.quick) < 0.035 and math.abs(self.spin) < 0.3 then
 				self.hum:Move(Vector3.zero)
 				finish(self, true)
@@ -657,7 +669,7 @@ function Walker:step(dt)
 			end
 			if self.stay then
 				self.yaw, self.spin = self.face, 0
-				self.align.CFrame = CFrame.Angles(0, self.yaw, 0)
+				face(self, true)
 				self.root.CFrame = CFrame.new(self.to) * CFrame.Angles(0, self.yaw, 0)
 				self:fix()
 			end
@@ -668,7 +680,7 @@ function Walker:step(dt)
 	elseif not self.fixed and not self.root.Anchored then -- stands: slows down, then he is fixed, so that nobody pushes him and he costs nothing
 		if self.speed > 0 then
 			self.speed = math.max(0, self.speed - (self.speed > 6 and 30 or 9) * dt)
-			self.hum.WalkSpeed = self.speed
+			stride(self)
 			self.hum:Move(self.speed > 0 and ahead(self.yaw) or Vector3.zero)
 		else
 			self.still += dt

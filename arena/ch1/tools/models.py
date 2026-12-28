@@ -54,8 +54,11 @@ def _hinges(m):
         if isinstance(h.get("with"), str) and m.get("hinges", {}).__class__ is dict:  # "with": "Man" = this one hangs on Man
             x["with"], x["on"] = [], h["with"]
         lo, hi = open_ if isinstance(open_, list) else (0, open_)
-        if spin or h.get("free") or kind == "spin":
-            x["kind"], x["speed"] = "spin", float(spin) if isinstance(spin, (int, float)) and not isinstance(spin, bool) else 360
+        if kind == "scale":  # a curtain that is pushed together round its point
+            x["kind"], x["from"], x["to"] = "scale", vec(open_[0]), vec(open_[1])
+        elif spin or h.get("free") or kind == "spin":
+            speed = h.get("speed") or spin
+            x["kind"], x["speed"] = "spin", float(speed) if isinstance(speed, (int, float)) and not isinstance(speed, bool) else 360
         elif kind in ("wind", "swing") or "swing" in h:
             x["kind"] = "wind" if kind == "wind" else "swing"
             x["from"], x["to"] = (float(lo), float(hi)) if isinstance(open_, list) else (-float(h.get("swing") or 5), float(h.get("swing") or 5))
@@ -75,10 +78,12 @@ def _hinges(m):
             elif "down" in h:
                 x["from"], x["to"] = 0.0, float(h["down"])
             elif open_ is None:
-                x["from"], x["to"] = 0.0, float(h.get("max") or 90)
+                x["from"], x["to"] = 0.0, float(h.get("max") or (360 if h.get("step") else 90))
             else:
                 x["from"], x["to"] = float(lo), float(hi)
         x["small"] = bool(SMALL_LEVER.search(h["mesh"]))
+        if h.get("step"):
+            x["step"] = float(h["step"])
         # the same turn written for a second mesh (lamp glass, screen) = it goes along with the first
         same = next((o for o in out if o["kind"] == x["kind"] and o["at"] == at and o["axis"] == x["axis"] and o.get("from") == x.get("from") and o.get("to") == x.get("to") and o.get("move") == x.get("move") and x["kind"] != "spin"), None)
         if same and (h["mesh"] in same["with"] or not x["with"] and "on" not in x and x["kind"] != "slide"):
@@ -140,6 +145,55 @@ def _lamps(m):
     return out
 
 
+def _one(m, where, folder, pics, tell):
+    """one model of one set in the common form"""
+    n = m["name"]
+    attr = {k: v for k, v in (m.get("attributes") or {}).items()}
+    made = str(m.get("kind") or attr.get("Kind") or "metal").lower()
+    hinges = _hinges(m)
+    meshes = {}
+    for k, h in m["meshes"].items():
+        e = {"at": vec(h["offset"]), "size": vec(h["size"])}
+        s = h.get("set")
+        if s:
+            e["set"] = s
+            if h.get("color") or h.get("tint"):
+                e["tint"] = h.get("tint") or h["color"]
+            if h.get("alpha") or pics.get(s, {}).get("alpha"):
+                e["alpha"] = True
+            if h.get("glow") or h.get("screen"):
+                e["glow"] = float(h.get("glow") or 1)
+            if s not in pics:
+                tell.append(f"{where}/{n}: the picture set {s} of {k} is not in models.json")
+        else:
+            e["col"] = h.get("color") or [120, 120, 120]
+            e["mat"] = "Neon" if h.get("neon") or h.get("material") == "Neon" else h.get("material") or "SmoothPlastic"
+            if h.get("rough") is not None and float(h["rough"]) <= 0.15 and e["mat"] == "SmoothPlastic":
+                e["shine"] = 0.08
+        if h.get("transparency"):
+            e["tr"] = float(h["transparency"])
+        meshes[k] = e
+    breaks = m.get("breaks") or {}
+    breaks = {k: "glass" for k in breaks} if isinstance(breaks, list) else dict(breaks)
+    x = {"name": n, "where": where, "file": str((folder / m["file"]).relative_to(REPO)), "size": vec(m["size"]) if m.get("size") else None, "meshes": meshes, "solid": _boxes(m, hinges), "hinges": hinges,
+         "lamps": _lamps(m), "made": made, "mat": MADE.get(made, "Metal"), "tags": [t for t in m.get("tags") or []], "breaks": breaks}
+    for k in ("spots", "skins", "poses", "note", "hole", "castShadow", "pivot"):
+        if m.get(k) is not None:
+            x[k] = m[k]
+    x["attr"] = {k: v for k, v in attr.items() if k not in ("Kind", "Seats", "Seat", "NoCollide") and isinstance(v, (int, float, str, bool))}
+    seats = dict(attr.get("Seats") or {})
+    if isinstance(attr.get("Seat"), list):
+        seats[""] = attr["Seat"]
+    if seats:
+        x["seats"] = seats
+    if attr.get("NoCollide") and not x["solid"]:
+        x["solid"] = []
+    used = {h["set"] for h in meshes.values() if h.get("set")} | {b for s in (m.get("skins") or {}).values() if isinstance(s, dict) for b in s.values() if isinstance(b, str)}
+    x["pics"] = {s: {k: v for k, v in pics[s].items() if k != "files"} for s in sorted(used) if s in pics}
+    x["picfiles"] = sorted({q for s in used if s in pics for q in pics[s]["files"]})
+    return x
+
+
 def read(troubles=None):
     """{name: model} of all sets in one form. troubles = a list that gets the lines of what is wrong"""
     out, tell = {}, troubles if troubles is not None else []
@@ -153,8 +207,9 @@ def read(troubles=None):
         where = folder.name if folder.parent.name == "models" else "film"
         pics = {}
         for s, v in {**(d.get("surfaces") or {}), **(d.get("textures") or {}), **(d.get("sets") or {})}.items():
-            pics[s] = {k: (x[6:] if x.startswith("asset:") else Path(x).stem) for k, x in v.items() if k in LETTERS and isinstance(x, str)}
-            pics[s]["files"] = [str((folder / x).relative_to(REPO)) for k, x in v.items() if k in LETTERS and isinstance(x, str) and not x.startswith("asset:")]
+            # a file of the set · "registered" = <set>_<letter> of the table · "asset:NAME" = that name of the table
+            pics[s] = {k: (x[6:] if x.startswith("asset:") else f"{s}_{k}" if x == "registered" else Path(x).stem) for k, x in v.items() if k in LETTERS and isinstance(x, str)}
+            pics[s]["files"] = [str((folder / x).relative_to(REPO)) for k, x in v.items() if k in LETTERS and isinstance(x, str) and not x.startswith("asset:") and x != "registered"]
             if v.get("alpha"):
                 pics[s]["alpha"] = True
         models = d.get("models") or []
@@ -167,50 +222,10 @@ def read(troubles=None):
                 tell.append(f"the name {n} is there twice: {out[n]['where']} and {where}")
                 out[n].setdefault("twice", [out[n]["where"]]).append(where)
                 continue
-            attr = {k: v for k, v in (m.get("attributes") or {}).items()}
-            made = str(m.get("kind") or attr.get("Kind") or "metal").lower()
-            hinges = _hinges(m)
-            meshes = {}
-            for k, h in m["meshes"].items():
-                e = {"at": vec(h["offset"]), "size": vec(h["size"])}
-                s = h.get("set")
-                if s:
-                    e["set"] = s
-                    if h.get("color") or h.get("tint"):
-                        e["tint"] = h.get("tint") or h["color"]
-                    if h.get("alpha") or pics.get(s, {}).get("alpha"):
-                        e["alpha"] = True
-                    if h.get("glow") or h.get("screen"):
-                        e["glow"] = float(h.get("glow") or 1)
-                    if s not in pics:
-                        tell.append(f"{where}/{n}: the picture set {s} of {k} is not in models.json")
-                else:
-                    e["col"] = h.get("color") or [120, 120, 120]
-                    e["mat"] = "Neon" if h.get("neon") or h.get("material") == "Neon" else h.get("material") or "SmoothPlastic"
-                    if h.get("rough") is not None and float(h["rough"]) <= 0.15 and e["mat"] == "SmoothPlastic":
-                        e["shine"] = 0.08
-                if h.get("transparency"):
-                    e["tr"] = float(h["transparency"])
-                meshes[k] = e
-            breaks = m.get("breaks") or {}
-            breaks = {k: "glass" for k in breaks} if isinstance(breaks, list) else dict(breaks)
-            x = {"name": n, "where": where, "file": str((folder / m["file"]).relative_to(REPO)), "size": vec(m["size"]) if m.get("size") else None, "meshes": meshes, "solid": _boxes(m, hinges), "hinges": hinges,
-                 "lamps": _lamps(m), "made": made, "mat": MADE.get(made, "Metal"), "tags": [t for t in m.get("tags") or []], "breaks": breaks}
-            for k in ("spots", "skins", "poses", "note", "hole", "castShadow", "pivot"):
-                if m.get(k) is not None:
-                    x[k] = m[k]
-            x["attr"] = {k: v for k, v in attr.items() if k not in ("Kind", "Seats", "Seat", "NoCollide") and isinstance(v, (int, float, str, bool))}
-            seats = dict(attr.get("Seats") or {})
-            if isinstance(attr.get("Seat"), list):
-                seats[""] = attr["Seat"]
-            if seats:
-                x["seats"] = seats
-            if attr.get("NoCollide") and not x["solid"]:
-                x["solid"] = []
-            used = {h["set"] for h in meshes.values() if h.get("set")} | {b for s in (m.get("skins") or {}).values() if isinstance(s, dict) for b in s.values() if isinstance(b, str)}
-            x["pics"] = {s: {k: v for k, v in pics[s].items() if k != "files"} for s in sorted(used) if s in pics}
-            x["picfiles"] = sorted({q for s in used if s in pics for q in pics[s]["files"]})
-            out[n] = x
+            try:
+                out[n] = _one(m, where, folder, pics, tell)
+            except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:  # somebody is writing it right now, or found a new way to write it
+                tell.append(f"{where}/{n} can not be read: {type(e).__name__} {e}")
     return out
 
 

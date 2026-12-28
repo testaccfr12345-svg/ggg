@@ -36,6 +36,7 @@ local LOOK = {
 local LIMIT = 20 -- s, then he plays with what is there
 local PACK, PACK_LIMIT = 12, 12 -- things in one call, s for all of them
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }
+local REST = { "look", "move", "act", "arms", "hud" }
 
 local Loader = {}
 local gui = Ui.gui("HitLoading", 13, "full")
@@ -279,9 +280,10 @@ local function load(o, mine, tell) -- tell(0..1)
 				task.wait()
 			end
 		end
-		if token then
-			token.cam = nil
-		end
+	end
+	if token and token.alive then -- from here on the camera is his own again: the director says where he looks first, before the black goes
+		token:free({ blend = 0 })
+		token = Control.take("menu", REST, { tag = "loading", noStick = true })
 	end
 	tell(1)
 end
@@ -358,8 +360,7 @@ function Loader.away()
 	if token then
 		local t = token
 		token = nil
-		t.cam = nil
-		t:free({ blend = 0 })
+		t:free()
 	end
 	canvas.Visible, bar.Visible = false, false
 	local tween = TweenService:Create(black, info(LOOK.away), { BackgroundTransparency = 1 })

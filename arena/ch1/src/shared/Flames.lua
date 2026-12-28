@@ -683,8 +683,8 @@ end
 function Flames.fire(at, width, height, o)
 	o = o or {}
 	local cf = spot(at)
-	local home = Fx.ghost("Fire", V3(max(0.2, width * 0.55), 0.2, 0.6), cf * CFrame.new(0, height * 0.86, 0))
-	local size = max(width * 0.62, height * 1.02)
+	local size = max(width * 0.62, height * 1.02) -- the flames fill the lower half of their picture, their foot is near its lower edge
+	local home = Fx.ghost("Fire", V3(max(0.2, width * 0.55), 0.2, 0.6), cf * CFrame.new(0, size * 0.86, 0))
 	local e = Fx.emitter(home, "FxFire", {
 		Size = spread(0.16, 0, size * 0.92, 0.5, size, 1, size * 0.94), Lifetime = NumberRange.new(2.4, 3.6), Speed = NumberRange.new(0), Rotation = NumberRange.new(-3, 3),
 		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookStartRandom = true, FlipbookFramerate = NumberRange.new(11, 16), FlipbookBlendFrames = true,

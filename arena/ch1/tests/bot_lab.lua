@@ -41,6 +41,10 @@ function P.yard()
 	walk({ -20, 32 }, { 0, 34 }, { 20, 32 }, { 6, 30 }) wait4(function() return told["count:sides:2"] end, 3, "two boxes with one name")
 	walk({ -8, 40 }) ; game:GetService("ReplicatedStorage"):WaitForChild("Struck"):Fire(map().Props.Sheet, "step", Vector3.new(-8, 0.1, 40))
 	RS.Struck:Fire(map().Props.ParkedCar.Body, "bullet", Vector3.new(-26, 2, 43), -Vector3.zAxis)
+	local fan, cam, dog, can = map().Moving.Fan:FindFirstChild("Blade"), map().Props.Camera.Head, map().Moving.DogDoor.Leaf, map().Props.Can
+	local was, saw, shut = fan.CFrame, cam.CFrame, dog.CFrame walk({ -8, 34 }) is("the fan turns", (fan.CFrame.UpVector - was.UpVector).Magnitude > 0.01, true) is("the camera looks after him", (cam.CFrame.LookVector - saw.LookVector).Magnitude > 0.05, true)
+	RS.Struck:Fire(can, "bullet", can.Position, -Vector3.xAxis) local moved, e = 0, os.clock() + 2.5 repeat task.wait() check() moved = math.max(moved, (dog.CFrame.LookVector - shut.LookVector).Magnitude) until os.clock() > e
+	is("the can lies on the ground", can.Position.Y < 0.6, true) is("the dog shakes its door", moved > 0.003, true)
 	walk({ 0, 25 }) end
 function P.room()
 	is("door shut", map().Moving.Door.Leaf.CanCollide, true)
