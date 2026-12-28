@@ -1,0 +1,31 @@
+{
+ "who": "CIV_M1",
+ "about": "market man, straw hat",
+ "skin": [184, 132, 98],
+ "face": {"seed": 31, "point": 0.0, "eh": 0.084, "tilt": -0.02, "brow": 0.034, "bcol": [60, 48, 42], "crow": 2, "stache": "chevron", "scol": [70, 58, 50], "mouth": 0.24, "bend": 0.012},
+ "hair": {"style": "short", "color": [64, 52, 46]},
+ "hat": {"type": "cowboy", "color": [206, 176, 120], "band": [92, 60, 40], "roll": 0.12, "height": 0.36},
+ "wear": [
+  {"type": "polo", "color": [92, 138, 160], "collar_color": [222, 220, 210]}
+ ],
+ "bottom": {"type": "trousers", "color": [170, 150, 116]},
+ "shoes": {"type": "sneakers", "color": [136, 118, 92], "sole": [92, 78, 62]},
+ "texture": 512,
+ "faces": 512,
+ "build": {
+  "fbx": "CIV_M1.fbx",
+  "textures": {"C": "CIV_M1_C.png", "N": "CIV_M1_N.png", "R": "CIV_M1_R.png", "F": "CIV_M1_F.png"},
+  "triangles": 1747,
+  "pixels_per_stud": 84,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.066, 1.129], "offset": [0.0, 0.033, 0.0105], "triangles": 337},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.028, 2.0, 1.06], "offset": [-0.012, 0.0, -0.004], "triangles": 124},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.06], "offset": [0.012, 0.0, -0.004], "triangles": 124},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0206, 0.9165, 1.0413], "offset": [-0.0103, 0.5583, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0206, 0.9165, 1.0413], "offset": [0.0103, 0.5583, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.261, 0.7051, 1.2554], "offset": [0.0, 0.0591, 0.0093], "triangles": 176},
+   "Hat": {"block": "Head", "size": [1.9703, 0.4293, 2.32], "offset": [0.0, 0.5517, 0.0], "triangles": 910}
+  }
+ }
+}

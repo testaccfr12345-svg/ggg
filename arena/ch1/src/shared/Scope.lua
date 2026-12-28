@@ -8,6 +8,7 @@
 --                       low = -12        degrees: the view never goes lower (the edge of a roof) · night = true | false: light or dark cross, nothing = by the hour of the map }
 -- Scope.off() · Scope.active() -> "awm" | "glass" | nil
 -- Scope.sway() -> CFrame    where the cross stands beside the middle of the camera right now: a shot goes along camera.CFrame * Scope.sway(). It is in the picture already, nobody adds it to the camera
+-- Scope.inside(x, y, rim)   is this point in the glass? Points beside the middle of the screen (x right, y down), rim = so far from its edge at least (6). The binoculars are two circles that lie over each other
 -- Scope.next(by)            the next zoom step (+1, -1; nothing = round and round) · Scope.breathe(on) holds the breath, 3.5 s at most
 -- Scope.ring(seconds, stay) a thin ring closes around the cross and is shut after so many seconds (a stroke of the bell), it stays shut for `stay` (0.35)
 -- Scope.mark(who, on)       a person keeps the small sign he got when he was seen (true), or loses it (false). Scope.mark() = nobody has one any more
@@ -353,6 +354,13 @@ function S.mark(who, on)
 		marks[who] = on ~= false or nil
 	end
 end
+function S.inside(x, y, rim)
+	if not now then
+		return false
+	end
+	local side, r = max(0, abs(x) - apart), radius - (rim or 6)
+	return side * side + y * y < r * r
+end
 local function place(p, wide, color) -- the line under him, hidden when he is out of the glass
 	local camera = workspace.CurrentCamera
 	local l = lineOf(p.who)
@@ -360,8 +368,7 @@ local function place(p, wide, color) -- the line under him, hidden when he is ou
 	local v, on = camera:WorldToViewportPoint(foot)
 	local c = camera.ViewportSize / 2
 	local dx, dy = v.X - c.X, v.Y - c.Y
-	local side = max(0, abs(dx) - apart)
-	local seen = on and wide > 0.5 and side * side + dy * dy < (radius - 6) * (radius - 6)
+	local seen = on and wide > 0.5 and S.inside(dx, dy)
 	l.Visible = seen
 	if seen then
 		local k = Ui.k()

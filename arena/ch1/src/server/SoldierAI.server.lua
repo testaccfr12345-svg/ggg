@@ -2560,6 +2560,7 @@ RunService.Heartbeat:Connect(function()
 	if Hub.paused then
 		return
 	end
+	debug.profilebegin("Men think")
 	local t = now()
 	local n = 0
 	for _, E in pairs(men) do
@@ -2582,6 +2583,7 @@ RunService.Heartbeat:Connect(function()
 		end
 	end
 	deal(t)
+	debug.profileend()
 end)
 
 -- you are down: they stop, look, and one says it

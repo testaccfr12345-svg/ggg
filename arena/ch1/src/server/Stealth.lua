@@ -267,6 +267,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if acc < 0.1 then
 		return
 	end
+	debug.profilebegin("Men cameras")
 	local stepped = acc
 	acc = 0
 	local map = Senses.map()
@@ -291,6 +292,7 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 		slow = 0
 	end
+	debug.profileend()
 end)
 table.insert(Hub.clearing, function() -- a new try: nobody remembers an alarm
 	table.clear(groups)

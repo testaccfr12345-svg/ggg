@@ -1,9 +1,9 @@
 """Hs_Cloth: curtains. Ordinary house: thin striped cotton, bleached by the sun. Mansion: heavy night blue wool, so that the cream hat is the brightest thing in the room.
 Closed and drawn back are the same cloth on the same picture. Every wing hangs on a hinge along the rod: wind = a few degrees."""
 from kit import *; from parts import *; import surfs
-surf('check', col=(178, 164, 132), stripe=((140, 92, 68), .13), photo='rough_linen', tile=1.2, gain=1.0, chroma=0, rough=.86, bump=.15, grime=.35, drip=.10, foot=.5, footcol=(96, 86, 70), big=.12, bigs=.7, ao=.55, aod=.9)
-surf('wool', col=(70, 84, 112), photo='poly_wool_herringbone', tile=1.1, gain=1.5, chroma=.0, rough=.9, bump=.2, grime=.4, foot=.6, footcol=(60, 54, 46), dust=.0, big=.18, bigs=.5, ao=.55, aod=.8)
-surf('sheer', col=(226, 219, 202), photo='rough_linen', tile=1.0, gain=1.2, chroma=0, rough=.85, bump=.12, grime=.25, foot=.4, big=.07, ao=.5, aod=.8)
+surf('check', sq=1, col=(178, 164, 132), stripe=((140, 92, 68), .13), photo='rough_linen', tile=1.2, gain=1.0, chroma=0, rough=.86, bump=.15, grime=.35, drip=.10, foot=.5, footcol=(96, 86, 70), big=.12, bigs=.7, ao=.55, aod=.9)
+surf('wool', sq=1, col=(70, 84, 112), photo='poly_wool_herringbone', tile=1.1, gain=1.5, chroma=.0, rough=.9, bump=.2, grime=.4, foot=.6, footcol=(60, 54, 46), dust=.0, big=.18, bigs=.5, ao=.55, aod=.8)
+surf('sheer', sq=1, col=(226, 219, 202), photo='rough_linen', tile=1.0, gain=1.2, chroma=0, rough=.85, bump=.12, grime=.25, foot=.4, big=.07, ao=.5, aod=.8)
 surf('rodwood', like='mesquite', wear=.3)
 reset(); A = Atlas('Hs_Cloth', 1024)
 def cloth(W, H, n, mat, seg=4, nv=4, amp=.17, tie=None, w1=None, seed=0, lift=0):

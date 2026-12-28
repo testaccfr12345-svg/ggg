@@ -1,0 +1,31 @@
+{
+ "who": "CIV_F2",
+ "about": "woman with a teal skirt",
+ "woman": true,
+ "skin": [222, 178, 146],
+ "face": {"seed": 42, "eh": 0.092, "brow": 0.015, "bcol": [92, 62, 42], "mouth": 0.16, "lips": [156, 86, 78], "freckles": 16},
+ "hair": {"style": "bob", "color": [108, 72, 48]},
+ "wear": [
+  {"type": "blouse", "color": [232, 228, 216], "sleeves": "half"}
+ ],
+ "bottom": {"type": "skirt", "color": [58, 120, 124], "hem": -0.05},
+ "belt": {"color": [96, 62, 40], "buckle": "brass", "size": [0.2, 0.15]},
+ "shoes": {"type": "boots", "color": [128, 92, 62], "top": -0.66, "laces": false},
+ "texture": 512,
+ "faces": 512,
+ "build": {
+  "fbx": "CIV_F2.fbx",
+  "textures": {"C": "CIV_F2_C.png", "N": "CIV_F2_N.png", "R": "CIV_F2_R.png", "F": "CIV_F2_F.png"},
+  "triangles": 1379,
+  "pixels_per_stud": 84,
+  "hide": ["Torso"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.0384, 2.066, 1.171], "offset": [0.0, 0.033, -0.0105], "triangles": 535},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.028, 2.0, 1.052], "offset": [-0.012, 0.0, 0.0], "triangles": 112},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.052], "offset": [0.012, 0.0, 0.0], "triangles": 112},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0189, 1.1151, 1.0378], "offset": [-0.0095, 0.4576, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0189, 1.1151, 1.0378], "offset": [0.0095, 0.4576, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.351, 1.1865, 1.3104], "offset": [-0.0034, 0.1027, 0.0499], "triangles": 544}
+  }
+ }
+}

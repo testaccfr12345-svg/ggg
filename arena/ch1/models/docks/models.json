@@ -57,6 +57,11 @@
    "C": "registered",
    "N": "registered",
    "R": "registered"
+  },
+  "DK_Salt": {
+   "C": "tex/DK_Salt_C.png",
+   "N": "tex/DK_Salt_N.png",
+   "R": "tex/DK_Salt_R.png"
   }
  },
  "models": [
@@ -2191,7 +2196,7 @@
    "family": "docks",
    "size": [10.55, 12.184, 3.86],
    "foot": -0.03,
-   "triangles": 2246,
+   "triangles": 2063,
    "pivot": "middle of the foot",
    "meshes": {
     "Rack": {
@@ -2202,7 +2207,7 @@
     },
     "Goods": {
      "set": "DK_Goods",
-     "triangles": 1770,
+     "triangles": 1587,
      "size": [9.2299, 10.942, 3.357],
      "offset": [-0.0019, 6.021, -0.0007]
     }
@@ -2325,7 +2330,7 @@
    "family": "docks",
    "size": [10.55, 12.184, 3.86],
    "foot": -0.03,
-   "triangles": 2600,
+   "triangles": 2382,
    "pivot": "middle of the foot",
    "meshes": {
     "Rack": {
@@ -2336,7 +2341,7 @@
     },
     "Goods": {
      "set": "DK_Goods",
-     "triangles": 2124,
+     "triangles": 1906,
      "size": [9.2299, 10.942, 3.357],
      "offset": [-0.0019, 6.021, -0.0007]
     }
@@ -2369,7 +2374,7 @@
    "family": "docks",
    "size": [10.55, 8.33, 3.86],
    "foot": -0.03,
-   "triangles": 1420,
+   "triangles": 1315,
    "pivot": "middle of the foot",
    "meshes": {
     "Rack": {
@@ -2380,7 +2385,7 @@
     },
     "Goods": {
      "set": "DK_Goods",
-     "triangles": 1068,
+     "triangles": 963,
      "size": [9.1299, 7.242, 3.357],
      "offset": [0.0481, 4.171, -0.0007]
     }
@@ -2433,7 +2438,7 @@
    "family": "docks",
    "size": [10.55, 12.184, 3.86],
    "foot": -0.03,
-   "triangles": 4972,
+   "triangles": 3459,
    "pivot": "middle of the foot",
    "meshes": {
     "Rack": {
@@ -2444,9 +2449,9 @@
     },
     "Goods": {
      "set": "DK_Goods",
-     "triangles": 4496,
-     "size": [9.3598, 9.5704, 3.5424],
-     "offset": [-0.0087, 5.3602, 0.003]
+     "triangles": 2983,
+     "size": [9.3608, 9.1348, 3.5424],
+     "offset": [-0.0053, 5.1174, 0.003]
     }
    },
    "colliders": [
@@ -3082,6 +3087,136 @@
    "note": "eleven sacks thrown on a heap"
   },
   {
+   "name": "SaltHeap",
+   "file": "SaltHeap.fbx",
+   "family": "docks",
+   "size": [18.776, 5.42, 14.345],
+   "foot": -0.03,
+   "triangles": 1323,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Salt": {
+     "set": "DK_Salt",
+     "triangles": 1323,
+     "size": [18.7761, 5.4197, 14.3447],
+     "offset": [0.2134, 2.6798, -0.0992]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.9, -1.6],
+     "size": [15.6, 1.8, 8.4],
+     "yaw": 0
+    },
+    {
+     "at": [0, 2.6, -1.5],
+     "size": [11.6, 1.7, 5.6],
+     "yaw": 0
+    },
+    {
+     "at": [0, 4.1, -1.2],
+     "size": [8.2, 1.4, 3.0],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover",
+    "landmark"
+   ],
+   "textures": [
+    "DK_Salt"
+   ],
+   "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
+   "note": "big heap, dug away in front (+z): the grey layers show there. Colliders are steps, nobody can stand on the slope"
+  },
+  {
+   "name": "SaltHeapSmall",
+   "file": "SaltHeapSmall.fbx",
+   "family": "docks",
+   "size": [6.822, 1.756, 5.367],
+   "foot": -0.03,
+   "triangles": 226,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Salt": {
+     "set": "DK_Salt",
+     "triangles": 226,
+     "size": [6.8222, 1.7563, 5.3668],
+     "offset": [0.0112, 0.8481, 0.0515]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 0.45, 0],
+     "size": [5.0, 0.9, 3.4],
+     "yaw": 0
+    },
+    {
+     "at": [0, 1.25, 0],
+     "size": [2.8, 0.7, 1.6],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Salt"
+   ],
+   "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
+   "note": "can be turned and scaled a little"
+  },
+  {
+   "name": "SaltHeapYard",
+   "file": "SaltHeapYard.fbx",
+   "family": "docks",
+   "size": [15.921, 6.73, 16.152],
+   "foot": -0.03,
+   "triangles": 852,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Salt": {
+     "set": "DK_Salt",
+     "triangles": 852,
+     "size": [15.9208, 6.7304, 16.1521],
+     "offset": [-0.0224, 3.3352, 0.0953]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 3.1, 0],
+     "size": [11.4, 6.2, 11.4],
+     "yaw": 0
+    },
+    {
+     "at": [0, 3.1, 0],
+     "size": [11.4, 6.2, 11.4],
+     "yaw": 45
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "textures": [
+    "DK_Salt"
+   ],
+   "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
+   "note": "round heap of caked road salt for the yard, radius 8, 6.6 high. May be scaled .8 to 1.1 and turned"
+  },
+  {
    "name": "SaltPallet",
    "file": "SaltPallet.fbx",
    "family": "docks",
@@ -3239,6 +3374,35 @@
     "Kind": "salt"
    },
    "note": "lies flat, 25 kg. A, B, C = three different ones, put them down at random turns"
+  },
+  {
+   "name": "SaltSlide",
+   "file": "SaltSlide.fbx",
+   "family": "docks",
+   "size": [19.457, 7.302, 15.884],
+   "foot": -0.03,
+   "triangles": 868,
+   "pivot": "foot of the slope, middle of its 11 studs",
+   "meshes": {
+    "Salt": {
+     "set": "DK_Salt",
+     "triangles": 868,
+     "size": [19.4568, 7.3021, 15.8842],
+     "offset": [4.0284, 3.6211, -7.9579]
+    }
+   },
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Salt"
+   ],
+   "kind": "salt",
+   "attributes": {
+    "Kind": "salt"
+   },
+   "note": "heap under the hatch of the belt, walls at x -5.7 and z -15.9. One can walk on it: slope from the floor at z 0 to 7.2 high at z -12.5, 11 wide; put a wedge into it as ground"
   },
   {
    "name": "SaltSpill",

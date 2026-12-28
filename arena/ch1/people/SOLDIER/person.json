@@ -1,0 +1,29 @@
+{
+ "who": "SOLDIER",
+ "about": "the approved soldier: scar on the cheek",
+ "variants": 3,
+ "skin": [160, 112, 78],
+ "face": {"seed": 50, "zoom": 1.0, "drop": 0.0, "ex": 0.106, "ey": 0.262, "ew": 0.098, "eh": 0.112, "lid": 0.018, "inn": 0.086, "out": 0.094, "mouth": 0.45, "bend": 0.054, "mt": 0.03, "my": 0.032, "lipmark": 0.078, "scars": [[[-0.194, 0.066], [-0.262, 0.03], [-0.33, -0.006], [-0.384, -0.05], 0.022], [[-0.342, 0.104], [-0.312, 0.04], [-0.258, -0.03], [-0.182, -0.092], 0.02]]},
+ "hair": {"style": "roblox", "asset": "Hair_Short", "scale": 2.55, "at": [0, 0.1, 0.1], "color": [30, 28, 29]},
+ "wear": [
+  {"type": "tank", "color": [226, 223, 214]},
+  {"type": "shirt", "cloth": "cotton", "color": [27, 27, 30], "pattern": ["paisley", [150, 112, 60], 1.75, 0.6], "collar": "camp", "vee": 0.44, "vw": 0.3, "sleeves": "short", "sleeve_y": 0.1, "yoke": true, "pockets": ["chest"], "buttons": [214, 208, 194], "worn": 0.3, "dirt": 0.2, "roll_hem": true}
+ ],
+ "bottom": {"type": "jeans", "color": [54, 70, 110], "worn": 0.35, "thread": [96, 108, 140], "turnup": 0.1},
+ "belt": {"color": [58, 42, 32], "buckle": "gold", "size": [0.36, 0.24]},
+ "shoes": {"type": "boots", "color": [84, 58, 42], "worn": 0.4},
+ "build": {
+  "fbx": "SOLDIER.fbx",
+  "textures": {"C": "SOLDIER_C.png", "N": "SOLDIER_N.png", "R": "SOLDIER_R.png", "F": "SOLDIER_F.png"},
+  "triangles": 1134,
+  "pixels_per_stud": 169,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.0384, 2.066, 1.171], "offset": [0.0, 0.033, -0.0105], "triangles": 594},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.048, 2.0, 1.088], "offset": [-0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.048, 2.0, 1.088], "offset": [0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0406, 0.9225, 1.0733], "offset": [-0.0163, 0.5553, 0.0], "triangles": 92},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0406, 0.9225, 1.0733], "offset": [0.0163, 0.5553, 0.0], "triangles": 92}
+  }
+ }
+}

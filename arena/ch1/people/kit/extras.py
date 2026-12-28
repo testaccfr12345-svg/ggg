@@ -315,7 +315,7 @@ def umbrella(p, e):
     c, y = e.get("color", (24, 24, 27)), -0.86
     piece = "Prop_Umbrella"
     p.pieces.setdefault(piece, dict(block="Right Arm", grids=[]))
-    n, R, top, z0 = 8, e.get("r", 2.15), e.get("length", 3.30), 0.0
+    n, R, top, z0 = 8, e.get("r", 1.95), e.get("length", 2.62), 0.0
     a = np.linspace(0, 2 * np.pi, n * 2 + 1)  # a rib, then the middle of the cloth that hangs through a little
     rib = np.arange(n * 2 + 1) % 2 == 0
     prof = [(0.0, 0.0), (0.30, 0.055), (0.62, 0.21), (0.86, 0.42), (1.0, 0.62)]  # share of the radius, how far below the tip

@@ -63,9 +63,9 @@ function P.knife() walk(W, { -1, 13 }) use("knife") heard("U11") walk(W, { -4, 2
 function P.lockup() heard("U17") walk(W, { 7, 58 }) walk(6, { 6.4, 62 }, { 3.8, 70 }) heard("G1", 8) fall("LOADER", "knife") heard("U14") use("S3") nap(6) use("radio1") walk(W, { 7, 58 }, { 18, 58 }, { 20, 72 }) end
 function P.above_quiet() walk(W, { 20, 112 }) heard("R5") heard("U17b") walk(6, { 6.5, 113 }, { 6.5, 125 }, { 22, 136 }, { 30, 140 }) nap(0.4) fall("NUEVO", "knife") nap(1.2) use("pistol") end
 function P.nuevo_talk() walk(W, { 20, 112 }, { 6.5, 113 }, { 6.5, 125 }, { 16, 131 }, { 22, 136 }) state("NUEVO", "warn") heard("C6") nap(8) state("NUEVO", "combat") nap(30) heard("C7w", 1) struggle() end
-function P.quiet_read() nap(4) use("thread") nap(14) tell("away:thread") walk(W, { 21.8, 140 }) end
-function P.yard_shoot() born("TITO") nap(6) shoot("FLACO") nap(9) shoot("RAFA") nap(10) shoot("TITO") nap(4) walk(W, { 44, 141 }) use("keys") end
-function P.keys_memo() heard("U20") walk(W, { 27.5, 137 }, { 16, 131 }, { 6.5, 125 }, { 6.5, 113 }, { 20, 111 }, { 20, 72 }) nap(4) fall("MEMO", "knife") walk(W, { 20, 60 }, { 8, 48 }, { 1, 38 }, { 0.6, 2 }, { 0.6, -4 }) end
+function P.quiet_read() nap(4) if workspace:GetAttribute("From") then walk(W, { 22, 136 }, { 30, 139 }) end use("thread") nap(14) tell("away:thread") walk(W, { 21.8, 140 }) end
+function P.yard_shoot() born("TITO") nap(6) shoot("FLACO") nap(9) shoot("RAFA") nap(10) shoot("TITO") nap(4) walk(W, { 43, 141 }) use("keys") end
+function P.keys_memo() heard("U20") walk(W, { 27.5, 137 }, { 16, 131 }, { 6.5, 125 }, { 6.5, 113 }, { 20, 111 }, { 20, 72 }) nap(4) fall("MEMO", "knife") walk(W, { 20, 60 }, { 8, 48 }, { 1, 44 }, { 0.6, 37 }, { 0.6, 2 }, { 0.6, -4 }) end
 function P.home() walk(W, { 6, -44 }, { 17, -55 }) use("lock") nap(1) use("shutter") nap(2.4) walk(W, { 18, -66 }) use("light") nap(2) walk(W, { 17, -69 }) use("WO") nap(8) tell("away:WO") end
 
 local RUNS = {
@@ -74,12 +74,12 @@ local RUNS = {
 		lockup = function() heard("U17") walk(W, { 7, 58 }, { 7, 63 }) state("LOADER", "warn") nap(3) state("LOADER", "combat") nap(20) fall("LOADER", "fists") heard("U14") walk(W, { 8, 54 }, { 20, 45 }, { 51, 45 }, { 50, 58 }) end,
 		gangway = function() walk(W, { 52, 108 }, { 52, 113.5 }, { 33, 117 }, { 30, 128 }) heard("R1", 5) state("NUEVO", "warn") heard("C6") nap(14) heard("C7w", 1) nap(25) struggle() end,
 		quiet = function() nap(3) use("thread") nap(8) tell("away:thread") walk(W, { 21.8, 140 }) end, yard = P.yard_shoot,
-		keys = function() heard("U20") walk(W, { 27.5, 137 }, { 33, 128 }, { 33, 117 }, { 52, 113.5 }, { 51, 45 }, { 24, 45 }) shoot() state("MEMO", "combat") nap(6) ask:InvokeServer("flee", "MEMO") walk(W, { 6, 44 }, { 1, 38 }, { 0.6, 2 }, { 0.6, -4 }) end, home = P.home },
+		keys = function() heard("U20") walk(W, { 27.5, 137 }, { 33, 128 }, { 33, 117 }, { 52, 113.5 }, { 51, 45 }, { 24, 45 }) shoot() state("MEMO", "combat") nap(6) ask:InvokeServer("flee", "MEMO") walk(W, { 6, 46 }, { 1, 44 }, { 0.6, 37 }, { 0.6, 2 }, { 0.6, -4 }) end, home = P.home },
 	rush = { door = function() nap(1.5) walk(R_, { 6, -43 }) end, call = function() walk(R_, { 0, 0 }, { -1.5, 13 }) state("BETO", "warn") use("knife") state("BETO", "combat") walk(R_, { 0.4, 37 }) use("rope") nap(2.6) walk(R_, { 0.5, 43 }) end, -- reads nothing, leaves everybody alive that he can
 		knife = function() out("WRONG beat knife") end, lockup = function() walk(R_, { 8, 50 }, { 20, 58 }, { 20, 72 }) end,
 		above = function() walk(R_, { 20, 112 }, { 6.5, 113 }, { 6.5, 125 }, { 27, 137 }) state("NUEVO", "combat") nap(28) struggle() end,
-		quiet = function() walk(R_, { 21.8, 140 }) end, yard = function() born("TITO") nap(5) shoot("TITO") nap(3) walk(R_, { 44, 141 }) use("keys") end,
-		keys = function() walk(R_, { 16, 131 }, { 6.5, 125 }, { 6.5, 113 }, { 20, 111 }, { 20, 60 }, { 8, 48 }, { 1, 38 }, { 0.6, 2 }, { 0.6, -4 }) end,
+		quiet = function() walk(R_, { 21.8, 140 }) end, yard = function() born("TITO") nap(5) shoot("TITO") nap(3) walk(R_, { 43, 141 }) use("keys") end,
+		keys = function() walk(R_, { 16, 131 }, { 6.5, 125 }, { 6.5, 113 }, { 20, 111 }, { 20, 60 }, { 8, 48 }, { 1, 44 }, { 0.6, 37 }, { 0.6, 2 }, { 0.6, -4 }) end,
 		home = function() walk(R_, { 17, -55 }) use("lock") nap(1) use("shutter") nap(2.2) walk(R_, { 18, -66 }) use("light") use("WO") nap(3) tell("away:WO") end },
 	wrong = { door = function() heard("U03b") walk(W, { 13, -46 }, { 6, -44 }) end, -- never turns round, rope without the knife, changes the way twice, leaves the pistol, goes home without the keys, waits
 		call = function() nap(48) heard("K6", 2) walk(W, { 8, -30 }) walk(W, { 10.5, -4 }) walk(6, { 0, 10 }, { -1, 13 }) fall("BETO", "choke") end,
@@ -88,8 +88,8 @@ local RUNS = {
 		above = function(n) if n == 1 then nap(3) walk(W, { 20, 60 }, { 20, 45 }, { 51, 45 }, { 51, 58 }) else walk(W, { 20, 112 }) nap(8) walk(W, { 6.5, 113 }, { 6.5, 125 }, { 30, 139 }) fall("NUEVO", "choke") walk(W, { 6.5, 125 }, { 6.5, 113 }, { 20, 111 }) end end,
 		gangway = function() nap(3) walk(W, { 51, 45 }, { 20, 45 }, { 20, 60 }, { 20, 74 }) end,
 		quiet = function() out("WRONG beat quiet") end,
-		yard = function() walk(W, { 20, 60 }, { 1, 37 }) if not sawText.U32 then heard("U32") end walk(W, { 20, 60 }, { 20, 112 }, { 6.5, 113 }, { 6.5, 125 }, { 28, 139 }) use("pistol") nap(1) shoot("TITO") nap(5) shoot("FLACO") nap(5) shoot("RAFA") nap(30) walk(W, { 44, 141 }) use("keys") end,
-		keys = function() nap(70) fall("MEMO", "shot") walk(W, { 16, 131 }, { 6.5, 125 }, { 6.5, 113 }, { 20, 111 }, { 20, 60 }, { 1, 38 }, { 0.6, -4 }) end, home = P.home },
+		yard = function() walk(W, { 20, 60 }, { 8, 48 }, { 1, 44 }, { 0.6, 37 }) if not sawText.U32 then heard("U32") end walk(W, { 20, 60 }, { 20, 112 }, { 6.5, 113 }, { 6.5, 125 }, { 28, 139 }) use("pistol") nap(1) shoot("TITO") nap(5) shoot("FLACO") nap(5) shoot("RAFA") nap(30) walk(W, { 43, 141 }) use("keys") end,
+		keys = function() nap(70) fall("MEMO", "shot") walk(W, { 16, 131 }, { 6.5, 125 }, { 6.5, 113 }, { 20, 111 }, { 20, 60 }, { 8, 48 }, { 1, 44 }, { 0.6, 37 }, { 0.6, -4 }) end, home = P.home },
 }
 -- a fall in every beat that can hurt him
 local function once(before, after) return function(n) if n == 1 then before() hurt() else after() end end end
@@ -99,7 +99,7 @@ RUNS.falls = { door = P.door_read, call = once(function() walk(W, { 4, -14 }, { 
 		elseif n == 2 then walk(W, { 20, 112 }) nap(8) walk(W, { 6.5, 113 }, { 6.5, 125 }, { 22, 136 }) state("NUEVO", "warn") heard("C6", 6) state("NUEVO", "combat") nap(10) hurt()
 		else walk(W, { 20, 112 }, { 6.5, 113 }, { 6.5, 125 }, { 22, 136 }) state("NUEVO", "combat") nap(20) struggle() end end,
 	quiet = function() walk(W, { 21.8, 140 }) end,
-	yard = function(n) born("TITO") nap(4) if n <= 2 then if n == 2 then shoot("FLACO") end nap(2) hurt() else shoot("FLACO") nap(5) shoot("RAFA") nap(5) shoot("TITO") nap(4) walk(W, { 44, 141 }) use("keys") end end,
+	yard = function(n) born("TITO") nap(4) if n <= 2 then if n == 2 then shoot("FLACO") end nap(2) hurt() else shoot("FLACO") nap(5) shoot("RAFA") nap(5) shoot("TITO") nap(4) walk(W, { 43, 141 }) use("keys") end end,
 	keys = once(function() heard("U20") walk(W, { 27.5, 137 }, { 16, 131 }, { 6.5, 125 }, { 6.5, 113 }, { 20, 111 }, { 20, 70 }) state("MEMO", "combat") nap(3) end, P.keys_memo), home = P.home }
 RUNS.papers = table.clone(RUNS.quiet) -- all five papers
 RUNS.papers.door = function() heard("U03") use("S1") nap(5) tell("look:alley") heard("U05") walk(W, { 6, -44 }) end
@@ -139,6 +139,7 @@ local function on(what, a, b)
 	elseif what == "cp" then out("SAVED", a) elseif what == "secret" then out("FOUND", a, b)
 	elseif what == "say" then sawLine[b] = true out("SAYS", typeof(a) == "Instance" and a.Name or "-", b)
 	elseif what == "do" then
+		if a[1] == "scene" then task.delay(3, function() out("SKIP") pcall(function() require(RS.Stage).stop() end) end) end -- 125 s of film: its own tests play it
 		if a[1] == "text" then
 			local s = 0
 			for i = 2, #a do local id = a[i] task.delay(s, function() sawText[id] = true out("PHONE", id, data.phone[id].text) end) s += data.phone[id].gap end

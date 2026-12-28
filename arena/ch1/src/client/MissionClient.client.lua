@@ -448,14 +448,10 @@ local function clean() -- everything that belonged to the try before
 		seat = nil
 	end
 	quiet, shock = nil, 0
-	Voice.stop()
-	call("Stage", "stop")
-	call("Film", "stop")
-	HudText.clear()
-	Held.close(true)
-	Scope.off()
+	for _, e in ipairs({ { "Voice", "stop" }, { "Stage", "stop" }, { "Film", "stop" }, { "HudText", "clear" }, { "Held", "close", true }, { "Scope", "off" }, { "GunFx", "clear" } }) do
+		safely(e[1], call, table.unpack(e)) -- one that throws keeps nobody from the others
+	end
 	Drive.reset()
-	call("GunFx", "clear")
 	local loose = workspace:FindFirstChild("Loose")
 	if loose then
 		loose:ClearAllChildren()
@@ -553,6 +549,7 @@ function PHASE.play(info)
 	end
 	task.wait(0.15) -- a scene that comes now begins with its own picture
 	if scenes == 0 and session == mine then
+		safely("Film", call, "Film", "stop") -- the Loader makes the film at the beginning ready every time: he knows it already, so its men and sets go again
 		Loader.away()
 		HudText.fade(0, 0.25)
 	end

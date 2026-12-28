@@ -409,11 +409,11 @@ local function letters(self, id, t, T)
 		if l.now ~= v then
 			l.now = v
 			local s = l.part:FindFirstChildOfClass("SurfaceAppearance")
-			if v > 0 and s then
-				l.kept = s
-				s.Parent = nil
+			if v > 0 and s then -- a letter that burns has no picture of painted steel
+				l.kept, l.picture = s, l.part.TextureID
+				s.Parent, l.part.TextureID = nil, ""
 			elseif v == 0 and l.kept then
-				l.kept.Parent = l.part
+				l.kept.Parent, l.part.TextureID = l.part, l.picture
 				l.kept = nil
 			end
 			l.part.Material = v > 0 and Enum.Material.Neon or Enum.Material.Metal
@@ -703,7 +703,7 @@ function SHOT.S24(self, t, _, _, cam)
 	door(self, 4.5, true)
 	local w = t < 2.2 and t or t + 0.4
 	local shake = 0.12 * (1 - E(w, 4.9, 5.6)) -- his hand trembles until he hears the words
-	own(self, cam, path(w, WAY) + V(shake * sin(w * TAU * 4.3), 0, shake * sin(w * TAU * 5.2)))
+	own(self, cam, path(w, WAY) + V(shake * sin(w * TAU * 4.3), 0, shake * sin(w * TAU * 5.2)), { shade = 0.5 })
 	self:put("ChainLying", CF(ASHNUT))
 end
 function SHOT.S25(self, t)
@@ -711,7 +711,7 @@ function SHOT.S25(self, t)
 	local y = 0.75 + 1.15 * E(t, 0.9, 2.4)
 	local H = V(-1.15, y + 0.25, -6.55)
 	local S = H + V(-1.2, 1.35, 1.4)
-	self.arms = { right = self.space * Arms.block(H, S, 2.7, 0), scale = 2.7, shade = 0.9 }
+	self.arms = { right = self.space * Arms.block(H, S, 2.7, 0), scale = 2.7, shade = 0.55 }
 	local p = H + (H - S).Unit * 0.05 + V(0.1, -0.35, 0)
 	local sway = 0.1 * sin(t * 4.4) * E(t, 0.9, 1.4)
 	local n = p + V(sway, -0.62 * E(t, 0.5, 1.4) - 0.1, 0)

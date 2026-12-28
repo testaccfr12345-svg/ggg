@@ -145,13 +145,8 @@ def write_():
     def fewer(o, ratio, n): q = dup(o, n); d = q.modifiers.new('d', 'DECIMATE'); d.ratio = ratio; d.use_collapse_triangulate = True; apply(q); return q
     lite = dup(g['Pallet'], 'lite'); drop(lite, np.array([p.normal.z < -.5 or (p.normal.z > .5 and p.center.z < .3) for p in lite.data.polygons])); g['Pallet'] = lite   # stands on a steel shelf: nobody sees it from below
     write('RackEmpty', {'Rack': (dup(O['Rack'], 'r0'), S)}, 'pallet rack 10.2 wide, 12 high. Shelves (upper side) y .55, 4.1, 7.8', rc + [BOX(0, y - .2, 0, 10, .5, 3.6) for y in (.55, 4.1, 7.8)], kind='metal')
-    def pile(y, x, rows, items, sp): # boxes in rows on a pallet
-        o = [(g['Pallet'], x, y, 0, 0)]; yy = y + .48
-        for l in range(rows):
-            h = 0
-            for i, (it, hh, w) in enumerate(items): o.append((it, x + sp[i][0] + r.uniform(-.05, .05), yy, sp[i][1] + r.uniform(-.05, .05), r.uniform(-3, 3) + (180 if r.random() > .5 else 0))); h = max(h, hh)
-            yy += h
-        return o
+    def pile(y, x, rows, items, sp): # boxes on a pallet, every column stands on its own
+        return [(g['Pallet'], x, y, 0, 0)] + [(it, x + sp[i][0] + r.uniform(-.05, .05), y + .48 + l * hh, sp[i][1] + r.uniform(-.05, .05), r.uniform(-3, 3) + (180 if r.random() > .5 else 0)) for l in range(rows) for i, (it, hh, w) in enumerate(items)]
     P1 = pile(.55, -2.6, 2, [(A, 1.35, 0)] * 4, [(-.95, -.75), (.95, -.75), (-.95, .75), (.95, .75)]); P2 = pile(4.1, 2.6, 2, [(B_, .95, 0)] * 2 + [(C_, 1.6, 0)], [(-.75, -.8), (-.75, .8), (1.2, .2)]); P3 = pile(4.1, -2.5, 1, [(C_, 1.6, 0)] * 3 + [(A, 1.35, 0)], [(-1.2, .5), (.1, -.7), (1.2, .7), (.0, .72)]); P4 = pile(7.8, .2, 1, [(A, 1.35, 0), (B_, .95, 0), (C_, 1.6, 0)], [(-.9, 0), (1.0, .7), (1.1, -.8)])
     P3 = pile(4.1, -2.5, 2, [(A, 1.35, 0)] * 3 + [(B_, .95, 0)], [(-.95, -.75), (.95, -.70), (-.95, .75), (1.0, .8)]); P4 = pile(7.8, -2.55, 2, [(B_, .95, 0)] * 2 + [(A, 1.35, 0)], [(-.75, -.8), (-.75, .8), (1.2, .2)]) + pile(7.8, 2.5, 2, [(C_, 1.6, 0)] * 3 + [(A, 1.35, 0)], [(-1.2, .5), (.1, -.7), (1.2, .7), (.0, .72)])
     b = together(None, P1 + P2 + P3 + P4, 'bx'); cull(b, [O['Rack']], n=100, res=800); write('RackBoxes', {'Rack': (dup(O['Rack'], 'r1'), S), 'Goods': (b, G)}, 'the right place below is empty: one can look through', rc + [BOX(0, y - .2, 0, 10, .5, 3.6) for y in (.55, 4.1, 7.8)] + [BOX(-2.6, 2.2, 0, 4.2, 3.3, 3.4), BOX(0, 5.8, 0, 9.4, 3.6, 3.4), BOX(0, 9.6, 0, 9.4, 3.6, 3.4)], tags=['cover'], kind='metal')

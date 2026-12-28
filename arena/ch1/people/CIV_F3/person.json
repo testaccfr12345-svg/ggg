@@ -1,0 +1,34 @@
+{
+ "who": "CIV_F3",
+ "about": "young woman, coral shirt",
+ "woman": true,
+ "skin": [172, 120, 88],
+ "face": {"seed": 43, "eh": 0.102, "ew": 0.092, "brow": 0.018, "bcol": [24, 20, 19], "bin": 0.058, "bmid": 0.08, "mouth": 0.17, "lips": [124, 58, 56]},
+ "hair": {"style": "tied", "color": [28, 23, 23], "tie": "tail", "tail": 0.75},
+ "wear": [
+  {"type": "tee", "color": [222, 122, 98]}
+ ],
+ "bottom": {"type": "jeans", "color": [102, 122, 152], "turnup": 0.09},
+ "shoes": {"type": "sneakers", "color": [226, 222, 212]},
+ "extras": [
+  {"type": "earrings", "metal": "silver", "r": 0.034}
+ ],
+ "texture": 512,
+ "faces": 512,
+ "build": {
+  "fbx": "CIV_F3.fbx",
+  "textures": {"C": "CIV_F3_C.png", "N": "CIV_F3_N.png", "R": "CIV_F3_R.png", "F": "CIV_F3_F.png"},
+  "triangles": 1220,
+  "pixels_per_stud": 84,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.044, 1.138], "offset": [0.0, 0.022, 0.0], "triangles": 220},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.048, 2.0, 1.088], "offset": [-0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.048, 2.0, 1.088], "offset": [0.02, 0.0, 0.0], "triangles": 178},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0189, 0.9151, 1.0378], "offset": [-0.0095, 0.5576, 0.0], "triangles": 38},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0189, 0.9151, 1.0378], "offset": [0.0095, 0.5576, 0.0], "triangles": 38},
+   "Hair": {"block": "Head", "size": [1.2874, 1.4022, 1.5094], "offset": [0.0041, -0.0001, 0.152], "triangles": 520},
+   "Extra_Earrings": {"block": "Head", "size": [1.248, 0.07, 0.07], "offset": [0.0, -0.13, 0.02], "triangles": 48}
+  }
+ }
+}

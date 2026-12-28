@@ -45,12 +45,22 @@ def looks(register=False):
     return out
 
 
+def back():
+    """the fronts at the ends of all views: front, the 3 numbers and the turn that bring it there"""
+    out = []
+    for n, x, z, dx, dz in D.BACK:
+        ax, az, ox, oz = D.ANCHOR[n]
+        yaw = math.degrees(math.atan2(dx, dz) - math.atan2(ox, oz))
+        out.append([n, ax, az, x, z, round((yaw + 180) % 360 - 180, 3)])
+    return out
+
+
 def layout():
     L = {
         "ground": D.GROUND, "stairs": D.STAIRS, "houses": D.HOUSES, "walls": D.WALLS, "shop": D.SHOP, "shopbodies": D.SHOPBODIES, "far": D.FAR, "edge": D.EDGE, "fences": D.FENCES, "blocks": D.BLOCKS,
         "lamps": [dict(id=i, kind=k, pos=p, color=c, brightness=b, range=r, angle=a, zone=z, flicker=f, shadow=s, lit=lit, **({"aim": aim} if aim else {}), **({"flag": D.LAMP_FLAG[i]} if i in D.LAMP_FLAG else {}))
                   for i, k, p, c, b, r, a, aim, z, f, s, lit in D.LAMPS],
-        "fronts": D.HOUSE_FRONTS, "dark": D.DARK, "solids": D.SOLIDS, "baked": D.BAKED, "own": D.OWN, "things": D.THINGS, "rails": D.RAILS, "laundry": D.LAUNDRY, "moving": D.MOVING, "gates": D.GATES, "papers": D.PAPERS,
+        "fronts": D.HOUSE_FRONTS, "back": back(), "props": D.PROPS, "joists": D.JOISTS, "jack": D.JACK, "dark": D.DARK, "solids": D.SOLIDS, "baked": D.BAKED, "own": D.OWN, "things": D.THINGS, "rails": D.RAILS, "laundry": D.LAUNDRY, "moving": D.MOVING, "gates": D.GATES, "papers": D.PAPERS,
         "marks": [[n, *m[:5]] for n, m in D.MARKS.items()], "areas": [[n, *a[:6]] for n, a in D.AREAS.items()],
         "uses": [dict(id=n, at=u[0], words=u[1]) for n, u in D.USES.items()],
         "paths": [dict(name=n, points=[D.MARKS[m][:3] for m in p], attr=a) for n, (p, a) in D.PATHS.items()],

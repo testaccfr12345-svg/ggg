@@ -34,7 +34,7 @@ A.jumps = true A.player(Vector3.new(0, 0, -50), Vector3.new(0, 0, 0)) task.wait(
 g1:SetAttribute("Duel", nil)
 if g2:GetAttribute("Duel") then g2:SetAttribute("Duel", nil) end
 task.wait(0.2) A.jumps = false
-A.check(g1:GetAttribute("State") == "search" and not g1.HumanoidRootPart.Anchored and g1.Torso.CollisionGroup == "Default", "looks for you, his body is his own again", g1:GetAttribute("State"), g1.Torso.CollisionGroup)
+A.check(g1:GetAttribute("State") == "search" and not g1.HumanoidRootPart.Anchored and g1.Torso.CollisionGroup == "Walkers", "looks for you, his body is his own again", g1:GetAttribute("State"), g1.Torso.CollisionGroup)
 task.wait(1.5)
 A.order("gang", "calm")
 A.wait(function() return g1:GetAttribute("State") == "calm" and g2:GetAttribute("State") == "calm" end, 2, "calm by order")

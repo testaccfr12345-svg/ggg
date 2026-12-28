@@ -887,6 +887,7 @@ local TAN35 = math.tan(math.rad(35))
 local EVERY = { 1, 2, 4 } -- the nearest, the others, out of the picture: worked out in every 1st, 2nd, 4th picture
 local due = { {}, {}, {} }
 RunService:BindToRenderStep("ArmedMen", 198, function(dt)
+	debug.profilebegin("Men draw") -- (MicroProfiler, tests/brains/run.py cost)
 	local cam = workspace.CurrentCamera
 	local eye, look = cam.CFrame.Position, cam.CFrame.LookVector
 	local zoom = math.tan(math.rad(cam.FieldOfView / 2)) / TAN35 -- through a scope the far ones are near
@@ -965,6 +966,7 @@ RunService:BindToRenderStep("ArmedMen", 198, function(dt)
 		lamps(eye)
 		sweepUp(cam)
 	end
+	debug.profileend()
 end)
 
 -- ===== shots =====

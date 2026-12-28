@@ -17,7 +17,7 @@ def big(x, z, L=19.2, W=14.0, H=5.9, cut=5.4, n=noise(0)):
     """long heap that falls off with about 38 degrees; cut = how far the front (+z) is dug away"""
     r = math.hypot(max(0, abs(x) - (L - W) / 2), z) / (W / 2) * (1 + .30 * n(x, z, .16, 3)); t = max(0., 1.02 - r); h = H * (math.sqrt(t * t + .012) - .11) + .75 * n(x, z, .30, 5) * min(1, t * 3)
     if cut:
-        zc = W / 2 - cut + 1.2 * math.sin(x * .55 + .6) + 2.0 * n(x, z, .5, 9); k = min(1, max(0, (L / 2 - 1.2 - abs(x)) / 3.0)); e = max(0., h - max(0, z - zc) * 2.0); low = min(h, max(.0, (.16 + .9 * n(x, z, .55, 11)) * min(1, t * 5))); h = h + (max(e, low) - h) * k if z > zc else h
+        zc = W / 2 - cut + 1.2 * math.sin(x * .55 + .6) + 2.0 * n(x, z, .5, 9); k = min(1, max(0, (L / 2 - 1.2 - abs(x)) / 3.0)); e = max(0., h - max(0, z - zc) * 2.0); low = min(h, max(.07 * min(1, t * 9), (.16 + .9 * n(x, z, .55, 11)) * min(1, t * 5))); h = h + (max(e, low) - h) * k if z > zc else h
     return max(0., h)
 
 
@@ -25,10 +25,12 @@ def small(x, z, n=noise(7)): return big(x, z, 7.2, 5.4, 2.1, 0, n)
 
 
 def yard(x, z, n=noise(21)):
-    """old caked road salt that stood in the rain: nearly a dome, a few bites of the loader"""
-    a = math.atan2(z, x); r = math.hypot(x, z) / 8.0 * (1 + .16 * n(math.cos(a) * 3, math.sin(a) * 3, .7, 3) + .05 * n(x, z, .5, 4)); q = 1 - r ** 2.5
+    """old caked road salt that stood in the rain: several loads tipped beside each other, a few bites of the loader"""
+    a = math.atan2(z, x); r = math.hypot(x, z) / 8.0 * (1 + .20 * n(math.cos(a) * 2.6, math.sin(a) * 2.6, .7, 3) + .10 * n(x, z, .5, 4)); q = 1 - r ** 2.6
     if q <= 0: return 0.
-    h = 6.6 * q ** .78; b = max(0., .30 - abs(((a / 6.2832 * 5 + .2) % 1) - .5)) * step1(r, .45, .85); return max(0., h - 2.6 * b * min(1, h) + .8 * n(x, z, .34, 6) * min(1, q * 3))
+    h = 5.3 * q ** .72
+    for cx, cz, top, w in ((.4, -.6, 6.9, 7.2), (3.5, 1.9, 5.6, 5.0), (-3.2, 2.2, 5.9, 5.2), (-1.0, -4.0, 5.0, 4.4)): d = math.hypot(x - cx, z - cz); c = top - max(0., math.sqrt(d * d + .5) - .7) * top / w; h = max(h, c, (h + c) / 2 + .35 - min(.35, abs(h - c) / 2) if abs(h - c) < .7 else -9)
+    h = min(h, 9 * q); b = max(0., .30 - abs(((a / 6.2832 * 4 + .3) % 1) - .5)) * step1(r, .55, .90); return max(0., h - 3.0 * b * min(1, h) + 1.3 * n(x, z, .42, 6) * min(1, q * 3))
 
 
 def step1(x, a, b): t = min(1., max(0., (x - a) / (b - a))); return t * t * (3 - 2 * t)
@@ -68,7 +70,7 @@ def heap(fn, x0, x1, z0, z1, nx, nz, at=(0, 0), seed=0, grow=1.):
 
 
 def shape():
-    reset(); O = {'Heap': heap(big, -10.1, 10.1, -7.4, 7.4, 32, 26), 'Small': heap(small, -4.1, 4.1, -3.1, 3.1, 14, 11, (1.0, -4.9), 7), 'Yard': heap(yard, -8.7, 8.7, -8.7, 8.7, 24, 24, (0, 0), 9, .86), 'Slide': heap(slide, -5.7, 14.2, -15.9, .2, 26, 20, (0, 0), 12, .90)}
+    reset(); O = {'Heap': heap(big, -10.1, 10.1, -7.4, 7.4, 32, 26), 'Small': heap(small, -4.1, 4.1, -3.1, 3.1, 14, 11, (1.0, -4.9), 7), 'Yard': heap(yard, -8.9, 8.9, -8.9, 8.9, 27, 27, (0, 0), 9, .88), 'Slide': heap(slide, -5.7, 14.2, -15.9, .2, 26, 20, (0, 0), 12, .94)}
     O = {n: s.obj(n, 180, wn=False) for n, s in O.items()}
     for o in O.values():
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bm.to_mesh(o.data); bm.free(); o.data.update()
@@ -78,14 +80,19 @@ def shape():
     print({n: (tris(o), [round(v, 1) for v in o.dimensions]) for n, o in O.items()}); draft('salt', [O['Heap']]); save('salt')
 
 
-def bake(): O = load('salt'); buffers('salt', [[O['Heap']]], ao=2.6, cav=.5)
+def bake():
+    """the corners of the picture beside the big chart are filled with flat salt: the other heaps lie there too"""
+    O = load('salt'); buffers('salt', [[O['Heap']]], ao=2.6, cav=.5); f = f'{base.WORK}/salt.npz'; z = dict(np.load(f)); ok = z['ok']; S = len(ok); lu = O['Heap'].data; a = arrays(O['Heap']); U, L = a['uv']['UVMap'].reshape(-1, 2), a['uv']['L'].reshape(-1, 2); k = (L.max(0) - L.min(0)) / (U.max(0) - U.min(0)); y, x = np.nonzero(~ok); lx = L[:, 0].min() + ((x + .5) / S - U[:, 0].min()) * k[0]; lv = L[:, 1].min() + ((1 - (y + .5) / S) - U[:, 1].min()) * k[1]; n = len(x); one = np.ones(n, np.float32)
+    new = dict(P=np.stack([lx, one * 2.2, -lv], 1), N=np.stack([one * 0, one, one * 0], 1), L=np.stack([lx, lv], 1), surf=one * 0, chart=one, obj=one * 0, dens=one * float(np.median(z['dens'])), ao=one, cav=one, edge=one * 0, bn=np.stack([one * 0, one * 0, one], 1), patch=one * 0)
+    for q, v in new.items(): full = np.zeros((S, S) + z[q].shape[1:], z[q].dtype); full[ok] = z[q]; full[~ok] = v.astype(z[q].dtype); z[q] = full.reshape((S * S,) + z[q].shape[1:])
+    z['ok'] = np.ones((S, S), bool); np.savez(f, **z); print('filled', n)
 
 
 def heapsalt(c):
-    P, N = c.P, c.N; y = P[:, 1]; s = raw_salt(c, (226, 223, 215)); steep = step(-N[:, 1], -.72, -.48); f = c.fbm((.20, 2.6, .20), 5, 3, .55); s.over(step(f, .50, .60) * steep * .55, (168, 162, 150)); s.over(step(f, .66, .74) * steep * .55, (140, 122, 102)); s.H += .05 * (f - .5) * steep
-    tooth = np.abs(np.sin((P[:, 0] + .25 * c.fbm(.7, 2, 8)) * np.pi / .46)); m = steep * step(c.fbm((.5, .3, .5), 3, 9), .42, .60); s.H -= .06 * step(tooth, .75, 1.0) * m; s.mul(1 - .13 * step(tooth, .80, 1.0) * m)   # marks of the shovel
-    run = c.fbm((2.3, .5, .55), 4, 5); s.mul(.93 + .14 * run); s.H += .03 * (run - .5); w = fl.worley(P, 1.05, 6)[0]; s.H += .07 * step(-w, -.42, -.12) * step(c.fbm(.6, 3, 12), .5, .7)   # small slides, lumps
-    foot = np.clip(step(-y, -.95, -.05) * (.25 + 1.0 * c.fbm(1.1, 5, 13, .6)), 0, 1); s.over(foot * .55, (128, 118, 104)); s.over(step(c.fbm(1.8, 5, 14, .6), .62, .76) * foot * .6, (92, 78, 66)); return s
+    P, N = c.P, c.N; y = P[:, 1]; s = raw_salt(c, (186, 184, 177)); steep = step(-N[:, 1], -.74, -.50); f = c.fbm((.20, 2.2, .20), 5, 3, .55); s.over(step(f, .48, .60) * steep * .60, (146, 139, 126)); s.over(step(f, .64, .74) * steep * .60, (112, 94, 76)); s.H += .05 * (f - .5) * steep
+    g = c.fbm((1.5, .16, 1.5), 4, 8, .6); m = step(g, .55, .74) * steep; s.H -= .10 * m; s.mul(1 - .20 * m)   # where the bucket scraped along
+    run = c.fbm((2.3, .5, .55), 4, 5); s.mul(.90 + .20 * run); s.H += .03 * (run - .5); w, _, wr = fl.worley(P, 1.05, 6); q = step(-w, -.44, -.12) * step(c.fbm(.6, 3, 12), .46, .68); s.H += .10 * q; s.mul(1 + .10 * (wr - .4) * q)   # small slides, lumps
+    s.over(step(c.fbm(.33, 5, 15, .6), .50, .74) * .42, (140, 134, 122)); foot = np.clip(step(-y, -.95, -.05) * (.25 + 1.0 * c.fbm(1.1, 5, 13, .6)), 0, 1); s.over(foot * .55, (104, 96, 84)); s.over(step(c.fbm(1.8, 5, 14, .6), .62, .76) * foot * .6, (76, 64, 54)); return s
 
 
 def paint(): T = Set('salt'); T.paint({'salt': heapsalt}); T.save('DK_Salt')
@@ -94,7 +101,7 @@ def paint(): T = Set('salt'); T.paint({'salt': heapsalt}); T.save('DK_Salt')
 def write_():
     O = load('salt'); S = {'set': 'DK_Salt'}; write('SaltHeap', {'Salt': (O['Heap'], S)}, 'big heap, dug away in front (+z): the grey layers show there. Colliders are steps, nobody can stand on the slope', [BOX(0, .9, -1.6, 15.6, 1.8, 8.4), BOX(0, 2.6, -1.5, 11.6, 1.7, 5.6), BOX(0, 4.1, -1.2, 8.2, 1.4, 3.0)], tags=['cover', 'landmark'], kind='salt')
     write('SaltHeapSmall', {'Salt': (O['Small'], S)}, 'can be turned and scaled a little', [BOX(0, .45, 0, 5.0, .9, 3.4), BOX(0, 1.25, 0, 2.8, .7, 1.6)], kind='salt')
-    write('SaltHeapYard', {'Salt': (O['Yard'], S)}, 'round heap of caked road salt for the yard, radius 8, 6.6 high. May be scaled .8 to 1.1 and turned', [BOX(0, 3.1, 0, 11.4, 6.2, 11.4), BOX(0, 3.1, 0, 11.4, 6.2, 11.4, 45)], tags=['cover'], kind='salt')
+    write('SaltHeapYard', {'Salt': (O['Yard'], S)}, 'round heap of caked road salt for the yard, radius 8, 6.6 high. May be scaled .8 to 1.1 and turned', [BOX(0, 1.3, 0, 10.4, 2.6, 10.4), BOX(0, 1.3, 0, 10.4, 2.6, 10.4, 45), BOX(0, 3.5, 0, 8.2, 1.8, 8.2), BOX(0, 3.5, 0, 8.2, 1.8, 8.2, 45), BOX(0, 5.2, 0, 5.0, 1.6, 5.0, 20)], tags=['cover'], kind='salt')
     write('SaltSlide', {'Salt': (O['Slide'], S)}, 'heap under the hatch of the belt, walls at x -5.7 and z -15.9. One can walk on it: slope from the floor at z 0 to 7.2 high at z -12.5, 11 wide; put a wedge into it as ground', [], kind='salt', pivot='foot of the slope, middle of its 11 studs')
 
 
