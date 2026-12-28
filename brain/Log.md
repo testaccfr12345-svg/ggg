@@ -961,3 +961,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 The Horizon: picked the one pill for admin + creative + troll buttons.
 - 2026-12-28 Rule: small fixes must be FAST: change, one quick check, publish; no long test rounds.
 - 2026-12-28 Published map v206 + lobby v123 after his yes; condition: updates must not kick players.
+- 2026-12-28 Pill missing in his lobby = old server, no bug. Back to the videos: v12 with the animated Roblox end card sent.
