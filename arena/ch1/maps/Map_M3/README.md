@@ -1,5 +1,7 @@
 # Map_M3: HIS EYES (grey map, 28 Dec 2026)
 
+‼️ LEADER: read `ORDERS.md` beside this file first: the script has arrived, the spy belongs into the square, not on a roof beside you. Change the layout, then delete this line.
+
 ![top view](topview.png)
 
 Right in the picture = +z (the way of the run), up = +x (east). Red line = the way of the spy. Yellow = his awning.
