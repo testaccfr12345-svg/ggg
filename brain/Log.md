@@ -1016,4 +1016,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Kid test of the accurate bear picture: 3 of 8, not sent. Redoing it with the real Swipe/Bite animations.
 - 2026-12-28: Kid test with the real Swipe attack: 3 of 8, first time somebody tapped it first. Moving the torch between him and the bear.
 - 2026-12-28: Kid test of the side-on raised paw: only 1 of 8. Next: over-the-shoulder shot, bear coming at the viewer, brighter.
-- 2026-12-28: Bear attack thumbnails rejected ("horrible"). Rule: many ideas in text first, he picks, then build. 12 ideas sent, waiting for his pick.
+- 2026-12-28: Bear attack thumbnails rejected ("horrible"). Rule: many ideas in text first, he picks, then build. 12 ideas written down, not shown yet.
+- 2026-12-28: "can we get back to the hit now?" → The Hit is the current project again, The Horizon thumbnail parked.
