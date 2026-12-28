@@ -852,3 +852,7 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - New SHARK picture: real size shark (no scaling) comes up from below at a tiny caveman, underwater, blue. Honest: sharks hunt swimmers on their own and bite for 40 (SharkServer / SharkBrain).
 - 6 fake players: shark 1 first, 1 second, 2 third taps (top 3 for 4 of 6), 0 "never", 0 "cheap" = best of all ours so far. Door + bear: 2 third taps. Old live one: 1 third tap, 1 "never", one said "slow and brown". Small AI test, NOT a CTR number.
 - Shark is a draft sent for his opinion; nothing uploaded. Not approved yet.
+
+### Thumbnail: shark rejected (2026-12-28)
+- He called the full-quality shark thumbnail "slop". Do not send it again. My guess why (he did not say): empty background, plastic Blender look, stiff floating man. The AI click test liked it, so that test does NOT predict his taste.
+- Next try: shoot it in the real game engine with the real map, like the promo video he liked.

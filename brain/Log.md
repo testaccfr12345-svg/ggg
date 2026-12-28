@@ -1005,3 +1005,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28: Thumbnail goal from him: 6-8 %+ CTR. The 3 new ones (door bear, pirate, lion) are "same amount" to him, not enough. Next: one HUGE real threat against a TINY player.
 - 2026-12-28: Thumbnail round 5: no clear winner (door + bear slightly ahead). Whale mouth picture dropped because whales never eat players in the game (would be clickbait). Trying the shark next.
 - 2026-12-28: Thumbnail round 6: new real-size shark picture did best of all ours (top 3 for 4 of 6 fake players, never called cheap). Draft sent, waiting for his approval, nothing uploaded.
+- 2026-12-28: He rejected the shark thumbnail: "slop". Next: real shots from the real game map in the engine, like the promo video.
