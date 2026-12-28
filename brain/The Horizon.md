@@ -829,3 +829,9 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - First taps for ours: 0 of 32. Shark under raft: 2 third picks, never called cheap (best). Bear behind the man at the fire: 2 third picks. Old live thumbnail: 1 third pick. Whale from above: 0 picks, 4 of 8 said cheap: dropped.
 - What won: danger happening NOW (giant thing chasing, monster jumping at you while you hold a weapon). Calm scenes lose.
 - Next: first person spear + tiger leaping, shark right behind a swimmer, animal chasing the player. Only real attacks from the game (no clickbait).
+
+### Thumbnail tests, rounds 2 and 3 (2026-12-28)
+- Same blind test (AI fake players, tiny samples, not real CTR). Round 2, 8 players: spear vs bear, underwater shark chase, bear chase = 0 first taps and called cheap 3-5 times out of 8. Too dark, too plain, calm face.
+- Fix that helped: scared face (wide eyes), bright sea and sky, splash, fur on the bear.
+- Round 3, 4 players: shark bursting out of the sea behind the scared caveman: seen first on 3 of 4 pages (best of all ours), 2 second taps, never called cheap. Old thumbnail also got 2 second taps. Still no first tap for any of ours.
+- Nothing uploaded. He picks first.
