@@ -6,7 +6,7 @@
 --   late      seconds until he turns around after a step behind him (he thinks it is somebody else)
 --   warn      he talks before he fights: talk = { { id, beyond = only if you are farther, pause = after it } } (nil = the mission says the words), patience = seconds after the last one,
 --             ground = only in this box his patience runs out, near = so close is too close, last = what he says when it is enough, gone = seconds without you, bye = then he says, after = he looks after you
---   fight     "brawler" "bull" "rookie" (FightRules.MAN) or false: he never fights, he runs away
+--   fight     "helper" (anybody) "brawler" "bull" "rookie" "guard" (FightRules.MAN) or false: he never fights, he runs away
 --   gap       from here on the fists take over · call = how far his friends hear him when it begins
 --   flee      a mark, or the first letters of several · alarm = true: there he raises the alarm of his group
 --   ignore    boxes in which you are nobody to him · blind = the same while he tells his story · keep = he never leaves this box because of a noise. Name of a box of the mission or { x0, x1, z0, z1, y0, y1 }
@@ -16,7 +16,7 @@
 --   dog       mark of a noise he knows: he looks there; twice in 40 s: he goes there, bangs on the door and says it
 --   cues      [line id] = { act, len, hold, look, pose, mood, walk, turn, late, after }: what his body does with a line (data.cues of the mission wins)
 return {
-	street = { stroll = 3, walk = 4.5, run = 13, fight = "brawler", gap = 8, call = 45, search = 20, fov = 62, fovWide = 100, near = 3 },
+	street = { stroll = 3, walk = 4.5, run = 13, fight = "helper", gap = 8, call = 45, search = 20, fov = 62, fovWide = 100, near = 3 },
 	-- somebody of a gang who watches a place: says it once, then he fights
 	guard = { like = "street", warn = { patience = 3, near = 8, gone = 6 } },
 	-- the spy's friends on the roofs: they do not talk

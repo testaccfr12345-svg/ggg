@@ -7,7 +7,7 @@ for p in (WORK + '/pylib', HERE):
 import numpy as np
 JS = OUT + '/models.json'
 HEAD = {'set': 'docks', 'units': 'Roblox studs, y up. Vehicles look along -z. Wall things: wall at -z, front to +z. All places are relative to the pivot (0,0,0)',
-        'how': 'part.CFrame = model.CFrame * CFrame.new(offset). colliders: {at, size, yaw, pitch?} boxes (yaw about y, then pitch about x, degrees). hinges: turn the mesh about axis at the point `at`, `open` = degrees or, with slide = true, studs; openCFrame = the finished CFrame of the opened part (12 numbers, relative to the model); spin = wheel or fan. skins: {name: {picture set in the list: picture set to use}}. poses: how far (0..1) every hinge is open. Registered with arena/ch1/tools/assets.py as <name> and <name>/<mesh>, pictures by their file name',
+        'how': 'part.CFrame = model.CFrame * CFrame.new(offset). colliders: {at, size, yaw, pitch?} boxes (yaw about y, then pitch about x, degrees). hinges: turn the mesh about axis at the point `at`, `open` = degrees or, with slide = true, studs; openCFrame = the finished CFrame of the opened part (12 numbers, relative to the model); hide = make this piece invisible as soon as its middle is higher than this y (it is then inside of the gate box); spin = wheel or fan. skins: {name: {picture set in the list: picture set to use}}. poses: how far (0..1) every hinge is open. Registered with arena/ch1/tools/assets.py as <name> and <name>/<mesh>, pictures by their file name',
         'textures': {}, 'models': []}
 
 

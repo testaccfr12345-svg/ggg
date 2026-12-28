@@ -26,6 +26,7 @@ local CF, V3, FLAT, UP, ZERO = CFrame.new, Vector3.new, Vector3.new(1, 0, 1), Ve
 local smooth = Motion.smooth
 
 local REACH, BEHIND, CONE = 4.5, math.cos(math.rad(110)), math.cos(math.rad(45)) -- how near, how far behind him, how far beside the middle of the picture
+local HIGH = 3.4 -- so much higher or lower he may stand on the same stairs (without stairs: one stud, a kerb)
 local GRACE = 1.0 -- seconds in which he already knows and it still works
 local GUN_AWAY = 0.14 -- a gun is still going down: the lunge waits, or one would see four arms
 local HUNTS = { alert = true, warn = true, combat = true }
@@ -72,7 +73,7 @@ local ROOM = {
 }
 local SHIFTS = { { 0, 0 }, { 0.6, 0 }, { -0.6, 0 }, { 0, 0.6 }, { 0, -0.6 }, { 1.2, 0 }, { -1.2, 0 }, { 0, 1.2 }, { 0.8, 0.8 }, { -0.8, 0.8 }, { 0.8, -0.8 }, { -0.8, -0.8 } }
 local others = {} -- where the other men stand
-local function free(H, b, side, dx, dz, y0, deep) -- y0 = from this height on, deep = the wall behind me: nobody needs room in it
+local function free(H, b, side, dx, dz, y0, deep, tilt) -- y0 = from this height on, deep = the wall behind me: nobody needs room in it, tilt = the box lies on stairs
 	local x0, x1 = b[1], b[2]
 	if side < 0 then
 		x0, x1 = -x1, -x0
@@ -86,7 +87,7 @@ local function free(H, b, side, dx, dz, y0, deep) -- y0 = from this height on, d
 			return false
 		end
 	end
-	return #workspace:GetPartBoundsInBox(H * CF((x0 + x1) / 2, (y0 + b[4]) / 2, (z0 + z1) / 2), V3(x1 - x0, b[4] - y0, z1 - z0), solid) == 0
+	return #workspace:GetPartBoundsInBox((tilt and H * tilt or H) * CF((x0 + x1) / 2, (y0 + b[4]) / 2, (z0 + z1) / 2), V3(x1 - x0, b[4] - y0, z1 - z0), solid) == 0
 end
 local function way(H, from, dir, long)
 	local a = H * from
@@ -97,7 +98,28 @@ local function wide(H, dir) -- to the next wall on this side, low and at his arm
 	local d = math.min(way(H, V3(0, 0.8, 0), dir, 5), way(H, V3(0, 2.6, 0), dir, 5))
 	return d < 5 and d or 99
 end
--- can it be done here, and how: nil = no, else { origin, yaw, turn, side, shift, room, pull, slide, step }
+-- stairs or a ramp between us? Returns how much the ground rises per stud (x, 0, z seen from H) and the height under him. nil = flat, or one single edge
+local function climb(H, top, deep)
+	local function low(x, z)
+		local p = H * V3(x, 0, z)
+		local hit = workspace:Raycast(V3(p.X, top, p.Z), V3(0, -deep, 0), rays)
+		return hit and hit.Position.Y or -1e3
+	end
+	local h, jump = {}, 0
+	for z = -1, 4 do
+		h[z] = low(0, z)
+		if z > -1 then
+			jump = math.max(jump, math.abs(h[z] - h[z - 1]))
+		end
+	end
+	local all = math.abs(h[4] - h[-1])
+	local slope = V3((low(1.2, 0.5) - low(-1.2, 0.5)) / 2.4, 0, (h[2] - h[-1]) / 3)
+	if jump > 1.15 or slope.Magnitude > 1.1 or math.max(all, slope.Magnitude * 3) < 0.6 or all > 0.3 and jump > 0.75 * all then
+		return nil
+	end
+	return slope, h[0]
+end
+-- can it be done here, and how: nil = no, else { origin, yaw, turn, side, shift, room, pull, slide, step, slope }
 local function fits(kind, root, his, much)
 	local floor = root.Position.Y - 3
 	local at = his.Position + his.AssemblyLinearVelocity * FLAT * 0.10 -- he walks: where he is when my hand arrives
@@ -109,47 +131,57 @@ local function fits(kind, root, his, much)
 	end
 	local turn = aside * much -- I come from the side: he is pulled round to me
 	local H = CF(at.X, floor, at.Z) * CFrame.Angles(0, yaw + turn, 0)
+	local high = his.Position.Y - root.Position.Y
+	local slope, under = climb(H, math.max(his.Position.Y, root.Position.Y) + 0.5, 6.5 + math.abs(high))
+	if slope then -- on stairs his step is the floor of everything, I come to him
+		floor = under
+		H += V3(0, floor - H.Y, 0)
+	elseif math.abs(high) > 1 then
+		return nil
+	end
+	local tilt = slope and slope.Magnitude > 0.02 and CFrame.fromAxisAngle(V3(-slope.Z, 0, slope.X).Unit, math.atan(slope.Magnitude)) or nil
+	local lean = tilt and H * tilt or H
 	-- a wall behind me: my back meets it, a very near one pushes both of us forward
 	local D = 9
 	for _, y in ipairs({ 1.5, 3, 4.4 }) do
-		D = math.min(D, way(H, V3(0, y, 0), Vector3.zAxis, 5))
+		D = math.min(D, way(lean, V3(0, y, 0), Vector3.zAxis, 5))
 	end
-	if D < 2.4 then
+	if D < (slope and 3.02 or 2.4) then
 		return nil
 	end
 	local slide = math.max(0, 3.02 - D)
 	H *= CF(0, 0, -slide)
 	D += slide
-	local step = math.clamp(his.Position.Y - 3 - floor, -1, 1)
-	local kerb = step > 0.05 and step + 0.15 or 0 -- he stands on a kerb: that is no wall, he is laid over its edge
+	local step = slope and 0 or math.clamp(high, -1, 1)
+	local kerb = slope and 0.6 or step > 0.05 and step + 0.15 or 0 -- he stands on a kerb: that is no wall, he is laid over its edge
 	if not free(H, ROOM.stand, 1, 0, 0) then
 		return nil
 	end
 	local first = H:PointToObjectSpace(root.Position).X > 0 and -1 or 1 -- the side I come from
 	local sides = kind == "choke" and { first, -first } or { -1 } -- the eye is on the left of him, in the knife kill on the right
 	for i = #sides, 1, -1 do
-		if not free(H, ROOM.eye, sides[i], 0, 0, 0, D - 0.3) then
+		if not free(H, ROOM.eye, sides[i], 0, 0, slope and slope.Z * ROOM.eye[6] + 0.3, D - 0.3) then
 			table.remove(sides, i)
 		end
 	end
 	if #sides == 0 then
 		return nil
 	end
-	local plan = { origin = CF(at.X, floor, at.Z), yaw = yaw, turn = turn, slide = slide, side = 1, shift = ZERO, pull = math.clamp((D - 3.02) / 0.82, 0, 1), step = step }
+	local plan = { origin = CF(at.X, floor, at.Z), yaw = yaw, turn = turn, slide = slide, side = 1, shift = ZERO, pull = math.clamp((D - 3.02) / 0.82, 0, 1), step = step, slope = slope }
 	-- walls near him: arms and legs stop there and slide into the body
-	local x0, x1, z0, z1 = wide(H, -Vector3.xAxis), wide(H, Vector3.xAxis), wide(H, -Vector3.zAxis), wide(H, Vector3.zAxis)
+	local x0, x1, z0, z1 = wide(lean, -Vector3.xAxis), wide(lean, Vector3.xAxis), wide(lean, -Vector3.zAxis), wide(lean, Vector3.zAxis)
 	if math.min(x0, x1, z0, z1) < 99 then
 		plan.room = { -x0, x1, -z0, z1 }
 	end
 	for _, s in ipairs(SHIFTS) do
 		for _, side in ipairs(sides) do
-			if free(H, ROOM[kind], 1, s[1], s[2], kerb, D - 0.1) then
+			if free(H, ROOM[kind], 1, s[1], s[2], kerb, D - 0.1, tilt) then
 				plan.side, plan.shift = kind == "choke" and side or 1, V3(s[1], 0, s[2])
 				return plan
 			end
 		end
 	end
-	if not free(H, ROOM.core, 1, 0, 0, kerb) then
+	if not free(H, ROOM.core, 1, 0, 0, kerb, nil, tilt) then
 		return nil
 	end
 	plan.side = kind == "choke" and sides[1] or 1 -- narrow, but his chest and his head have their place
@@ -186,7 +218,7 @@ local function near(m, now, c, root, hum) -- everything but the room. Returns ho
 	local d = his and his.Position - root.Position or ZERO
 	local flat = d * FLAT
 	local far = flat.Magnitude
-	if far > REACH or far < 0.1 or math.abs(d.Y) > 1 then
+	if far > REACH or far < 0.1 or math.abs(d.Y) > HIGH then
 		return nil
 	end
 	local h = m:FindFirstChildOfClass("Humanoid")
@@ -352,14 +384,16 @@ local function hold(j) -- the space of the moment: he is pulled round to me, and
 	j.H = p.origin * CFrame.Angles(0, p.yaw + p.turn * smooth((t - 0.24) / 0.30), 0) * CF(0, 0, -p.slide * smooth((t - 0.25) / 0.35))
 	return j.H
 end
-local function groundOf(j) -- height of the ground, seen from my feet. Asked once per half stud, between them it runs smoothly
-	local seenAt, base = {}, j.plan.origin.Y
+local function groundOf(j) -- height of the ground over the floor of the hold space. Asked once per half stud, between them it runs smoothly
+	local seenAt, o = {}, j.plan.origin.Position
+	local rise = j.plan.slope and j.H:VectorToWorldSpace(j.plan.slope) or ZERO
 	local function cell(x, z)
 		local key = x * 4096 + z
 		local y = seenAt[key]
 		if not y then
-			local hit = workspace:Raycast(V3(x / 2, base + 2.2, z / 2), V3(0, -3.6, 0), rays)
-			y = hit and math.clamp(hit.Position.Y - base, -1.2, 1.2) or 0
+			local plain = (x / 2 - o.X) * rise.X + (z / 2 - o.Z) * rise.Z -- what it would be on even stairs
+			local hit = workspace:Raycast(V3(x / 2, o.Y + plain + 2.2, z / 2), V3(0, -3.6, 0), rays)
+			y = plain + (hit and math.clamp(hit.Position.Y - o.Y - plain, -1.2, 1.2) or 0)
 			seenAt[key] = y
 		end
 		return y
@@ -521,7 +555,7 @@ local function leave(j) -- everything of mine back to the player: legs under the
 			local to = j.eye.Position + flat * 0.5
 			local floor = workspace:Raycast(V3(to.X, j.eye.Position.Y, to.Z), V3(0, -8, 0), rays)
 			to = V3(to.X, floor and floor.Position.Y + 3 or from.Y, to.Z)
-			if math.abs(to.Y - from.Y) > 1.5 then
+			if math.abs(to.Y - from.Y) > (j.plan.slope and HIGH or 1.5) then
 				to = V3(to.X, from.Y, to.Z)
 			end
 			local back = (from - to) * FLAT
@@ -620,7 +654,7 @@ local function begin(j) -- the hands are free: from here on the table runs
 	local far = (j.from0.Position - V3(0, 4.5, 2.05)).Magnitude
 	j.run = Take.new({
 		kind = j.kind, style = mild and 1 or 2, side = j.plan.side, idle = j.gun and "down" or Arms.rest, rush = math.clamp(far / 8 + 0.16, 0.22, 0.44),
-		step = j.plan.step, pull = j.plan.pull, shift = j.plan.shift, room = j.plan.room, ground = groundOf(j), from = from, seed = math.random(1, 1e4),
+		step = j.plan.step, slope = j.plan.slope, pull = j.plan.pull, shift = j.plan.shift, room = j.plan.room, ground = groundOf(j), from = from, seed = math.random(1, 1e4),
 		calm = 0.4 + 0.6 * Control.shake, plan = effortsOf(j.kind, mild, j.known), struggle = j.kind == "choke" and (mild and 0.62 or j.known and 1.75) or nil,
 	})
 	-- what happens when (seconds of the table)

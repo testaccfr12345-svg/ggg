@@ -1,7 +1,7 @@
 # mk.py: the tools of the set "money" (money house, garage, church).
 # Shapes are written in studs (x right, y up, front = +z), 0 = pivot. In Blender a point is (x, -z, y).
 # Way: Shape -> object -> unwrap -> bake (colour, normal, roughness of many things into one picture) -> FBX + entry in models.json
-import bpy, bmesh, math, os, sys, json, random, logging
+import bpy, bmesh, math, os, sys, json, random, logging, time
 import numpy as np
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -23,6 +23,9 @@ RZ = lambda a: Matrix.Rotation(math.radians(a), 3, 'Z')
 CONV = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))             # studs -> Blender
 tau = 2 * math.pi
 sname = lambda s: s if s.startswith(('MN_', 'M1T_')) else 'MN_' + s      # name of a picture set in the table of assets
+
+
+def clock(): return f'{time.process_time():.0f} s of the processor'
 
 
 def reset():
@@ -605,7 +608,7 @@ def bake(set_, obs, size=1024, nsize=1024, rsize=512, spp=6, ground=True, only='
                 q = m.node_tree.nodes.get('AOI' if mode == 'A' else 'EDI')
                 if q: q.image = im
         else: save_pic(set_, mode, a[::-1, :, :3])
-        print('baked', set_, mode, flush=True)
+        print('baked', set_, mode, clock(), flush=True)
     for o in extra: bpy.data.objects.remove(o)
     for o in highs.values(): o.location = (0, 0, 0)
     for o in obs: o.location = keep[o]
@@ -824,12 +827,15 @@ def steps(set_, U, weights, writer, size=1024, nsize=1024, rsize=512, spp=4, mar
             for n, (lo, hi) in made().items():
                 lo.name = n; obs.append(lo)
                 if hi: hi.name = n + '_fine'
-        bpy.context.scene['names'] = ','.join(o.name for o in obs); unwrap(obs, margin, angle, weights, DENS); report(obs, size); bpy.ops.wm.save_as_mainfile(filepath=f)
+        bpy.context.scene['names'] = ','.join(o.name for o in obs); print('shapes', clock(), flush=True); unwrap(obs, margin, angle, weights, DENS); report(obs, size); bpy.ops.wm.save_as_mainfile(filepath=f); print('packed', clock(), flush=True)
     if m == 'all' or all(q in 'CNRM' for q in m):
-        reset(); bpy.ops.wm.open_mainfile(filepath=f); s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = THREADS
+        if m != 'all': reset(); bpy.ops.wm.open_mainfile(filepath=f)
+        s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = THREADS
         names = (s.get('names') or ','.join(U)).split(','); fine = {bpy.data.objects[n]: bpy.data.objects[n + '_fine'] for n in names if n + '_fine' in bpy.data.objects}
         bake(set_, [bpy.data.objects[n] for n in names], size, nsize, rsize, spp, only='CNR' if m == 'all' else m, mirror=mirror, highs=fine, reach=reach)
     if m in ('write', 'all'):
-        reset(); bpy.ops.wm.open_mainfile(filepath=f)
+        if m != 'all': reset(); bpy.ops.wm.open_mainfile(filepath=f)
+        sys.argv = sys.argv[:1] + ['write'] + sys.argv[2:]
         names = (bpy.context.scene.get('names') or ','.join(U)).split(','); [finish(bpy.data.objects[n], set_) for n in names]
         writer({n: bpy.data.objects[n] for n in names})
+        for q in filter(None, os.environ.get('LOOK', '').split('|')): import look; look.view(q.split()); print('picture', q.split()[0], clock(), flush=True)     # LOOK="OUT.png NAME,NAME yaw=20|OUT2.png ..": pictures at the end

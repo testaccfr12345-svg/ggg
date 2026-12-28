@@ -16,32 +16,46 @@ A.check(g2:GetAttribute("State") == "calm", "the other one is too far away")
 A.wait(function() return near(g1, -26, 12, 7) end, 12, "goes and looks")
 A.wait(function() return g1:GetAttribute("State") == "calm" end, 12, "nothing there")
 A.wait(function() return near(g1, -10, 20, 0.5) and g1.HumanoidRootPart.CFrame.LookVector.Z > 0.95 end, 12, "back on his place, looks where he looked")
--- he sees you: warns, then fights and calls the other one
-A.jumps = true A.player(Vector3.new(-10, 0, 48), Vector3.new(0, 0, 0)) task.wait(0.1) A.jumps = false
-A.wait(function() return g1:GetAttribute("State") == "warn" end, 8, "he warns you")
-A.wait(function() return g1:GetAttribute("State") == "combat" end, 8, "then it is enough")
-A.wait(function() return g2:GetAttribute("State") == "search" or g2:GetAttribute("State") == "combat" or g2:GetAttribute("State") == "warn" end, 4, "the other one heard him")
-A.wait(function() return g1:GetAttribute("Duel") end, 8, "fists")
--- somebody grabs the second one from behind, and has to let him go
-A.wait(function() return not g2:GetAttribute("NoGrab") end, 4, "g2 slow enough")
-A.check(A.Hub.hold(g2, true) and g2.HumanoidRootPart.Anchored, "he is held")
-local at = g2.HumanoidRootPart.Position
+-- somebody grabs him from behind, and has to let him go
+A.check(not g1:GetAttribute("NoGrab") and g1:GetAttribute("Man") == "helper", "one may take him from behind, and he fights with his hands", g1:GetAttribute("Man"))
+A.check(A.Hub.hold(g1, true) and g1.HumanoidRootPart.Anchored, "he is held")
+local at = g1.HumanoidRootPart.Position
 task.wait(1.5)
-A.check((g2.HumanoidRootPart.Position - at).Magnitude < 0.01, "and does not move")
-g2:SetAttribute("Stun", Clock.now() + 1.2) A.Hub.hold(g2, false)
+A.check((g1.HumanoidRootPart.Position - at).Magnitude < 0.01, "and does not move")
+A.jumps = true A.player(Vector3.new(-10, 0, 46), Vector3.new(0, 0, 0)) task.wait(0.1) A.jumps = false
+g1:SetAttribute("Stun", Clock.now() + 1.2) A.Hub.hold(g1, false)
 task.wait(0.6)
-A.check(g2.HumanoidRootPart.AssemblyLinearVelocity.Magnitude < 0.5, "dazed")
-A.wait(function() return g2:GetAttribute("State") == "combat" end, 2, "then he comes")
--- a bullet
-A.jumps = true A.player(Vector3.new(0, 0, -50), Vector3.new(0, 0, 0)) task.wait(0.1) A.jumps = false
+A.check(g1.HumanoidRootPart.AssemblyLinearVelocity.Magnitude < 0.5, "dazed")
+A.wait(function() return g1:GetAttribute("State") == "combat" end, 2, "then he comes")
+A.wait(function() return g2:GetAttribute("State") == "search" or g2:GetAttribute("State") == "combat" or g2:GetAttribute("State") == "warn" end, 4, "and the other one heard him")
+A.wait(function() return g1:GetAttribute("Duel") end, 8, "fists")
+-- you run away: he looks for you, and by order it is over
+A.jumps = true A.player(Vector3.new(0, 0, -50), Vector3.new(0, 0, 0)) task.wait(0.1)
 g1:SetAttribute("Duel", nil)
+if g2:GetAttribute("Duel") then g2:SetAttribute("Duel", nil) end
+task.wait(0.2) A.jumps = false
+A.check(g1:GetAttribute("State") == "search" and not g1.HumanoidRootPart.Anchored and g1.Torso.CollisionGroup == "Default", "looks for you, his body is his own again", g1:GetAttribute("State"), g1.Torso.CollisionGroup)
+task.wait(1.5)
 A.order("gang", "calm")
 A.wait(function() return g1:GetAttribute("State") == "calm" and g2:GetAttribute("State") == "calm" end, 2, "calm by order")
+A.wait(function() return near(g1, -10, 20, 0.5) and near(g2, 14, 24, 0.5) end, 25, "both back on their places")
+-- the first fist meets him while he stands there: the fight begins at once (what FistServer does)
+g2:SetAttribute("State", "combat") A.Hub.state(g2, "combat") g2:SetAttribute("Duel", true)
+task.wait(0.1)
+A.check(g2.HumanoidRootPart.Anchored and g2.Torso.CollisionGroup == "Held" and g2:GetAttribute("NoGrab") and g2:GetAttribute("LookAt") == "you", "he fights at once")
+g2:SetAttribute("Duel", nil)
+A.order("G2", "calm")
+task.wait(0.5)
+-- a bullet, then one in the middle of the fists
 g2:SetAttribute("HitFrom", Vector3.new(0, 3, -50)) g2.Humanoid:TakeDamage(34)
 A.wait(function() return g2:GetAttribute("State") == "combat" end, 1, "hit: he comes")
+g2:SetAttribute("Duel", true)
+task.wait(0.2)
+local lay = g2.HumanoidRootPart.Position
 g2.Humanoid:TakeDamage(200)
 A.wait(function() return g2:GetAttribute("Dead") end, 1, "dead")
-A.check(g2.HumanoidRootPart.Anchored and not g2.Torso.CanCollide and A.Hub.first("G2") == nil, "lies there, nobody trips over him")
+task.wait(1)
+A.check(g2.HumanoidRootPart.Anchored and not g2.Torso.CanCollide and A.Hub.first("G2") == nil and (g2.HumanoidRootPart.Position - lay).Magnitude < 8 and g2:GetAttribute("Duel") == nil, "lies there, nobody trips over him, he does not fall out of the world", g2.HumanoidRootPart.Position)
 A.wait(function() return g1:GetAttribute("State") == "search" or g1:GetAttribute("State") == "combat" end, 12, "the first one finds him or hears him fall")
 A.Hub.gone(g1, "choke")
 -- a worker: runs to the door that is farther from you

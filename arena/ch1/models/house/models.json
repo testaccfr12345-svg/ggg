@@ -106,6 +106,16 @@
    "C": "tex/Hs_Power_C.jpg",
    "N": "tex/Hs_Power_N.jpg",
    "R": "tex/Hs_Power_R.png"
+  },
+  "Hs_Deco": {
+   "C": "tex/Hs_Deco_C.jpg",
+   "N": "tex/Hs_Deco_N.jpg",
+   "R": "tex/Hs_Deco_R.png"
+  },
+  "Hs_Plants": {
+   "C": "tex/Hs_Plants_C.png",
+   "N": "tex/Hs_Plants_N.jpg",
+   "R": "tex/Hs_Plants_R.png"
   }
  },
  "models": [
@@ -247,6 +257,162 @@
    ],
    "attributes": {
     "Kind": "Stone"
+   }
+  },
+  {
+   "name": "ChandelierWheel",
+   "file": "ChandelierWheel.fbx",
+   "group": "1 hero",
+   "pivot": "hook in the ceiling",
+   "note": "wheel of a salt cart, 7 across, hangs 5.2 below the hook. Swings when somebody shoots or the storm comes in",
+   "size": [
+    6.74,
+    5.66,
+    6.74
+   ],
+   "low": [
+    -3.37,
+    -5.66,
+    -3.37
+   ],
+   "high": [
+    3.37,
+    0.0,
+    3.37
+   ],
+   "triangles": 2676,
+   "meshes": {
+    "Wheel": {
+     "set": "Hs_Deco",
+     "triangles": 2484,
+     "size": [
+      6.74,
+      5.66,
+      6.74
+     ],
+     "offset": [
+      0.0,
+      -2.83,
+      0.0
+     ]
+    },
+    "Flames": {
+     "color": [
+      255,
+      196,
+      120
+     ],
+     "material": "Neon",
+     "triangles": 192,
+     "size": [
+      5.895,
+      0.32,
+      5.8776
+     ],
+     "offset": [
+      0.0,
+      -4.01,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Deco"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "Wheel",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      -8,
+      8
+     ],
+     "kind": "swing",
+     "with": [
+      "Flames"
+     ]
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      -4.2,
+      0.0
+     ],
+     "kind": "candle",
+     "color": [
+      255,
+      196,
+      128
+     ],
+     "range": 34,
+     "bright": 2.0,
+     "angle": 0
+    }
+   ],
+   "tags": [
+    "breakable"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "Envelopes",
+   "file": "Envelopes.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the foot",
+   "note": "pile of brown envelopes",
+   "size": [
+    1.1961,
+    0.38,
+    0.7379
+   ],
+   "low": [
+    -0.591,
+    0.005,
+    -0.3506
+   ],
+   "high": [
+    0.6051,
+    0.385,
+    0.3873
+   ],
+   "triangles": 69,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Deco",
+     "triangles": 69,
+     "size": [
+      1.1961,
+      0.38,
+      0.7379
+     ],
+     "offset": [
+      0.007,
+      0.195,
+      0.0183
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Deco"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Paper"
    }
   },
   {
@@ -773,6 +939,128 @@
    }
   },
   {
+   "name": "HatCream",
+   "file": "HatCream.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the head opening, front = +z",
+   "note": "the hat alone: desk, floor, last picture. Lies .1 above the ground at the lowest point of the brim",
+   "size": [
+    2.184,
+    1.1391,
+    3.1
+   ],
+   "low": [
+    -1.092,
+    -0.1708,
+    -1.55
+   ],
+   "high": [
+    1.092,
+    0.9683,
+    1.55
+   ],
+   "triangles": 1780,
+   "meshes": {
+    "Hat": {
+     "set": "Hs_Deco",
+     "triangles": 1780,
+     "size": [
+      2.184,
+      1.1391,
+      3.1
+     ],
+     "offset": [
+      0.0,
+      0.3988,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Deco"
+   ],
+   "colliders": [],
+   "tags": [],
+   "attributes": {
+    "Kind": "Cloth"
+   }
+  },
+  {
+   "name": "HatStand",
+   "file": "HatStand.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the foot",
+   "note": "the cream hat hangs on it as long as Vargo is in the house. Hat = own mesh, hooks are horse shoes",
+   "size": [
+    2.442,
+    7.0301,
+    2.9916
+   ],
+   "low": [
+    -1.2573,
+    0.0,
+    -1.4925
+   ],
+   "high": [
+    1.1847,
+    7.0301,
+    1.4991
+   ],
+   "triangles": 2847,
+   "meshes": {
+    "Stand": {
+     "set": "Hs_Deco",
+     "triangles": 1067,
+     "size": [
+      2.0506,
+      6.4,
+      2.0506
+     ],
+     "offset": [
+      0.0,
+      3.2,
+      0.0
+     ]
+    },
+    "Hat": {
+     "set": "Hs_Deco",
+     "triangles": 1780,
+     "size": [
+      2.442,
+      1.2872,
+      2.9916
+     ],
+     "offset": [
+      -0.0363,
+      6.3865,
+      0.0033
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Deco"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      3.0,
+      0.0
+     ],
+     "size": [
+      0.6,
+      6.0,
+      0.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
    "name": "HorseHead",
    "file": "HorseHead.fbx",
    "group": "1 hero",
@@ -831,6 +1119,55 @@
    "tags": [],
    "attributes": {
     "Kind": "Metal"
+   }
+  },
+  {
+   "name": "LedgerFriday",
+   "file": "LedgerFriday.fbx",
+   "group": "1 hero",
+   "pivot": "middle of the foot",
+   "note": "the book of the Fridays: who pays, how much. Shut",
+   "size": [
+    1.53,
+    0.272,
+    2.0
+   ],
+   "low": [
+    -0.76,
+    0.0,
+    -1.0
+   ],
+   "high": [
+    0.77,
+    0.272,
+    1.0
+   ],
+   "triangles": 229,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Deco",
+     "triangles": 229,
+     "size": [
+      1.53,
+      0.272,
+      2.0
+     ],
+     "offset": [
+      0.005,
+      0.136,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Deco"
+   ],
+   "colliders": [],
+   "tags": [
+    "use"
+   ],
+   "attributes": {
+    "Kind": "Paper"
    }
   },
   {
@@ -1018,6 +1355,234 @@
    }
   },
   {
+   "name": "AgaveBig",
+   "file": "AgaveBig.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot",
+   "note": "big agave, 5.5 across. Hard leaves, no alpha",
+   "size": [
+    6.2075,
+    2.4138,
+    6.1314
+   ],
+   "low": [
+    -2.7363,
+    -0.1092,
+    -3.2653
+   ],
+   "high": [
+    3.4712,
+    2.3045,
+    2.8661
+   ],
+   "triangles": 960,
+   "meshes": {
+    "Leaves": {
+     "set": "Hs_Plants",
+     "triangles": 960,
+     "size": [
+      6.2075,
+      2.4138,
+      6.1314
+     ],
+     "offset": [
+      0.3675,
+      1.0977,
+      -0.1996
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Plants"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.93,
+      0.0
+     ],
+     "size": [
+      2.48,
+      1.86,
+      2.48
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "plant"
+   ],
+   "attributes": {
+    "Kind": "Plant"
+   }
+  },
+  {
+   "name": "AgaveSmall",
+   "file": "AgaveSmall.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot",
+   "note": "small agave, 3 across. Hard leaves, no alpha",
+   "size": [
+    3.1794,
+    1.3943,
+    3.1606
+   ],
+   "low": [
+    -1.4985,
+    -0.0264,
+    -1.6651
+   ],
+   "high": [
+    1.681,
+    1.368,
+    1.4955
+   ],
+   "triangles": 640,
+   "meshes": {
+    "Leaves": {
+     "set": "Hs_Plants",
+     "triangles": 640,
+     "size": [
+      3.1794,
+      1.3943,
+      3.1606
+     ],
+     "offset": [
+      0.0913,
+      0.6708,
+      -0.0848
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Plants"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.48,
+      0.0
+     ],
+     "size": [
+      1.28,
+      0.96,
+      1.28
+     ],
+     "yaw": 0
+    }
+   ],
+   "tags": [
+    "plant"
+   ],
+   "attributes": {
+    "Kind": "Plant"
+   }
+  },
+  {
+   "name": "Bougainvillea",
+   "file": "Bougainvillea.fbx",
+   "group": "10 garden",
+   "pivot": "upper edge of the wall, middle (+z = away from the wall)",
+   "note": "red flowers that hang over the garden wall, 10 long",
+   "size": [
+    12.6402,
+    8.7761,
+    4.8484
+   ],
+   "low": [
+    -6.7606,
+    -5.0517,
+    -1.897
+   ],
+   "high": [
+    5.8796,
+    3.7244,
+    2.9514
+   ],
+   "triangles": 256,
+   "meshes": {
+    "Leaves": {
+     "set": "Hs_Plants",
+     "alpha": true,
+     "triangles": 256,
+     "size": [
+      12.6402,
+      8.7761,
+      4.8484
+     ],
+     "offset": [
+      -0.4405,
+      -0.6637,
+      0.5272
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Plants"
+   ],
+   "colliders": [],
+   "tags": [
+    "plant"
+   ],
+   "attributes": {
+    "Kind": "Plant",
+    "NoCollide": true
+   }
+  },
+  {
+   "name": "BougainvilleaSmall",
+   "file": "BougainvilleaSmall.fbx",
+   "group": "10 garden",
+   "pivot": "upper edge of the wall, middle (+z = away from the wall)",
+   "note": "red flowers, smaller piece for a gate pillar or balcony",
+   "size": [
+    7.8769,
+    6.8692,
+    4.1022
+   ],
+   "low": [
+    -3.5189,
+    -3.9328,
+    -1.4791
+   ],
+   "high": [
+    4.358,
+    2.9363,
+    2.623
+   ],
+   "triangles": 112,
+   "meshes": {
+    "Leaves": {
+     "set": "Hs_Plants",
+     "alpha": true,
+     "triangles": 112,
+     "size": [
+      7.8769,
+      6.8692,
+      4.1022
+     ],
+     "offset": [
+      0.4195,
+      -0.4982,
+      0.572
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Plants"
+   ],
+   "colliders": [],
+   "tags": [
+    "plant"
+   ],
+   "attributes": {
+    "Kind": "Plant",
+    "NoCollide": true
+   }
+  },
+  {
    "name": "GateIron",
    "file": "GateIron.fbx",
    "group": "10 garden",
@@ -1175,6 +1740,302 @@
    ],
    "attributes": {
     "Kind": "Metal"
+   }
+  },
+  {
+   "name": "PalmTall",
+   "file": "PalmTall.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot",
+   "note": "tall palm, 26 high, bends a little",
+   "size": [
+    14.6176,
+    26.0615,
+    13.4989
+   ],
+   "low": [
+    -5.6578,
+    0.0,
+    -6.9058
+   ],
+   "high": [
+    8.9598,
+    26.0615,
+    6.593
+   ],
+   "triangles": 1186,
+   "meshes": {
+    "Trunk": {
+     "set": "Hs_Plants",
+     "triangles": 162,
+     "size": [
+      3.2255,
+      19.5,
+      2.352
+     ],
+     "offset": [
+      0.6073,
+      9.75,
+      0.1223
+     ]
+    },
+    "Leaves": {
+     "set": "Hs_Plants",
+     "alpha": true,
+     "triangles": 1024,
+     "size": [
+      14.6176,
+      11.4433,
+      13.4989
+     ],
+     "offset": [
+      1.651,
+      20.3398,
+      -0.1564
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Plants"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "size": [
+      1.476,
+      8.0,
+      1.476
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Leaves",
+     "at": [
+      1.662,
+      19.5,
+      0.0903
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      -3,
+      3
+     ],
+     "kind": "wind"
+    }
+   ],
+   "tags": [
+    "plant"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "PalmYoung",
+   "file": "PalmYoung.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot",
+   "note": "young palm, 12 high",
+   "size": [
+    11.0563,
+    11.9306,
+    11.7211
+   ],
+   "low": [
+    -4.9828,
+    0.0,
+    -5.8768
+   ],
+   "high": [
+    6.0735,
+    11.9306,
+    5.8443
+   ],
+   "triangles": 962,
+   "meshes": {
+    "Trunk": {
+     "set": "Hs_Plants",
+     "triangles": 162,
+     "size": [
+      2.3476,
+      7.0,
+      2.3635
+     ],
+     "offset": [
+      0.0462,
+      3.5,
+      0.0
+     ]
+    },
+    "Leaves": {
+     "set": "Hs_Plants",
+     "alpha": true,
+     "triangles": 800,
+     "size": [
+      11.0563,
+      8.9062,
+      11.7211
+     ],
+     "offset": [
+      0.5454,
+      7.4775,
+      -0.0162
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Plants"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "size": [
+      1.71,
+      8.0,
+      1.71
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Leaves",
+     "at": [
+      0.572,
+      7.0,
+      0.0282
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "open": [
+      -3,
+      3
+     ],
+     "kind": "wind"
+    }
+   ],
+   "tags": [
+    "plant"
+   ],
+   "attributes": {
+    "Kind": "Wood"
+   }
+  },
+  {
+   "name": "PlantAgave",
+   "file": "PlantAgave.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot of PotSmall",
+   "note": "small agave, put it into PotSmall",
+   "size": [
+    2.8046,
+    1.1932,
+    2.5004
+   ],
+   "low": [
+    -1.2355,
+    0.9454,
+    -1.371
+   ],
+   "high": [
+    1.5691,
+    2.1386,
+    1.1294
+   ],
+   "triangles": 576,
+   "meshes": {
+    "Leaves": {
+     "set": "Hs_Plants",
+     "triangles": 576,
+     "size": [
+      2.8046,
+      1.1932,
+      2.5004
+     ],
+     "offset": [
+      0.1668,
+      1.542,
+      -0.1208
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Plants"
+   ],
+   "colliders": [],
+   "tags": [
+    "plant"
+   ],
+   "attributes": {
+    "Kind": "Plant"
+   }
+  },
+  {
+   "name": "PlantPalm",
+   "file": "PlantPalm.fbx",
+   "group": "10 garden",
+   "pivot": "middle of the foot of PotBig",
+   "note": "leaves of a room palm, put it into PotBig: together 5.5 high",
+   "size": [
+    6.4089,
+    3.239,
+    6.4282
+   ],
+   "low": [
+    -3.2373,
+    1.4927,
+    -3.5066
+   ],
+   "high": [
+    3.1716,
+    4.7317,
+    2.9216
+   ],
+   "triangles": 352,
+   "meshes": {
+    "Leaves": {
+     "set": "Hs_Plants",
+     "alpha": true,
+     "triangles": 352,
+     "size": [
+      6.4089,
+      3.239,
+      6.4282
+     ],
+     "offset": [
+      -0.0328,
+      3.1122,
+      -0.2925
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Plants"
+   ],
+   "colliders": [],
+   "tags": [
+    "plant"
+   ],
+   "attributes": {
+    "Kind": "Plant",
+    "NoCollide": true
    }
   },
   {
@@ -4820,6 +5681,153 @@
    }
   },
   {
+   "name": "TrophyBig",
+   "file": "TrophyBig.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot",
+   "note": "silver riding cup on black stone, nothing written on it",
+   "size": [
+    1.6696,
+    2.08,
+    0.9749
+   ],
+   "low": [
+    -0.8348,
+    0.0,
+    -0.4875
+   ],
+   "high": [
+    0.8348,
+    2.08,
+    0.4875
+   ],
+   "triangles": 660,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Deco",
+     "triangles": 660,
+     "size": [
+      1.6696,
+      2.08,
+      0.9749
+     ],
+     "offset": [
+      0.0,
+      1.04,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Deco"
+   ],
+   "colliders": [],
+   "tags": [
+    "loose"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "TrophyBrass",
+   "file": "TrophyBrass.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot",
+   "note": "low brass cup, nothing written on it",
+   "size": [
+    0.88,
+    1.18,
+    0.88
+   ],
+   "low": [
+    -0.44,
+    0.0,
+    -0.44
+   ],
+   "high": [
+    0.44,
+    1.18,
+    0.44
+   ],
+   "triangles": 276,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Deco",
+     "triangles": 276,
+     "size": [
+      0.88,
+      1.18,
+      0.88
+     ],
+     "offset": [
+      0.0,
+      0.59,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Deco"
+   ],
+   "colliders": [],
+   "tags": [
+    "loose"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
+   "name": "TrophySmall",
+   "file": "TrophySmall.fbx",
+   "group": "3 rich",
+   "pivot": "middle of the foot",
+   "note": "small silver cup on wood, nothing written on it",
+   "size": [
+    0.96,
+    1.54,
+    0.62
+   ],
+   "low": [
+    -0.48,
+    0.0,
+    -0.31
+   ],
+   "high": [
+    0.48,
+    1.54,
+    0.31
+   ],
+   "triangles": 390,
+   "meshes": {
+    "Body": {
+     "set": "Hs_Deco",
+     "triangles": 390,
+     "size": [
+      0.96,
+      1.54,
+      0.62
+     ],
+     "offset": [
+      0.0,
+      0.77,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "Hs_Deco"
+   ],
+   "colliders": [],
+   "tags": [
+    "loose"
+   ],
+   "attributes": {
+    "Kind": "Metal"
+   }
+  },
+  {
    "name": "VaseBlue",
    "file": "VaseBlue.fbx",
    "group": "3 rich",
@@ -7342,11 +8350,11 @@
     14.44,
     0.41
    ],
-   "triangles": 1838,
+   "triangles": 1872,
    "meshes": {
     "Steps": {
      "set": "Hs_Trim",
-     "triangles": 704,
+     "triangles": 736,
      "size": [
       4.44,
       10.0,
@@ -7374,7 +8382,7 @@
     },
     "Rail": {
      "set": "Hs_Trim",
-     "triangles": 1046,
+     "triangles": 1048,
      "size": [
       0.58,
       14.44,
@@ -7436,12 +8444,12 @@
    "note": "wooden stairs with a landing and a quarter turn: 5 up, landing 4.6 x 4.6, 5 up. Rail on the open sides (+x of the first flight is a wall side: turn the model or put a wall)",
    "size": [
     12.27,
-    14.44,
+    14.74,
     12.37
    ],
    "low": [
     -9.97,
-    0.0,
+    -0.3,
     -11.96
    ],
    "high": [
@@ -7449,11 +8457,11 @@
     14.44,
     0.41
    ],
-   "triangles": 2377,
+   "triangles": 2764,
    "meshes": {
     "Steps": {
      "set": "Hs_Trim",
-     "triangles": 704,
+     "triangles": 736,
      "size": [
       11.9,
       10.0,
@@ -7467,21 +8475,21 @@
     },
     "Sides": {
      "set": "Hs_Trim",
-     "triangles": 428,
+     "triangles": 780,
      "size": [
       11.98,
-      10.55,
+      10.85,
       12.06
      ],
      "offset": [
       -3.69,
-      5.275,
+      5.125,
       -5.93
      ]
     },
     "Rail": {
      "set": "Hs_Trim",
-     "triangles": 1245,
+     "triangles": 1248,
      "size": [
       8.01,
       14.44,

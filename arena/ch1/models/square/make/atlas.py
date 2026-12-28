@@ -24,7 +24,7 @@ def step(x, a, b):
 
 
 def mix(a, b, k):
-    k = np.asarray(k, F); return a + (np.asarray(b, F) - a) * (k[:, None] if k.ndim == 1 and np.ndim(a) == 2 else k)
+    k = np.asarray(k, F); return a + (np.asarray(b, F) - a) * (k[..., None] if k.ndim and np.ndim(a) == k.ndim + 1 else k)
 
 
 # ---------------------------------------------------------------- photos (CC0)

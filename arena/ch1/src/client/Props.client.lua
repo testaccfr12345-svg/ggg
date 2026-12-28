@@ -606,7 +606,7 @@ end
 local function usable(id, u)
 	if workspace:GetAttribute("Phase") ~= "play" or not map or os.clock() - (pressed[id] or -9) < 0.7 then
 		return false
-	elseif map:GetAttribute("T_" .. id) or not u.again and not u.toggle and (flagged(id) or u.flag and u.flag ~= "" and flagged(u.flag)) then
+	elseif map:GetAttribute("T_" .. id) or not u.again and not u.toggle and (flagged(u.gone or id) or u.flag and u.flag ~= "" and flagged(u.flag)) then
 		return false
 	elseif u.beats and not table.find(u.beats, workspace:GetAttribute("Beat")) or not waits(id, u) then
 		return false
@@ -696,7 +696,7 @@ local function loot()
 					m.Parent = workspace:FindFirstChild("Loose") or workspace
 					l.model = m
 				end
-				l.handle = prompt(id, { at = cf.Position + Vector3.new(0, 0.2, 0), verb = e.verb or "TAKE", label = e.label, rank = 11, reach = e.reach or 7, thread = e.thread, paper = e.paper, always = e.always, need = e.need })
+				l.handle = prompt(id, { at = cf.Position + Vector3.new(0, 0.2, 0), verb = e.verb or "TAKE", label = e.label, rank = 11, reach = e.reach or 7, thread = e.thread, paper = e.paper, always = e.always, need = e.need, gone = e.gone })
 			end
 		end
 	end

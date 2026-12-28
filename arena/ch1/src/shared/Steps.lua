@@ -148,7 +148,7 @@ end
 local rays = RaycastParams.new()
 rays.FilterType, rays.IgnoreWater = Enum.RaycastFilterType.Exclude, false
 local function ground(from, deep)
-	rays.FilterDescendantsInstances = { workspace:FindFirstChild("Enemies"), workspace:FindFirstChild("Crowd"), workspace.CurrentCamera, Players.LocalPlayer.Character }
+	rays.FilterDescendantsInstances = Mix.soft()
 	return workspace:Raycast(from, Vector3.new(0, -deep, 0), rays)
 end
 local function near(at, reach)

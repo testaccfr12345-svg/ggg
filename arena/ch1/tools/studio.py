@@ -27,6 +27,7 @@ from core import Client, Trouble, LuaError
 WINDOWS = core.SLOTS / "windows"
 BOT = (Path(__file__).parent / "bot.lua").read_text().rstrip("\n") + "\n"
 BOT_LINES = BOT.count("\n")
+SHUTTER = (Path(__file__).parent / "shutter.lua").read_text()
 
 
 def _freeze(pid, on):
@@ -39,7 +40,7 @@ def _freeze(pid, on):
 class Game:
     """an engine window. Game(place) starts one and closes it at the end of `with`; Game.find(name) takes a running one of the command line"""
 
-    def __init__(s, place, device="iphone_11", scale=0.5, quick=False, name=None, size="844x390", fps=30, online=False, wait=1200, core_ui=False, look="normal"):
+    def __init__(s, place, device="iphone_11", scale=0.5, quick=False, name=None, size="844x390", fps=30, online=False, wait=1200, core_ui=False, look="light"):
         place = Path(place).resolve()
         if not place.exists():
             raise Trouble(f"{place} does not exist")
@@ -52,7 +53,10 @@ class Game:
         if core_ui:
             args.append("--show-core-ui")
         log = core.RUNS / f"studio_{name or os.getpid()}.log"
-        extra = {"RUSTUDIO_CORE_SCRIPTS": "1" if core_ui else "0", **play.LOOKS[look]}
+        extra = {"RUSTUDIO_CORE_SCRIPTS": "1" if core_ui else "0", **(play.QUICK if quick else play.LOOKS[look])}
+        if quick or look in ("fast", "light"):
+            import assets
+            extra["RUSTUDIO_LOCAL_ASSETS"] = str(assets.small())
         s.w = core.Window(place, kind="cheap" if quick else "render", size=size, args=args, who=f"studio {name or place.name}", wait=wait, online=online, extra=extra, name=name, log=log)
         s.pid, s.c = s.w.proc.pid, s.w
         s.d = {"name": name, "pid": s.pid, "port": s.w.port, "place": str(place), "box": box, "device": device, "scale": scale, "quick": quick, "playing": False, "seen": 0, "log": str(log)}
@@ -122,14 +126,21 @@ class Game:
         s._do(lambda c: c.call("play", {"mode": "play"}))
         s.d["playing"] = True
         s._save()
+        if not s.d["quick"]:  # the world is only drawn when somebody looks (shutter.lua)
+            code = SHUTTER.replace("not wanted(os.clock() - t0 + START)", "not shared.BotOpen")
+            s._do(lambda c: c.lua("shared.BotOpen = false local SHOTS, LEAD, START = {}, 0, 0\n" + code, "client"))
 
     def edit(s):
         s._do(lambda c: c.call("stop"))
         s.d["playing"] = False
         s._save()
 
-    def run(s, seconds):
-        s._do(lambda c: c.lua(f"task.wait({seconds})", "client" if s.d["playing"] else "edit", 600))
+    def run(s, seconds, lead=0.5):
+        """lets time pass. The world is drawn only in the last `lead` seconds: enough for a picture after it"""
+        code = f"task.wait({seconds})"
+        if s.d["playing"] and not s.d["quick"]:
+            code = f"shared.BotOpen = false task.wait({max(0, seconds - lead)}) shared.BotOpen = true task.wait({min(seconds, lead)})"
+        s._do(lambda c: c.lua(code, "client" if s.d["playing"] else "edit", 600))
 
     def where(s, path):
         """middle of a GuiObject in device points"""
@@ -180,7 +191,7 @@ return {{ m.X, m.Y, seen, o.AbsoluteSize.X, o.AbsoluteSize.Y }}""", "client")
         elif not s.d["playing"]:
             s._do(lambda c: c.call("screenshot", {"path": str(raw)}))
         else:
-            s._do(lambda c: s._window(c, raw))
+            s._do(lambda c: (c.lua("if shared.BotOpen == false then shared.BotOpen = true task.wait(0.3) end", "client"), s._window(c, raw)))
         from PIL import Image
         with Image.open(raw) as im:
             im = im.convert("RGB")
@@ -254,7 +265,7 @@ def main():
     a.add_argument("--scale", type=float, default=0.5)
     a.add_argument("--size", default="844x390")
     a.add_argument("--quick", "--no-render", action="store_true")
-    a.add_argument("--look", choices=play.LOOKS, default="normal")
+    a.add_argument("--look", choices=play.LOOKS, default="light")
     a.add_argument("--core-ui", action="store_true")
     a.add_argument("--online", action="store_true")
     a.add_argument("--wait", type=float, default=1200)

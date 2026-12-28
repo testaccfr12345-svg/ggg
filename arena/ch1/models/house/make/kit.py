@@ -8,7 +8,7 @@ from mathutils import Vector, Matrix
 from paths import OUT, TEX, SRC, WORK
 logging.disable(logging.CRITICAL)
 G = 10 / 3                                  # studs in one metre
-KITV = 11                                    # new number = all pictures are baked again
+KITV = 12                                    # new number = all pictures are baked again
 P = lambda x, y, z: Vector((x, -z, y))
 lin1 = lambda v: (v / 255) / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4
 lin = lambda c: tuple(lin1(v) for v in c)
@@ -237,76 +237,12 @@ def mean(p, data=False):
         MEAN[p, data] = a.reshape(-1, 3).mean(0)
     return MEAN[p, data]
 def surf(name, like=None, **k): LIB[name] = {**(LIB[like] if like else {}), **k}; return name
-BASE = dict(col=(120, 120, 120), photo=None, tile=5.0, turn=False, gain=1.0, chroma=.7, rough=.5, rgain=.6, bump=.35, depth=.03, big=.12, bigs=.45, speck=.03, vary=.0, wear=0, wearcol=(150, 140, 124), wearw=.05, rust=0, grime=.5, grimecol=(26, 22, 18), drip=0, foot=0, footcol=(52, 46, 40), dust=0, dustcol=(150, 142, 128), ao=.55, aod=1.4, photo2=None, seed=0, spots=(), stripe=None, fine=.15, chips=None)      # chips = flakes in the middle of a side (paint, enamel); edges wear by `wear`
+BASE = dict(col=(120, 120, 120), photo=None, tile=5.0, turn=False, gain=1.0, chroma=.7, rough=.5, rgain=.6, bump=.35, depth=.03, big=.12, bigs=.45, speck=.03, vary=.0, wear=0, wearcol=(150, 140, 124), wearw=.05, rust=0, grime=.5, grimecol=(26, 22, 18), drip=0, foot=0, footcol=(52, 46, 40), dust=0, dustcol=(150, 142, 128), ao=.55, aod=1.4, seed=0, spots=(), stripe=None, fine=.15, chips=None)      # chips = flakes in the middle of a side (paint, enamel); edges wear by `wear`
 def MAT(name):
-    if name in MATS:
-        try: MATS[name].name; return MATS[name]
-        except ReferenceError: pass
-    c = dict(BASE); c.update(LIB[name]); m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links.new; N.clear()
-    def nd(t, **kw):
-        n = N.new('ShaderNode' + t)
-        for a, b in kw.items(): setattr(n, a, b)
-        return n
-    def con(v, s):
-        if hasattr(v, 'node'): L(v, s)
-        elif hasattr(v, '__len__') and hasattr(s.default_value, '__len__'): s.default_value = (*v, 1) if len(v) == 3 and len(s.default_value) == 4 else v
-        else: s.default_value = v
-    def mt(op, a, b=None, clamp=False):
-        n = nd('Math', operation=op, use_clamp=clamp); con(a, n.inputs[0])
-        if b is not None: con(b, n.inputs[1])
-        return n.outputs[0]
-    def vm(op, a, b=None):
-        n = nd('VectorMath', operation=op); con(a, n.inputs[0])
-        if b is not None: con(b, n.inputs[1])
-        return n.outputs['Value' if op == 'DOT_PRODUCT' else 'Vector']
-    def rng(v, a, b, c0=0, d=1, smooth=False):
-        n = nd('MapRange'); n.interpolation_type = 'SMOOTHSTEP' if smooth else 'LINEAR'; con(v, n.inputs[0])
-        for i, q in enumerate((a, b, c0, d)): n.inputs[i + 1].default_value = q
-        return n.outputs[0]
-    def mix(f, a, b, mode='MIX'):
-        n = nd('Mix', data_type='RGBA', blend_type=mode); con(f, n.inputs[0]); con(a, n.inputs[6]); con(b, n.inputs[7]); return n.outputs[2]
-    def grey(v): n = nd('CombineColor'); [con(v, n.inputs[i]) for i in range(3)]; return n.outputs[0]
-    tc = nd('TexCoord').outputs['Object']; sx = nd('SeparateXYZ'); L(tc, sx.inputs[0]); h = sx.outputs[2]; gv = nd('UVMap'); gv.uv_map = 'G'; gv = gv.outputs[0]; at = nd('Attribute'); at.attribute_name = 'tint'; rnd = at.outputs['Alpha']
-    if c['turn']: q = nd('Mapping'); q.inputs['Rotation'].default_value = (0, 0, math.pi / 2); L(gv, q.inputs[0]); gv = q.outputs[0]
-    def noise(scale, detail=3, off=0, stretch=(1, 1, 1), g=False):
-        q = nd('Mapping'); q.inputs['Location'].default_value = (off * 3.1 + c['seed'] * 7.7, off * 1.7, off * .9); q.inputs['Scale'].default_value = stretch; L(gv if g else tc, q.inputs[0]); n = nd('TexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail; L(q.outputs[0], n.inputs[0]); return n.outputs[0]
-    def photo(p, tile, data=False):
-        q = nd('Mapping'); q.inputs['Scale'].default_value = (1 / tile,) * 3; L(gv, q.inputs[0]); t = nd('TexImage'); t.image = img(p, data); L(q.outputs[0], t.inputs[0]); return t.outputs[0]
-    ao = nd('AmbientOcclusion'); ao.samples = 8; ao.inputs['Distance'].default_value = c['aod']; AO = ao.outputs['AO']; R = c['rough']; H = None; base = lin(c['col'])
-    if c['stripe']: c2, w = c['stripe'][:2]; su = nd('SeparateXYZ'); L(gv, su.inputs[0]); base = mix(mt('GREATER_THAN', mt('FRACT', mt('DIVIDE', su.outputs[c['stripe'][2] if len(c['stripe']) > 2 else 0], 2 * w)), .5), base, lin(c2))
-    if c['photo']:
-        p = src(c['photo']); mv = mean(p); g = float(mv @ np.array([.2126, .7152, .0722])); t = photo(p, c['tile']); ch = c['chroma']; q = vm('DIVIDE', t, tuple(float(x) for x in mv * ch + g * (1 - ch)))
-        if ch < 1: bw = nd('RGBToBW'); L(t, bw.inputs[0]); q = mix(ch, grey(mt('DIVIDE', bw.outputs[0], g)), vm('DIVIDE', t, tuple(float(x) for x in mv)))
-        if c['gain'] != 1: gm = nd('Gamma'); con(q, gm.inputs[0]); gm.inputs[1].default_value = c['gain']; q = gm.outputs[0]
-        base = mix(1, base, q, 'MULTIPLY'); n = N[-1]; d = src(c['photo'], 'disp')
-        if os.path.exists(d): bw = nd('RGBToBW'); L(photo(d, c['tile'], True), bw.inputs[0]); H = mt('SUBTRACT', bw.outputs[0], float(mean(d, True)[0]))
-        r = src(c['photo'], 'rough')
-        if os.path.exists(r) and c['rgain']: bw = nd('RGBToBW'); L(photo(r, c['tile'], True), bw.inputs[0]); R = mt('ADD', mt('MULTIPLY', mt('SUBTRACT', bw.outputs[0], float(mean(r, True)[0])), c['rgain']), R)
-    base = mix(1, base, at.outputs['Color'], 'MULTIPLY')
-    if c['vary']: base = mix(1, base, grey(rng(rnd, 0, 1, 1 - c['vary'], 1 + c['vary'])), 'MULTIPLY')
-    k = mt('MULTIPLY', rng(noise(c['bigs'], 4, 1), .3, .7, 1 - c['big'], 1 + c['big']), rng(noise(26, 2, 2), .3, .7, 1 - c['speck'], 1 + c['speck'])); base = mix(1, base, grey(k), 'MULTIPLY'); edge = None
-    if c['wear'] or c['rust']: bv = nd('Bevel'); bv.samples = 8; bv.inputs[0].default_value = c['wearw']; ge = nd('NewGeometry'); edge = mt('MULTIPLY', rng(vm('DOT_PRODUCT', bv.outputs[0], ge.outputs['Normal']), .985, .86), rng(AO, .40, .70))
-    if c['wear']:
-        w = mt('MULTIPLY', edge, rng(noise(4.5, 5, 3), .64 - c['wear'] * .45, .72 - c['wear'] * .35)); cp = c['wear'] * .22 if c['chips'] is None else c['chips']; w = mt('MAXIMUM', w, mt('MULTIPLY', rng(noise(2.6, 7, 8, (.45, 1, 1), True), .70 - cp * .06, .73 - cp * .05), min(1, cp * 1.6)), True) if cp else w; wc = lin(c['wearcol'])
-        if c['photo2']: p = src(c['photo2'][0]); wc = mix(1, wc, vm('DIVIDE', photo(p, c['photo2'][1]), tuple(float(x) for x in mean(p))), 'MULTIPLY')
-        base = mix(w, base, wc); R = mt('ADD', R, mt('MULTIPLY', w, c.get('wearr', .1))); H = mt('SUBTRACT', H if H is not None else 0.0, mt('MULTIPLY', w, c.get('weard', .25)))
-    if c['rust']:
-        rn = noise(1.3, 7, 4); a, b = .74 - c['rust'] * .30, .80 - c['rust'] * .28; r = rng(mt('ADD', rn, mt('MULTIPLY', edge, .16)), a, b, smooth=True); t = photo(src('acg_Rust006'), 2.6); base = mix(mt('MULTIPLY', r, .9), base, mix(1, t, (.42, .36, .34), 'MULTIPLY')); R = mt('ADD', R, mt('MULTIPLY', r, .28)); H = mt('ADD', H if H is not None else 0.0, mt('MULTIPLY', rng(rn, a, b), .6))
-        if c['drip']: base = mix(mt('MULTIPLY', rng(noise(3.2, 3, 6, (1, 1, .10)), .60, .74), c['rust'] * .55), base, lin((74, 48, 34)))
-    for x, y, z, r, col, k, dr in c['spots']: # hand marks, kicks, smoke: a round soft patch at a place
-        q = nd('VectorMath', operation='DISTANCE'); L(tc, q.inputs[0]); q.inputs[1].default_value = P(x, y, z); w = mt('MULTIPLY', rng(mt('ADD', q.outputs['Value'], mt('MULTIPLY', mt('SUBTRACT', noise(1.6, 5, 13), .5), r * 1.4)), r, r * .35, smooth=True), k); base = mix(w, base, mix(1, base, tuple(lin(col)), 'MULTIPLY')); R = mt('ADD', R, mt('MULTIPLY', w, dr))
-    if c['drip']: q = mt('MULTIPLY', rng(noise(4.0, 4, 5, (1, 1, .07)), .54, .76), c['drip']); base = mix(q, base, lin(c['grimecol'])); R = mt('ADD', R, mt('MULTIPLY', q, .1))
-    if c['grime']: q = mt('MULTIPLY', mt('MULTIPLY', rng(AO, .92, .35), rng(noise(2.6, 5, 7), .25, .7, .35, 1)), c['grime']); base = mix(q, base, lin(c['grimecol'])); R = mt('ADD', R, mt('MULTIPLY', q, .18))
-    if c['foot']: q = mt('MULTIPLY', rng(mt('ADD', h, mt('MULTIPLY', noise(2.2, 5, 9), -c['foot'] * 1.1)), c['foot'] * .35, -c['foot'] * .35), .7, True); base = mix(q, base, lin(c['footcol'])); R = mt('ADD', R, mt('MULTIPLY', q, .2))
-    if c['dust']: ge = nd('NewGeometry'); q = nd('SeparateXYZ'); L(ge.outputs['Normal'], q.inputs[0]); q = mt('MULTIPLY', mt('MULTIPLY', rng(q.outputs[2], .55, .95), rng(noise(1.4, 6, 10), .30, .75, .15, 1)), c['dust']); base = mix(q, base, lin(c['dustcol'])); R = mt('ADD', R, mt('MULTIPLY', q, .3))
-    if c['ao']: base = mix(1, base, grey(rng(AO, 0, 1, 1 - c['ao'], 1)), 'MULTIPLY')
-    R = mt('ADD', R, rng(noise(1.7, 4, 11), .3, .7, -.05, .05)); R = mt('MINIMUM', mt('MAXIMUM', R, .06), .97); pr = nd('BsdfPrincipled'); con(base, pr.inputs['Base Color']); L(R, pr.inputs['Roughness'])
-    f = noise(36, 3, 12); H = mt('ADD', H, mt('MULTIPLY', f, c['fine'])) if H is not None else mt('MULTIPLY', f, c['fine'] * 1.6); bp = nd('Bump'); bp.inputs['Strength'].default_value = c['bump']; bp.inputs['Distance'].default_value = c['depth'] * 4; L(H, bp.inputs['Height']); L(bp.outputs[0], pr.inputs['Normal'])
-    e = nd('Emission'); e.name = 'E'; o = nd('OutputMaterial'); o.name = 'O'; pr.name = 'PR'; q = nd('Mix', data_type='RGBA'); q.name = 'CC'; q.inputs[0].default_value = 0; con(base, q.inputs[6]); q = nd('CombineColor'); q.name = 'RR'; [L(R, q.inputs[i]) for i in range(3)]; L(pr.outputs[0], o.inputs[0]); m.use_fake_user = True; MATS[name] = m; return m
-def _mode(m, mode):
-    n = m.node_tree.nodes; L = m.node_tree.links.new
-    if mode == 'N': L(n['PR'].outputs[0], n['O'].inputs[0])
-    else: L(n['CC'].outputs[2] if mode == 'C' else n['RR'].outputs[0], n['E'].inputs[0]); L(n['E'].outputs[0], n['O'].inputs[0])
+    assert name in LIB, 'no surface ' + name
+    try: MATS[name].name; return MATS[name]
+    except (KeyError, ReferenceError): pass
+    m = bpy.data.materials.new(name); assert m.name == name, m.name; m.use_fake_user = True; MATS[name] = m; return m
 
 # ------------------------------------------------------------------------------------------------ one picture set for many shapes
 class Atlas:
@@ -349,43 +285,11 @@ class Atlas:
     def _uv(s, o): u = o.data.uv_layers['UVMap'].data; a = np.empty(len(u) * 2, np.float32); u.foreach_get('uv', a); return a
     def _cull(s):
         """rays from every triangle: none gets out = nobody can see it, away with it. How many get out upwards or level = how many pixels it is worth"""
-        from mathutils.bvhtree import BVHTree
-        gold = math.pi * (3 - math.sqrt(5)); D = [Vector((math.sqrt(1 - z * z) * math.cos(gold * i), math.sqrt(1 - z * z) * math.sin(gold * i), z)) for i in range(40) for z in [1 - (i + .5) / 20]]; s.worth = {}; gone = 0; import pickle; mem = f'{WORK}/cache/cull.pkl'; know = pickle.load(open(mem, 'rb')) if os.path.exists(mem) else {}; fresh = False
-        for g in dict.fromkeys(s.grp.values()):
-            N = [n for n in s.obs if s.grp[n] == g]; V = []; F = []; h = hashlib.md5()
-            for n in N: me = s.obs[n].data; a = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', a); b = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', b); h.update(np.round(a, 3).tobytes()); h.update(b.tobytes()); h.update(repr((n in s.mirror, n in s.float, n in s.moving, n in s.open, s.ground)).encode())
-            h = h.hexdigest(); old = know.get(h)
-            for n in N:
-                if n in s.moving: continue
-                me = s.obs[n].data; vs = [v.co.copy() for v in me.vertices]; fs = [tuple(p.vertices) for p in me.polygons]
-                for m in ((1, -1) if n in s.mirror else (1,)): k = len(V); V += [Vector((v.x * m, v.y, v.z)) for v in vs]; F += [tuple(k + i for i in f) for f in fs]
-            if not F: V = [Vector((0, 0, -99)), Vector((.1, 0, -99)), Vector((0, .1, -99))]; F = [(0, 1, 2)]
-            T = BVHTree.FromPolygons(V, F, epsilon=0)
-            if old is None: know[h] = [None] * len(N); fresh = True
-            for i_, n in enumerate(N):
-                me = s.obs[n].data; low = -1e9 if n in s.float or not s.ground else min(v.co.z for v in me.vertices); w = np.ones(len(me.polygons)); dead = []; one = n in s.open or n in s.moving
-                if old is not None: w, dead = old[i_][0].copy(), list(old[i_][1])
-                for p in me.polygons if old is None else ():
-                    c = [me.vertices[i].co for i in p.vertices]; no = p.normal; seen = up = tot = 0
-                    for a, b, e in ((.34, .33, .33), (.8, .1, .1), (.1, .8, .1), (.1, .1, .8)):
-                        q = c[0] * a + c[1] * b + c[2] * e + no * .004
-                        for d in D:
-                            if d.dot(no) < .08: continue
-                            lv = d.z > -.25; tot += lv
-                            if d.z < 0 and low > -1e8 and (q.z - low) / -d.z < 14: continue        # goes into the floor
-                            if T.ray_cast(q, d, 60)[0] is None: seen += 1; up += lv
-                    if not seen and not one: # a big triangle can be seen somewhere between the four points: look closer before it goes
-                        k = min(16, int(math.sqrt(p.area) / .16) + 1); pts = [((i + .5) / (k + 1), (j + .5) / (k + 1)) for i in range(k + 1) for j in range(k + 1 - i)]
-                        for a, b in pts:
-                            q = c[0] * a + c[1] * b + c[2] * (1 - a - b) + no * .004
-                            if any(d.dot(no) >= .08 and not (d.z < 0 and low > -1e8 and (q.z - low) / -d.z < 14) and T.ray_cast(q, d, 60)[0] is None for d in D): seen = 1; break
-                        if not seen: dead.append(p.index)
-                    w[p.index] = min(1, .42 + 1.5 * up / max(tot, 1))
-                if old is None: know[h][i_] = (w.copy(), list(dead))
-                if dead:
-                    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); lay = None; bmesh.ops.delete(bm, geom=[bm.faces[i] for i in dead], context='FACES'); nrm = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get('vector', nrm); nrm = nrm.reshape(-1, 3, 3); keep = np.setdiff1d(np.arange(len(me.polygons)), dead); w = w[keep]; bm.to_mesh(me); bm.free(); me.normals_split_custom_set(nrm[keep].reshape(-1, 3).tolist()); gone += len(dead)
-                s.worth[n] = w
-        if fresh: pickle.dump(know, open(mem + '.tmp', 'wb')); os.replace(mem + '.tmp', mem)
+        import paint; s.worth = {}; gone = 0
+        for n, (w, dead) in paint.cull(s, sys.modules[__name__]).items():
+            me = s.obs[n].data
+            if dead: bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in dead], context='FACES'); nrm = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get('vector', nrm); nrm = nrm.reshape(-1, 3, 3); keep = np.setdiff1d(np.arange(len(me.polygons)), dead); w = w[keep]; bm.to_mesh(me); bm.free(); me.normals_split_custom_set(nrm[keep].reshape(-1, 3).tolist()); gone += len(dead)
+            s.worth[n] = w
         print('  %s: %d hidden triangles taken out' % (s.name, gone), flush=True)
     def _pack(s):
         """rectangles on a square, as tight as they go. An island = triangles that hang together in the picture"""
@@ -414,30 +318,7 @@ class Atlas:
             new[n][ix] = (q + M + np.array([x, y])) / S
         for n, o in obs: o.data.uv_layers['UVMap'].data.foreach_set('uv', new[n].ravel())
         print('  %s: %d islands, %.0f%% of the picture used, best density %.0f' % (s.name, len(isl), 100 * (Z.prod(1).sum() * k * k) / S / S, k), flush=True)
-    def _bake(s, files):
-        from PIL import Image
-        S = bpy.context.scene; extra = []; x = 0; keep = {}; obs = list(s.obs.values()); size = s.size // 2 if s.quick else s.size; away = [o for o in S.objects if o not in obs and not o.hide_render]
-        for o in away: o.hide_render = True      # things of another picture set must not throw shadows here
-        for g in dict.fromkeys(s.grp.values()):
-            N = [n for n in s.obs if s.grp[n] == g]; c = np.array([[abs(v.co.x), abs(v.co.y), v.co.z] for n in N for v in s.obs[n].data.vertices]); w = c[:, 0].max() * 2 + 5; x += w / 2
-            for n in N:
-                o = s.obs[n]; keep[o] = o.location.copy(); o.location.x += x
-                if n in s.mirror: q = o.copy(); q.scale = (-1, 1, 1); S.collection.objects.link(q); extra.append(q)
-            if s.ground and not any(n in s.float for n in N): bpy.ops.mesh.primitive_plane_add(size=1, location=(x, 0, c[:, 2].min() - .01)); q = bpy.context.object; q.scale = (w - .3, c[:, 1].max() * 2 + 16, 1); extra.append(q)
-            x += w / 2
-        mats = {q.material for o in obs for q in o.material_slots}
-        for mode, sz, f in (('C', size, files[0]), ('N', size, files[1]), ('R', s.rsize, files[2])):
-            im = bpy.data.images.new(f'{s.name}_{mode}', sz, sz, alpha=True, float_buffer=False); im.colorspace_settings.name = 'sRGB' if mode == 'C' else 'Non-Color'; im.generated_color = (0, 0, 0, 0)
-            for m in mats:
-                n = m.node_tree.nodes; t = n.get('BAKE') or n.new('ShaderNodeTexImage'); t.name = 'BAKE'; t.image = im; n.active = t; t.select = True; _mode(m, mode)
-            S.cycles.samples = 1 if s.quick else {'C': s.spp, 'R': 1, 'N': 1}[mode]; activate(*obs); bpy.ops.object.bake(type='NORMAL' if mode == 'N' else 'EMIT', margin=0, use_clear=True)
-            a = np.empty(sz * sz * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(sz, sz, 4)[::-1].copy(); a = bleed(s._paint(a, mode)); a = np.clip(a[..., :3], 0, 1) * 255 + .5; pic = Image.fromarray(a.astype(np.uint8)); pic = pic.convert('L') if mode == 'R' else pic
-            if f.endswith('.jpg'): pic.save(f, quality=93, subsampling=0)
-            else: pic.save(f, optimize=True)
-            print('  baked', os.path.basename(f), flush=True)
-        for o in extra: bpy.data.objects.remove(o)
-        for o in away: o.hide_render = False
-        for o in obs: o.location = keep[o]
+    def _bake(s, files): import paint; paint.bake(s, sys.modules[__name__], files)
     def _arrays(s, o):
         me = o.data; n = len(me.loops); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); i = np.empty(n, np.int32); me.loops.foreach_get('vertex_index', i); c = np.empty(n * 3, np.float32); me.corner_normals.foreach_get('vector', c); c = c.reshape(-1, 3); r = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1)
         return dict(p=r(v)[i].reshape(-1, 3, 3), n=r(c).reshape(-1, 3, 3), u=s._uv(o).reshape(-1, 3, 2), set=s.name)
@@ -522,6 +403,9 @@ class Model:
         a = np.array(al); lo, hi = a.min(0), a.max(0); d = book(); e = {**s.e, 'size': r4(hi - lo), 'low': r4(lo), 'high': r4(hi), 'triangles': tot, 'meshes': info, 'textures': sorted({h['set'] for h in info.values() if h.get('set')}), 'colliders': s.sol}
         if s.hin: e['hinges'] = s.hin
         if s.li: e['lights'] = s.li
-        e['tags'] = s.tags; e['attributes'] = {**({'Kind': s.kind} if s.kind else {}), **s.attrs}
+        e['kind'] = (s.kind or 'wood').lower(); e['tags'] = s.tags; e['attributes'] = s.attrs; b = s.e.get('breaks') or []; b = dict.fromkeys(b, 'glass') if isinstance(b, list) else dict(b)      # how Debris.smash breaks a part
+        if 'breakable' in s.tags: b.update({n: 'lamp' for n in info if n in ('Bulb', 'Glow', 'Bowl', 'Flames')}); b.update({n: 'bottle' for n in info if s.kind == 'Ceramic'})
+        e.pop('breaks', None)
+        if b: e['breaks'] = b
         for q in e['textures']: d['sets'][q] = {k: 'tex/' + f for k in 'CNRM' for f in (f'{q}_{k}.jpg', f'{q}_{k}.png') if os.path.exists(f'{TEX}/{f}')}
         d['models'] = [m for m in d['models'] if m['name'] != s.name] + [e]; d['models'].sort(key=lambda m: (m['group'], m['name'])); save_book(d); print('wrote %-22s %5d tris  %s  %s' % (s.name, tot, 'x'.join('%.2f' % x for x in hi - lo), {k: v['triangles'] for k, v in info.items()}), flush=True); return e

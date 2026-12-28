@@ -123,9 +123,11 @@ local LAG = LAG_VALUE
 local function copy(v, path) if typeof(v) == "Instance" then if not v._p.parent then log("WRONG", "a thing without a parent goes through a remote:", v._p.name) return nil end return v end if realtype(v) == "function" then log("WRONG", "function in a remote", path) return nil end if realtype(v) ~= "table" or getmetatable(v) then return v end
 	local num, word = false, false for k in v do if realtype(k) == "number" then num = true else word = true end end if num and word then log("WRONG", "mixed table in a remote", path) end if num and #v == 0 then log("WRONG", "holes in a table", path) end local o = {} for k, x in v do o[k] = copy(x, path .. "." .. tostring(k)) end return o end
 local function pack(self, ...) local a = table.pack(...) for i = 1, a.n do a[i] = copy(a[i], self.Name .. " " .. tostring(a[1])) end return a end
-function Inst:FireServer(...) local a = pack(self, ...) schedule(NOW + LAG, function() sig(self, "OnServerEvent"):Fire(_G.player, table.unpack(a, 1, a.n)) end) end
+local late = {} -- what came in while his app was in the background
+_G.back = function() local list = late late = {} for _, f in list do f() end end
+function Inst:FireServer(...) if _G.AWAY then if (...) ~= "here" then local b = table.pack(...) table.insert(late, function() self:FireServer(table.unpack(b, 1, b.n)) end) end return end local a = pack(self, ...) schedule(NOW + LAG, function() sig(self, "OnServerEvent"):Fire(_G.player, table.unpack(a, 1, a.n)) end) end
 function Inst:FireClient(plr, ...) if plr ~= _G.player then log("WRONG", "FireClient without a player") end self:FireAllClients(...) end
-function Inst:FireAllClients(...) local a = pack(self, ...) schedule(NOW + LAG, function() sig(self, "OnClientEvent"):Fire(table.unpack(a, 1, a.n)) end) end
+function Inst:FireAllClients(...) local a = pack(self, ...) schedule(NOW + LAG, function() local function come() sig(self, "OnClientEvent"):Fire(table.unpack(a, 1, a.n)) end if _G.AWAY then table.insert(late, come) else come() end end) end
 function Inst:InvokeServer(...) local a = pack(self, ...) task.wait(LAG) local b = table.pack(self.OnServerInvoke(_G.player, table.unpack(a, 1, a.n))) for i = 1, b.n do b[i] = copy(b[i], self.Name) end task.wait(LAG) return table.unpack(b, 1, b.n) end
 local PARTPROPS = { Transparency = 0, LocalTransparencyModifier = 0, CanCollide = true, CanQuery = true, CanTouch = true, Anchored = false, CastShadow = true, MaterialVariant = "", CollisionGroup = "Default" }
 local Instance = { new = function(c, parent) local i = make(c) local p = i._p.props if PARTS[c] then for k, v in PARTPROPS do p[k] = v end p.CFrame, p.Size, p.AssemblyLinearVelocity, p.Color, p.Material, p.PivotOffset = CFrame.new(0, 0, 0), v3(4, 1.2, 2), v3(0, 0, 0), Color3.new(0.6, 0.6, 0.6), Enum.Material.Plastic, CFrame.new() elseif LIGHTS[c] then p.Enabled, p.Brightness = true, 1 elseif c == "Decal" then p.Transparency = 0 end if parent then i.Parent = parent end return i end }
@@ -161,7 +163,7 @@ function Inst:Move(d) wish = d end
 _G.ground = function() return 0 end
 local function walk(dt)
 	local c = player.Character local r = c and c:FindFirstChild("HumanoidRootPart") if not r or r.Anchored then return end
-	local v = wish * (_G.speed or 12) if player:GetAttribute("Down") then v = v3(0, 0, 0) end
+	local v = wish * (_G.speed or 12) wish = v3(0, 0, 0) if player:GetAttribute("Down") then v = v3(0, 0, 0) end
 	local at = r.Position + v * dt local y = _G.ground(at.X, at.Z)
 	if not y then at = v3(at.X, at.Y - 40 * dt, at.Z) elseif at.Y - 3 > y + 0.05 then at = v3(at.X, math.max(y + 3, at.Y - 40 * dt), at.Z) else at = v3(at.X, y + 3, at.Z) end
 	c:PivotTo(CFrame.new(at.X, at.Y, at.Z)) r._p.props.AssemblyLinearVelocity = v

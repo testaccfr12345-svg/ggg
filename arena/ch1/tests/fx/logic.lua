@@ -110,7 +110,7 @@ check((hang.Cord.Position - Vector3.new(16.4, 9.5, 30.6)).Magnitude < 1e-3, "the
 -- far, to its very end
 b = Blast.far(cf, Vector3.new(120, 26, 90), { seconds = 6 })
 task.wait(6 + 13.5)
-check(b.dead and Fx.count() == 0, "the far one is over", Fx.count())
+check(b.dead and Fx.count() <= 1, "the far one is over, only its sheets still lie there", Fx.count())
 Stage.map:Destroy()
 task.wait(0.2)
 check(kids() == 0, "map gone, everything gone", kids())

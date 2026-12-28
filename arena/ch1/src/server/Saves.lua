@@ -75,6 +75,21 @@ local function join(old, new, touched)
 end
 Saves.join = join
 
+local function plain(v) -- only what a store can keep. One odd value out of a mission would cost him the whole book
+	local t = type(v)
+	if t == "table" then
+		local out, list = {}, #v > 0
+		for k, x in pairs(v) do
+			if type(k) == (list and "number" or "string") then
+				out[k] = plain(x)
+			end
+		end
+		return out
+	elseif t == "number" and (v ~= v or math.abs(v) == math.huge) or t == "string" and not utf8.len(v) or t ~= "number" and t ~= "string" and t ~= "boolean" then
+		return nil
+	end
+	return v
+end
 local function write(book)
 	if book.busy or not book.loaded or not book.dirty or Saves.memoryOnly then -- not loaded = we do not know what is stored: never write over it
 		return
@@ -82,7 +97,7 @@ local function write(book)
 	book.busy, book.dirty = true, false
 	local good = try(function()
 		store:UpdateAsync(book.key, function(old)
-			return join(old, book.data), { book.id }
+			return plain(join(old, book.data)), { book.id }
 		end)
 	end)
 	book.busy, book.wrote = false, os.clock()
@@ -97,7 +112,7 @@ local function read(book)
 	end)
 	if good then
 		book.loaded = true
-		local now = join(old, book.data, book.touched) -- what he changed before the answer came stays, everything else comes out of the store
+		local now = table.clone(join(old, book.data, book.touched)) -- what he changed before the answer came stays, everything else comes out of the store. A clone: for a new player it is his own book
 		table.clear(book.data) -- the same table: others hold it already
 		for k, v in pairs(now) do
 			book.data[k] = v
@@ -113,9 +128,11 @@ function Saves.open(player) -- returns at once with an empty book; loaded(player
 	local book = { key = "User_" .. player.UserId, id = player.UserId, data = fresh(), loaded = Saves.memoryOnly, dirty = false, busy = false, wrote = -EVERY, touched = {} }
 	books[player] = book
 	task.spawn(function()
+		local pause = 2
 		while books[player] == book and not book.loaded do
 			if not read(book) then
-				task.wait(15)
+				task.wait(pause)
+				pause = math.min(pause * 2, 30)
 			end
 		end
 		if books[player] == book and Saves.loaded then

@@ -17,6 +17,7 @@
 45_menu.lua         menu
 50_map_m1.lua       map=Map_M1 makes=ServerStorage.Maps.Map_M1    arena/ch1/build/data/catalog.json arena/ch1/build/data/m1_layout.json arena/ch1/build/data/m1_places.json
 53_map_m3.lua       map=Map_M3 makes=ServerStorage.Maps.Map_M3    arena/ch1/maps/Map_M3/layout.json
+50_map_m1.lua       map=Map_M1 makes=ServerStorage.Maps.Map_M1 after=40_film_sets.lua    arena/ch1/build/data/catalog.json arena/ch1/maps/Map_M1/layout.json
 59_map_lab.lua      dev map=Map_Lab makes=ServerStorage.Maps.Map_Lab,ServerStorage.Maps.Map_LabB
 80_dev_gui.lua      dev
 81_dev_yard.lua     dev
