@@ -951,3 +951,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 The Horizon: rule = always grab the newest game file before any change, keep only the latest copy. Order: admin/troll access for grovelgraves and crowcrumb, nothing else.
 - 2026-12-28 The Horizon: promo video v11 sent (new voices + his sounds). Live game file today = older build without admin/troll; told the user, nothing published.
 - 2026-12-28 The Horizon: promo end card must look like the real Roblox app, ~40 playing, sharp; a few designs to pick from.
+- 2026-12-28 The Horizon: user says we have access to the whole game; key checked, it can only download. Needs universe-places Write.
