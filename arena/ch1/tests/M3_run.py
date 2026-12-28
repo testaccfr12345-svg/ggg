@@ -2,7 +2,7 @@
 """M3_run.py [RUN ...] [options of run.py]: Mission 3 from the laundry to the end screen, nothing is drawn. Same as tests/run.py, bot = M3_bot.lua.
   quiet    everybody on the bell, he puts the gun away · loud  a shot beside the bell, all men fight, he keeps the gun
   falls    falls once after every checkpoint, lets go of the strap and of the red cap · nothing  wrong order, no shot, no answer: help and the thirteenth stroke have to bring him through
-Real brains by default, --puppets for men of straw."""
+--start=BELL RUN CABLE SHELL END begins there. Real brains by default, --puppets for men of straw."""
 import sys
 from pathlib import Path
 
@@ -10,12 +10,30 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run
 
-run.RUNS["m3"] = ("Map_M3", "M3_bot.lua", {"quiet": 420, "loud": 420, "falls": 900, "nothing": 700})
+run.RUNS["m3"] = ("M3_bot.lua", ["quiet", "loud", "falls", "nothing"])
 a = sys.argv[1:]
 if "--puppets" in a:
     a.remove("--puppets")
 else:
     a.append("--real")
+start = next((x[8:] for x in a if x.startswith("--start=")), None)  # --start=RUN: right at this checkpoint (M3.points)
+a = [x for x in a if not x.startswith("--start=")]
+real_run = run.play.run
+
+
+where = "--where" in a  # says every second where he and the spy are
+a = [x for x in a if x != "--where"]
+
+
+def played(place, **o):
+    if where:
+        o["server"] = ['workspace:SetAttribute("Where", true)\n' + o["server"][0]] + o["server"][1:]
+    if start:
+        o["server"] = [f'workspace:SetAttribute("Start", "M3:{start}")\n' + o["server"][0]] + o["server"][1:]
+    return real_run(place, **o)
+
+
+run.play.run = played
 sys.argv = [sys.argv[0], "m3"] + a
 if __name__ == "__main__":
     try:

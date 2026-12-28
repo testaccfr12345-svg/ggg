@@ -36,7 +36,7 @@ surf('capr', col=(140, 32, 32), rough=.88, photo='cotton_jersey', pmix=.6, psat=
 surf('capin', col=(60, 20, 20), rough=.9, grime=.4, drip=0, aod=.5)
 surf('sweat', col=(120, 108, 88), rough=.9, grime=.6, drip=0, aod=.4)
 surf('paper', col=(222, 216, 200), rough=.8, grime=.2, drip=0, aod=.2, fine=.0003, round=0)
-BO, RO, DE, SM = {}, {}, {}, {}
+BO, RO, DE, SM, ST_ = {}, {}, {}, {}, {}
 
 
 # ------------------------------------------------------------------------------------------------ Booth
@@ -72,11 +72,11 @@ def _(s):   # hinge at (4.38, -3.72) .. handle near z 0. Closed as built
 
 
 @unit(RO, 'Counter', cull=True, floor=True)
-def _(s):   # 8.3 x 3.2 x 1.7, back to the window
-    s.box((0, 3.10, 0), (8.3, .16, 1.8), 'lino', .03); s.box((0, 3.08, -.905), (8.3, .19, .04), 'chrome', .01); s.box((-4.0, 1.5, .05), (.16, 3.0, 1.55), 'ply', .01); s.box((4.0, 1.5, .05), (.16, 3.0, 1.55), 'ply', .01); s.box((0, 1.9, .8), (7.9, 2.2, .08), 'ply')
-    s.box((2.7, 1.52, .02), (1.9, 3.0, 1.5), 'white', .03)
-    for y in (.55, 1.45, 2.4): s.box((2.7, y, -.75), (1.74, .80, .06), 'white', .02); s.box((2.7, y + .22, -.80), (.6, .08, .08), 'chrome', .02)
-    s.box((2.7, 2.98, -.74), (.2, .05, .04), 'hole'); s.touch((-1.2, 3.18, -.5), 1.9, .9, ['lino']); s.box((-2.6, .75, .3), (1.7, .06, .9), 'ply', .01)
+def _(s):   # 5.4 x 3.2 x 2.2, back to the window (+z), he sits at -z
+    s.box((0, 3.12, 0), (5.4, .16, 2.2), 'lino', .03); s.box((0, 3.11, -1.105), (5.4, .19, .04), 'chrome', .01); s.box((-2.58, 1.52, .05), (.14, 3.04, 1.95), 'ply', .01); s.box((0, 1.95, 1.0), (5.1, 2.2, .08), 'ply')
+    s.box((1.68, 1.54, .02), (1.9, 3.0, 1.9), 'white', .03)
+    for y in (.55, 1.45, 2.4): s.box((1.68, y, -.95), (1.74, .80, .06), 'white', .02); s.box((1.68, y + .22, -1.0), (.6, .08, .08), 'chrome', .02)
+    s.box((1.68, 2.98, -.94), (.2, .05, .04), 'hole'); s.touch((-.9, 3.2, -.6), 1.7, .9, ['lino']); s.box((-1.0, .75, .4), (3.0, .06, 1.1), 'ply', .01)
 
 
 @unit(RO, 'Stool', cull=True, floor=True)
@@ -109,6 +109,7 @@ def _(s):   # key board 3.0 x 2.2, twelve hooks, a small roof against dust
     s.box((0, 0, .05), (3.0, 2.2, .10), 'green', .015); [s.box((x, 0, .11), (.12, 2.2, .14), 'ply', .015) for x in (-1.46, 1.46)]; [s.box((0, y, .11), (3.04, .12, .14), 'ply', .015) for y in (-1.06, 1.06)]
     for i in range(12): x, y = -1.13 + i % 6 * .452, .66 - i // 6 * 1.018; s.tube([(x, y, .10), (x, y, .20), (x, y - .05, .235), (x, y - .02, .275), (x, y + .03, .28)], .018, 'brass', 5)
     s.decal('hooks', (0, .0, .10), (3.0, 2.19), '+z', depth=.03, worn=.12); s.touch((-.68, .4, .1), .5, .5)
+    s.box((0, 1.66, .04), (2.2, 1.0, .05), 'white', .012); s.decal('leave', (0, 1.66, .065), (2.16, .97), '+z', depth=.02, worn=.05); [s.cyl((x, y, .07), .035, .02, 'steel', 'z', 6, caps='top') for x in (-1.0, 1.0) for y in (1.25, 2.07)]
 
 
 # ------------------------------------------------------------------------------------------------ Deck
@@ -252,7 +253,82 @@ def _(s):
 
 
 @unit(SM, 'Print', cull=False)
-def _(s): s.grid(lambda u, v: ((u - .5) * 1.2, .010 + .05 * (u - .5) ** 2 + .025 * (v - .5) ** 2, (.5 - v) * .9), 4, 3, 'card', flip=True)
+def _(s): s.decal('friday', (0, .0, 0), (1.2, .9), '-y', depth=.2); s.grid(lambda u, v: ((u - .5) * 1.2, .010 + .05 * (u - .5) ** 2 + .025 * (v - .5) ** 2, (.5 - v) * .9), 4, 3, 'card', flip=True)
+
+
+# ------------------------------------------------------------------------------------------------ Steel
+def window(s, w, h=4.8, tray=False):     # frame for a hole w x h in a wall .5 thick (z -.25 .. .25), middle of the hole at 0, outside = +z
+    for e in (-1, 1): s.box((e * (w / 2 - .11), 0, 0), (.22, h, .62), 'green', .03); s.box((0, e * (h / 2 - .11), 0), (w, .22, .62), 'green', .03)
+    s.box((0, 0, 0), (.16, h - .4, .30), 'green', .02, skip='yY'); s.box((0, -h / 2 - .02, .44), (w + .3, .10, .50), 'steel', .02, RX(6)); s.box((0, -h / 2 + .24, 0), (w - .4, .05, .16), 'dark'); s.box((0, h / 2 - .24, 0), (w - .4, .05, .16), 'dark')
+    for e in (-1, 1): s.box((e * (w / 2 - .24), 0, 0), (.05, h - .5, .16), 'dark', 0, skip='yY')
+    if tray: s.box((-w / 4, -h / 2 + .26, .15), (1.9, .07, 1.5), 'steel', .02); s.box((-w / 4, -h / 2 + .62, 0), (2.1, .62, .10), 'steel', .02); s.box((-w / 4, -h / 2 + .52, .0), (1.6, .32, .13), 'hole'); s.touch((-w / 4, -h / 2 + .3, .4), 1.1, .9, ['steel']); s.lathe((-w / 4, .1, .14), [(.34, 0), (.34, .05), (.27, .07), (.26, .02), (0, .02)], 'steel', 16, axis='z'); [s.box((-w / 4, .1 + y, .165), (.36 if abs(y) < .1 else .26, .035, .02), 'hole', skip='z') for y in (-.14, -.05, .05, .14)]
+unit(ST_, 'WinA', cull=True)(lambda s: window(s, 6.0))
+unit(ST_, 'WinB', cull=True)(lambda s: window(s, 7.0, tray=True))
+
+
+def grille(s, x0, x1, y1, f, ends=None, rail=True, sd=1):    # bars every .5, short links in brick pattern; f bends a point; ends(y) = ragged length
+    r = random.Random(sd); n = int((y1 - .2) / .5); L = [x1 if not ends else ends(k, r) for k in range(n + 1)]; seg = 1 if ends is None else 5
+    for k in range(1 if rail else 0, n + 1): y = .2 + k * .5; s.tube([f(x0 + (L[k] - x0) * i / seg, y) for i in range(seg + 1)], .055, 'galv', 4, caps=ends is not None)
+    if rail: s.box((sum((x0, x1)) / 2, .17, 0), (x1 - x0, .34, .16), 'galv', .03) if ends is None else s.tube([f(x0 + (L[0] - x0) * i / seg, .17) for i in range(seg + 1)], .12, 'galv', 4)
+    for k in range(n):
+        x = x0 + (.5 if k % 2 else 1.5)
+        while x < min(L[k], L[k + 1]) - .1:
+            p = [f(x - .06, .2 + k * .5), f(x + .06, .2 + k * .5), f(x + .06, .7 + k * .5), f(x - .06, .7 + k * .5)]; s.add(p, [(0, 1, 2, 3)], 'galv'); s.n -= 1; s.backside([Vector(q) for q in p], [(0, 1, 2, 3)], 'galv', .03); x += 2.0
+
+
+surf('galv', col=(112, 118, 118), rough=.42, photo='blue_metal_plate', pmix=.3, psat=0, tile=3, hd=.002, rust=.26, grime=.6, drip=.35, wear=.4, wearcol=(150, 152, 148), scr=.4)
+@unit(ST_, 'GrilleHalf', cull=False)
+def _(s): grille(s, 0, 9.8, 10.8, lambda x, y: (x, y, 0))
+@unit(ST_, 'GrilleRail', cull=False)
+def _(s): s.prism([(-.12, -.16), (.14, -.16), (.14, -.07), (-.02, -.07), (-.02, .07), (.14, .07), (.14, .16), (-.12, .16)], 0, 11, 'galv', plane='xz', caps='none')
+@unit(ST_, 'GrilleBox', cull=False)
+def _(s): s.box((0, .55, 0), (10.0, 1.1, 1.2), 'green', .06, skip='xX'); [s.box((x, .55, .61), (.10, 1.0, .03), 'green', 0, skip='z') for x in (-4, 0, 4)]
+
+
+def torn(k):     # curls to +z, more at the foot
+    def f(x, y):
+        a = 0; X = Z = 0; h = 1.15 - .07 * y + .10 * math.sin(y * 1.9 + k); n = 6
+        for i in range(n): a += x / n * .42 * h; X += math.cos(a) * x / n; Z += math.sin(a) * x / n
+        return (X, y - .035 * x * x * (1 if y > 3 else .2), Z)
+    return f
+@unit(ST_, 'TornL', cull=False)
+def _(s): grille(s, .05, 4, 10.6, torn(0), lambda k, r: r.uniform(2.6, 5.4) * (1 - .03 * k), sd=5)
+@unit(ST_, 'TornR', cull=False)
+def _(s): grille(s, .05, 4, 10.6, torn(2), lambda k, r: r.uniform(1.6, 4.6) * (1 - .02 * k), sd=9)
+
+
+@unit(ST_, 'SmallGate', cull=False)
+def _(s):   # hinge at x 0, goes to -x, 3.9 wide, 5.4 high
+    s.tube([(-.1, .3, 0), (-.1, 5.3, 0), (-.18, 5.4, 0), (-3.7, 5.4, 0), (-3.78, 5.3, 0), (-3.78, .3, 0)], .09, 'rail', 6, closed=True); s.tube([(-.1, 2.9, 0), (-3.78, 2.9, 0)], .06, 'rail', 5, caps=False)
+    for i in range(8): s.tube([(-.51 - i * .41, .3, 0), (-.51 - i * .41, 5.4, 0)], .045, 'rail', 4, caps=False)
+    s.box((-3.55, 2.9, 0), (.5, .7, .22), 'steel', .03); s.cyl((-3.62, 3.0, .13), .10, .05, 'brass', 'z', 10, caps='top'); s.box((-3.62, 3.0, .158), (.02, .10, .01), 'hole', skip='z'); s.touch((-3.5, 3.6, 0), 1.0, .7)
+    for y in (1.0, 4.6): s.cyl((.02, y, 0), .10, .34, 'steel', 'y', 7)
+@unit(ST_, 'GatePost', cull=False)
+def _(s): s.box((0, 2.85, 0), (.30, 5.7, .30), 'rail', .03, skip='y'); s.box((0, 5.74, 0), (.36, .08, .36), 'steel', .02); s.box((0, .05, 0), (.7, .10, .7), 'steel', .02); s.decal('hazb', (0, 2.2, .15), (2.4, .30), '+z', rot=90, worn=.2, depth=.05); s.decal('hazb', (0, 2.2, -.15), (2.4, .30), '-z', rot=90, worn=.2, depth=.05)
+
+
+@unit(ST_, 'StairGate', cull=False)
+def _(s):   # 5.7 x 9.4 in the way to the stair, flat steel, middle of the foot
+    for x in (-2.78, 0, 2.78): s.box((x, 4.7, 0), (.14, 9.4, .16), 'rail', .02)
+    for y in (.12, 3.4, 9.3): s.box((0, y, 0), (5.7, .16, .14), 'rail', .02)
+    for i in range(13): x = -2.4 + i * .4; s.box((x, 4.7, 0), (.09, 9.2, .035), 'rail', 0, skip='yY') if abs(x) > .1 else None
+    s.box((.28, 3.6, 0), (.5, 1.1, .24), 'steel', .03); s.cyl((.28, 3.8, .14), .11, .06, 'brass', 'z', 10, caps='top')
+
+
+@unit(ST_, 'FuseBody', cull=True, wall=True)
+def _(s):   # 2.6 x 3.0 x .55, open front, four levers for the four rows and small breakers
+    s.box((0, 0, .02), (2.6, 3.0, .04), 'gmach', .01)
+    for e in (-1, 1): s.box((e * 1.27, 0, .27), (.06, 3.0, .54), 'gmach', .012); s.box((0, e * 1.47, .27), (2.6, .06, .54), 'gmach', .012)
+    s.box((0, 0, .16), (2.3, 2.7, .05), 'white', .01); [s.box((-.81 + i * .54, .50, .25), (.36, .92, .16), 'dark', .03) for i in range(4)]; s.box((0, -.62, .22), (2.1, .34, .10), 'dark', .02); [s.box((-.94 + i * .17, -.62, .29), (.12, .20, .08), 'white' if i not in (3, 8) else 'dark', .01) for i in range(12)]
+    s.decal('rows', (0, 1.12, .185), (2.2, .22), '+z', depth=.02); s.decal('fuse', (0, -1.05, .185), (2.1, .36), '+z', depth=.02)
+    for i in range(6): x = -.8 + i * .3; s.tube([(x, -.46, .24), (x + .05, -.25, .32), (x * .9, -.05, .24)], .022, ('capr', 'dark', 'yel')[i % 3], 4, caps=False)
+    for x in (-.6, 0, .6): s.tube([(x, 1.5, .27), (x, 6.0, .27)], .09, 'steel', 6, caps=False); s.cyl((x, 1.55, .27), .13, .12, 'steel', 'y', 6)
+surf('gmach', col=(92, 100, 102), rough=.42, photo='green_metal_rust', pmix=.4, psat=0, tile=3.3, hd=.004, wear=.6, wearcol=(130, 126, 116), scr=.6, scrcol=(134, 136, 130), rust=.2, drip=.3, grime=.7, dust=.5, round=.03)
+@unit(ST_, 'FuseDoor', cull=False)
+def _(s): s.box((0, 0, .57), (2.6, 3.0, .05), 'gmach', .015); s.prism(rrect(2.2, 2.6, .08, 2), 0, .03, 'gmach', at=(0, 0, .595), caps='top'); s.box((1.05, 0, .65), (.16, .5, .10), 'dark', .02); s.decal('bolt', (0, .5, .625), (.9, .8), '+z', depth=.02, worn=.15)
+@unit(ST_, 'FuseLever', cull=False)
+def _(s): s.box((0, .16, .06), (.12, .42, .10), 'redg', .03, RX(-24)); s.cyl((0, 0, 0), .07, .22, 'steel', 'x', 7)
+surf('redg', col=(150, 40, 34), rough=.45, wear=.6, wearcol=(196, 150, 140), grime=.5, drip=0, round=.02)
 
 
 # ------------------------------------------------------------------------------------------------ writing
@@ -271,17 +347,17 @@ def writer(set_):
             t = Shape(); LIB['_n'] = {}; t.box((0, 8.20, .6), (2.9, .06, .30), '_n', .01)
             write('GarageBooth', {'Shell': (o['Shell'], S), 'Glass': (panes([((-2.2, 5.33, WZ - .12), (4.1, 3.9, .05)), ((2.2, 5.50, WZ - .12), (4.1, 3.56, .05)), ((-WX + .12, 5.33, 0), (.05, 3.9, 7.4)), ((WX - .12, 5.42, 2.0), (.05, 4.1, 3.4))]), GL), 'Door': (o['Door'], S), 'DoorGlass': (panes([((WX - .12, 5.26, -1.855), (.05, 3.65, 3.0))], 'DoorGlass'), GL), 'Tube': (neon(t, 'Tube'), {'color': [226, 255, 238], 'material': 'Neon'})},
                   colliders=[((0, .10, 0), (9.4, .20, 8.4)), ((0, 1.72, WZ - .12), (9, 3.25, .34)), ((-WX + .12, 1.72, 0), (.34, 3.25, 8)), ((WX - .12, 1.72, 2.0), (.34, 3.25, 3.8)), ((0, 4.3, -WZ + .12), (9, 8.2, .34)), ((0, 8.0, WZ - .12), (9, 1.0, .34)), ((-WX + .12, 8.0, 0), (.34, 1.0, 8)), ((WX - .12, 8.0, 0), (.34, .9, 8)), ((0, 8.55, 0), (10.2, .4, 9.2))],
-                  hinges=[{'mesh': 'Door', 'with': ['DoorGlass'], 'at': (WX - .02, 4, -3.66), 'axis': [0, 1, 0], 'open': -100, 'collider': ((WX - .12, 3.8, -1.855), (.2, 7.2, 3.6)), 'note': 'opens outwards'}], lights=[{'at': (0, 7.9, .6), 'kind': 'tube', 'color': [226, 255, 236], 'bright': 1.8, 'range': 18, 'angle': 150, 'aim': [0, -1, 0]}], tags=['cover'], attrs={'Kind': 'booth'}, note='room inside 8.5 x 7.5 x 8.1, floor at y 0.2. Window with a money tray to +z, door on +x (hole 3.6 x 7). Glass has no box: bullets through, put thin breakable panes there. Rates on the back wall outside, LEVEL TWO over the window', points={'counter': (0, .2, 2.75), 'board': (-1.4, 5.2, -3.70), 'clock': (1.3, 6.5, -3.70), 'stool': (.9, .2, .9), 'heater': (-3.3, .2, .6), 'inside': (0, .2, -1.2)})
+                  hinges=[{'mesh': 'Door', 'with': ['DoorGlass'], 'at': (WX - .02, 4, -3.66), 'axis': [0, 1, 0], 'open': -100, 'collider': ((WX - .12, 3.8, -1.855), (.2, 7.2, 3.6)), 'note': 'opens outwards'}], lights=[{'at': (0, 7.9, .6), 'kind': 'tube', 'color': [226, 255, 236], 'bright': 1.8, 'range': 18, 'angle': 150, 'aim': [0, -1, 0]}], tags=['cover'], attrs={'Kind': 'booth'}, note='room inside 8.5 x 7.5 x 8.1, floor at y 0.2. Window with a money tray to +z, door on +x (hole 3.6 x 7). Glass has no box: bullets through, put thin breakable panes there. Rates on the back wall outside, LEVEL TWO over the window', points={'counter': (0, .2, 2.55), 'board': (-1.4, 5.2, -3.70), 'clock': (1.3, 6.5, -3.70), 'stool': (.9, .2, .9), 'heater': (-3.3, .2, .6), 'inside': (0, .2, -1.2)})
     def room(o):
-        if want('BoothCounter'): write('BoothCounter', {'Counter': (o['Counter'], S)}, colliders=[((0, 1.6, 0), (8.3, 3.2, 1.8))], tags=['cover'], attrs={'Kind': 'wood'}, pivot='middle of the foot, back to +z', note='put it at (0, .2, 2.75) of the booth, top at 3.18, drawers to the room')
+        if want('BoothCounter'): write('BoothCounter', {'Counter': (o['Counter'], S)}, colliders=[((0, 1.6, 0), (5.4, 3.2, 2.2))], tags=['cover'], attrs={'Kind': 'wood'}, pivot='middle of the foot, back to +z', note='5.4 long, 2.2 deep, top at 3.2 (the desk of Map_M4); in GarageBooth at (0, .2, 2.55), drawers to the room')
         if want('BoothStool'): write('BoothStool', {'Stool': (o['Stool'], S)}, colliders=[((0, 1.2, 0), (1.5, 2.4, 1.5))], tags=['Prop'], attrs={'Kind': 'chair'}, note='seat 2.42 high, taped')
         if want('BoothHeater'):
             b = Shape(); LIB['_n'] = {}; [b.cyl((0, y, .13), .052, 1.24, '_n', 'x', 7, caps='none') for y in (.68, 1.06)]
             write('BoothHeater', {'Heater': (o['Heater'], S), 'Bars': (neon(b, 'Bars'), {'color': [255, 92, 48], 'material': 'Neon', 'glow': 2})}, lights=[{'at': (0, .9, .7), 'kind': 'heater', 'color': [255, 120, 70], 'bright': .7, 'range': 6, 'angle': 0}], tags=['Prop'], attrs={'Kind': 'metal'}, note='still warm: somebody sat here until just now. Bars = glow, away when the power goes', shadow=False)
         if want('BoothClock'):
-            for n, a in (('HandH', -(23.5 % 12) * 30), ('HandM', -180)): o[n].data.transform((CONV @ RZ(a) @ CONV.inverted()).to_4x4())
-            write('BoothClock', {'Clock': (o['Clock'], S), 'HandH': (o['HandH'], S), 'HandM': (o['HandM'], S)}, hinges=[{'mesh': 'HandH', 'at': (0, 0, .09), 'axis': [0, 0, -1], 'step': 30}, {'mesh': 'HandM', 'at': (0, 0, .11), 'axis': [0, 0, -1], 'step': 6}], pivot='middle, back on the wall (z 0), looks to +z', attrs={'Kind': 'clock'}, note='stands at 23:30', shadow=False)
-        if want('KeyBoard12'): write('KeyBoard12', {'Board': (o['Board'], S)}, pivot='middle, back on the wall (z 0), looks to +z', attrs={'Kind': 'wood'}, tags=['Prop'], note='twelve numbered hooks. Hook n: x = -1.13 + ((n-1) % 6) * 0.452, y = 0.66 - floor((n-1)/6) * 1.018, z 0.235. Hang GarageKey2, 5, 8, 11 there', shadow=False)
+            for n, a in (('HandH', -(11 + 51 / 60) * 30), ('HandM', -51 * 6)): o[n].data.transform((CONV @ RZ(a) @ CONV.inverted()).to_4x4())
+            write('BoothClock', {'Clock': (o['Clock'], S), 'HandH': (o['HandH'], S), 'HandM': (o['HandM'], S)}, hinges=[{'mesh': 'HandH', 'at': (0, 0, .09), 'axis': [0, 0, -1], 'step': 30}, {'mesh': 'HandM', 'at': (0, 0, .11), 'axis': [0, 0, -1], 'step': 6}], pivot='middle, back on the wall (z 0), looks to +z', attrs={'Kind': 'clock'}, note='stands at 23:51 (script); 23:30 = turn HandH by -10.5, HandM by -126 degrees', shadow=False)
+        if want('KeyBoard12'): write('KeyBoard12', {'Board': (o['Board'], S)}, pivot='middle, back on the wall (z 0), looks to +z', attrs={'Kind': 'wood'}, tags=['Prop'], note='board 3.0 x 2.2, over it the sign LEAVE THE KEY. WE MOVE THE CARS. (up to y 2.16). Twelve numbered hooks. Hook n: x = -1.13 + ((n-1) % 6) * 0.452, y = 0.66 - floor((n-1)/6) * 1.018, z 0.235. Hang GarageKey2, 5, 8, 11 there', shadow=False)
     def deck(o):
         cp = lambda items, n: copies([(o[k], M) for k, M in items], n)
         if want('GarageStair'):
@@ -307,17 +383,38 @@ def writer(set_):
         if want('OldCoin'):
             write('OldCoin', {'Coin': (o['Coin'], S)}, pivot='middle of the lower side', attrs={'Kind': 'coin'}, note='.34 across. Three in a line beside her: .42 apart, the last one a little crooked until she pushes it straight', shadow=False)
         if want('MarcoCap'): write('MarcoCap', {'Cap': (o['Cap'], S)}, pivot='middle of the rim, peak to +z', attrs={'Kind': 'cloth'}, tags=['use'], note='lies on the seat: HerCar point seat, turned 25. Black thumb on the peak. Rim 1.32 x 1.48, fits an R6 head of 1.2 at scale 1', shadow=False)
-        if want('PhotoPrint4'):
+        for n, set3, t in (('PhotoPrint4', 'Photo4', 'photo 4: from above, Marco pulls down his shutter. Her writing Friday the 23rd. stands on the back (turn it over). The picture alone for the screen: M4_Photo4_C'), ('PhotoPrintB', 'PhotoB', 'shop doors from above: the radio shop'), ('PhotoPrintC', 'PhotoC', 'shop doors from above: Ramos Print')):
+            if not want(n): continue
             q = Shape(); LIB['_n'] = {}; q.grid(lambda u, v: ((u - .5) * 1.2, .016 + .05 * (u - .5) ** 2 + .025 * (v - .5) ** 2, (.5 - v) * .9), 4, 3, '_n'); pic = simple(q, 'Picture'); l = pic.data.uv_layers.new(name='UVMap').data
             for p in pic.data.polygons:
                 for i in p.loop_indices: c = pic.data.vertices[pic.data.loops[i].vertex_index].co; l[i].uv = (c.x / 1.2 + .5, c.y / .9 + .5)
-            write('PhotoPrint4', {'Paper': (o['Print'], S), 'Picture': (pic, {'set': 'Photo4'})}, pivot='middle, lies flat, reads from +z', attrs={'Kind': 'paper'}, tags=['use'], note='photo 4: from above, Marco pulls down his shutter; her writing Friday the 23rd. The picture alone: M4_Photo4_C (1024 x 768) for the screen', shadow=False)
-    return {'Booth': booth, 'Room': room, 'Deck': deck, 'Small': small}[set_]
+            pa = o['Print'].copy(); pa.data = o['Print'].data.copy(); bpy.context.scene.collection.objects.link(pa)
+            if n != 'PhotoPrint4':     # only the last one has her writing: the others turn their back to a blank corner of the paper
+                U = pa.data.uv_layers[0].data; a = np.array([U[i].uv[:] for i in range(len(U))]); lo, hi = a.min(0), a.max(0)
+                for i in range(len(U)): U[i].uv = lo + (hi - lo) * .04 + (a[i] - lo) * .10
+            write(n, {'Paper': (pa, S), 'Picture': (pic, {'set': set3})}, pivot='middle, lies flat, reads from +z', attrs={'Kind': 'paper'}, tags=['use'], note=t, shadow=False)
+    def steel(o):
+        cp = lambda items, n: copies([(o[k] if isinstance(k, str) else k, M) for k, M in items], n)
+        if want('BoothWindow6'):
+            w1 = lambda w: panes([((e * w / 4, 0, 0), (w / 2 - .3, 4.4, .05)) for e in (-1, 1)])
+            write('BoothWindow6', {'Frame': (o['WinA'], S), 'Glass': (w1(6.0), {**GL, 'transparency': .74})}, pivot='middle of the hole, middle of the wall (.5 thick), outside = +z', attrs={'Kind': 'glass'}, tags=['breakable'], note='for a hole 6.0 x 4.8')
+            write('BoothWindow7', {'Frame': (o['WinB'], S), 'Glass': (w1(7.0), {**GL, 'transparency': .74})}, pivot='middle of the hole, middle of the wall (.5 thick), outside = +z', attrs={'Kind': 'glass'}, tags=['breakable'], note='for a hole 7.0 x 4.8, with money tray and speaking hole')
+        if want('RollGrille'):
+            write('RollGrille', {'Bars': (cp([('GrilleHalf', place()), (mirrored(o['GrilleHalf']), place())], 'rg'), S), 'Rails': (cp([('GrilleRail', place(-9.88)), ('GrilleRail', place(9.88, 0, 0, 180))], 'rr'), S), 'Box': (cp([('GrilleBox', place(-5, 9.9, -.75)), ('GrilleBox', place(5, 9.9, -.75))], 'rb'), S)}, colliders=[((0, 5.4, 0), (20, 10.8, .3))], hinges=[{'mesh': 'Bars', 'at': (0, 0, 0), 'slide': [0, 10.2, 0], 'note': 'rolls up: slide and hide what is over the box, or scale y'}], pivot='middle of the foot', attrs={'Kind': 'grille'}, note='20 wide, 10.8 high, foot of the ramp. Bullets and eyes go through')
+            write('GrilleTorn', {'Left': (cp([('TornL', place(-9.8))], 'tl'), S), 'Right': (cp([(mirrored(o['TornR']), place(9.8))], 'tr'), S)}, colliders=[((-8.6, 5, .9), (2.6, 10, 2)), ((8.8, 5, .7), (2.2, 10, 1.8))], pivot='same place as RollGrille; torn towards +z', attrs={'Kind': 'grille'}, note='what the van leaves of it. Rails and box of RollGrille stay')
+        if want('SmallGate'): write('SmallGate', {'Gate': (o['SmallGate'], S), 'Post': (o['GatePost'], S)}, hinges=[{'mesh': 'Gate', 'at': (0, 0, 0), 'axis': [0, 1, 0], 'open': 96, 'collider': ((-1.95, 2.8, 0), (3.9, 5.3, .25))}], colliders=[((.24, 2.85, 0), (.3, 5.7, .3))] if not o['GatePost'].data.transform(place(.28)) else [], pivot='hinge on the ground, gate goes to -x', attrs={'Kind': 'gate'}, note='3.9 wide, 5.4 high, lock for key 2')
+        if want('StairGate'): write('StairGate', {'Gate': (o['StairGate'], S)}, colliders=[((0, 4.7, 0), (5.7, 9.4, .25))], attrs={'Kind': 'grille'}, note='5.7 x 9.4, one sees and shoots through')
+        if want('FuseCabinet'):
+            ms = {'Box': (o['FuseBody'], S), 'Door': (o['FuseDoor'], S)}
+            for i in range(4): ms[f'Row{i + 1}'] = (cp([('FuseLever', place(-.81 + i * .54, .48, .36))], f'Row{i + 1}'), S)
+            write('FuseCabinet', ms, hinges=[{'mesh': 'Door', 'at': (-1.3, 0, .56), 'axis': [0, 1, 0], 'open': -128}] + [{'mesh': f'Row{i + 1}', 'at': (-.81 + i * .54, .48, .36), 'axis': [1, 0, 0], 'open': 110, 'note': f'clack, row {i + 1} goes out'} for i in range(4)], colliders=[((0, 0, .3), (2.6, 3.0, .6))], pivot='middle, back on the wall (z 0), looks to +z; pipes go up to y 6', attrs={'Kind': 'metal'}, tags=['cover'], note='levers ROW 1 to 4 up = light on')
+    return {'Steel': steel, 'Booth': booth, 'Room': room, 'Deck': deck, 'Small': small}[set_]
 
 
 if __name__ == '__main__':
     set_ = sys.argv[1]; sys.argv = [sys.argv[0], *sys.argv[2:]]
     if set_ == 'Booth': steps('Booth', BO, {'Shell': 1.0, 'Door': 1.05}, writer(set_), margin=.0015)
+    elif set_ == 'Steel': steps('Steel', ST_, {'WinA': 1.0, 'WinB': 1.0, 'GrilleHalf': .55, 'GrilleRail': .5, 'GrilleBox': .6, 'TornL': .5, 'TornR': .5, 'SmallGate': .8, 'GatePost': .9, 'StairGate': .6, 'FuseBody': 1.7, 'FuseDoor': 1.6, 'FuseLever': 1.8}, writer(set_), margin=.0015)
     elif set_ == 'Room': steps('Room', RO, {'Counter': 1.0, 'Stool': 1.7, 'Heater': 1.8, 'Clock': 2.6, 'HandH': 2.6, 'HandM': 2.6, 'Board': 2.4}, writer(set_), margin=.002)
     elif set_ == 'Deck': steps('Deck', DE, {'Flight': .85, 'Landing': .7, 'RailF': .8, 'RailL': .9, 'FanFrame': 1.2, 'FanBlades': 1.1, 'Mirror': 1.5, 'HeightBar': 1.3, 'BarChain': 1, 'LevelPlate': 1.8}, writer(set_), margin=.002)
-    else: steps('Small', SM, {'Key2': 2.2, 'Key5': 2.0, 'Key8': 2.0, 'Key11': 2.0, 'Fob': 3.0, 'FobBtn': 3.4, 'FobTag': 2.6, 'Ticket': 2.4, 'Note': 1.5, 'CoinBox': 1.1, 'BoxLever': 1.4, 'Spot': .9, 'Coin': 2.8, 'Cap': 1.5, 'Print': .5}, writer(set_), margin=.0025)
+    else: steps('Small', SM, {'Key2': 2.2, 'Key5': 2.0, 'Key8': 2.0, 'Key11': 2.0, 'Fob': 3.0, 'FobBtn': 3.4, 'FobTag': 2.6, 'Ticket': 2.4, 'Note': 1.5, 'CoinBox': 1.1, 'BoxLever': 1.4, 'Spot': .9, 'Coin': 2.8, 'Cap': 1.5, 'Print': 1.6}, writer(set_), margin=.0025)

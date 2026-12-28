@@ -2,7 +2,7 @@
 --   Kit.new() -> play: play:on(signal, fn) · play:step(fn(dt), name, priority) every frame · play:keep(thing) destroyed, freed or called at the end · play:stop()
 --   Kit.pad(play, o) -> { on, down, up, gui } a button under a thumb with its keys. o = { name, word, icon, red, left | right, bottom, size, keys = { [KeyCode or UserInputType] = true }, area = true (the whole lower left counts), turn = true (dragging turns the view) }
 --       HitHUD does the same: it also hears the BindableEvents <name>Down and <name>Up in its gui
---   Kit.gui() · Kit.event(name) to the mission · Kit.flag(name) · Kit.at(mark) · Kit.back() black and again from the last checkpoint · Kit.angles(direction) -> yaw, pitch in degrees · Kit.clear(from, to, more) nothing in between
+--   Kit.gui() · Kit.event(name) to the mission · Kit.flag(name) · Kit.at(mark) · Kit.angles(direction) -> yaw, pitch in degrees · Kit.clear(from, to, more) nothing in between
 --   Kit.arm(play, side) -> fn(shoulder, hand) draws one block arm between two points · Kit.sound(name, where, o)
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -11,7 +11,7 @@ local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
 local Clock, Control, Places, Ui = require(RS:WaitForChild("Clock")), require(RS:WaitForChild("Control")), require(RS:WaitForChild("Places")), require(RS:WaitForChild("Ui"))
 local Late = require(RS:WaitForChild("Late"))
-local HudText, Mix = Late.get("HudText"), Late.get("Mix")
+local Mix = Late.get("Mix")
 local player = Players.LocalPlayer
 local remote = RS:WaitForChild("Mission")
 local Kit = { now = Clock.now }
@@ -87,20 +87,6 @@ function Kit.root()
 end
 function Kit.sound(name, where, o)
 	Mix.at(where, name, o)
-end
-local going = false
-function Kit.back() -- black, then the last checkpoint. No fall is shown
-	if going then
-		return
-	end
-	going = true
-	HudText.fade(1, 0.35)
-	task.wait(0.45)
-	if workspace:GetAttribute("Phase") == "play" then
-		remote:FireServer("retry", workspace:GetAttribute("Run"))
-	end
-	task.wait(1)
-	going = false
 end
 function Kit.angles(d)
 	return math.deg(math.atan2(-d.X, -d.Z)), math.deg(math.asin(math.clamp(d.Unit.Y, -1, 1)))

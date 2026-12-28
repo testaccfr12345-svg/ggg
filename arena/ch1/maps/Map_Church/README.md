@@ -8,7 +8,7 @@ Made by `python3 maps/Map_Church/make.py` (writes layout.json, src/shared/Look/M
 Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 **The place.** A parish with one aisle: there was money for the arches on the right only, on the left flat pillars answer them. The big door has been shut for years, people use the small one at the side. Everything here costs a coin or was brought by somebody: the lamp on a coin box, the shelf with food people leave for people, the bucket under the leak. No figures, no crosses.
 **The way.** Gate, small lit door and side aisle lie in one line: he sees the porch lamp from the first second. Inside the aisle leads to the coin lamp half way on the right and to the three rows of candles at its end, the moonlit nave stands behind the arches on his left.
-**The scene.** Row6, Row4, Row3End have a free line to her face: no column, no bench. From Row6 he sees her back, the pillar with the box and the lamp in one picture. The candles are 36 studs away from her: when the lamp goes out the room stays readable, her face does not.
+**The scene.** Row4, Row3End, CoinBox have a free line to her face: no column, no bench. From Row6 he sees her head and shoulders over the backs of the pews (they are 3.4 high), the pillar with the box and the lamp in one picture. The candles are 36 studs away from her: when the lamp goes out the room stays readable, her face does not.
 
 ## How the mission drives it
 | what | how |
@@ -68,7 +68,7 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 |CamBox|18.3, 4.5, -29.4|16.9, -38.2|shot 3: she stands at the box|
 |CamRow4|15.2, 4.5, -37.4|4.8, -42.2|shot 4: first move|
 |CamRow3|11.4, 4.5, -41.3|4.8, -42.2|shot 4: her face from the side|
-|CamCoins|11.4, 4.5, -41.3|7.2, -42.1|shot 6: the coins on the seat|
+|CamCoins|10.4, 4.5, -43.2|7.2, -42.1|shot 6: the coins on the seat|
 |CamSlot|17.9, 4.5, -38|18.1, -39.8|shot 6: his hand at the slot|
 |CamDoor|14.4, 4.5, -41.8|15.5, 3.4|shot 7: Rosa in the door against the wet street|
 
@@ -104,7 +104,7 @@ W1 to W3 are the moon in the windows, never switch them. 30 candles burn: places
 Moving things: SideDoor (sideDoor), Coin1 Coin2 Coin3, Folder, ElenaPhone, Van. Rooms for the sound: church, awning (porch). Noise: drip in the bucket, spot_mains at K1, spot_gutter at the porch.
 
 ## Test
-Tested in Rustudio (28 Dec): path finding with a body 2 x 5 from the start to all 19 standing marks and the front of both seats, room and floor at each; side door shut = nobody gets in; the real body walked 27 goals (marks and corners) and ran and jumped 3 times against the borders, never stuck, never out; no hole in floor or roof. The flags dark_coin and sideDoor work through Props. Pictures from all scene places.
+Tested in Rustudio (28 Dec): path finding with a body 2 x 5 from the start to all 19 standing marks (bench and pew: the place in front of the seat), room and floor at each; side door shut = nobody gets in; the real body walked 27 goals (marks and corners) and ran and jumped 3 times against the borders, never stuck, never out; no hole in floor or roof. The flags dark_coin and sideDoor work through Props. Pictures from all scene places.
 Not tested: the scene itself with real people, the van on its path, the sounds, Graphics with Look/Map_Church (Graphics reads only Map_M1 today, pictures were made with the lamps of the map all on), a phone.
 How: `python3 tools/play.py PLACE --quick --secs 95 --server maps/Map_Church/walk_server.lua@2 --client maps/Map_Church/walk_client.lua@2`. Pictures: look_client.lua (write `local CAMS, MEN = "CamRow6;CamRow6+dark_coin", "Row3"` in front of it).
 Known: pews, columns, arches, windows, altar, confession box, van, folder are simple shapes now. The finished models take their places by themselves when build/data/catalog.json and the asset table know them (names: ChurchPew ChurchColumn ChurchArch ChurchWindowA-C ChurchDoor ChurchAltar ConfessionBox FloorCandle RosaVan It_Folder It_Phone Sq_Bench Sq_TreeOrange). The moon comes from ClockTime 14.9, Latitude 40 (sun.json): do not change them, the light patches on the floor belong to it.

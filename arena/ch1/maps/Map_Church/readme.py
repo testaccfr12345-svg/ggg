@@ -11,7 +11,7 @@ Made by `python3 maps/Map_Church/make.py` (writes layout.json, src/shared/Look/M
 Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 **The place.** A parish with one aisle: there was money for the arches on the right only, on the left flat pillars answer them. The big door has been shut for years, people use the small one at the side. Everything here costs a coin or was brought by somebody: the lamp on a coin box, the shelf with food people leave for people, the bucket under the leak. No figures, no crosses.
 **The way.** Gate, small lit door and side aisle lie in one line: he sees the porch lamp from the first second. Inside the aisle leads to the coin lamp half way on the right and to the three rows of candles at its end, the moonlit nave stands behind the arches on his left.
-**The scene.** Row6, Row4, Row3End have a free line to her face: no column, no bench. From Row6 he sees her back, the pillar with the box and the lamp in one picture. The candles are 36 studs away from her: when the lamp goes out the room stays readable, her face does not.
+**The scene.** Row4, Row3End, CoinBox have a free line to her face: no column, no bench. From Row6 he sees her head and shoulders over the backs of the pews (they are 3.4 high), the pillar with the box and the lamp in one picture. The candles are 36 studs away from her: when the lamp goes out the room stays readable, her face does not.
 
 ## How the mission drives it
 | what | how |

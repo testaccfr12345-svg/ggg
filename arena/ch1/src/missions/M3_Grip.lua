@@ -115,7 +115,7 @@ function Grip.man()
 	local function lose()
 		if not out then
 			out = true
-			task.spawn(Kit.back)
+			Kit.event("lost") -- black, the mission starts again from the checkpoint
 		end
 	end
 	local function slip()

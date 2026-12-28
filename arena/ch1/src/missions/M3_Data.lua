@@ -6,7 +6,7 @@ local NAME = { M3_1 = "BANK", M3_2 = "HOTEL", M3_3 = "THEATER", SPY = "RED CAP",
 for id, l in pairs(W.lines) do
 	l.name = NAME[l.who]
 end
-for _, id in ipairs({ "M3_M3_2_01", "M3_M3_2_02", "M3_M3_3_01" }) do -- before the word falls
+for _, id in ipairs({ "M3_2_01", "M3_2_02", "M3_3_01" }) do -- before the word falls
 	if W.lines[id] then
 		W.lines[id].name = "MAN"
 	end
@@ -31,18 +31,18 @@ return {
 
 	men = {
 		-- the three on the roofs: each one alone, nobody hears the other fall
-		M3_1 = { kind = "Soldier", area = "FAR1", voice = "V1", k = 0, ear = 0 },
-		M3_2 = { kind = "Soldier", area = "FAR2", voice = "V2", k = 0, ear = 0 },
-		M3_3 = { kind = "Soldier", area = "FAR3", voice = "V3", k = 0, ear = 0 },
+		M3_1 = { kind = "Soldier", area = "FAR1", k = 0, ear = 0 },
+		M3_2 = { kind = "Soldier", area = "FAR2", k = 0, ear = 0 },
+		M3_3 = { kind = "Soldier", area = "FAR3", k = 0, ear = 0 },
 		-- the square
 		SQUARE = { kind = "Crowd", at = { -6, 0, -75 }, marks = "Sq", people = 14, hears = 0 },
 		SPY = { kind = "Actor", mark = "SPY" },
-		ELENA = { kind = "Actor", mark = "ELENA" },
+		ELENA = { kind = "Actor", mark = "ElenaOut" },
 		-- the way over the roofs. post = they stay at their place, nobody jumps after him
-		M3_4 = { kind = "Gunman", model = "GUARD_A", voice = "V4", post = 9 },
-		M3_5 = { kind = "Gunman", model = "GUARD_B", voice = "V5", post = 9 },
-		M3_6 = { kind = "Gunman", model = "GUARD_C", voice = "V6", post = 7 },
-		M3_7 = { kind = "Gunman", model = "GUARD_A", voice = "V7", post = 7 },
+		M3_4 = { kind = "Gunman", model = "GUARD_A", post = 9 },
+		M3_5 = { kind = "Gunman", model = "GUARD_B", post = 9 },
+		M3_6 = { kind = "Gunman", model = "GUARD_C", post = 7 },
+		M3_7 = { kind = "Gunman", model = "GUARD_A", post = 7 },
 		UZI = { kind = "Uzi", health = 70, k = 0, ear = 0 }, -- he has not come for you: he only turns round when you shoot
 	},
 	kinds = {
@@ -54,17 +54,21 @@ return {
 	},
 	uses = {
 		glass = { need = "case" }, rifle = { need = "case" }, -- what lies in the case shows only when it is open
+		posts = { paper = "posts" }, -- ids of the script
 		cable = { again = true }, -- he may slip off and take it again
-		grab = { need = "edge" }, pull = { need = "canPull" }, book = { need = "bookLies" },
+		grab = { need = "edge" }, pull = { need = "canPull" }, book = { need = "bookLies", paper = "book" },
 	},
-	marks = { UziEdge = { 61, 30, 322.8, 61, 310 } }, -- where he stands and looks down: beside the broken piece, not on you
+	marks = {
+		UziEdge = { 61, 30, 322.8, 61, 310 }, -- where he stands and looks down: beside the broken piece, not on you
+		ElenaOut = { 38, 0.8, -123.4, 20, -100 }, -- out of the church door
+	},
 	targets = { "CASE", "M3_2", "SPY", nil },
 
 	-- the bell: seconds between the twelve strokes, never the same, so that nobody only counts. Client and tests read them here
 	bell = {
 		first = 3.4, -- seconds after he has the rifle: time to find the tower
 		gaps = { 4.2, 3.6, 4.8, 3.2, 4.4, 3, 4.6, 3.4, 5, 3.8, 4 },
-		creak = 0.8, window = 0.35, breath = 3.5, last = 3.6, -- last = the thirteenth after the twelfth
+		creak = 0.8, window = 0.35, breath = 3.5, last = 3.6, -- last = the thirteenth after the twelfth, and every one after it
 	},
 	find = { three = 1.5, caps = 1 }, -- seconds a man has to stay in the middle of the glass
 	lost = { far = 70, seconds = 6 },
