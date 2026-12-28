@@ -986,3 +986,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 Genetics icon A (random between A and C, his wish).
 - 2026-12-28 Publish waits for his word; topic now: in-game objectives.
 - 2026-12-28 Topic = Uncle Stone tutorial steps and lines, ignore the optional goals.
+- 2026-12-28 Handoff zip of the 8 updates for his main Claude.
