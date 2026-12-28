@@ -33,15 +33,21 @@ local function tellAll(G, list)
 		G.play({ a })
 	end
 end
--- a scene of the script as it is written: its lines and its pauses, one after the other. o = from, to and the keys of with: id of a line, name of a choice, "after:" + one of them = the pause behind it, or a number.
+-- a scene of the script as it is written: its lines and its pauses, one after the other. o = from, to and the keys of with: id of a line, name of a choice, "after:" + one of them = the pause behind it ("after:X:2" = the second one), "start" = the pause before the first line.
 -- with = { [key] = list to run just before it },
 -- radio = WHO (what comes over the radio comes out of his), who + calm: ends as soon as this man is not calm any more, choices = the words of the hands are shown
 local function seq(G, id, o)
 	o = o or {}
 	local ok, order = live(G), W.scenes[id].order
 	local function key(i) -- what this entry is called
-		local e, before = order[i], order[i - 1]
-		return e.line or e.choice or before and (before.line or before.choice) and "after:" .. (before.line or before.choice) or i
+		local e, n, k = order[i], 1, i - 1
+		if e.line or e.choice then
+			return e.line or e.choice
+		end
+		while order[k] and not (order[k].line or order[k].choice) do
+			n, k = n + 1, k - 1
+		end
+		return (order[k] and "after:" .. (order[k].line or order[k].choice) or "start") .. (n > 1 and ":" .. n or "")
 	end
 	local function find(x, or_)
 		for i in ipairs(order) do
@@ -49,7 +55,7 @@ local function seq(G, id, o)
 				return i
 			end
 		end
-		return x == nil and or_ or x
+		return or_
 	end
 	for i = find(o.from, 1), find(o.to, #order) do
 		local e = order[i]
@@ -178,11 +184,20 @@ local function pay(G) -- m6_pay: the men he can not pay go home
 		return ok()
 	end
 	local at, pivot = window()
-	local far = at.Position + ((pivot.Position - V3(0, pivot.Y, 0)).Unit * 0 + V3(1, 0, 0.25)).Unit * 26
-	G.play({ { "spawn", "M6_6", "M6_9" }, { "order", "M6_6", "place", CFrame.new(far) }, { "order", "M6_9", "place", CFrame.new(far + V3(3, 0, 3)) }, { "order", "M6_6", "hold", "bag" }, { "order", "M6_9", "hold", "box" } })
-	G.wait(0.6)
-	G.play({ { "order", "M6_6", "walk", at, 4.4 }, { "order", "M6_9", "walk", CFrame.new(at.Position + V3(5, 0, 3.4)), 4 } })
-	seq(G, "m6_pay", { from = 1, to = 2 })
+	local floor = at.Y
+	local function by(name, right, ahead) -- a mark of the map, else a place seen from the van
+		local cf = places().mark(name)
+		local p = pivot.Position + pivot.RightVector * right + pivot.LookVector * ahead
+		return cf or CFrame.new(p.X, floor, p.Z)
+	end
+	local side = pivot:PointToObjectSpace(at.Position).X < 0 and -1 or 1
+	local from, round_, gone = by("PayStart", side * 6, -14), by("PayTurn", -side * 1.5, 12), by("PayGone", -side * 6.2, -13) -- they come from behind, past his window, and go round the van
+	local two = CFrame.new(0, 0, 3.2)
+	G.play({ { "spawn", "M6_6", "M6_9" }, { "order", "M6_6", "place", from }, { "order", "M6_9", "place", from * two }, { "order", "M6_6", "hold", "bag" }, { "order", "M6_9", "hold", "box" } })
+	G.wait(1.4)
+	G.play({ { "order", "M6_6", "walk", at, 4.2 } })
+	G.run({ { "wait", 1.4 }, { "order", "M6_9", "walk", round_, 3.6 } })
+	seq(G, "m6_pay", { to = "start:2" })
 	local limit = G.time + 7
 	while ok() and G.time < limit do -- he is at the window before he talks
 		local m = places().man("M6_6")
@@ -191,11 +206,12 @@ local function pay(G) -- m6_pay: the men he can not pay go home
 		end
 		G.wait(0.1)
 	end
-	seq(G, "m6_pay", { from = 3, to = "M6_6_02", with = {
-		[3] = { { "look", "M6_6", "ROSA" }, { "act", "M6_6", "knock", 0.8 }, { "look", "ROSA", "M6_6" } },
+	seq(G, "m6_pay", { from = "start:3", to = "M6_6_02", with = {
+		["start:3"] = { { "look", "M6_6", "ROSA" }, { "act", "M6_6", "knock", 0.8 }, { "look", "ROSA", "M6_6" } },
 		M6_ROSA_02 = { { "look", "ROSA", false } }, ["after:M6_ROSA_02"] = { { "look", "M6_6", "you" } }, M6_6_02 = { { "act", "M6_6", "wave_off", 1 } },
 	} })
-	G.play({ { "look", "M6_6", false }, { "order", "M6_6", "leave", CFrame.new(far), 4.4 }, { "order", "M6_9", "leave", CFrame.new(far + V3(3, 0, 3)), 4 } })
+	G.play({ { "look", "M6_6", false }, { "order", "M6_9", "leave", gone, 4 } })
+	G.run({ { "order", "M6_6", "walk", round_, 4.4 }, { "wait", 5 }, { "order", "M6_6", "leave", gone, 4.4 } })
 	G.wait(2.5)
 	return ok()
 end
@@ -218,7 +234,7 @@ local function hill(G)
 		return
 	end
 	-- m6_six_years. The photo waits for his hand, after 20 s she lays it on his knee
-	seq(G, "m6_six_years", { to = "after:M6_ROSA_03", with = { { { "act", "ROSA", "engine_off", 1.2 }, { "music", "SILENCE" } }, M6_ROSA_03 = { { "act", "ROSA", "point", 1.4 } }, ["after:M6_ROSA_03"] = { { "act", "ROSA", "hand_over", 1.6, hold = "photo" } } } })
+	seq(G, "m6_six_years", { to = "after:M6_ROSA_03", with = { start = { { "act", "ROSA", "engine_off", 1.2 }, { "music", "SILENCE" } }, M6_ROSA_03 = { { "act", "ROSA", "point", 1.4 } }, ["after:M6_ROSA_03"] = { { "act", "ROSA", "hand_over", 1.6, hold = "photo" } } } })
 	if not ok() then
 		return
 	end
@@ -285,22 +301,18 @@ local function roofFalls(G)
 		if not ok() or not seq(G, "m6_thunder", { from = "M6_ELENA_02", to = "M6_ELENA_02" }) then
 			return
 		end
-		G.my.asked = G.time
-		G.run({ { "choice", "tap_there" } })
-		G.wait(6)
-		if ok() and not G.my.tapped then
-			G.my.late = true
-			G.play({ { "talk", "radio", { "M6_ELENA_07" } } })
-		end
+		G.run({ { "choice", "tap_there", none = 6 } }) -- only TAP TAP stands there, for 6 s. With it she breathes out, without it she answers herself
 	end
 end
 
 -- ===== 6.3 the garden =====
 local function rollCall(G)
 	local ok = live(G)
-	if G.alive("M6_5") > 0 and not G.flags.hillHeard and not G.flags.called then
-		G.play({ { "flag", "called" }, { "look", "M6_5", "M6_2" } })
-		seq(G, "m6_roll_call", { radio = "M6_5", who = "M6_5", calm = true, with = { M6_5_02 = { { "act", "M6_5", "radio", 1.4 } }, GONE_M6_5_03 = { { "act", "M6_5", "wipe_face", 1.6 } }, ["after:M6_10_07"] = { { "look", "M6_5", false } } } })
+	if G.flags.hillHeard and G.state("M6_5") == "calm" then -- he stands behind the gate and shines at the trees
+		G.play({ { "look", "M6_5", "GARDEN" }, { "talk", "M6_5", { "M6_5_04" }, state = "calm" }, { "wait", 3 }, { "order", "M6_5", "loop" } })
+	elseif G.alive("M6_5") > 0 and not G.flags.hillHeard and not G.flags.called then
+		G.play({ { "flag", "called" } })
+		seq(G, "m6_roll_call", { radio = "M6_5", who = "M6_5", calm = true, with = { M6_5_02 = { { "act", "M6_5", "radio", 1.4 } }, ["after:M6_10_06"] = { { "look", "M6_5", "M6_2" } }, M6_5_01 = { { "look", "M6_5", "GARDEN" }, { "act", "M6_5", "radio", 1.4 } }, ["after:M6_10_07"] = { { "look", "M6_5", false } } } })
 	end
 	if ok() and dead(G) and G.alive("M6_16") > 0 then
 		seq(G, "m6_kitchen_call", { radio = "M6_16", who = "M6_16", calm = true })
@@ -314,7 +326,7 @@ local function goHome(G) -- two men for every bag walk over the bridge while he 
 end
 local function nuevo(G)
 	G.play({ { "spawn", "NUEVO" }, { "wait", 0.4 }, { "flag", "kitchenOpen" }, { "peace", "on", pace = 6 }, { "walk", "NUEVO", "NuevoHold", 3.4, wait = true, limit = 4 }, { "look", "NUEVO", "you" } })
-	seq(G, "m6_kitchen_door", { from = 2, with = { M6_NUEVO_01 = { { "order", "NUEVO", "mood", "sad" } }, M6_NUEVO_02 = { { "act", "NUEVO", "look_back", 1 } }, ["after:M6_YOU_01"] = { { "act", "NUEVO", "hold_wall", 2 } } } })
+	seq(G, "m6_kitchen_door", { from = "start:2", with = { M6_NUEVO_01 = { { "order", "NUEVO", "mood", "sad" } }, M6_NUEVO_02 = { { "act", "NUEVO", "look_back", 1 } }, ["after:M6_YOU_01"] = { { "act", "NUEVO", "hold_wall", 2 } } } })
 	G.my.let = true
 	G.run({ { "peace", "off" } })
 end
@@ -341,13 +353,21 @@ local function marble(G)
 	end
 end
 local function loudHouse(G)
-	if not G.flags.loudHouse then
-		G.play({ { "flag", "loudHouse" }, { "wait", 3 }, { "reinforce", "floor", { "DownMarble" } } })
-		if bags(G) <= 1 then
-			G.play({ { "wait", 1.5 }, { "reinforce", "floor2", { "DownWindow", "DownServants" }, gap = 2 } })
+	if G.flags.loudHouse then
+		return
+	end
+	local ok = live(G)
+	G.play({ { "flag", "loudHouse" }, { "talk", "M6_10", { "M6_10_10" } }, { "reinforce", "floor", { "DownMarble" } } })
+	if bags(G) <= 1 then
+		G.play({ { "wait", 1.5 }, { "reinforce", "floor2", { "DownWindow", "DownServants" }, gap = 2 } })
+	else
+		G.wait(3)
+		if ok() then
+			G.play({ { "talk", "M6_8", { "M6_8_02" } }, { "talk", "M6_7", { "M6_7_04" } } })
 		end
 	end
 end
+local FOUND = { { "talk", "M6_7", { "M6_7_03" } } } -- his light has found you
 
 -- ===== 6.6 the cards =====
 local function atDoor() -- in front of the door of the long room, face to the wood
@@ -365,33 +385,71 @@ local function floor1(G)
 	local a, b = atDoor()
 	G.play({ { "spawn", "M6_11" }, { "order", "M6_11", "guard", a } })
 	if bags(G) <= 1 then
-		G.play({ { "spawn", "M6_12", "M6_13" }, { "order", "M6_12", "guard", b } })
+		G.play({ { "spawn", "M6_12", "M6_13" }, { "order", "M6_12", "guard", b }, { "order", "M6_12", "hold", "phone" } })
 	end
 end
-local function buzz(G) -- the third door he opens: a message, the screen lights up his face, and who stands near hears it
+local function glow(model) -- a phone in front of a face: the light of its screen. Gives back what is to be destroyed
+	local head = model and model:FindFirstChild("Head")
+	if not head then
+		return nil
+	end
+	local at = Instance.new("Attachment")
+	at.Name, at.Position = "PhoneLight", V3(0, -0.7, -1.3)
+	local light = Instance.new("PointLight")
+	light.Color, light.Brightness, light.Range, light.Shadows, light.Parent = Color3.fromRGB(168, 200, 236), 2.4, 9, false, at
+	at.Parent = head
+	return at
+end
+local function numbers(G) -- they do not know what he counts, you will in a moment
+	local ok = live(G)
+	G.wait(2)
+	if not ok() or G.my.told or G.state("M6_11") ~= "calm" then
+		return
+	end
+	G.my.told = true
+	local two = G.alive("M6_12") > 0
+	local light = glow(places().man(two and "M6_12" or "M6_11"))
+	seq(G, two and "m6_numbers" or "m6_numbers_alone", { who = "M6_11", calm = true })
+	if light then
+		light:Destroy()
+	end
+end
+local function buzz(G) -- his third door: a message on Tito's phone, the screen lights up your face as it lit up theirs, and who stands near hears it
 	if G.flags.buzzed then
 		return
 	end
-	G.play({ { "flag", "buzzed" }, { "sound", "phone_buzz" }, { "text", "M6_V01" } })
-	local c = game:GetService("Players"):GetPlayers()[1]
-	local head = c and c.Character and c.Character:FindFirstChild("Head")
-	if head then
-		local at = Instance.new("Attachment") -- the phone in front of his chest
-		at.Name, at.Position = "PhoneLight", V3(0, -0.7, -1.3)
-		local light = Instance.new("PointLight")
-		light.Color, light.Brightness, light.Range, light.Shadows, light.Parent = Color3.fromRGB(168, 200, 236), 2.4, 9, false, at
-		at.Parent = head
-		task.delay(2.5, at.Destroy, at)
-	end
+	local ok = live(G)
+	G.play({ { "flag", "buzzed" }, { "sound", "phone_buzz" }, { "text", "M6_V01", hand = true } })
+	local you = game:GetService("Players"):GetPlayers()[1]
+	local light = glow(you and you.Character)
 	srv("EnemyHub").noise(G.pos, 17)
+	local limit = G.time + 5
+	while ok() and G.time < limit and not G.my.away do
+		G.wait(0.1)
+	end
+	if light then
+		light:Destroy()
+	end
 end
-local function room(G) -- the door from the stairs was the first
+local function door(G) -- Vargo counts the doors he hears. The one from the stairs was the first
 	G.my.doors = (G.my.doors or 1) + 1
-	if G.my.doors >= 3 then
+	if G.my.doors == 2 then
+		G.run({ numbers })
+	elseif G.my.doors >= 3 then
 		buzz(G)
 	end
 end
-local ROOM = { room }
+local ROOM = { door }
+local function office(G) -- the small office has two doors: in at one side of the furniture, out at the other
+	G.my.officeIn = G.pos
+	door(G)
+end
+local function officeOut(G)
+	if G.my.officeIn and flat(G.pos, G.my.officeIn) > 9 and not G.my.officeOut then
+		G.my.officeOut = true
+		door(G)
+	end
+end
 
 -- ===== 6.7 four lamps =====
 local function lamp(id)
@@ -422,12 +480,11 @@ local function second(G) -- he puts the hat on and calls for light
 		seq(G, "m6_nobody_comes", { to = "M6_VARGO_16" })
 		return
 	end
-	if not seq(G, "m6_bring_a_light", { to = 1 }) then
+	if not seq(G, "m6_bring_a_light", { to = "M6_VARGO_02" }) then
 		return
 	end
-	G.play({ { "spawn", "M6_14", "M6_15" }, { "order", "lights", "fire", "off" }, { "flag", "closetOpen" }, { "wait", 0.7 }, { "order", "M6_14", "walk", "LightIn1", 7 }, { "wait", 0.5 }, { "order", "M6_15", "walk", "LightIn2", 7 }, { "wait", 1.2 },
-		{ "look", "lights", "VARGO" }, { "wait", 0.4 } })
-	seq(G, "m6_bring_a_light", { from = "M6_VARGO_17" })
+	G.play({ { "spawn", "M6_14", "M6_15" }, { "order", "lights", "fire", "off" }, { "flag", "closetOpen" }, { "wait", 0.7 }, { "order", "M6_14", "walk", "LightIn1", 7 }, { "wait", 0.5 }, { "order", "M6_15", "walk", "LightIn2", 7 }, { "wait", 0.8 } })
+	seq(G, "m6_bring_a_light", { from = "M6_14_01", with = { M6_VARGO_17 = { { "look", "lights", "VARGO" }, { "act", "VARGO", "hand_light", 1.4 } } } })
 	if ok() then
 		G.play({ { "order", "lights", "fire", "on" }, { "order", "lights", "attack" } })
 	end
@@ -507,12 +564,12 @@ local function open(G) -- the first look at the garden: who walks there tonight
 	if dead(G) then
 		table.insert(list, "M6_16")
 	end
-	G.play({ { "flag", "nuevoDead", dead(G) }, list, G.flags.hillHeard and { "order", "M6_5", "search", "GardenA5" } or nil })
+	G.play({ { "flag", "nuevoDead", dead(G) }, list, G.flags.hillHeard and { "order", "M6_5", "guard", "GardenA5" } or nil })
 end
 
 local BEFORE = { hillDone = true, gateCut = true, lamp1 = true, lamp2 = true, lamp3 = true, lamp4 = true } -- for the points below
 local DARK = { hillDone = true, gateCut = true, kitchenOpen = true, cellarOpen = true, leverL = true, leverR = true, dark_house = true }
-local UP = { hillDone = true, gateCut = true, dark_house = true, leverL = true, leverR = true, photo6 = true, cardsRead = true, longOpen = true, buzzed = true }
+local UP = { hillDone = true, gateCut = true, dark_house = true, leverL = true, leverR = true, cardsRead = true, photo6 = true, longOpen = true, buzzed = true }
 local LIT = table.clone(UP)
 LIT.lamp1, LIT.lamp2, LIT.lamp3, LIT.lamp4, LIT.guardDown, LIT.studyOpen, LIT.longOpen = true, true, true, true, true, true, nil
 local GUNS = { { "Knife", -1, -1 }, { "USP Compact SD", 12, 36 }, { "AKM", 30, 90 }, { "Remington 870", 6, 24 } }
@@ -571,14 +628,9 @@ return {
 				["shot"] = { again = true, shots },
 				["after:40"] = { { "order", "M6_4", "loop" } },
 				["down:M6_1"] = { roofFalls }, ["down:M6_2"] = { roofFalls }, ["down:M6_3"] = { roofFalls }, ["down:M6_4"] = { roofFalls },
-				["chose:tap_there:1"] = { function(G) G.my.tapped = not G.my.late end },
+				["chose:tap_there:0"] = { { "talk", "radio", { "M6_ELENA_07" } } },
 				["dead:roof"] = { { "music", "PLACE" }, { "wait", 1.4 }, { "flag", "hillDone" }, { "go", "door" } },
 			},
-			tick = function(G)
-				if G.my.asked and G.my.tapped and not G.my.heard then -- she only breathes out
-					G.my.heard = true
-				end
-			end,
 		},
 		door = {
 			enter = { { "take", "AWM" }, { "checkpoint", "HILL" }, { "objective", 2 }, open },
@@ -587,7 +639,8 @@ return {
 				["use:chain"] = { { "caption", "pliers" }, { "checkpoint", "GARDEN", least = LEAST }, { "wait", 2 }, rollCall },
 				["spotted"] = { function(G)
 					G.my.seen = true
-				end, { "wait", 2 }, { "flag", "frontOpen" }, { "reinforce", "pair", { "M6_5", "M6_6" }, gap = 0.9 } },
+				end, { "wait", 2 }, { "flag", "frontOpen" }, { "flag", "pairOut" }, { "reinforce", "pair", { "M6_5", "M6_6" }, gap = 0.9 } },
+				["seen:M6_7"] = FOUND,
 				["use:key"] = { { "flag", "kitchenKey" } },
 				["use:kitchen"] = { { "flag", "kitchenOpen" } },
 			},
@@ -611,7 +664,7 @@ return {
 					{ "flag", "lamp1", false }, { "flag", "lamp2", false }, { "flag", "lamp3", false }, { "flag", "lamp4", false }, { "clear", "pair" }, { "clear", "M6_6G" }, { "clear", "M6_16" }, { "clear", "home" }, { "clear", "NUEVO" }, { "flag", "frontOpen", false },
 					{ "scene", "dark_house", wait = true }, function(G)
 						if G.state("M6_5") == "calm" then
-							seq(G, "m6_no_light", { to = 1, who = "M6_5", calm = true })
+							seq(G, "m6_no_light", { to = "M6_5_03", who = "M6_5", calm = true })
 							G.play({ { "order", "M6_5", "leave", "GARDEN", 4.5 }, { "wait", 1 } })
 						else
 							G.play({ { "clear", "M6_5" } })
@@ -621,11 +674,14 @@ return {
 		},
 		marble = {
 			enter = { { "checkpoint", "SWITCH", now = true, least = LEAST }, { "objective", 4 }, function(G)
-				G.play({ bags(G) == 0 and { "spawn", "M6_7", "M6_8", "M6_9S", "M6_10" } or { "spawn", "M6_7", "M6_8", "M6_10" } })
+				G.play({ { "spawn", "M6_10" }, bags(G) == 0 and { "spawn", "M6_9S" } or nil })
+				if not G.flags.pairOut then -- who has run out into the garden is missing in here
+					G.play({ { "spawn", "M6_7", "M6_8" } })
+				end
 			end },
 			on = {
 				["enter:HALLM"] = { marble }, -- he comes up into the middle of them
-				["spotted"] = { loudHouse },
+				["spotted"] = { loudHouse }, ["seen:M6_7"] = FOUND,
 				["enter:FLOOR1"] = { { "go", "cards" } },
 			},
 			tick = function(G)
@@ -635,26 +691,20 @@ return {
 		cards = {
 			enter = { { "checkpoint", "CARDS", least = LEAST }, { "objective", 4 }, floor1 },
 			on = {
-				["enter:ROOM1"] = ROOM, ["enter:ROOM2"] = ROOM, ["enter:ROOM3"] = ROOM, ["enter:ROOM4"] = ROOM,
+				["enter:ROOM1"] = ROOM, ["enter:ROOM2"] = { office }, ["enter:ROOM3"] = ROOM, ["enter:ROOM4"] = ROOM, ["leave:ROOM2"] = { again = true, officeOut },
+				["away:phone"] = { function(G) G.my.away = true end },
 				["use:cards"] = { { "secret", "cards" } },
 				["away:cards"] = { { "flag", "cardsRead" }, function(G)
-					if not places().uses().photo6 or not places().uses().photo6.at then -- the map has no place for his card yet: it counts as found
-						G.run({ { "photo", "photo6" }, { "flag", "photo6" } })
-					end
+					seq(G, "m6_you_stopped", { choices = true })
 				end },
 				["use:photo6"] = { { "photo", "photo6" }, { "flag", "photo6" } },
-				["event:nocard"] = { again = true, { "hint", "cards" } },
+				["seen:M6_13"] = { { "order", "M6_13", "fire", "off" }, { "talk", "M6_13", { "M6_13_01" } }, { "wait", 9 }, { "order", "M6_13", "fire", "on" } }, -- he does not shoot before you do
+				["shot"] = { { "order", "M6_13", "fire", "on" } },
 				["use:longdoor"] = { { "flag", "longOpen" }, { "clear", "pair" }, buzz },
 				["enter:LONGROOM"] = { { "go", "lamps" } },
 			},
 			tick = function(G)
 				mood(G, "QUIET", "PULSE fast")
-				if not G.my.storm and G.time > 1.5 and G.state("M6_11") == "calm" and G.near("M6_11", 26) then
-					G.my.storm = true
-					G.run({ function()
-						seq(G, G.alive("M6_12") > 0 and "m6_storm" or "m6_storm_alone", { who = "M6_11", calm = true })
-					end })
-				end
 			end,
 		},
 		lamps = {
@@ -691,6 +741,12 @@ return {
 				["beaten:VARGO"] = { { "safe", "on" }, { "go", "friday" } },
 			},
 			tick = function(G, dt) -- he never forgets you, but he may have lost you behind a door
+				local m = places().man("VARGO")
+				local tap = m and m:GetAttribute("TapAt")
+				if tap and tap ~= G.my.tap then -- his ring on the wood
+					G.my.tap = tap
+					G.run({ { "caption", "tik" } })
+				end
 				G.my.idle = G.state("VARGO") and not hunted() and G.time > 14 and (G.my.idle or 0) + dt or 0
 				if G.my.idle > 3 then
 					G.my.idle = 0

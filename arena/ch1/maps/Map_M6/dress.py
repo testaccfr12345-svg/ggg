@@ -425,6 +425,15 @@ def hill():
     # far: ridges of pines, the lights of his town by the sea
     for i, (x, y, z) in enumerate(((-150, 22, -150), (-108, 14, -138), (-60, 20, -150), (-24, 24, -158), (20, 18, -146), (64, 22, -152), (112, 16, -142), (152, 22, -152), (-140, 9, -30), (-150, 12, 40), (136, 6, 0), (150, 10, 60), (-128, 5, 84), (130, 5, 84))):
         put(kinds[i % 2], x, y, z, i * 77, 1.05 + i % 3 * .16, solid=False, far=True)
+    for i in range(34):  # the dark edge of the wood behind the house and on the ridges
+        a = i * 2.399
+        x = -150 + i * 9.3
+        z = -108 - (i * 37 % 60)
+        y = max(0, (-z - 100) / 160 * 62) - 1
+        put(kinds[i * 5 % 3], x, y, z, i * 77, 1.1 + i * 13 % 7 * .09, solid=False, far=True)
+    for i in range(12):  # both sides of the road and the slopes under the hill
+        x, z = ((-94, 86), (-76, 78), (-88, 60), (-72, 40), (-84, 20), (-78, -6), (84, 84), (96, 60), (86, 36), (100, 10), (88, -20), (92, -52))[i]
+        put(kinds[i * 2 % 3], x, -.4, z, i * 50, .95 + i % 4 * .12, solid=False, far=True)
     for i in range(26):
         a = i * 2.399
         x, z = -205 + math.cos(a) * i * 3.1, 34 + math.sin(a) * i * 2.2
@@ -663,7 +672,8 @@ def upstairs():
     put("RugRunner", -32, UP + .02, -7.1, 90, (1.02, 1, 1.42), solid=False)
     for i in range(1, 5):
         put("RugRunner", -32, UP + .02, -7.1 - i * 13.9, 90, (1.0, 1, 1.42), solid=False)
-    put("CabinetRich", -27.8, UP, -12, -90)
+    put("Commode", -27.1, UP, -12, -90)
+    put("MirrorRich", -26, UP + 6.4, -12, -90, solid=False)
     put("Commode", -36.9, UP, -21.5, 90, open={"Drawer1": .6})
     put("Commode", -36.9, UP, -37, 90)
     put("SideTable", -27.8, UP, -42.6, 0)
@@ -918,7 +928,7 @@ def lamps():
     body("Cell2", "TubeLampCeil", -31, -2.86, -25, 90)
     at("Cell3", -9, -3.2, -37)
     body("Cell3", "CageBulb", -9, -1, -37)
-    at("Hall1", 9, 13.6, -17)
+    at("Hall1", 9, 12.6, -17)
     body("Hall1", "ChandelierWheel", 9, 18, -17, 20, 1.15)
     bar((9, 18, -17), (9, TOP, -17), .12, BLACK, "Metal")
     at("Hall2", -20, 17.2, -9.6)
@@ -1006,7 +1016,7 @@ def movers():
 def surfaces():
     """MaterialVariants of this map: name, base, studs, picture. Same names as in models/house"""
     d = json.loads((CH1 / "models/house/models.json").read_text())["surfaces"]
-    return [[n, v["base"], v["studs"]] for n, v in d.items()]
+    return [[n, v["base"], v["studs"]] for n, v in d.items()] + [["M6G_Grass", "Grass", 24], ["M6G_Forest", "Ground", 15], ["M6G_Gravel", "Pebble", 13], ["M6G_Mud", "Mud", 14], ["M6G_Rock", "Rock", 17]]
 
 
 def sounds():

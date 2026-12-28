@@ -229,7 +229,7 @@ function MAKE.CoinBox(m, at) -- a stone pillar of its own, the box on its front,
 	piece(m, at, V(1.56, 2.5, 1.56), V(0, 2.15, 0), "Dado", NO)
 	piece(m, at, V(1.8, 0.24, 1.8), V(0, 11.9, 0), "Stone", NO)
 	piece(m, at, V(2.1, 0.42, 2.1), V(0, 12.23, 0), "Stone", NO)
-	kit("CoinBox", at * CF(0, 3.1, 0.76), { folder = m })
+	kit("CoinBox", at * CF(0, 3.1, 0.76), { folder = m, pose = { Lever = 1 }, flag = "dark_coin" }) -- its lever stands as long as the coin lasts, then it falls back with the clack
 	piece(m, at, V(0.12, 3.2, 0.12), V(-0.02, 8.6, 0.84), "Iron", NO) -- its pipe goes on to the lamp
 	stain("Soot", at * CF(0, 9.2, 0.77) * A(0, math.pi, 0), 1.46, 4, { host = m, clear = 0.45 })
 	under(at.X, 0, at.Z, 2.1, 2.1)

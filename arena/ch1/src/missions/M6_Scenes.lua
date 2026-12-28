@@ -3,12 +3,17 @@
 local RS = game:GetService("ReplicatedStorage")
 local W = require(script.Parent.M6_Words)
 
--- the list of a scene from one point of the script to another. with = { [id of a line, or "after:" + id = the pause behind it] = words before it }
+-- the list of a scene from one point of the script to another. with = { [id of a line, or "after:" + id = the pause behind it, ":2" = the second one] = words before it }
 local function script_(id, from, to, with)
 	local order, list, on = W.scenes[id].order, {}, from == nil
 	for i, e in ipairs(order) do
-		local last = order[i - 1]
-		local key = e.line or last and "after:" .. tostring(last.line or last.choice) or "start"
+		local key, n, k = e.line, 1, i - 1
+		if not key then
+			while order[k] and not (order[k].line or order[k].choice) do
+				n, k = n + 1, k - 1
+			end
+			key = (order[k] and "after:" .. (order[k].line or order[k].choice) or "start") .. (n > 1 and ":" .. n or "")
+		end
 		if e.choice == to and to then
 			break
 		end
@@ -123,7 +128,9 @@ local MAKE = {
 		M6_VARGO_14 = { look(WINDOW), { "mood", "VARGO", "afraid" }, lead(FACE) },
 		["after:M6_VARGO_14"] = { act("top_button", 1.5) },
 		M6_VARGO_15 = { look("you"), lead(FACE) },
-		["after:M6_VARGO_15"] = { { "sound", "ring_tap", "VARGO", 0.7 }, { "sound", "ring_tap", "VARGO", 0.7, late = 0.62 }, { "slide", "VargoHat", { "VargoChair", 1.8, 0.5, -1.6 }, 0.7, late = 1.7 }, { "pose", "VARGO", "sit_still" }, look(false), { "lead", { "VargoChair", 0.8, 2, -1.4 }, secs = 0.8, hold = 1.6 } },
+		["after:M6_VARGO_15"] = { { "sound", "ring_tap", "VARGO", 0.7 }, { "caption", "tik" }, { "lead", { "VargoChair", 0.8, 2, -1.4 }, secs = 0.8, hold = 1.6 } },
+		["after:M6_VARGO_15:2"] = { { "sound", "ring_tap", "VARGO", 0.7 }, { "caption", "tik" } },
+		["after:M6_VARGO_15:3"] = { { "slide", "VargoHat", { "VargoChair", 1.8, 0.5, -1.6 }, 0.7, late = 0.9 }, { "pose", "VARGO", "sit_still" }, look(false) },
 	})) end,
 	friday3 = function() return scene(eyes({ VARGO = { at = "VargoChair", pose = "sit_still" }, ROSA = { at = "RosaIn", pose = "stand", mood = "sad" } }), script_("m6_friday", "answer", nil, {
 		M6_FRIDAY_01 = { { "slide", "VargoHat", { "VargoChair", 1.8, 0.5, -1.6 }, 0 }, lead(FACE, 1, 1) },

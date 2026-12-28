@@ -23,11 +23,10 @@ Scenes.m5_switch = {
 		Scenes.pushed = true -- the lamp of this film: it starts here, the real one a moment later with the server
 	end, late = 0.75 },
 	{ "wait", 2.2 },
-	-- 3. over his shoulder: the light goes over the place where you stand, two men behind him in the corridor door
+	-- 3. over his shoulder: the light goes over the place where you stand. Nobody says a word
 	{ "shot", { "BigLamp", 2.4, 5.2, 4.2 }, { "BigYou", 0, 3.6, 0 }, lens = 56, hand = 0.1 },
 	{ "look", "BIGMAN", "BigYou" },
-	{ "line", "M5_BIGMAN_01" },
-	{ "wait", 0.5 },
+	{ "wait", 2 },
 	{ "run", function()
 		Scenes.pushed = nil
 	end },
@@ -53,6 +52,8 @@ function Scenes.hands(data)
 	local handles, bells = {}, {}
 	local bag, seen, hand -- the bag in his hand, on the floor, the invisible place in front of his eyes for things that have no place
 	local flying = {}
+	local room = Instance.new("Folder") -- not in the camera: a film clears what hangs there
+	room.Name, room.Parent = "M5Hands", workspace
 	local pace = false
 	local belt -- his hands are empty in the van
 	local quiet = false -- she is silent: three dots as long as it lasts
@@ -145,18 +146,18 @@ function Scenes.hands(data)
 			end })
 		end
 		-- things without a place of their own: in front of his eyes
-		add("m5tap", { part = hand, verb = "TAP TAP", reach = 8, cone = 180, rank = 20, test = function()
+		add("m5tap", { part = hand, verb = "TAP TAP", reach = 8, cone = 180, rank = 26, free = true, test = function()
 			return flag("tapon")
 		end, press = function()
 			Voice.stop("ELENA") -- at once, his hand is on the radio
 			event("tap")
 		end })
-		add("m5put", { part = hand, verb = "PUT DOWN", label = "BAG", reach = 8, cone = 180, rank = 22, test = function()
+		add("m5put", { part = hand, verb = "PUT DOWN", label = "BAG", reach = 8, cone = 180, rank = 27, free = true, test = function()
 			return flag("deal") and flag("carry")
 		end, press = function()
 			event("putdown")
 		end })
-		add("m5throw", { part = hand, verb = "THROW", label = "BAG", reach = 8, cone = 180, rank = 18, test = function()
+		add("m5throw", { part = hand, verb = "THROW", label = "BAG", reach = 8, cone = 180, rank = 24, free = true, test = function()
 			local beat = workspace:GetAttribute("Beat")
 			return flag("carry") and (beat == "bigman" and within("BIGMAN", data.big.throw) or flag("yarddoor") and beat ~= "bigman" and within("ROSA", 17))
 		end, press = function()
@@ -186,7 +187,7 @@ function Scenes.hands(data)
 			bag = away(bag)
 			if v then
 				bag = box("BagInHand")
-				bag.Parent = workspace.CurrentCamera
+				bag.Parent = room
 				if Control.free("arms") then
 					Control.hand("Desert Eagle")
 				end
@@ -241,7 +242,7 @@ function Scenes.hands(data)
 				belt = Control.take("talk", { "act", "arms" }, { tag = "m5van", stay = true })
 			end
 		end
-		hand.CFrame = cam * CFrame.new(0, -0.3, -3)
+		hand.CFrame = cam * CFrame.new(0.5, -1.05, -3) -- under the middle: the word must not cover the man he aims at
 		for _, name in ipairs(WATCH) do
 			local v = flag(name)
 			if was[name] ~= v then
@@ -255,7 +256,7 @@ function Scenes.hands(data)
 			local s = math.min(1, v / 9)
 			local t = os.clock() * 7.4
 			local show = Control.free("camera")
-			bag:PivotTo(cam * CFrame.new(-1.55, -2.15 + 0.05 * s * math.sin(t * 2), -2.5) * CFrame.Angles(0.05 * s * math.sin(t), 0.12, 0.04 * s * math.cos(t)))
+			bag:PivotTo(cam * CFrame.new(-1.6, -2.4 + 0.05 * s * math.sin(t * 2), -2.5) * CFrame.Angles(0.05 * s * math.sin(t), 0.12, 0.04 * s * math.cos(t)))
 			for _, p in ipairs(bag:GetDescendants()) do
 				if p:IsA("BasePart") then
 					p.LocalTransparencyModifier = show and 0 or 1
@@ -295,7 +296,7 @@ function Scenes.hands(data)
 	local function invisible(name)
 		local p = Instance.new("Part")
 		p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = name, true, false, false, false, 1, Vector3.new(0.2, 0.2, 0.2)
-		p.Parent = workspace.CurrentCamera
+		p.Parent = room
 		return p
 	end
 	local function leave()
