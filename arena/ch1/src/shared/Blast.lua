@@ -5,8 +5,8 @@
 --
 -- Blast.near(pos, size, o) -> handle      seen from the quay
 -- Blast.far(pos, size, o) -> handle       seen from far away, through the back window of a van that drives off. A third of the cost
---   pos  = middle of the hall on its floor: Part (a mark, its front looks to the quay), CFrame or Vector3 (then the front looks to the eye)
---   size = Vector3: width, height, depth of the hall, or a number: 1 = the salt hall, 120 x 26 x 90
+--   pos  = middle of the hall on its floor: Part (a mark or a box as big as the hall, its front looks to the quay), CFrame or Vector3 (then the front looks to the eye)
+--   size = Vector3: width, height, depth of the hall, or a number: 1 = the salt hall, 120 x 26 x 90. nil = the size of the box, else 1
 --   o.gaps    = openings: list of parts (front = out) or { cf, width, height }. Not given: parts with the tag BlastGap in the map, else two doors in the front wall. Roof = { x, z } where the roof tears open
 --   o.map     = where to look for the tags (default: the Map_... in workspace)     o.window = part, the back window of the van: flash and fire light up the inside through it
 --   o.seconds = 40: after so long it dies away by itself · o.snow = false · o.shake = 1 · o.quiet = true: no sound · o.wind = Vector3 (3, 0, 1)
@@ -330,6 +330,12 @@ local function hall(pos, size, o, far)
 	local level = Fx.level()
 	local eye = workspace.CurrentCamera.CFrame.Position
 	local cf = Fx.spot(pos)
+	if typeof(pos) == "Instance" and pos:IsA("BasePart") then -- a mark or the box of the hall: its lower side is the floor
+		cf *= CFrame.new(0, -pos.Size.Y / 2, 0)
+		if not size and pos.Size.X > 20 then
+			size = pos.Size
+		end
+	end
 	if typeof(pos) == "Vector3" then
 		cf = CFrame.lookAt(pos, V3(eye.X, pos.Y, eye.Z))
 	else

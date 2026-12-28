@@ -21,6 +21,12 @@
 -- Flames.breath(at or nil, { wind = Vector3 }) -> handle            nil = my own. handle.pace = 1 calm .. 2 after running, handle:say() a word goes out into the cold
 -- Flames.drops(glass, { kind = "rain" | "salt", rain = 1 }) -> handle     drops on a pane. handle:rain(0..1) · handle:wipe(0..1) where the wiper is right now · handle.speed = studs a second of the car
 -- Flames.wisp(at, seconds) -> handle                                a thread of smoke
+-- Flames.map(map)                                                   what a map has tagged comes to life (MapLife calls it once the map stands), CollectionService:
+--     Candle (part: flame on its upper side, or attachment; attribute Size) · Motes (attachment or part with Long, R0, R1: cone along its front; without Long the part is the box) · Steam (blows along its front, Strength)
+--     Fire (part: width and height of the flames) · Papers (Kind paper or money, Every = seconds, Wind = Vector3: a few now and then)     attribute Lamp = id: goes out with that lamp of Graphics
+-- Flames.draft(dir, strength, seconds)                              the gust for all candles there are
+-- Flames.word({ "fx", name, place, more .. })                       the director's word fx: fuse THING · dying THING · papers MARK money 40 · steam THING 1 · metal THING · draft MARK 0.8 · candles out | light · breath on | off | WHO
+--                                                                   blast MARK 1 · blastfar MARK 1 · wave MARK 0.5 · off (all of it)
 -- Flames.clear()                                                    everything of Flames, Debris and Blast
 -- Flames.fx                                                         tools for Debris and Blast, see below
 local RS = game:GetService("ReplicatedStorage")
@@ -496,7 +502,7 @@ end
 function Church:quality(level)
 	self.near = level >= 3 and 60 or level == 2 and 40 or 24 -- studs in which every flame moves in every frame
 	for i, h in self.halos do
-		h.beam.Enabled = i <= Fx.many(#self.halos) and h.on
+		h.glow.Enabled = i <= Fx.many(#self.halos)
 	end
 end
 function Church:step(dt, now)
@@ -561,13 +567,18 @@ function Church:step(dt, now)
 			s = floor(clamp(s / #h.list * (1 + 0.06 * noise(now * 3, h.seed)), 0, 1) * 24 + 0.5)
 			if s ~= h.s then
 				h.s = s
-				h.beam.Brightness = s / 24 * 1.1
+				h.glow.Brightness = s / 24 * 1.25
 			end
 			local f = h.list[1]
 			if f.at then
-				h.a0.Position, h.a1.Position = f.foot - UP * h.r, f.foot + UP * h.r
+				h.at.Position = f.foot + UP * f.h * 0.5
 			end
 		end
+	end
+end
+function Church:off()
+	for _, h in self.halos do
+		h.glow.Enabled = false
 	end
 end
 function Church:gone()
@@ -607,21 +618,23 @@ function Flames.candles(list, o)
 			if best then
 				table.insert(best.list, f)
 			else
-				table.insert(self.halos, { list = { f }, seed = random() * 90, s = -1, on = true })
+				table.insert(self.halos, { list = { f }, seed = random() * 90, s = -1 })
 			end
 		end
-		for _, h in self.halos do
+		for _, h in self.halos do -- particles, not beams: they fade softly where they meet a wall. A few lie over each other and come and go, so the light lives by itself
 			local mid = ZERO
 			for _, f in h.list do
 				mid += f.foot + UP * f.h * 0.5
 			end
 			mid /= #h.list
-			h.r = size * (2.1 + 0.55 * math.sqrt(#h.list))
-			h.a0, h.a1 = Fx.at(mid - UP * h.r), Fx.at(mid + UP * h.r)
-			h.beam = Fx.beam("Glow", { Attachment0 = h.a0, Attachment1 = h.a1, Width0 = h.r * 2, Width1 = h.r * 2, Color = ColorSequence.new(rgb(255, 176, 92)), Transparency = NumberSequence.new(0.66), ZOffset = -0.05 })
-			for _, x in { h.beam, h.a0, h.a1 } do
-				table.insert(self.things, x)
-			end
+			h.at = Fx.at(mid)
+			h.glow = Fx.emitter(h.at, "Glow", {
+				Size = spread(0.12, 0, size * (2.0 + 0.5 * math.sqrt(#h.list)), 1, size * (2.1 + 0.55 * math.sqrt(#h.list))), Lifetime = NumberRange.new(2.4, 4.2), Speed = NumberRange.new(0), LockedToPart = h.list[1].at ~= nil,
+				LightEmission = 1, LightInfluence = 0, Color = ColorSequence.new(rgb(255, 176, 92)), Transparency = seq(0, 1, 0.25, 0.80, 0.75, 0.80, 1, 1), ZOffset = 0.05,
+			})
+			table.insert(self.things, h.at)
+			h.glow.Rate = 0.75
+			h.glow:Emit(2)
 		end
 	end
 	Fx.live(self)
@@ -690,7 +703,7 @@ function Flames.arc(a, b, o)
 	local halo = glint(p0, (A.WorldPosition - B.WorldPosition).Magnitude * 0.8 + 0.5)
 	table.insert(things, spit)
 	table.insert(things, halo)
-	local lamp = o.light ~= false and Fx.lamps("arc" .. arcs, { { at = A.WorldPosition:Lerp(B.WorldPosition, 0.5) + up * 0.6, color = COLD, range = o.range or 26 } }, Fx.level() >= 3) or nil
+	local lamp = o.light ~= false and Fx.lamps("arc" .. arcs, { { at = A.WorldPosition:Lerp(B.WorldPosition, 0.5) + up * 0.6, color = COLD, range = o.range or 26 } }) or nil
 	local hum = Fx.loop(A, "arc_loop", { fade = 0.02 })
 	return Fx.live({
 		things = things, last = 0.35, next = 0, climb = 0, strength = 1, anchor = A,
@@ -719,7 +732,7 @@ function Flames.arc(a, b, o)
 				x.Enabled = k > 0.05 and (i == 1 or random() < 0.6)
 			end
 			if lamp then
-				lamp:set(1, (o.bright or 5) * k)
+				lamp:set(1, (o.bright or 4) * k)
 			end
 			halo:Emit(1)
 			if random() < 0.4 * k then
@@ -767,7 +780,7 @@ function Flames.fuse(at, o)
 	local spit = sparks(a, { Size = spread(0.45, 0, 0.17, 1, 0.04), Squash = NumberSequence.new(-2.2), Speed = NumberRange.new(9, 30 * k ^ 0.5), SpreadAngle = Vector2.new(48, 48), Lifetime = NumberRange.new(0.3, 0.8), Drag = 1.1, Acceleration = V3(0, -60, 0) })
 	local flash = glint(a, 1.5 * k)
 	local side = dir:Cross(UP).Magnitude > 0.1 and dir:Cross(UP).Unit or Vector3.xAxis
-	local arc = Flames.arc(p - side * 0.28 * k - UP * 0.10, p + side * 0.24 * k + UP * 0.12, { width = 0.42 * k, light = o.light, bright = 6 * k, range = 24 })
+	local arc = Flames.arc(p - side * 0.28 * k - UP * 0.10, p + side * 0.24 * k + UP * 0.12, { width = 0.42 * k, light = o.light, bright = 5 * k, range = 24 })
 	arc.till = Fx.now + long
 	flash:Emit(2)
 	spit:Emit(Fx.many(20 * k))
@@ -813,7 +826,7 @@ function Flames.dying(at, o)
 		if c and t >= c[1] then
 			self.i += 1
 			self.now, self.till2 = c, now + c[2]
-			self.arc = Flames.arc(a, b, { width = 0.55, bright = 7, range = 30, up = o.up })
+			self.arc = Flames.arc(a, b, { width = 0.6, bright = 5, range = 30, up = o.up })
 			spit:Emit(Fx.many(c[3]))
 			hop(mid, c[3] * 0.7)
 			Fx.sound(cf.Position, self.i < 4 and "generator_cough" or "generator_die", {})
@@ -903,9 +916,9 @@ function Flames.steam(at, o)
 	local k = o.strength or 1
 	local home = Fx.at(Fx.aim(a.WorldPosition, o.dir or a.WorldCFrame.LookVector))
 	local e = Fx.emitter(home, "FxDust", {
-		Size = spread(0.25, 0, 0.16, 0.25, 0.75, 1, 2.3 * k ^ 0.5), Lifetime = NumberRange.new(0.8, 1.5), Speed = NumberRange.new(9 * k, 16 * k), SpreadAngle = Vector2.new(11, 11), Drag = 2.4, Acceleration = V3(0, 3.4, 0) + (o.wind or ZERO),
+		Size = spread(0.25, 0, 0.20, 0.25, 0.85, 1, 2.3 * k ^ 0.5), Lifetime = NumberRange.new(0.8, 1.6), Speed = NumberRange.new(6 * k, 16 * k), SpreadAngle = Vector2.new(9, 9), Drag = 2.6, Acceleration = V3(0, 3.4, 0) + (o.wind or ZERO),
 		FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.OneShot, FlipbookBlendFrames = true, Rotation = TURN, RotSpeed = NumberRange.new(-50, 50),
-		Color = ColorSequence.new(rgb(232, 236, 240)), LightInfluence = 0.75, Transparency = seq(0, 0.7, 0.08, 0.42, 0.5, 0.66, 1, 1),
+		Color = ColorSequence.new(rgb(232, 236, 240)), LightInfluence = 0.75, Transparency = seq(0, 0.8, 0.08, 0.56, 0.5, 0.76, 1, 1),
 	})
 	local hiss = Fx.loop(a, "steam_hiss", { fade = 0.05 })
 	local self = {
@@ -913,7 +926,7 @@ function Flames.steam(at, o)
 		step = function(self, _, now) -- the pressure comes in pushes
 			home.CFrame = Fx.aim(a.WorldPosition, o.dir or a.WorldCFrame.LookVector)
 			if not self.ends then
-				e.Rate = 26 * Fx.share() * self.power * (0.8 + 0.5 * noise(now * 3.1, self.born))
+				e.Rate = 42 * Fx.share() * self.power * (0.8 + 0.5 * noise(now * 3.1, self.born))
 			end
 		end,
 		dim = function(self, v)
@@ -936,8 +949,8 @@ end
 
 -- size at the end, seconds, colour, how thick, how much it rises, how many per second at full slip, how fast it is thrown (part of the road's speed)
 local TYRE = {
-	smoke = { 3.6, { 1.0, 2.0 }, rgb(206, 210, 218), 0.46, 2.4, 30, 0.42 },
-	dust = { 3.2, { 0.9, 1.8 }, rgb(168, 146, 118), 0.50, 0.9, 26, 0.55 },
+	smoke = { 3.4, { 1.0, 1.9 }, rgb(206, 208, 212), 0.56, 2.2, 26, 0.42 },
+	dust = { 3.1, { 0.9, 1.8 }, rgb(168, 146, 118), 0.58, 0.9, 24, 0.55 },
 	salt = { 2.9, { 0.8, 1.6 }, rgb(236, 238, 242), 0.52, 0.5, 28, 0.58 },
 	wet = { 2.4, { 0.35, 0.8 }, rgb(170, 182, 200), 0.62, 0.0, 34, 0.75 },
 }
@@ -1018,7 +1031,7 @@ function Flames.motes(at, o)
 	Fx.live(self)
 	self:quality()
 	e.Enabled = true
-	pcall(e.FastForward, e, 420) -- it hangs there already when one comes in
+	e:Emit(floor(e.Rate * 6)) -- it hangs there already when one comes in
 	return self
 end
 
@@ -1037,7 +1050,7 @@ function Flames.papers(at, o)
 	local fall, high = 3.4, ground and max(0.5, cf.Position.Y - ground) or 14
 	local long = clamp((high + (o.up or 5) * 0.35) / fall, 0.8, 9)
 	local home = Fx.ghost("Papers", box, cf)
-	local size = money and 0.36 or 0.64
+	local size = money and 0.42 or 0.64
 	local e = Fx.emitter(home, money and "FxNote" or "FxPaper", {
 		Size = spread(0.10, 0, size, 1, size), Lifetime = NumberRange.new(long * 0.86, long * 1.12), Speed = NumberRange.new((o.up or 5) * 0.3, (o.up or 5) * 1.4), SpreadAngle = Vector2.new(65, 65),
 		Drag = 1.8, Acceleration = V3(wind.X * 1.25, -fall * 1.25, wind.Z * 1.25), -- the air holds a sheet: it falls evenly and goes with the wind
@@ -1046,7 +1059,7 @@ function Flames.papers(at, o)
 	})
 	local pad, down
 	if ground then -- what has come down lies there, flat, for a while
-		pad = Fx.ghost("Down", V3(box.X + high * 0.9, 0.05, box.Z + high * 0.9), CFrame.new(cf.X + wind.X * long * 0.55, ground + 0.06, cf.Z + wind.Z * long * 0.55))
+		pad = Fx.ghost("Down", V3(box.X + high * 1.2, 0.05, box.Z + high * 1.2), CFrame.new(cf.X + wind.X * long * 0.55, ground + 0.06, cf.Z + wind.Z * long * 0.55))
 		down = Fx.emitter(pad, money and "FxNoteDown" or "FxPaperDown", {
 			Size = NumberSequence.new(size), Lifetime = NumberRange.new(9, 14), Speed = NumberRange.new(0.002), Orientation = Enum.ParticleOrientation.VelocityPerpendicular, EmissionDirection = Enum.NormalId.Top,
 			FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookStartRandom = true, FlipbookFramerate = NumberRange.new(0), Rotation = TURN,
@@ -1143,6 +1156,9 @@ function Flames.drops(glass, o)
 	if o.out and cf:VectorToWorldSpace(out):Dot(o.out) < 0 or not o.out and (eye - cf.Position):Dot(cf:VectorToWorldSpace(out)) > 0 then
 		out = -out -- the rain is on the other side than the eye
 	end
+	if glass.Material == Enum.Material.Glass then -- Roblox draws no particles behind the material Glass: then they lie on this side, nobody sees the difference
+		out = -out
+	end
 	local face = CFrame.fromMatrix(out * (through[1] / 2 + 0.012), up:Cross(-out), up, -out)
 	local wide, high = a[1], b[1]
 	local n = Fx.level() >= 3 and 10 or Fx.level() == 2 and 8 or 6
@@ -1215,11 +1231,165 @@ function Flames.drops(glass, o)
 	Fx.live(self)
 	self:quality()
 	for _, e in strips do
-		if e.Parent then
-			pcall(e.FastForward, e, 160)
-		end
+		e:Emit(floor(e.Rate * 2.5))
 	end
 	return self
 end
+
+-- ===== what a map brings along, and what the director says =====
+local churches, stood = {}, {}
+Fx.onReset(function()
+	churches, stood = {}, {}
+end)
+local function top(p) -- middle of the upper side, however the part lies
+	if p:IsA("Attachment") then
+		return p.WorldPosition
+	end
+	local s, cf = p.Size, p.CFrame
+	return cf.Position + UP * (math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z) / 2
+end
+local EACH = {
+	Motes = function(x)
+		local long = x:GetAttribute("Long")
+		return Flames.motes(x, long and { dir = spot(x).LookVector, long = long, r0 = x:GetAttribute("R0"), r1 = x:GetAttribute("R1"), color = x:GetAttribute("Color") } or { box = x:IsA("BasePart") and x.Size or V3(8, 6, 8), color = x:GetAttribute("Color") })
+	end,
+	Steam = function(x)
+		return Flames.steam(x, { strength = x:GetAttribute("Strength") })
+	end,
+	Fire = function(x)
+		local s = x:IsA("BasePart") and x.Size or V3(4, 4, 1)
+		return Flames.fire(spot(x) * CFrame.new(0, -s.Y / 2, 0), s.X, s.Y, { heat = x:GetAttribute("Heat") })
+	end,
+	Papers = function(x)
+		local every = x:GetAttribute("Every") or 9
+		return Fx.live({
+			things = {}, next = Fx.now + random() * 3, anchor = x,
+			step = function(self, _, now)
+				if now >= self.next then
+					self.next = now + every * between(0.6, 1.5)
+					if (spot(x).Position - workspace.CurrentCamera.CFrame.Position).Magnitude < 110 then
+						Flames.papers(x, { kind = x:GetAttribute("Kind"), count = x:GetAttribute("Count") or 5, up = 2, wind = x:GetAttribute("Wind") or V3(5, 0, 2), box = x:IsA("BasePart") and x.Size or nil })
+					end
+				end
+			end,
+		})
+	end,
+}
+function Flames.map(map)
+	if not map or stood[map] then
+		return
+	end
+	stood[map] = true
+	local Tags = game:GetService("CollectionService")
+	local candles = {}
+	for _, x in Tags:GetTagged("Candle") do
+		if x:IsDescendantOf(map) then
+			local size = x:GetAttribute("Size") or 0.36
+			candles[size] = candles[size] or {}
+			table.insert(candles[size], top(x))
+		end
+	end
+	for size, list in candles do
+		table.insert(churches, Flames.candles(list, { size = size }))
+	end
+	local lamps = {}
+	for tag, fn in EACH do
+		for _, x in Tags:GetTagged(tag) do
+			if x:IsDescendantOf(map) then
+				local h = fn(x)
+				local id = x:GetAttribute("Lamp")
+				if id then
+					table.insert(lamps, { h, id, 1 })
+				end
+			end
+		end
+	end
+	if #lamps > 0 then -- dust is only seen while its lamp burns
+		local Kit = require(RS:WaitForChild("LookKit"))
+		Fx.live({
+			next = 0,
+			step = function(self, _, now)
+				if now < self.next then
+					return
+				end
+				self.next = now + 0.1
+				for _, l in lamps do
+					local lamp = Kit.lamp and Kit.lamp[l[2]]
+					local v = lamp and clamp(lamp.power or 1, 0, 1) or 1
+					if math.abs(v - l[3]) > 0.05 or v == 0 and l[3] ~= 0 then
+						l[3] = v
+						l[1]:dim(v)
+					end
+				end
+			end,
+		})
+	end
+end
+function Flames.draft(dir, strength, seconds)
+	for _, c in churches do
+		c:draft(dir, strength, seconds)
+	end
+end
+
+local cold = {} -- who breathes visibly: name -> handle
+function Flames.word(a)
+	local name, where, more = a[2], a[3], a[4]
+	local Places = require(RS:WaitForChild("Places"))
+	local function thing()
+		return where and (Places.thing and Places.thing(where) or Places.man and Places.man(where) or Places.mark(where)) or nil
+	end
+	if name == "off" then
+		Flames.clear()
+	elseif name == "fuse" then
+		Flames.fuse(thing(), { strength = tonumber(more) })
+	elseif name == "dying" then
+		Flames.dying(thing(), {})
+	elseif name == "papers" then
+		Flames.papers(thing(), { kind = more, count = tonumber(a[5]) })
+	elseif name == "steam" then
+		Flames.steam(thing(), { strength = tonumber(more) })
+	elseif name == "metal" then
+		local cf = spot(thing())
+		Flames.metal({ Position = cf.Position, Normal = cf.LookVector }, -cf.LookVector)
+	elseif name == "draft" then
+		local cf = Places.mark(where)
+		Flames.draft(cf and cf.LookVector or Vector3.zAxis, tonumber(more) or 0.8, tonumber(a[5]))
+	elseif name == "candles" then
+		for _, c in churches do
+			for i in c.flames do
+				if where == "out" then
+					c:out(i)
+				else
+					c:light(i)
+				end
+			end
+		end
+	elseif name == "breath" then
+		local who = where == "off" and nil or where
+		if who == nil then
+			for _, h in cold do
+				h:stop()
+			end
+			cold = {}
+		else
+			local man = who ~= "on" and Places.man and Places.man(who) or nil
+			if cold[who] then
+				cold[who]:stop()
+			end
+			cold[who] = Flames.breath(man and (man:FindFirstChild("Head") or man) or nil, {})
+		end
+	elseif name == "blast" or name == "blastfar" or name == "wave" then
+		local Blast = require(RS:WaitForChild("Blast"))
+		local at = Places.thing and Places.thing(where) or Places.mark(where)
+		if name == "wave" then
+			Blast.wave(at, tonumber(more) or 0.5)
+		else
+			(name == "blast" and Blast.near or Blast.far)(at, tonumber(more))
+		end
+	end
+end
+Fx.onReset(function()
+	cold = {}
+end)
 
 return Flames

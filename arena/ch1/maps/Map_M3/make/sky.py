@@ -74,7 +74,7 @@ def town(seed, wmin, wmax, lo, hi):
 
 
 # rows of low houses one behind the other, seen from a roof: far ones thin and pale. (edge of the roofs, height of a house, colour of the air)
-ROWS = [(-.15, .30, .86), (-.40, .36, .80), (-.72, .46, .73), (-1.15, .62, .65), (-1.75, .85, .57), (-2.6, 1.2, .49), (-3.8, 1.7, .42), (-5.5, 2.4, .36), (-7.9, 3.4, .31)]
+ROWS = [(-.15, .30, .86), (-.40, .36, .80), (-.72, .46, .73), (-1.15, .62, .65), (-1.75, .85, .57), (-2.6, 1.2, .49), (-3.8, 1.7, .42), (-5.5, 2.4, .36), (-7.9, 3.2, .31), (-11.0, 4.4, .28), (-15.2, 6.0, .26)]
 TOWN = [(town(31 + i, h * 1.1, h * 3.6, e - h * .30, e + h * .34), h, air) for i, (e, h, air) in enumerate(ROWS)]
 WALL = [(206, 201, 190), (158, 169, 176), (184, 164, 152), (196, 192, 184), (170, 150, 138), (188, 186, 180), (176, 172, 164)]
 ROOF = [(128, 126, 124), (168, 150, 138), (150, 148, 144), (186, 182, 174)]
@@ -97,7 +97,7 @@ def horizon(C, d, el, az):
         y = (top - lid - el) / h; g = np.floor(x / (h * .30)); wx = np.mod(x / (h * .30), 1); rnd = np.mod(np.sin(g * 12.99 + ix * 78.2 + np.floor(y / .34) * 37.7) * 43758.5, 1); wy = np.mod(y / .34, 1); win = (y > .06) & (wx > .3) & (wx < .62) & (wy > .25) & (wy < .72) & (rnd > .42); face = np.where(win, face * .5, face); K = wall * face[..., None]
         K = np.where((el > top - lid)[..., None] & body[..., None], roof * 1.02, K); K = np.where(((el > top - lid * .12) & body)[..., None], wall * .95, K); K = np.where(((np.abs(el - top + lid) < h * .025) & body)[..., None], wall * 1.08, K)
         K = np.where((hut & ~body)[..., None], wall * np.where((f - at) < .1, .95, .7)[..., None], K); K = np.where(((tank | mast | foot) & ~body)[..., None], col(92, 98, 104), K); C = np.where(m[..., None], K * (1 - air) + AIR * air, C)
-    bot = np.clip((-el - 9) / 14, 0, 1)[..., None]; return C * (1 - bot) + bot * AIR * .85
+    bot = np.clip((-el - 15) / 9, 0, 1)[..., None]; return C * (1 - bot) + bot * AIR * .85
 
 
 def face(fn):

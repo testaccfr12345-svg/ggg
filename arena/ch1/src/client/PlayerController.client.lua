@@ -51,7 +51,7 @@ if player.Character then task.spawn(bind, player.Character) end
 player.CharacterAdded:Connect(bind)
 
 UIS.InputBegan:Connect(function(input, gp)
-	if gp then return end
+	if gp or not Control.free("move") then return end -- in a menu or a film the same keys mean something else
 	local k = input.KeyCode
 	if k == Enum.KeyCode.LeftShift or k == Enum.KeyCode.RightShift then
 		S.sprintKey = true
@@ -74,7 +74,7 @@ player:GetAttributeChangedSignal("Crouch"):Connect(function()
 end)
 
 UIS.JumpRequest:Connect(function()
-	if crouching() then setCrouch(false) end
+	if crouching() and Control.free("move") then setCrouch(false) end
 end)
 
 local function bobAmp(v)
@@ -87,7 +87,7 @@ local function stepRate(v)
 	local st = v <= 6 and 1.4 * v / 6 or (v <= 12 and 1.4 + (v - 6) / 12 or 1.9 + (v - 12) * 0.1)
 	return st * math.pi
 end
-RunService:BindToRenderStep("PlayerMove", Enum.RenderPriority.Camera.Value + 1, function(dt)
+RunService:BindToRenderStep("PlayerMove", Enum.RenderPriority.Camera.Value + 2, function(dt) -- behind Control's camera (+ 1): equal numbers run in random order
 	local hum, root = S.hum, S.root
 	if not hum or not root or not hum.Parent then return end
 	local alive = hum.Health > 0
@@ -107,14 +107,13 @@ RunService:BindToRenderStep("PlayerMove", Enum.RenderPriority.Camera.Value + 1, 
 	else
 		S.moved, S.still = false, 0
 	end
-	local may = Control.free("move")
-	local want = alive and may and forward and (S.sprintKey or sprintOn)
+	local want = alive and Control.mayRun() and forward and (S.sprintKey or sprintOn)
 	if want and crouching() then setCrouch(false) end
 	S.sprint = want
 	local cr = crouching()
-	local speed = cr and CROUCH or (S.sprint and RUN or WALK)
+	local speed = Control.speed(cr and CROUCH or (S.sprint and RUN or WALK)) -- 0 while somebody else has his legs, never over the pace of a talk or a fight
 	if hum.WalkSpeed ~= speed then hum.WalkSpeed = speed end
-	local jh = (cr or not may) and 0 or JUMP
+	local jh = (cr or not Control.mayJump()) and 0 or JUMP
 	if hum.JumpHeight ~= jh then hum.JumpHeight = jh end
 	local key = (cr and "1" or "0") .. (S.sprint and "1" or "0")
 	if key ~= S.sent then
@@ -132,8 +131,9 @@ RunService:BindToRenderStep("PlayerMove", Enum.RenderPriority.Camera.Value + 1, 
 	S.drop += ((cr and CROUCH_DROP or 0) - S.drop) * math.min(1, dt * 10)
 	hum.CameraOffset = Vector3.new(0, -S.drop, 0)
 
-	S.dipV += (-S.dip * 160 - S.dipV * 18) * dt
-	S.dip += S.dipV * dt
+	local d = math.min(dt, 1 / 30) -- a long frame would throw the view instead of settling it
+	S.dipV += (-S.dip * 160 - S.dipV * 18) * d
+	S.dip += S.dipV * d
 
 	if not Control.free("camera") then -- a takedown shows its own picture
 		return

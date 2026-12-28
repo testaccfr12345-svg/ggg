@@ -122,4 +122,15 @@ function Lines.all(kind)
 	end
 	return out
 end
+function Lines.papers() -- ids of the papers one has to find: S1, S2 .. or, without such names, all that are no photo
+	local some, all = {}, {}
+	for id, p in pairs(Lines.all("papers")) do
+		if string.match(id, "^S%d+$") then
+			table.insert(some, id)
+		elseif type(p) == "table" and p.kind ~= "photo" then
+			table.insert(all, id)
+		end
+	end
+	return #some > 0 and some or all
+end
 return Lines

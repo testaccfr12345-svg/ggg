@@ -147,13 +147,8 @@ local function start(name)
 	if F and gap < P.reach + P.step + 1.2 and (name == "shove" or abs(gap) > 0) then -- I walk into it
 		S.punch.step = clamp(gap - P.best, 0, P.step)
 	end
-	if K.side == "B" then
-		take(R)
-		take(L)
-	else
-		take(K.side == "R" and R or L)
-	end
-	S.punch.op = K.side == "R" and L or R
+	take(R) -- both start from where they are: the other one may still be on its way back
+	take(L)
 	Duel.sound("fight_swing", nil, name == "heavy" and 1 or 0.8, name == "heavy" and 0.85 or nil)
 end
 local function ready() -- may the next one start?

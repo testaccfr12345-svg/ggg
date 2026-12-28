@@ -42,6 +42,11 @@
    "C": "tex/DK_Office_C.png",
    "N": "tex/DK_Office_N.png",
    "R": "tex/DK_Office_R.png"
+  },
+  "DK_Hall": {
+   "C": "tex/DK_Hall_C.png",
+   "N": "tex/DK_Hall_N.png",
+   "R": "tex/DK_Hall_R.png"
   }
  },
  "models": [
@@ -1150,6 +1155,77 @@
    "note": "port radio with table microphone, front +z"
   },
   {
+   "name": "RollerGate",
+   "file": "RollerGate.fbx",
+   "family": "docks",
+   "size": [13.76, 11.525, 1.806],
+   "foot": 0.0,
+   "triangles": 304,
+   "pivot": "middle of the foot, wall at z -.2",
+   "meshes": {
+    "Frame": {
+     "set": "DK_Hall",
+     "triangles": 268,
+     "size": [13.76, 11.525, 1.8061],
+     "offset": [0.38, 5.7625, 0.353]
+    },
+    "Curtain": {
+     "set": "DK_Hall",
+     "triangles": 36,
+     "size": [12.2, 9.92, 0.22],
+     "offset": [0.0, 4.96, 0.08]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 5, 0.05],
+     "size": [12.4, 10, 0.2],
+     "yaw": 0,
+     "part": "Curtain"
+    },
+    {
+     "at": [0, 10.75, 0.3],
+     "size": [13, 1.55, 1.7],
+     "yaw": 0
+    },
+    {
+     "at": [-6.2, 5, 0],
+     "size": [0.5, 10, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [6.2, 5, 0],
+     "size": [0.5, 10, 0.5],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Curtain",
+     "slide": true,
+     "axis": [0, 1, 0],
+     "open": 9.6,
+     "openCFrame": [0.0, 14.56, 0.08, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Hall"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "poses": {
+    "shut": {},
+    "half": {
+     "Curtain": 0.45
+    }
+   },
+   "note": "hole 12 x 10. Curtain goes up 9.6; make it invisible above y 10.3 or let it shrink. Push buttons at (6.95, 4.35, .05): green up, red stop, black down"
+  },
+  {
    "name": "RosaVan",
    "file": "RosaVan.fbx",
    "family": "docks",
@@ -1721,6 +1797,63 @@
    "note": "torn sack with the salt that ran out"
   },
   {
+   "name": "SlideDoor",
+   "file": "SlideDoor.fbx",
+   "family": "docks",
+   "size": [20.0, 11.42, 0.79],
+   "foot": -0.02,
+   "triangles": 332,
+   "pivot": "middle of the rail, floor, wall at z 0",
+   "meshes": {
+    "Rail": {
+     "set": "DK_Hall",
+     "triangles": 86,
+     "size": [20.0, 0.8, 0.625],
+     "offset": [0.0, 11.0, 0.3025]
+    },
+    "Leaf": {
+     "set": "DK_Hall",
+     "triangles": 246,
+     "size": [10.58, 10.99, 0.67],
+     "offset": [0.0, 5.475, 0.445]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 5.3, 0.28],
+     "size": [10.6, 10.6, 0.4],
+     "yaw": 0,
+     "part": "Leaf"
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Leaf",
+     "slide": true,
+     "axis": [1, 0, 0],
+     "open": 4.7,
+     "note": "Leaf stands in the middle of the rail; -4.7 = shut at the left, +4.7 = open at the right",
+     "openCFrame": [4.7, 5.475, 0.445, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "textures": [
+    "DK_Hall"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "poses": {
+    "middle": {},
+    "right": {
+     "Leaf": 1
+    }
+   },
+   "note": "hangs outside in front of a hole up to 10 x 10.3. The leaf covers x -5.3..5.3 when shut, slides 9.6 to +x; put the model so that the rail (20 long, middle x 0) lies between"
+  },
+  {
    "name": "SteelDesk",
    "file": "SteelDesk.fbx",
    "family": "docks",
@@ -1770,6 +1903,184 @@
     }
    },
    "note": "the clerk sits at +z. Drawer (right, top) slides out, papers inside: a place for keys or a note"
+  },
+  {
+   "name": "SteelWall",
+   "file": "SteelWall.fbx",
+   "family": "docks",
+   "size": [10.0, 10.0, 0.51],
+   "foot": 0.0,
+   "triangles": 284,
+   "pivot": "middle of the foot, outside at z 0",
+   "meshes": {
+    "Wall": {
+     "set": "DK_Hall",
+     "triangles": 284,
+     "size": [10.0, 10.0, 0.51],
+     "offset": [0.0, 5.0, -0.255]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 5, -0.22],
+     "size": [10, 10, 0.5],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "wall"
+   ],
+   "textures": [
+    "DK_Hall"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "note": "x -5..5, seamless beside another one. Outside +z, rails inside up to z -.51"
+  },
+  {
+   "name": "SteelWallDoor",
+   "file": "SteelWallDoor.fbx",
+   "family": "docks",
+   "size": [10.0, 10.0, 0.675],
+   "foot": 0.0,
+   "triangles": 500,
+   "pivot": "middle of the foot, outside at z 0",
+   "meshes": {
+    "Wall": {
+     "set": "DK_Hall",
+     "triangles": 334,
+     "size": [10.0, 10.0, 0.61],
+     "offset": [0.0, 5.0, -0.205]
+    },
+    "Door": {
+     "set": "DK_Hall",
+     "triangles": 166,
+     "size": [4.54, 7.55, 0.5633],
+     "offset": [-0.04, 3.795, -0.1167]
+    }
+   },
+   "colliders": [
+    {
+     "at": [-3.7, 5, -0.22],
+     "size": [2.6, 10, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [3.7, 5, -0.22],
+     "size": [2.6, 10, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [0, 8.85, -0.22],
+     "size": [4.8, 2.3, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [0, 3.8, -0.12],
+     "size": [4.5, 7.6, 0.2],
+     "yaw": 0,
+     "part": "Door"
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [-2.26, 3.8, -0.02],
+     "axis": [0, 1, 0],
+     "open": -100,
+     "openCFrame": [-2.5503, 3.795, 2.1831, -0.1736, 0.0, -0.9848, 0.0, 1.0, 0.0, 0.9848, 0.0, -0.1736]
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "wall"
+   ],
+   "textures": [
+    "DK_Hall"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "poses": {
+    "shut": {},
+    "open": {
+     "Door": 1
+    }
+   },
+   "note": "door 4.5 x 7.55 in it. Hinge left, opens to the outside"
+  },
+  {
+   "name": "SteelWallWin",
+   "file": "SteelWallWin.fbx",
+   "family": "docks",
+   "size": [10.0, 10.0, 0.762],
+   "foot": 0.0,
+   "triangles": 558,
+   "pivot": "middle of the foot, outside at z 0",
+   "meshes": {
+    "Wall": {
+     "set": "DK_Hall",
+     "triangles": 542,
+     "size": [10.0, 10.0, 0.7619],
+     "offset": [0.0, 5.0, -0.129]
+    },
+    "Glass": {
+     "color": [120, 136, 138],
+     "material": "Glass",
+     "transparency": 0.62,
+     "rough": 0.12,
+     "triangles": 16,
+     "size": [6.0, 3.2, 0.02],
+     "offset": [0.0, 6.8, -0.12]
+    }
+   },
+   "colliders": [
+    {
+     "at": [0, 2.6, -0.22],
+     "size": [10, 5.2, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [0, 9.2, -0.22],
+     "size": [10, 1.6, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [-4, 6.8, -0.22],
+     "size": [2, 3.2, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [4, 6.8, -0.22],
+     "size": [2, 3.2, 0.5],
+     "yaw": 0
+    },
+    {
+     "at": [0, 6.8, -0.12],
+     "size": [6, 3.2, 0.1],
+     "yaw": 0,
+     "part": "Glass"
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "wall"
+   ],
+   "textures": [
+    "DK_Hall"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal",
+    "Breakable": "Glass"
+   },
+   "note": "window x -3..3, y 5.2..8.4"
   },
   {
    "name": "WallClock",
