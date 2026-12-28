@@ -2,3 +2,5 @@
 !!! Finish NOW: bring your files into a working state, no polish, no extra pictures, at most 15 more steps. NEVER poll: one single long wait instead of many short looks. Do not read big files or many pictures again.
 !!! What is not done goes into your report as "open", in few words. REVIEWERS: do nothing, return at once with empty lists and the word "skipped".
 !!! UI-TEXT job only (22:58): NEW ORDER OF THE OWNER for the subtitles, with a picture: read the top of scratchpad/ui/final/UI_SPEC.md again (black strip with torn ends, serif letters Merriweather, grey name in normal writing, white words) and build exactly that in Ui and HudText before you finish. You get 25 more steps for it. One engine picture on iPhone 11 as proof: scratchpad/show/subtitle_engine.png.
+!!! 23:05 OWNER about the subtitles: "goated" but NEVER STACKED: always one line, long sentences in parts one after the other, never two strips at once (top of UI_SPEC.md).
+!!! 23:05 OWNER: only 19 % of his usage is left. Whoever is not done within 10 more steps stops and reports what is open.
