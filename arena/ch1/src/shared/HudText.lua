@@ -14,6 +14,7 @@
 -- T.recall()                        the running one once more · T.goal() -> its words or nil
 -- T.text(id)                        message on his phone (data.phone[id]). One buzz for a burst
 -- T.tell(words, who, stay)          the same for words that stand nowhere in the data (who = nil: a line without a sender, like the small one under a caption)
+-- T.remember(who, words) · T.buzz()      for messages that he reads on his phone (Contacts)
 -- T.log() -> { { who, words } }     the last 20 messages, for the pause
 -- T.caption(id)                     what he has found (data.captions[id] = { title, line }), or the title of a film (only a text)
 -- T.hint(id)                        one line of data.hints[id], every time the next one
@@ -956,6 +957,20 @@ end
 
 -- ===== his phone in the pocket
 local log = {}
+function T.remember(who, words) -- a message he reads on his phone: it stands among the last ones of the pause
+	table.insert(log, { who, words })
+	if #log > KEEP then
+		table.remove(log, 1)
+	end
+end
+function T.buzz() -- something came in: one buzz for a burst
+	local t = Clock.now()
+	if t - buzzed > BURST then
+		sound("phone_buzz")
+		T.toast("NEW MESSAGE")
+	end
+	buzzed = t
+end
 function T.text(id)
 	local m = Lines.phone(id)
 	if not m then
@@ -1459,9 +1474,8 @@ local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 		end
 	end
 	x.root.Position = UDim2.fromOffset(round(cx + sx), round(cy + sy))
-	if x.goal == WAY then -- he stands there: the word of the thing itself says the rest
-		x.root.Visible = (p - cam.Position).Magnitude > look.gone
-	end
+	-- he stands there: the word of the thing itself says the rest. And never over his phone or a paper
+	x.root.Visible = not held() and (x.goal ~= WAY or (p - cam.Position).Magnitude > look.gone)
 	if x.sign.Rotation ~= turn then
 		x.sign.Rotation = turn
 	end

@@ -421,12 +421,15 @@ function PLAYS.phone(play) -- in the church: the question of the first night is 
 	local Held = require(RS:WaitForChild("Held"))
 	local old = { { "YOU", data.phone.M4_Y01.text } }
 	if flag("phone") == "old" then
-		Held.phone(old, { who = "UNKNOWN", now = "00:09", stay = true })
+		Held.phone(old, { who = "FRIEND?", now = "00:09", stay = true })
 		return
 	end
-	table.insert(old, { "UNKNOWN", data.phone.M4_U04.text })
-	Held.phone(old, { who = "UNKNOWN", now = "00:21", stay = true })
-	play:keep(task.delay(1.5, Held.rename, "ELENA"))
+	table.insert(old, { "FRIEND?", data.phone.M4_U04.text })
+	Held.phone(old, { who = "FRIEND?", now = "00:21", stay = true })
+	play:keep(task.delay(1.5, function()
+		Held.rename("ELENA")
+		require(RS:WaitForChild("Contacts")).rename("ELENA")
+	end))
 	play:keep(function()
 		Held.close()
 	end)

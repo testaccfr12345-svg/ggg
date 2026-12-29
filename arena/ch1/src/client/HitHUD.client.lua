@@ -39,6 +39,7 @@ local LOOK = {
 	Swap = { right = 134, bottom = 182, size = 52 },
 	Use = { right = 236, bottom = 204, size = 68, icon = "Hand" },
 	Shove = { right = 236, bottom = 204, size = 58, icon = "Hand", word = "SHOVE" },
+	Phone = { left = 36, top = 142, size = 54, icon = "Hand", word = "PHONE" }, -- under what he has to do. Contacts
 	Pause = { left = 28, top = 34, size = 40 }, -- left = from the last button of Roblox's own bar, top = the middle of Roblox's own round button
 	bars = { 4, 14, 4, 0.08 }, -- pause: two bars wide, high, apart; how clear its dark is
 	ammo = { right = 14, name = { 9, 2, 27 }, mag = { 27, 55 }, rest = 11, gap = 5, line = { 110, 2, 62 } }, -- css, (space,) foot of the letters from the top · line: wide, high, y
@@ -99,6 +100,34 @@ do
 	Ui.changed:Connect(place)
 	place()
 end
+-- PHONE: drawn by hand, and a red dot with the number of the new messages
+local dot
+do
+	local b = buttons.Phone.gui
+	local function part(parent, name, color, clear, w, h, x, y, round)
+		local f, c = Instance.new("Frame"), Instance.new("UICorner")
+		f.Name, f.BorderSizePixel, f.BackgroundColor3, f.BackgroundTransparency = name, 0, color, clear
+		f.AnchorPoint, f.Size, f.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(w, h), UDim2.fromScale(x, y)
+		c.CornerRadius, c.Parent = UDim.new(round, 0), f
+		f.Parent = parent
+		return f
+	end
+	buttons.Phone.image.ImageTransparency = 1 -- (only its place: there is no picture of a phone)
+	local body = part(b, "Body", Ui.C.WHITE, 0, 0.25, 0.44, 0.5, 0.36, 0.16)
+	part(body, "Glass", Color3.fromRGB(24, 25, 30), 0, 0.76, 0.68, 0.5, 0.46, 0.05)
+	dot = part(b, "New", Ui.C.RED, 0, 0.42, 0.42, 0.9, 0.1, 0.5)
+	dot.Visible, dot.ZIndex = false, 5
+	local n = Instance.new("TextLabel")
+	n.Name, n.BackgroundTransparency, n.Size, n.TextScaled, n.Font, n.TextColor3, n.ZIndex, n.Text = "Count", 1, UDim2.fromScale(1, 1), true, Enum.Font.GothamBold, Ui.C.WHITE, 6, ""
+	n.Parent = dot
+	local function news()
+		local k = player:GetAttribute("PhoneNew") or 0
+		dot.Visible, n.Text = k > 0, k > 9 and "9+" or tostring(k)
+	end
+	player:GetAttributeChangedSignal("PhoneNew"):Connect(news)
+	news()
+end
+local Contacts = Late.get("Contacts")
 for _, b in buttons do
 	b:show(false, 0)
 end
@@ -173,6 +202,11 @@ end
 -- ============================================================ what they do
 local function act() -- may he fight, take, change right now
 	return Control.free("act")
+end
+local function phone()
+	if Held.up() == "phone" or act() and not Held.up() then
+		Contacts.toggle()
+	end
 end
 local MINE = { HIT = "Fist", KNIFE = "Knife" } -- words of the red button that belong to the normal game, and their icon
 local function red() -- does the red button do something
@@ -300,6 +334,7 @@ local function swapDown(input) -- input = his finger, it may slide on to choose
 end
 buttons.Swap.down:Connect(swapDown)
 buttons.Swap.up:Connect(Wheel.up)
+buttons.Phone.up:Connect(phone)
 buttons.Pause.up:Connect(function() -- not when it goes away under his finger
 	if Control.free("hud") then
 		event.PausePressed:Fire()
@@ -367,6 +402,8 @@ UIS.InputBegan:Connect(function(input, typed)
 		return
 	elseif k == K.E then
 		useDown()
+	elseif k == K.N or k == K.DPadDown and act() then
+		phone()
 	elseif k == K.ButtonX then
 		if Held.up() or Use.shown() then
 			useDown()
@@ -466,6 +503,7 @@ RunService.Heartbeat:Connect(function()
 	see("Use", glass and not ring and (paper or id), not glass or ring)
 	see("Shove", open and fight and has.FistFight == true and not id)
 	see("Pause", open)
+	see("Phone", open and fight and not paper and has.FistFight ~= true)
 	local icon, short = Wheel.next()
 	see("Swap", ring and glass or open and fight and short ~= nil)
 	if short then

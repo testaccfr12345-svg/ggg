@@ -80,10 +80,10 @@ W.lines = {
 	["M4_11_01"] = { who = "M4_11", text = "Walk him out.", mood = "very deep, slow, calm", fx = "shout", gap = 0.4 },
 }
 W.phone = {
-	["M4_U01"] = { who = "UNKNOWN", text = "The key is in the booth.", stay = 2.91, gap = 1.93, when = "Beat booth: Rosa's van is round the corner, he has not stepped into the booth yet. Phone clock 23:51, with early 23:30." },
-	["M4_U02"] = { who = "UNKNOWN", text = "Do not go in.", stay = 2.6, gap = 1.5, when = "Beat signal, first of three in one burst. Time stamp 23:52, he was already below." },
-	["M4_U03"] = { who = "UNKNOWN", text = "Not me. The spy told them.", stay = 3.06, gap = 2.04, when = "Beat signal, second of the burst, time stamp now." },
-	["M4_U04"] = { who = "UNKNOWN", text = "Come to the church.", stay = 2.6, gap = 1.66, when = "Beat signal, third of the burst; objective 4 comes with it." },
+	["M4_U01"] = { who = "FRIEND?", text = "The key is in the booth.", stay = 2.91, gap = 1.93, when = "Beat booth: Rosa's van is round the corner, he has not stepped into the booth yet. Phone clock 23:51, with early 23:30." },
+	["M4_U02"] = { who = "FRIEND?", text = "Do not go in.", stay = 2.6, gap = 1.5, when = "Beat signal, first of three in one burst. Time stamp 23:52, he was already below." },
+	["M4_U03"] = { who = "FRIEND?", text = "Not me. The spy told them.", stay = 3.06, gap = 2.04, when = "Beat signal, second of the burst, time stamp now." },
+	["M4_U04"] = { who = "FRIEND?", text = "Come to the church.", stay = 2.6, gap = 1.66, when = "Beat signal, third of the burst; objective 4 comes with it." },
 	["M4_Y01"] = { who = "YOU", text = "why are you helping me", stay = 2.77, gap = 1.82, when = "Beat church: typed in the first night in the shop, she only wrote back that he should sleep. SEND sends it again." },
 }
 W.objectives = {
