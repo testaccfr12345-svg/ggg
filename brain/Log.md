@@ -1092,3 +1092,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 18:50: He says ok: try filming Mission 1 on GitHub's free Macs (public repo, no keys, no new content).
 - 2026-12-29 19:00: He does NOT want filming on GitHub Macs (takes far too long, he can send a clip in 2 minutes). Stopped and removed. Look for other ways: his own short clips, made small.
 - 2026-12-29: showcase v3 feedback: 3 elephants max, build like in the real game with a new position per piece.
+- 2026-12-29: he wants a better zombie part in the showcase video (dead zombies popped back up in the recording).
