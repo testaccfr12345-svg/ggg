@@ -198,7 +198,7 @@ local hall = {
 	on = {
 		["use:cord1"] = cord(1), ["use:cord2"] = cord(2), ["use:cord3"] = cord(3),
 		["look:camera"] = { { "text", "M2_Y02", "M2_U04", hand = true } },
-		["use:crate"] = { set("crate"), sound("crate_open", "crate"), { "caption", "crate" }, { "wait", 2 }, { "text", "M2_Y03", "M2_U05", hand = true }, { "wait", 3 }, function()
+		["use:crate"] = { set("crate"), sound("crate_open", "crate"), { "caption", "crate" }, { "wait", 3.4 }, { "text", "M2_Y03", "M2_U05", hand = true }, { "wait", 3 }, function()
 			S.read = true
 		end },
 		["read"] = { { "go", "locker" } },
