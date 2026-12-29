@@ -193,7 +193,7 @@ local function place(s, eye)
 	if s.body and s.body.Parent then
 		local l, t, wide = rect(s.body, eye, W, H, f)
 		if l and wide < W * LOOK.above.widest then
-			x, y = l + Ui.px(LOOK.above.right), t - Ui.px(LOOK.above.up + LOOK.line.under) - h
+			x, y = l + Ui.px(LOOK.above.right), t - Ui.px(LOOK.above.up) - h
 		end
 	end
 	if not x then
