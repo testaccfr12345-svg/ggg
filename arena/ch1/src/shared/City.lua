@@ -34,7 +34,7 @@ local ROOM = {
 	awning = { rain = { bed_rain_street = -3 }, town = 0 },
 	passage = { rain = { bed_rain_alley = -9 }, town = -9, dull = -8 },
 	tinroof = { rain = { bed_rain_roof = 0, bed_rain_street = -8 }, town = -4 }, -- open at the sides
-	roof = { rain = { bed_rain_street = 0 }, town = 0, own = { bed_roofwind = 0 } }, -- on top of a house
+	roof = { rain = { bed_rain_street = 0 }, town = 0 }, -- on top of a house
 	quay = { rain = { bed_rain_street = 0 }, town = 1 },
 	garden = { rain = { bed_rain_street = 0 }, town = 0 },
 	room = { rain = { bed_rain_in = 0 }, town = -16, own = { bed_house = 0 }, dull = -14, wet = 0 },
@@ -51,11 +51,11 @@ local ROOM = {
 -- ===== maps: out / into = room without and with a roof over your head, town = its beds, low and beat = what gets louder when it gets tense: real machines and wind of that place =====
 -- far = { sound, weight, where it comes from (world) or dir (from you), most times }
 local ALLEY = { -- Mission 1 and the shop lie in the same street
-	{ "far_car", 4, at = V3(70, 0, -30) }, { "far_dog", 3, at = V3(-90, 25, 190) }, { "far_gust", 3, at = V3(0, 60, 120) },
+	{ "far_car", 4, at = V3(70, 0, -30) }, { "far_dog", 3, at = V3(-90, 25, 190) }, 
 	{ "far_plane", 1, at = V3(20, 300, 60), most = 1 }, { "far_train", 1, at = V3(-260, 20, -30), most = 2 }, { "far_siren", 1, at = V3(240, 30, -120), most = 1, quiet = true },
 }
 local MAP = {
-	Map_M1 = { out = "street", into = "room", town = { bed_city = 0 }, low = "tone_mains", beat = "tone_train", far = ALLEY, -- the goods train on the bridge at the end of the street
+	Map_M1 = { out = "street", into = "room", town = { bed_city = -14 }, low = "tone_mains", beat = "tone_train", far = ALLEY, -- the goods train on the bridge at the end of the street
 		rooms = { -- x0 x1 z0 z1, first one wins
 			{ "shop", 10, 30, -86, -60.6 }, { "room", -5, 12, 60.5, 78 }, { "tinroof", 29.5, 46.5, 146, 159.2 }, { "awning", 9.5, 30.5, -60, -53 }, { "passage", 13, 27, 74, 94 },
 			{ "street", -140, 140, -60.6, 0 }, { "alley", -7, 7, 0, 39.6 }, { "corner", -7, 27, 39.6, 66 }, { "alley", 27, 57, 40, 110 }, { "corner", 13, 27, 66, 116 }, { "yard", -15, 130, 110, 175 },
@@ -74,22 +74,22 @@ local MAP = {
 			{ "drip", 18, 0, -70, every = { 3, 8 }, inside = true }, { "drip", 24, 0, -78, every = { 4, 10 }, inside = true },
 		},
 	},
-	Map_Hideout = { out = "street", into = "shop", town = { bed_city = 0 }, low = "tone_mains", beat = "tone_train", -- your own street, with a church somewhere behind it
-		far = { { "far_car", 3, dir = V3(1, 0, -0.4) }, { "far_dog", 3, dir = V3(-0.5, 0.1, 1) }, { "far_bell", 2, dir = V3(0.3, 0.2, 1), most = 2 }, { "far_train", 1, dir = V3(-1, 0.1, 0), most = 1 }, { "far_gust", 2, dir = V3(0, 0.6, 1) } } },
+	Map_Hideout = { out = "street", into = "shop", town = { bed_city = -14 }, low = "tone_mains", beat = "tone_train", -- your own street, with a church somewhere behind it
+		far = { { "far_car", 3, dir = V3(1, 0, -0.4) }, { "far_dog", 3, dir = V3(-0.5, 0.1, 1) }, { "far_bell", 2, dir = V3(0.3, 0.2, 1), most = 2 }, { "far_train", 1, dir = V3(-1, 0.1, 0), most = 1 }, } },
 	Map_M2 = { out = "quay", into = "hall", town = { bed_harbour = 0, bed_city = -7 }, low = "tone_ship", beat = "tone_screw", -- a ship lies there with its engine on
-		far = { { "far_horn", 3, dir = V3(-0.6, 0, 1), most = 3 }, { "far_gust", 4, dir = V3(0, 0.6, 1) }, { "far_dog", 2, dir = V3(1, 0.1, -0.4) }, { "far_train", 1, dir = V3(1, 0, 0.3), most = 1 }, { "far_chain", 3, dir = V3(-1, 0.2, 0.2) } } },
-	Map_M3 = { out = "roof", into = "room", town = { bed_day = 0, bed_square = -5 }, low = "tone_cables", beat = "tone_mast", -- wind in the cables, a rope beats on its mast. No far bell here: the bell is a part of the mission
-		far = { { "far_wings", 4, dir = V3(1, 0.3, 0.5) }, { "far_dog", 2, dir = V3(-1, -0.2, 0.7) }, { "far_plane", 1, dir = V3(0, 1, 0.2), most = 1 }, { "far_gust", 3, dir = V3(0.5, 0.4, -1) } } },
-	Map_M4 = { out = "garage", town = { bed_city = 0 }, low = "tone_fan", beat = "tone_blades", far = { { "far_siren", 1, dir = V3(1, 0, 0), most = 1, quiet = true }, { "far_drop", 4, dir = V3(-1, 0.5, 0.4) }, { "far_train", 1, dir = V3(0, 0, 1), most = 1 } } }, -- the big fan of the garage
-	Map_M4b = { out = "van", town = { bed_city = 0 } }, -- the engine of the van is loud enough
-	Map_Church = { out = "church", into = "church", town = { bed_city = 0 }, low = "tone_wind", far = { { "far_gust", 3, dir = V3(1, 0.6, 0) }, { "far_dog", 1, dir = V3(-1, 0, 1), most = 1 } } },
-	Map_M5 = { out = "street", into = "room", town = { bed_city = 0 }, low = "tone_hum", beat = "tone_press", -- the old printing press
+		far = { { "far_horn", 3, dir = V3(-0.6, 0, 1), most = 3 }, { "far_dog", 2, dir = V3(1, 0.1, -0.4) }, { "far_train", 1, dir = V3(1, 0, 0.3), most = 1 }, { "far_chain", 3, dir = V3(-1, 0.2, 0.2) } } },
+	Map_M3 = { out = "roof", into = "room", town = { bed_day = 0, bed_square = -5 }, low = "tone_mains", beat = "tone_mast", -- wind in the cables, a rope beats on its mast. No far bell here: the bell is a part of the mission
+		far = { { "far_wings", 4, dir = V3(1, 0.3, 0.5) }, { "far_dog", 2, dir = V3(-1, -0.2, 0.7) }, { "far_plane", 1, dir = V3(0, 1, 0.2), most = 1 }, } },
+	Map_M4 = { out = "garage", town = { bed_city = -14 }, low = "tone_fan", beat = "tone_blades", far = { { "far_siren", 1, dir = V3(1, 0, 0), most = 1, quiet = true }, { "far_drop", 4, dir = V3(-1, 0.5, 0.4) }, { "far_train", 1, dir = V3(0, 0, 1), most = 1 } } }, -- the big fan of the garage
+	Map_M4b = { out = "van", town = { bed_city = -14 } }, -- the engine of the van is loud enough
+	Map_Church = { out = "church", into = "church", town = { bed_city = -14 }, low = "tone_mains", far = { { "far_dog", 1, dir = V3(-1, 0, 1), most = 1 } } },
+	Map_M5 = { out = "street", into = "room", town = { bed_city = -14 }, low = "tone_hum", beat = "tone_press", -- the old printing press
 		far = { { "far_car", 3, dir = V3(1, 0, 0) }, { "far_dog", 3, dir = V3(-1, 0.1, 0.4) }, { "far_siren", 1, dir = V3(0, 0, -1), most = 1, quiet = true }, { "far_train", 1, dir = V3(-1, 0, -1), most = 1 } } },
-	Map_M6 = { out = "garden", into = "room", town = { bed_garden = 0 }, storm = true, low = "tone_wind", beat = "tone_shutter", -- a shutter of the house beats in the storm
-		far = { { "far_gust", 5, dir = V3(1, 0.6, 0.2) }, { "far_dog", 1, dir = V3(-1, 0, 0.6), most = 1 } } },
+	Map_M6 = { out = "garden", into = "room", town = { bed_city = -14 }, storm = true, low = "tone_mains", beat = "tone_shutter", -- a shutter of the house beats in the storm
+		far = { { "far_dog", 1, dir = V3(-1, 0, 0.6), most = 1 } } },
 }
-local PLAIN = { out = "street", into = "room", town = { bed_city = 0 }, low = "tone_mains", far = {} }
-local STORM = { bed_rain_street = "bed_storm", bed_rain_alley = "bed_storm", bed_rain_roof = "bed_storm_in", bed_rain_in = "bed_storm_in" }
+local PLAIN = { out = "street", into = "room", town = { bed_city = -14 }, low = "tone_mains", far = {} }
+local STORM = {} -- the owner does not like wind (29 Dec 2026): also in a storm only the rain is heard. No gusts, no wind beds anywhere, the air of the town very low
 local HUM = { tube = "spot_tube", neon = "spot_neon", fire = "spot_fire" } -- kinds of lamps that are heard
 
 -- ===== what runs =====

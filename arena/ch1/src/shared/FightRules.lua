@@ -91,7 +91,7 @@ Rules.MAN = {
 	giant = { life = 95, hard = 0.75, tell = 1.35, poise = 140, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.45, ends = 0, how = "out", circle = 1.5, stance = 1.15, first = { "power", "haymaker" } }, -- BIGMAN: slow, one sees everything coming, and it hurts
 	helper = { life = 55, hard = 0.6, tell = 1.15, poise = 85, moods = { { 1, "nervous" }, { 0.6, "angry" } }, ends = 0.1, how = "out", circle = 2.6, first = { "one_two" } }, -- anybody: half a minute at most
 	guard = { life = 75, hard = 0.7, tell = 1.05, poise = 120, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.5, ends = 0.1, how = "out", circle = 2.2, stance = 1.1, first = { "one_two", "power" } }, -- a bodyguard: calm, quick, heavy
-	rookie = { life = 135, hard = 0.6, tell = 1.15, poise = 100, moods = { { 1, "nervous" }, { 0.88, "angry" } }, ends = 0.66, plain = 0.48, how = "pistol", circle = 2.8, first = { "haymaker" } }, -- Nuevo
+	rookie = { life = 135, hard = 0.6, tell = 1.15, poise = 100, moods = { { 1, "nervous" }, { 0.88, "angry" } }, ends = 0.66, plain = 0.48, how = "pistol", getsUp = 0.75, circle = 2.8, first = { "haymaker" } }, -- Nuevo. getsUp = you take his gun and kick him down, then he gets up with so much of his life and comes again (the owner, 29 Dec 2026)
 }
 -- he does not dance: he takes a few steps (go), stands and looks at you (stand), then the next few, sometimes the other way round (turnBack). lost = seconds without seeing you
 Rules.WALK = { start = 1.2, go = { 0.45, 1.0 }, stand = { 0.35, 0.9 }, turnBack = 0.35, chase = 12.5, chaseFrom = 10, lost = 6 }
@@ -130,9 +130,9 @@ Rules.SLAM_YOU = { wall = 8, metal = 8, shelf = 7, fence = 3, trip = 4, still = 
 Rules.PISTOL = {
 	after = 28, far = 14, farFor = 3, knife = 0.80, -- he also goes for it after this time, when you stay this far away for so long, or at this share of life when you hold a knife
 	room = { 5.6, 6.6 }, wall = 12, -- he breaks away to here first, toward the nearest wall or barrier within 12 studs, so that he has something at his back
-	press = { 0.20, 1.55 }, out = 0.82, gap = 6.5, start = 4.95, dash = 0.24, -- GRAB works between these times of DRAW from this far (pressed earlier than `out` it waits until the gun comes round his hip). start = where the paired animation begins, dash = how long you need to get there
+	press = { 0.20, 1.55 }, out = 0.82, gap = 8, look = 0.5, start = 4.95, dash = 0.24, -- GRAB works between these times of DRAW from this far (pressed earlier than `out` it waits until the gun comes round his hip). start = where the paired animation begins, dash = how long you need to get there
 	fire = 1.55, every = 0.80, miss = 2, hit = 0.40, damage = 12, drop = 2, dropFor = 0.80, rounds = 12, -- the first two shots miss, after every second one his arm sinks: GRAB again
-	show = 1.05, yankAt = 1.50, window = { pc = 0.65, pad = 0.65, touch = 0.80 }, chances = 3, -- show: the red button says TWIST from here on. A press from show on is kept and counts at yankAt, hammering too. The clock of the keys waits at 1.70. After the first miss ever the next window is open from show
+	mash = { touch = 8, pc = 10, pad = 9, from = 0.30, leak = 0.45, limit = 8, easier = 2 }, -- so many taps on the red button and it is out of his hand, a tap counts from this time on, so many taps are lost per second, after so many seconds he tears himself loose and shoots, then the next try needs so many less (easier)
 	closer = 9, shotYou = 35, -- closer = degrees the muzzle comes nearer with every pull you miss
 	least = 5, given = 11,
 }

@@ -1078,5 +1078,8 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: sent the helper UI (Uncle Stone) as a zip, newest live version.
 - 2026-12-29: 'helper UI' means the whistle control wheel (Guards_Whistle.zip), sent.
 - 2026-12-29: showcase v3 feedback: hammer then straight to building, simple good build, real cursor.
+- 2026-12-29: He says: do something else than the light copies, and make sure nothing gets deleted. So: no new uploads; the game keeps only the files approved earlier. Loading gets faster through less to download (no extra surface maps) and a better order.
+- 2026-12-29 17:20: The Hit, Mission 1, the kid with the pistol (Nuevo): BUG: he cannot take the gun any more. NEW: when he holds him and the gun comes out: tap a button many times to grab it, push him away, then he gets up and tries to fight again and is shot with the pistol. Then publish and tell him when to test.
+- 2026-12-29 17:40: The Hit: he does not like the wind: remove it. He does not like UNLOCK showing on the screen. NEW: a PHONE button: tap it, the phone opens, he sees his contacts and can open them (messages).
 - 2026-12-29: showcase: exact wood texture required, asked him to open 4 locked pictures.
 - 2026-12-29: the 4 locked wood pictures are on account grovelgrave (Strew), not grovelgraves.
