@@ -530,3 +530,4 @@ For ALL guns in The Hit:
 - 2026-12-30 09:40: Health with a PLUS, not a heart (white plus, never a red cross: that sign is protected). Stamina only while he runs: a small thin yellow line right over the health bar + the run ring turns yellow; gone when full. Picture L1 sent, waits.
 - 2026-12-30 09:50: Bars must never end in a dead straight cut: every filled part ends with a small wiggle (health, stamina, settings sliders). In the game: the end is its own small picture that moves along with the value.
 - 2026-12-30 10:00: Bars: the pointed tip at the start is gone too. Start and end look the same: flat and a little wiggly. For ALL bars (health, stamina, loading, settings, grab).
+- 2026-12-30 10:15: Bar ends straighter (only a tiny wiggle). Stamina = a real bar like health, a bit thinner and shorter, with SLANTED ends, running man beside it, over the health; still only while he runs. Picture L1 sent, waits.
