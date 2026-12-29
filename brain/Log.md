@@ -1074,6 +1074,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: user finds video rendering too slow; told them the faster way = they record gameplay clips, Claude edits.
 - 2026-12-29 17:01: ‼️ Roblox removed one of our sounds (V_ROSA, the lighter second copy of Rosa's voice) right after the upload. The user is angry: the 362 light copies were sent up without asking him first. Upload stopped (cancelled). Her lines are harmless, reason unknown. The first copy was approved and stays in the game. RULE: NO upload of any kind, light copies too, without his yes for exactly that. Do not send V_ROSA again.
 - 2026-12-29: showcase video v2 sent; user wants things much faster (send a quick version first, sharp one after).
+- 2026-12-29: He asked which voice line was in the removed sound. Correction: V_ROSA holds 231 lines of several people (Rosa, Tito, Flaco, Rafa, Memo, two of Vargo's guards), not only Rosa. Mostly fight shouts, no screams or pain. Roblox does not say which one.
 - 2026-12-29: sent the helper UI (Uncle Stone) as a zip, newest live version.
 - 2026-12-29: 'helper UI' means the whistle control wheel (Guards_Whistle.zip), sent.
 - 2026-12-29: showcase v3 feedback: hammer then straight to building, simple good build, real cursor.
