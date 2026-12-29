@@ -101,7 +101,7 @@ def hair(p, spec):
     if st == "roblox":  # a real hair of the Roblox catalogue (asset, scale, at): the build step puts it on, blend.catalogue_hair shows it
         p.catalogue_hair = spec
         return
-    h = dict(HAIR[st])
+    h = dict(HAIR[st], **spec.get("shape", {}))  # shape = single numbers of the table, for one person
     if h.get("shaved"):
         return shaved(p, spec, h)
     c = spec.get("color", (40, 32, 28))

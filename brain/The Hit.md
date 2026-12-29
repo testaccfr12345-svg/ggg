@@ -568,3 +568,4 @@ For ALL guns in The Hit:
 6. New FIST viewmodel: less cartoony, and not always and not so much in the picture.
 Free to download and search anything. Do not waste tokens.
 State before this: story PAYBACK is in "testing" version 8, opening, Vargo and the ending were seen in HIS Rustudio with real files, 0 errors. Voices sent, no answer yet, not uploaded.
+- 2026-12-30 (evening): NEW LOOKS: Elena = a baddie, Rosa only a little different, show him pictures. Try 1 (green jacket, caramel front hair, hoops) rejected: study real good outfits online first. The pistol is held in ONE hand like in his picture (done in code), crossed arms are gone (blocks can not cross without going through each other).

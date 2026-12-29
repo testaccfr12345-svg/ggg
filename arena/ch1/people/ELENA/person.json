@@ -2,35 +2,36 @@
  "who": "ELENA",
  "about": "late 30s, she is UNKNOWN",
  "woman": true,
- "skin": [206, 160, 130],
- "face": {"seed": 31, "tilt": 0.055, "bcol": [40, 29, 25], "bag": 1, "drop": -0.02},
- "hair": {"style": "tied", "color": [44, 33, 28], "tie": "tail", "loose": 4},
+ "skin": [212, 160, 126],
+ "face": {"seed": 31, "tilt": 0.1, "eh": 0.1, "ew": 0.09, "lash": 1.0, "fold": 1, "lid": 0.019, "brow": 0.021, "bin": 0.046, "bmid": 0.088, "bout": 0.066, "bcol": [34, 24, 21], "mouth": 0.176, "mt": 0.01, "lips": [158, 62, 68], "full": 0.036, "bend": 0.004},
+ "hair": {"style": "long", "color": [34, 25, 23], "gloss": 0.95, "part": 0.0, "shape": {"rim": [0.43, 0.4, 0.24, -0.46, -0.47, -0.62, -1.2], "jag": 0.012}},
  "wear": [
-  {"type": "turtle", "color": [32, 32, 35]},
-  {"type": "coat", "color": [76, 77, 82], "dirt": 0.2}
+  {"type": "turtle", "color": [24, 24, 27]},
+  {"type": "leather", "color": [22, 52, 42], "hem": -0.8, "open": 0.16}
  ],
- "bottom": {"type": "jeans", "color": [44, 50, 66], "worn": 0.35, "thread": [104, 84, 60], "turnup": 0},
- "belt": {"color": [40, 30, 26], "buckle": "steel", "size": [0.24, 0.17]},
- "shoes": {"type": "chelsea", "color": [50, 42, 38], "worn": 0.4},
+ "bottom": {"type": "jeans", "color": [26, 27, 31], "worn": 0.15, "thread": [60, 58, 60], "turnup": 0},
+ "belt": {"color": [24, 20, 19], "buckle": "gold", "size": [0.26, 0.18]},
+ "shoes": {"type": "chelsea", "color": [26, 23, 23], "worn": 0.15},
  "extras": [
-  {"type": "chain", "metal": "steel", "on": "inner", "low": 0.42, "wide": 0.2, "r": 0.0095, "hangs": "ring"},
+  {"type": "chain", "metal": "gold", "on": "inner", "low": 0.42, "wide": 0.2, "r": 0.0095, "hangs": "ring"},
   {"type": "scarf", "color": [58, 92, 70]}
  ],
  "hidden": ["Extra_Scarf"],
  "build": {
   "fbx": "ELENA.fbx",
   "textures": {"C": "ELENA_C.png", "N": "ELENA_N.png", "R": "ELENA_R.png", "F": "ELENA_F.png"},
-  "triangles": 2038,
-  "pixels_per_stud": 150,
+  "triangles": 2444,
+  "pixels_per_stud": 160,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.028, 2.139, 1.254], "offset": [0.0, 0.0695, 0.0], "triangles": 854},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0314, 2.0, 1.084], "offset": [-0.0137, 0.0, 0.0], "triangles": 128},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0314, 2.0, 1.084], "offset": [0.0137, 0.0, 0.0], "triangles": 128},
-   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0361, 1.7489, 1.0722], "offset": [-0.0181, 0.1544, 0.0], "triangles": 38},
-   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0361, 1.7489, 1.0722], "offset": [0.0181, 0.1544, 0.0], "triangles": 38},
-   "Hair": {"block": "Head", "size": [1.2927, 1.2724, 1.5087], "offset": [-0.0021, 0.0648, 0.1523], "triangles": 688},
-   "Extra_Scarf": {"block": "Torso", "size": [1.286, 0.824, 1.286], "offset": [0.0, 0.712, 0.0], "triangles": 164}
+   "Clothes_Torso": {"block": "Torso", "size": [2.028, 2.139, 1.254], "offset": [0.0, 0.0695, 0.0], "triangles": 740},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.028, 2.0, 1.052], "offset": [-0.012, 0.0, 0.0], "triangles": 94},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.052], "offset": [0.012, 0.0, 0.0], "triangles": 94},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.045, 1.7488, 1.1039], "offset": [-0.0185, 0.1504, 0.011], "triangles": 116},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.045, 1.7488, 1.1039], "offset": [0.0185, 0.1504, 0.011], "triangles": 116},
+   "Hair": {"block": "Head", "size": [1.4058, 1.8928, 1.5185], "offset": [-0.0102, -0.2454, -0.0184], "triangles": 832},
+   "Extra_Scarf": {"block": "Torso", "size": [1.286, 0.824, 1.286], "offset": [0.0, 0.712, 0.0], "triangles": 164},
+   "Extra_Earrings": {"block": "Head", "size": [1.434, 0.2895, 0.294], "offset": [0.0, -0.3, -0.16], "triangles": 288}
   }
  }
 }
