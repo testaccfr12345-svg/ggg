@@ -1221,5 +1221,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 
 - 2026-12-29 The Horizon: bear stare-down thumbnail sent for approval. AI test 6/6 taps vs live 2/6. Nothing uploaded.
 - 2026-12-30 (evening): The Hit: he HATES the old women's face (solid black eyes, tiny mouth): "PLE change that face i fucking hate it". New women's face: eyes with white, colour and light, long lashes, softer brows, full lips. Elena try 2: black leather coat with fur edge and cuffs, gold chains with the ring, hoops, long dark hair, green eyes. Rosa: bob hair, same new kind of face, darker brown jacket. Picture sent, waits for his yes. NOT in Roblox (needs an upload of both people: his yes).
+
+- 2026-12-29 The Horizon: bear close-up rejected. Wanted: both fully visible, camera much further, calm face. Drafts A/B/C sent.
 - 2026-12-30 (evening): The Hit: Elena/Rosa try 2 (own drawn eyes, fur coat) = "thats even fucking worse". No more self-drawn faces and hair for the women. New way: real hair and faces of the Roblox catalogue, he picks from a sheet (hair ids 97574765575142, 13317143256, 73613271143916, 71450605479979, 92963740320401, 138655274795979; face bundles A 55250444861719, B 156762548125401, C 222870671075163, D 182907636407541).
 - 2026-12-30 (evening): The Hit: "js revert back the old one and go continue": ELENA and ROSA are the OLD ones again (clothes, hair, face). No new women's looks any more unless he asks. Go on with the open work (arm poses, pistol, animations, fists, UI checks).
