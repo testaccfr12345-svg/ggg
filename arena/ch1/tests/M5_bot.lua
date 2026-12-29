@@ -120,7 +120,7 @@ function P.shelf(n)
 	heard("M5_COUNTER_F_02", 25) use("machine")
 	heard("M5_ELENA_04", 30) go("friday") if not flag("eighton") then use("friday") putAway() end wait4(function() return flag("eighton") end, 5, "TAKE") hand("m5eight")
 	heard(n == 2 and "M5_ELENA_05" or "M5_ELENA_20", 20) heard("M5_COUNTER_F_03", 25) nap(1)
-	go("corridordoor") go("EYES")
+	go("corridordoor") if not flag("door_corr") then use("corridordoor") nap(1.6) end go("EYES") -- the guard who opens it may be down already
 end
 function P.eyes()
 	heard("M5_ELENA_22", 20) go("box") use("box") heard("M5_ELENA_06") heard("M5_ELENA_35", 40) nap(1)
