@@ -941,3 +941,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   3. Hardcore mode when making a world.
   4. Ingame day counter.
   Also: go on with the whole showcase video (3 elephants, real building with a new position per piece, new zombie part).
+- RULE (user, 2026-12-29, angry): for any UI work ALWAYS grab the LATEST game file first and design on REAL screenshots of the current UI. Never start from or show old design pictures (`the-horizon/design/lobby_final*.png`, `newworld_creative_options.png` are OUTDATED).

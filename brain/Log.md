@@ -1100,3 +1100,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 20:10: He is still collecting bugs with the BUG button: fix nothing until he says he is done.
 - 2026-12-29 21:00: He played it and the story made no sense to him. He wants to hear the story first, then upgrade it together.
 - 2026-12-29: he asked for 4 new UIs as pictures first: lobby leaderboard, 3 daily tasks -> free spin, hardcore world mode, ingame day counter. Video goes on.
+- 2026-12-29: he was angry that old lobby pictures were used. Rule: newest file + real screenshots of the current UI first, always.
