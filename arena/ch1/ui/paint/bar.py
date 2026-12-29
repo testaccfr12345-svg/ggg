@@ -26,7 +26,7 @@ def stroke(col,w,cap=52):
         out[:,x]=c
     # the end: cut nearly straight, a little wiggly, 4 times finer than the picture so it stays clean
     big=Image.fromarray(np.uint8(np.clip(out,0,255))).resize((w*3,H*3),Image.LANCZOS); o=np.asarray(big,float).copy(); yy=np.arange(H*3)/3
-    r=np.random.default_rng(3); wig=np.interp(yy,np.linspace(0,H,24),r.normal(size=24)*1.5)+np.interp(yy,np.linspace(0,H,70),r.normal(size=70)*.55)
+    r=np.random.default_rng(3); wig=1.5*np.sin(yy/2.9+.6)+.8*np.sin(yy/1.3)+np.interp(yy,np.linspace(0,H,60),r.normal(size=60)*.3)
     o[...,3]*=np.clip((w-6+wig)[:,None]*3-np.arange(w*3)[None],0,1); return Image.fromarray(np.uint8(np.clip(o,0,255)))
 if __name__=='__main__':
     stroke('bone',620).save(D+'a/bar_bone.png'); stroke('gold',620).save(D+'a/bar_gold.png'); stroke('gold',406).save(D+'a/bar_gold_part.png')
