@@ -130,7 +130,7 @@ return {
 	M5_1_03 = { file = "V_GUARDS", start = 14.968, len = 1.098, mouth = "79700099878840" },
 	M5_1_04 = { file = "V_GUARDS", start = 16.316, len = 1.282, mouth = "3998784827974100" },
 	M5_9_01 = { file = "V_GUARDS", start = 17.848, len = 1.237, mouth = "597500098597010" },
-	M6_6_01 = { file = "V_GUARDS", start = 19.335, len = 1.661, mouth = "66441000035499989860" },
+	M6_6_11 = { file = "V_GUARDS", start = 19.335, len = 1.661, mouth = "66441000035499989860" },
 	M6_6_02 = { file = "V_GUARDS", start = 21.247, len = 0.978, mouth = "299999876410" },
 	M6_13_01 = { file = "V_GUARDS", start = 22.475, len = 1.876, mouth = "57828970005575999699100" },
 	V1_alarm_1 = { file = "V_GUARDS", start = 24.600, len = 1.796, mouth = "0899259850069868750000" },

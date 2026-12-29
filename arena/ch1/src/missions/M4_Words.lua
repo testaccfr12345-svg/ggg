@@ -63,8 +63,8 @@ W.lines = {
 	["M4_ELENA_23"] = { who = "ELENA", text = "I found this next to him.", mood = "low, she has said it to nobody", fx = "room", gap = 0.4 },
 	["M4_YOU_13"] = { who = "YOU", text = "Gold.", mood = "hardly a voice", fx = "room", gap = 0.8 },
 	["M4_YOU_14"] = { who = "YOU", text = "There was one next to Marco.", mood = "low, now it is certain", fx = "room", gap = 0.6 },
-	["M4_ELENA_24"] = { who = "ELENA", text = "Only Vargo shoots gold.", mood = "cold, a fact", fx = "room", gap = 0.6 },
-	["M4_ELENA_25"] = { who = "ELENA", text = "Nobody helped me. So I help you.", mood = "simple, no pity", fx = "room", gap = 0.6 },
+	["M4_ELENA_24"] = { who = "ELENA", text = "Only Vargo has gold ones.", mood = "cold, a fact", fx = "room", gap = 0.6 },
+	["M4_ELENA_25"] = { who = "ELENA", text = "Nobody helped me. So I'm helping you.", mood = "simple, no pity", fx = "room", gap = 0.6 },
 	["M4_ELENA_26"] = { who = "ELENA", text = "His money is next. No money, no men.", mood = "plain, a plan", fx = "room", gap = 0.4 },
 }
 W.phone = {

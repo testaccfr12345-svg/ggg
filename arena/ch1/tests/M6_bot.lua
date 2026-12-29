@@ -122,7 +122,7 @@ end
 local P = {}
 function P.hill()
 	if KIND == "wrong" then use("rifle", true) use("van", true) end
-	if FACTS[KIND] and FACTS[KIND].bags == 0 then nap(3) if lives("M6_6") then wrong("somebody goes home without a bag") end else heard("M6_6_01", 40) heard("M6_6_02", 20) end
+	if FACTS[KIND] and FACTS[KIND].bags == 0 then nap(3) if lives("M6_6") then wrong("somebody goes home without a bag") end else heard("M6_6_11", 40) heard("M6_6_02", 20) end
 	heard("M6_ROSA_03", 30)
 	if KIND ~= "wrong" then wait4(function() return usable("van") end, 10, "the photo") use("van") end -- wrong: he does not take it, she gives it to him
 	heard("M6_ROSA_04", 40) heard("M6_ELENA_01", 20)

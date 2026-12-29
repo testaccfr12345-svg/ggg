@@ -793,15 +793,8 @@
   },
   "M1_YOU_14": {
    "who": "YOU",
-   "text": "Gold. Only Vargo shoots gold.",
+   "text": "Gold. That's Vargo.",
    "mood": "cold, slow, he understands",
-   "fx": "room",
-   "gap": 0.3
-  },
-  "M1_VARGO_07": {
-   "who": "VARGO",
-   "text": "Drive.",
-   "mood": "low, tired, from the back seat",
    "fx": "room",
    "gap": 0.3
   }

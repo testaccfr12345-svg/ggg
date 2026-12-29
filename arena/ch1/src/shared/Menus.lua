@@ -1046,7 +1046,7 @@ function build.Card(p)
 	local name = text(p.words, "Title", 640, 0, { text = "CHAPTER 2", css = l.css, space = l.space, align = "center" })
 	name.gui.AnchorPoint, name.gui.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(640, l.y)
 	box(p.words, "Line", 490, l.line, 300, 2, { BackgroundColor3 = C.WHITE, BackgroundTransparency = 0.88 })
-	text(p.words, "Soon", 640, l.soon[3], { text = "COMING SOON", css = l.soon[1], space = l.soon[2], weight = "Medium", color = C.GREY, align = "center" })
+	text(p.words, "Soon", 640, l.soon[3], { text = "GET ELENA BACK", css = l.soon[1], space = l.soon[2], weight = "Medium", color = C.GREY, align = "center" })
 end
 
 -- ============================================================ what the others call
