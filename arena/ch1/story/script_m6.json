@@ -21,7 +21,7 @@
   "M6_16": "MAN"
  },
  "lines": {
-  "M6_6_01": {
+  "M6_6_11": {
    "who": "M6_6",
    "text": "He didn't pay us tonight.",
    "mood": "tired, quiet, a little bitter",
@@ -412,7 +412,7 @@
   },
   "M6_YOU_14": {
    "who": "YOU",
-   "text": "So you shot him.",
+   "text": "Twelve thousand. For my brother.",
    "mood": "flat",
    "fx": "room",
    "gap": 1.2
@@ -479,7 +479,7 @@
      "act": "The first one knows the white van, comes to Rosa's side and knocks on the glass, and she rolls it down a hand wide."
     },
     {
-     "line": "M6_6_01",
+     "line": "M6_6_11",
      "act": "He bends down to the gap, one hand inside his jacket."
     },
     {

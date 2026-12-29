@@ -92,7 +92,7 @@ W.lines = {
 	["M5_8_01"] = { who = "M5_8", text = "How many are left?", mood = "shouting, urgent, he has to report it", fx = "shout", gap = 0.3 },
 	["M5_9_01"] = { who = "M5_9", text = "One! One's left!", mood = "shouting, scared, from the safe", fx = "shout", gap = 0.3 },
 	["M5_YOU_24"] = { who = "YOU", text = "Garage. Twelve thousand.", mood = "reads it, slow", fx = "room", gap = 1.4 },
-	["M5_ELENA_36"] = { who = "ELENA", text = "That is all he owed?", mood = "quiet, cannot believe it", fx = "radio", gap = 1 },
+	["M5_ELENA_36"] = { who = "ELENA", text = "That's all he owed?", mood = "quiet, cannot believe it", fx = "radio", gap = 1 },
 	["M5_YOU_25"] = { who = "YOU", text = "That was all.", mood = "flat", fx = "room", gap = 1.2 },
 	["M5_YOU_26"] = { who = "YOU", text = "Vargo pays a driver. Every Friday.", mood = "puzzled, reads on", fx = "room", gap = 0.8 },
 	["M5_ELENA_37"] = { who = "ELENA", text = "Who?", mood = "short", fx = "radio", gap = 0.6 },

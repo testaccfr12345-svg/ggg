@@ -97,8 +97,7 @@ W.lines = {
 	["M1_YOU_11"] = { who = "YOU", text = "...Marco?", mood = "he stops, very quiet", fx = "room", gap = 0.3 },
 	["M1_YOU_12"] = { who = "YOU", text = "Marco! Hey. Marco!", mood = "scared, loud, he will not believe it", fx = "room", gap = 0.3 },
 	["M1_YOU_13"] = { who = "YOU", text = "Who did this?", mood = "broken, then hard", fx = "room", gap = 0.3 },
-	["M1_YOU_14"] = { who = "YOU", text = "Gold. Only Vargo shoots gold.", mood = "cold, slow, he understands", fx = "room", gap = 0.3 },
-	["M1_VARGO_07"] = { who = "VARGO", text = "Drive.", mood = "low, tired, from the back seat", fx = "room", gap = 0.3 },
+	["M1_YOU_14"] = { who = "YOU", text = "Gold. That's Vargo.", mood = "cold, slow, he understands", fx = "room", gap = 0.3 },
 }
 W.phone = {
 	["M1_U00"] = { who = "UNKNOWN", text = "Vargo killed Marco. He killed my husband too.", stay = 4.41, gap = 3.1, when = "the film, on your phone, 22:41" },

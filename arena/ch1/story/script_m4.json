@@ -458,14 +458,14 @@
   },
   "M4_ELENA_24": {
    "who": "ELENA",
-   "text": "Only Vargo shoots gold.",
+   "text": "Only Vargo has gold ones.",
    "mood": "cold, a fact",
    "fx": "room",
    "gap": 0.6
   },
   "M4_ELENA_25": {
    "who": "ELENA",
-   "text": "Nobody helped me. So I help you.",
+   "text": "Nobody helped me. So I'm helping you.",
    "mood": "simple, no pity",
    "fx": "room",
    "gap": 0.6

@@ -410,14 +410,14 @@
    "fx": "dry",
    "gap": 0.5
   },
-  "M3_SPY_22": {
+  "M3_SPY_32": {
    "who": "SPY",
    "text": "He knows you're coming. Somebody told him.",
    "mood": "out of breath, honest, a warning",
    "fx": "dry",
    "gap": 0.6
   },
-  "M3_SPY_23": {
+  "M3_SPY_33": {
    "who": "SPY",
    "text": "I only heard a car behind the voice.",
    "mood": "thinking back, unsure",
@@ -999,14 +999,14 @@
      "act": "He shows you his empty hands."
     },
     {
-     "line": "M3_SPY_22",
+     "line": "M3_SPY_32",
      "act": "He looks up at you, both your hands on his jacket."
     },
     {
      "line": "M3_YOU_11"
     },
     {
-     "line": "M3_SPY_23"
+     "line": "M3_SPY_33"
     },
     {
      "wait": 1.2,
@@ -1018,14 +1018,14 @@
       {
        "text": "KEEP IT",
        "goto": [
-        "M3_SPY_22"
+        "M3_SPY_32"
        ]
       },
       {
        "text": "PUT AWAY",
        "goto": [
-        "M3_SPY_22",
-        "M3_SPY_23"
+        "M3_SPY_32",
+        "M3_SPY_33"
        ]
       }
      ],

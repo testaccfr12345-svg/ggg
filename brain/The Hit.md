@@ -549,3 +549,11 @@ For ALL guns in The Hit:
 - 2026-12-30 12:30: He is right: things looked fine in MY engine and broken in Roblox. RULE: my engine only for building and logic. Before he gets a new version, the look is checked in HIS Rustudio with the real Roblox files (ask him to open it), and a scene counts as done only when it was seen there or in Roblox. Say honestly where it was tested.
 - 2026-12-30 12:40: Story answers: (1) new voices: make them, HE HEARS THEM FIRST, upload only after his yes. (2) Marco's shop between the missions: VERY SHORT (about 30 s: Elena or Rosa says what is next and why, then go). (3) End: Rosa leaves him there, he runs after the van, gone, black screen, Chapter 2. His Rustudio is open for checking.
 - 2026-12-30 13:20: ‼️ ANIMATIONS ARE THE MOST IMPORTANT PART of the story: study how people really move, never robotic. = every new movement of the film comes from REAL MOTION CAPTURE (film/lab), not from hand made poses. And: do not waste many tokens (work alone, no agent teams).
+
+## STORY "PAYBACK" IS IN THE CODE (2026-12-30, not yet published, not yet seen in Roblox)
+- Opening film 97 s: `arena/ch1/src/shared/Payback.lua` + acting out of real motion capture `film/lab/payback.py` -> `CutData2.lua`. He got the video (no sound yet).
+- NEW: any person in any scene can play a recording of a real person: Stage word `{ "clip", WHO, "NAME", now = true }`, attributes Clip, ClipAt, ClipSpace (PeopleAnim). Recordings: BETRAY (Rosa), VDOWN / VTAKEN / VGUN (Vargo on the floor). A scene with `stay = true` keeps its people standing while a choice comes.
+- M3: red cap warns "He knows you're coming. Somebody told him." M4 church: Elena shows her gold shell. M5: Marco owed 12,000, Vargo pays a driver without a name. M6: Vargo wears Marco's necklace, beaten on his carpet, TAKE IT BACK, then FOR MARCO (right) or TAKE THE MONEY (he pulls the gun, you fail).
+- H1 to H5 half a minute each (phone or Elena, then the van). H6 = the end: GIVE HER THE GUN, Rosa points it at you, drives off with Elena, you run after the van, black, CHAPTER 2: GET ELENA BACK.
+- Gone: the man FRIDAY, the umbrella man, Elena's lie, the 23rd.
+- Open: 57 new voice lines (he hears them first, no upload before his yes), look in his Rustudio, publish to testing, new UI, his 40 bugs.
