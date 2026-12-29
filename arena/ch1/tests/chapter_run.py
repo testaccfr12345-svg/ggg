@@ -61,7 +61,7 @@ end
 """
 def make(kind, name, where, source):
     return f"""do local s = Instance.new("{kind}") s.Name, s.Source = "{name}", {lua(source)} s.Parent = {where} end\n"""
-SERVER_MAKE = 'workspace:SetAttribute("Bot", "real")\n' + "".join(make("Script", "Half_" + k, 'game:GetService("ServerScriptService")', v) for k, v in HALF.items())
+SERVER_MAKE = 'workspace:SetAttribute("Bot", "real") workspace:SetAttribute("EndPage", false)\n' + "".join(make("Script", "Half_" + k, 'game:GetService("ServerScriptService")', v) for k, v in HALF.items())
 MINE = 'game.Players:GetPlayers()[1]:WaitForChild("PlayerScripts")'
 CLIENT_MAKE = [make("LocalScript", "Bot_" + k, MINE, v) for k, v in CLIENT.items()] + [make("LocalScript", "Next", MINE, NEXT)]
 
@@ -94,7 +94,7 @@ with Game(place, quick=True, name="chapter") as g:
         if now.split()[1] != part and now.split()[0] == "play":
             part, since = now.split()[1], clock
             print(f"PART {part} at {clock} s, {things} things, {mem} KB", flush=True)
-        if now.startswith("end H6"):
+        if part == "H6" and now.startswith("menu"):  # no pages between the parts and none at the end
             good = True
             g.run(5)
             news(g)

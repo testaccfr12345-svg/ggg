@@ -1,8 +1,8 @@
--- THE HIT: two small buttons at the top, only in files for tests (build.py --open). Owner, 29 Dec 2026: "add a button that i can click after playing that copies every error and bad thing".
+-- THE HIT: two small buttons at the top, only in files for tests (build.py --tools). Owner, 29 Dec 2026: "add a button that i can click after playing that copies every error and bad thing".
 --   BUG      marks this moment (where he stands, what runs, the last words), the game stands still, he writes a bug or an idea with his own words. SAVE, or SAVE with nothing in it
 --   JUMPS    a small black box: whatever leaps in his hands, the camera or a man, with its time (tests/blackbox)
 --   REPORT   all errors of phone and server, what did not load, how it ran, his marks. Roblox lets no script copy: the text lies in a field, a tap selects all of it, then Copy
-if not workspace:GetAttribute("AllOpen") then
+if not workspace:GetAttribute("TestTools") then
 	return
 end
 local GuiService = game:GetService("GuiService")

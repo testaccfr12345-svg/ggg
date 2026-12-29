@@ -56,3 +56,4 @@ for _, x in { { "Players", "GunDebris" }, { "GunDebris", "GunDebris" }, { "Held"
 	P:CollisionGroupSetCollidable(x[1], x[2], false)
 end
 workspace:SetAttribute("AllOpen", _G.BUILD_FLAGS and _G.BUILD_FLAGS.opened or nil) -- build.py --open: a file for tests, every mission can be picked
+workspace:SetAttribute("TestTools", _G.BUILD_FLAGS and _G.BUILD_FLAGS.tools or nil) -- build.py --tools: the BUG and REPORT buttons and the small line at the top. Off since 29 Dec 2026 (owner: "remove bug and report and that thing up there")

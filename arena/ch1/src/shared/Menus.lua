@@ -251,7 +251,7 @@ Ui.changed:Connect(function()
 end)
 
 -- ============================================================ a part of the chapter starts
-local function start(id, goOn) -- the loading picture comes over the menu, then the menu goes
+local function start(id, goOn, anew) -- the loading picture comes over the menu, then the menu goes
 	local part = Chapter.get(goOn and id or Chapter.way(id, Settings.book().done or {})) -- a new mission begins with the visit to the shop before it
 	turn += 1
 	local mine = turn
@@ -269,7 +269,7 @@ local function start(id, goOn) -- the loading picture comes over the menu, then 
 	bg.Visible, mouse.Visible = false, false
 	give()
 	local was = workspace:GetAttribute("Phase")
-	tell("play", id, goOn == true)
+	tell("play", id, goOn == true, anew == true)
 	local stop = os.clock() + 8
 	while workspace:GetAttribute("Phase") == was and os.clock() < stop and turn == mine do
 		task.wait()
@@ -277,7 +277,7 @@ local function start(id, goOn) -- the loading picture comes over the menu, then 
 	busy = false
 	if workspace:GetAttribute("Phase") == was and turn == mine then -- the director does not know this part: back to where he was
 		Loader.away()
-		Menus.select()
+		Menus.main()
 	end
 end
 local function continue() -- where the chapter stands, from the last checkpoint
@@ -422,6 +422,32 @@ local function card(parent, name, x, y, w, h, o) -- a picture that sinks into th
 	c.Activated:Connect(self.press)
 	return self
 end
+local function sure(b, word, fn) -- asks once: the word becomes SURE?, the second tap does it
+	local n = 0
+	tapped(b, function()
+		if b.asked then
+			b.asked = nil
+			b:word(word)
+			fn()
+			return
+		end
+		n += 1
+		local mine = n
+		b.asked = true
+		b:word("SURE?")
+		task.delay(LOOK.sure, function()
+			if n == mine and b.asked then
+				b.asked = nil
+				b:word(word)
+			end
+		end)
+	end)
+	return function()
+		n += 1
+		b.asked = nil
+		b:word(word)
+	end
+end
 function build.Chapters(p)
 	p.solid = true
 	local canvas = Ui.canvas(p.frame, "left")
@@ -441,15 +467,46 @@ function build.Chapters(p)
 		one.gui.Position = UDim2.fromOffset(l.big[1] + l.big[2] / 2, top + l.h / 2)
 		two.gui.Position = UDim2.fromOffset(l.small[1] + l.small[2] / 2, top + l.h / 2)
 	end)
+	-- owner, 29 Dec 2026: a tap on Chapter 1 plays, no page with missions. It goes on where he stopped, START OVER is the whole chapter from its first second
+	local over = button(canvas, { name = "StartOver", x = 1194 - 284, y = 80, w = 284, h = LOOK.back.h, word = "START OVER", css = 30 })
+	under(back, function(y)
+		over.gui.Position = UDim2.fromOffset(1194 - 142, y + LOOK.back.h / 2)
+	end)
 	one.tap = function()
-		go("Missions")
+		local book = Settings.book()
+		local last = Chapter.order[#Chapter.order]
+		if begun(book) and not (book.part == last and (book.done or {})[last]) then
+			continue()
+		else
+			start(Chapter.order[1], false, true)
+		end
 	end
+	local calm = sure(over, "START OVER", function()
+		start(Chapter.order[1], false, true)
+	end)
 	tapped(back, function()
 		go("Main")
 	end)
-	p.list = { back, one, back = function()
-		back:press()
-	end }
+	local function lay()
+		over.gui.Visible = begun(Settings.book())
+		p.list = { back, one, back = function()
+			back:press()
+		end }
+		if over.gui.Visible then
+			table.insert(p.list, over)
+		end
+	end
+	lay()
+	Settings.booked(function()
+		lay()
+		if current == p and not busy then
+			Ui.focus(p.list)
+		end
+	end)
+	p.come = function()
+		calm()
+		Settings.ask()
+	end
 	p.pops = function()
 		return { { pops = { one.pop }, flash = one.flash }, { pops = { two.pop }, flash = two.flash } }
 	end
@@ -819,32 +876,6 @@ function build.Settings(p)
 end
 
 -- ============================================================ pause
-local function sure(b, word, fn) -- asks once: the word becomes SURE?, the second tap does it
-	local n = 0
-	tapped(b, function()
-		if b.asked then
-			b.asked = nil
-			b:word(word)
-			fn()
-			return
-		end
-		n += 1
-		local mine = n
-		b.asked = true
-		b:word("SURE?")
-		task.delay(LOOK.sure, function()
-			if n == mine and b.asked then
-				b.asked = nil
-				b:word(word)
-			end
-		end)
-	end)
-	return function()
-		n += 1
-		b.asked = nil
-		b:word(word)
-	end
-end
 function build.Pause(p)
 	ground(p.frame, LOOK.grounds.pause)
 	local canvas = Ui.canvas(p.frame, "left")
