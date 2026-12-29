@@ -497,3 +497,42 @@ For ALL guns in The Hit:
 - 2026-12-30 05:15: UI 2 of 17 chapters APPROVED (yellow paint left 6). Same small shift done for the paint in pause and credits.
 - 2026-12-30 05:25: Loading screen: the end of the bar was too thin. New bar with the same thickness from end to end (bar.py), also for the sliders in the settings.
 - 2026-12-30 05:45: Loading: it HAS to be the bar, the FIRST brush bar was good, only its thin end had to be fixed (no picture that paints itself, no straight bar). "Fix X" = change only X, never a new idea.
+- 2026-12-30 05:55: Loading bar: the front of the gold is not round, but cut nearly straight and a little wiggly (same for the end of the whole bar).
+- 2026-12-30 06:00: UI 3 of 17 loading APPROVED.
+- 2026-12-30 06:05: Black screen: only the little yellow line under the words had to be fixed: now one clean stroke like the approved loading bar (also in GRAB IT).
+- 2026-12-30 06:15: Black screen: the thick clean stroke was too different. He wants the old thin line, only without the gap and the blob (line_gold_clean.png). "alil" = keep it, change only a little.
+- 2026-12-30 06:20: UI 4 of 17 black screen APPROVED.
+- 2026-12-30 06:25: New objective screen (5 of 17): not the gold face big in the middle. Like the earlier one but better: FIND TITO in big chipped letters on the black brush, thin yellow line under it. Sent, waits.
+- 2026-12-30 06:35: New objective: NO big words in the middle (rejected twice). I read "it shows in the pic too 40M" as: the marker on the target, but better: bigger painted gold arrow + big number (mark_gold.png), with his approved objective in the corner. Sent, waits.
+- 2026-12-30 06:45: The marker must look good close up too: FAR = gold arrow + meters, CLOSE (under about 8 m) = only the arrow, a bit smaller, over the thing, AT IT = the arrow becomes the use button (gold ring + hand + word). Same size on the screen always, never on the thing. Sent, waits.
+- 2026-12-30 06:50: UI 5 of 17 APPROVED: marker far, close, at it + objective in the corner, no big words.
+- 2026-12-30 07:00: UI review: he did not know what to approve on 6 of 17, everything on it was approved before. So 6, 7 and 9 are skipped (same buttons). Only show what is really NEW and say in one line what to look at.
+- 2026-12-30 07:10: Grab the gun screen APPROVED. He wants a NEW talking UI "and shit too" (choices, phone call, thoughts). First idea: gold face + name + one serif line on the black brush, so it is clear who talks (his bug: who is even talking to who).
+- 2026-12-30 07:20: Talking UI: good, but smaller (face 40, name 17, line 15).
+- 2026-12-30 07:25: Talking UI: the face is not gold. Now black and white like the main menu picture (name stays yellow).
+- 2026-12-30 07:30: Talking UI: the yellow name does not match the black and white face. Now the name is white too, the line a little darker.
+- 2026-12-30 07:35: Talking UI: back to the SMALLER GOLD one (gold face, yellow name).
+- 2026-12-30 07:40: Talking UI (small gold one is good): between name and line something like ":" or better. Now a small painted gold stroke.
+- 2026-12-30 07:50: Talking UI: NO stroke or ":" between name and line. Long text: the brush grows with the text, always one line; the longest line in the game (60 letters) fits; longer ones or when buttons are in the way: in two parts, one after the other. Sent, waits.
+- 2026-12-30 07:55: Talking UI APPROVED (small, gold face, yellow name, no stroke, one line, brush grows). Next: choices, phone call.
+- 2026-12-30 08:10: Choices STAY in the game. One yellow and one black was confusing: both answers must look the same (black brush), only the tapped one flashes yellow.
+- 2026-12-30 08:20: Choices APPROVED, new rule: the RIGHT answer is YELLOW, the wrong one is black. A wrong answer has a consequence: he gets killed or something goes wrong. (To build with the new story: every choice needs a right and a wrong answer.)
+- 2026-12-30 08:25: Phone screen APPROVED.
+- 2026-12-30 08:30: Weapons screen APPROVED. He asked which button opens it: SWAP (the ring with the other weapon, left above the shoot button): tap = switch, hold = all guns; PC Q, controller Y. Idea offered: a tap on the gun at the top right opens it too. Waits.
+- 2026-12-30 08:35: "nobody would know hold": NO hold for the weapons. The gun at the top right gets a ring and is a button: tap = all guns, tap a gun = take it. The small swap ring stays: tap = other weapon. General rule: no hidden holds, everything must be seen.
+- 2026-12-30 08:45: CHANGED: gun wheel like the quick chat wheel of PUBG Mobile. The swap button: TAP = fist <-> gun, HOLD and SLIDE = the guns stand in a wheel around the thumb, let go on one = in the hand, let go in the middle = nothing. No ring button at the top right. The first time a short hint shows it. Picture W1 sent, waits.
+- 2026-12-30 08:50: The small gun wheel under the thumb is "ass", the other one was better = the APPROVED weapons screen (big circle, black and white, yellow paint, name in the middle) stays. Control stays as he said: tap = fist <-> gun, hold and slide = this screen, let go on a gun. First time a short hint.
+- 2026-12-30 09:00: Weapons: first big screen again + a clear way to open it: the swap ring is yellow with the words HOLD / all guns beside it (picture W2). The words go away after he has used it a few times. Sent, waits. Note screen (paper) not judged yet.
+- 2026-12-30 09:05: Weapons APPROVED: yellow swap ring with HOLD / all guns, tap = fist or gun, hold = the first big screen.
+- 2026-12-30 09:10: Note (paper) APPROVED.
+- 2026-12-30 09:20: Getting hit APPROVED. He wants HEALTH and running STAMINA on the screen. Picture L1: under the bullets, heart + white brush bar (red when low), running man + yellow bar (only while he runs or it fills up). Running has no stamina in the game yet, only the fist fight has one: to build with the UI. Waits.
+- 2026-12-30 09:30: Health and stamina: not top right, but BOTTOM MIDDLE, side by side; the talking strip stands just above them. Picture L1 sent, waits.
+- 2026-12-30 09:40: Health with a PLUS, not a heart (white plus, never a red cross: that sign is protected). Stamina only while he runs: a small thin yellow line right over the health bar + the run ring turns yellow; gone when full. Picture L1 sent, waits.
+- 2026-12-30 09:50: Bars must never end in a dead straight cut: every filled part ends with a small wiggle (health, stamina, settings sliders). In the game: the end is its own small picture that moves along with the value.
+- 2026-12-30 10:00: Bars: the pointed tip at the start is gone too. Start and end look the same: flat and a little wiggly. For ALL bars (health, stamina, loading, settings, grab).
+- 2026-12-30 10:15: Bar ends straighter (only a tiny wiggle). Stamina = a real bar like health, a bit thinner and shorter, with SLANTED ends, running man beside it, over the health; still only while he runs. Picture L1 sent, waits.
+- 2026-12-30 10:20: Stamina bar: slightly smaller, NO icon, in the middle over the health bar.
+- 2026-12-30 10:25: Health and stamina APPROVED.
+- 2026-12-30 10:30: Death screen (YOU FELL) APPROVED.
+- 2026-12-30 10:45: Pause: NO head icon, all text buttons in one straight line at the left, same size and colour, LAST CHECKPOINT is now CHECKPOINT. Rule: text buttons are never crooked or shifted. Main menu lined up the same way.
+- 2026-12-30 10:55: Pause: CHECKPOINT and START OVER are out, only RESUME, SETTINGS, QUIT (I read it so, told him). NEW: one confirmation window for everything (question, small line, YES and NO that look the same). Picture C1 sent, waits.
