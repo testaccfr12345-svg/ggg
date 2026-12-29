@@ -336,3 +336,4 @@ BRAINS > BASE: seen in the engine, frame by frame, all in /tmp/claude-0/s/397983
 - Map_M2 look: docks/NailCrate is not in the table of assets (models.py register leaves it, another computer's table has it); the build shows a plain stand-in and says 'missing model NailCrate'. Needs: register/upload it. I ran models.py register for the other M2 models (assets/ids.json).
 >> MISSION1-EYES > ENGINE: new client word { "pocket" } in MissionClient.SHOW (his phone goes away when men come), used by M1 yard.
 PEOPLE (PeopleLife.lua): hand at the ear (on_phone, answer, hand_ear) is one spot EAR: elbow down and in front, no wing (a spot may set .near = how far the arm block passes the shoulder). Idle arms hang a bit forward and closer; calm men no longer cross their arms on their own.
+HELD + HUDTEXT: while a phone or paper is up, the speech strip stands at the top (one strip only): HudText.raise, Held says it every frame.
