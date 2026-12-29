@@ -64,7 +64,7 @@ local function shift(gui, dx, t, wait) -- comes from the side into its place, so
 end
 -- Phones with a notch, and Roblox's own round buttons at the top left (his phone, 30 Dec 2026: they lay on THE HIT). first = where the first word of the page stands in the design.
 -- What stands at the edges keeps EDGE points away from the notch, and a page whose first word would lie under the buttons goes down as far as it must
-local EDGE, UNDER = 6, 3
+local EDGE, UNDER = 6, 12
 local function room(first, own) -- own = it hangs at the top of the screen, not in the middle of it
 	local w, h = Ui.screen()
 	local left, top, right = Ui.safe()
@@ -106,11 +106,12 @@ end
 local TITLE = 36 -- THE HIT is painted on SlabGold, its first line begins here
 local function slab(p, name, w) -- torn paper from the left edge, w wide in the design. As high as the screen, however high that is
 	local o, head
-	if name == "SlabGold" then -- two pieces of the same picture: the empty paper above THE HIT grows when the title has to go down
+	if name == "SlabGold" then -- the same picture in four pieces: the empty paper over and under THE HIT grows, THE HIT itself never. Plain pieces: real Roblox draws Slice together with ImageRect wrong (his phone, version 10)
 		o = make("Frame", p.frame, { Name = "SlabGold", BackgroundTransparency = 1, ZIndex = 2 })
-		head = Ui.paint(o, name, 0, 0, 0, 0, { Name = "Head", ImageRectSize = Vector2.new(860, 80) })
-		local rest = Ui.paint(o, name, 0, 0, 0, 0, { Name = "Rest", ImageRectOffset = Vector2.new(0, 80), ImageRectSize = Vector2.new(860, 820) })
-		rest.ScaleType, rest.SliceCenter = Enum.ScaleType.Slice, Rect.new(0, 440, 860, 560)
+		head = {}
+		for i, y in { 0, 80, 440, 640 } do
+			head[i] = Ui.paint(o, name, 0, 0, 0, 0, { Name = "Piece" .. i, ImageRectOffset = Vector2.new(0, y), ImageRectSize = Vector2.new(860, ({ 80, 360, 200, 260 })[i]) })
+		end
 	else
 		o = Ui.paint(p.frame, name, 0, 0, 0, 0, { ZIndex = 2 })
 	end
@@ -121,11 +122,14 @@ local function slab(p, name, w) -- torn paper from the left edge, w wide in the 
 		if head then -- THE HIT stands on it: never pressed out of shape
 			local l, down = room(TITLE, true)
 			local k = w * s / 860 -- points for one pixel of the picture
-			local top = math.round(80 * k + down)
 			o.Position = UDim2.fromOffset(l - 30 * s, -14 * s)
-			head.Position, head.Size = UDim2.fromOffset(0, 0), UDim2.fromOffset(w * s, top)
-			o.Rest.Position, o.Rest.Size = UDim2.fromOffset(0, top), UDim2.fromOffset(w * s, math.max(820 * k, sh + 14 * s - top))
-			o.Rest.SliceScale = k
+			local more = math.max(0, sh + 14 * s - 900 * k - down) -- a tablet is higher than the picture
+			local y = 0
+			for i, h in { 80 * k + down, 360 * k, 200 * k + more, 260 * k } do
+				local to = math.round(y + h)
+				head[i].Position, head[i].Size = UDim2.fromOffset(0, math.round(y)), UDim2.fromOffset(w * s, to - math.round(y))
+				y += h
+			end
 		end
 		o:SetAttribute("Home", nil)
 	end

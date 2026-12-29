@@ -986,7 +986,7 @@ task.defer(function()
 			end
 		end
 		if x.Visible and small ~= "" then -- how far it still is
-			local at = workspace:GetAttribute("WayAt")
+			local at = workspace:GetAttribute("LootAt") or workspace:GetAttribute("WayAt")
 			local m = at and round((at - workspace.CurrentCamera.CFrame.Position).Magnitude * LOOK.mark.metre)
 			if m ~= metres then
 				metres = m
@@ -998,6 +998,9 @@ task.defer(function()
 end)
 function T.goal()
 	return goal and (string.gsub(string.match(goal, "^[^|]*"), "%*", "")) or nil
+end
+function T.isGoal(n) -- is this one on
+	return goal ~= nil and goal == objective(n)
 end
 function T.recall() -- it stands in the corner all the time
 end
@@ -1422,9 +1425,13 @@ local function newMark()
 	return x
 end
 local WAY = "@way" -- the next place of the mission (attribute WayAt of the world, the director says it)
+local function wayAt() -- a key that lies on the ground goes first (Props: attribute LootAt)
+	local loot = workspace:GetAttribute("LootAt")
+	return loot and loot + Vector3.new(0, 1.1, 0) or workspace:GetAttribute("WayAt")
+end
 local function spot(name) -- a head, a place, a thing: asked again and again, it may move
 	if name == WAY then
-		return workspace:GetAttribute("WayAt")
+		return wayAt()
 	end
 	local man = Places.man(name)
 	local head = man and man:FindFirstChild("Head")
@@ -1476,9 +1483,10 @@ function T.mark(name, seconds)
 	on(x, true, LOOK.mark.show)
 end
 local function way()
-	T.mark(WAY, workspace:GetAttribute("WayAt") and math.huge or false)
+	T.mark(WAY, wayAt() and math.huge or false)
 end
 workspace:GetAttributeChangedSignal("WayAt"):Connect(way)
+workspace:GetAttributeChangedSignal("LootAt"):Connect(way)
 task.defer(way)
 local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 	local look = LOOK.mark
@@ -1514,7 +1522,7 @@ local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 	end
 	x.root.Position = UDim2.fromOffset(round(cx + sx), round(cy + sy))
 	-- he stands there: the word of the thing itself says the rest. And never over his phone or a paper
-	x.root.Visible = not held() and (x.goal ~= WAY or (p - cam.Position).Magnitude > look.gone)
+	x.root.Visible = not held() and (x.goal ~= WAY or workspace:GetAttribute("LootAt") ~= nil or (p - cam.Position).Magnitude > look.gone) -- a small thing keeps its pointer to the end
 	if x.sign.Rotation ~= turn then
 		x.sign.Rotation = turn
 	end

@@ -452,6 +452,34 @@ local function takeable(r, g)
 		sign:remove()
 	end)
 end
+local function clear(g) -- it never stays under, in or behind a body (user, 2026-12-30)
+	local Loot = require(RS:WaitForChild("Loot"))
+	task.delay(1, function()
+		while g.Parent and g.PrimaryPart do
+			local p = g.PrimaryPart
+			if p.AssemblyLinearVelocity.Magnitude < 1 and Loot.covered(p.Position - V3(0, 0.1, 0), 0.7) then
+				local at = Loot.free(p.Position, 1.2)
+				if at then
+					local look = p.CFrame.LookVector * FLAT
+					look = look.Magnitude > 0.1 and look.Unit or Vector3.zAxis
+					local from, to = g:GetPivot(), CFrame.lookAt(at + V3(0, 0.14, 0), at + V3(0, 0.14, 0) + look) * CFrame.Angles(0, 0, math.rad(90)) -- flat on its side
+					for _, d in ipairs(g:GetDescendants()) do
+						if d:IsA("BasePart") then
+							d.Anchored = true
+						end
+					end
+					for i = 1, 8 do
+						if g.Parent then
+							g:PivotTo(from:Lerp(to, i / 8))
+						end
+						task.wait()
+					end
+				end
+			end
+			task.wait(0.6)
+		end
+	end)
+end
 local function dropGun(r, push) -- the gun leaves his hands: a copy that really falls
 	if r.gunHidden then
 		return
@@ -478,6 +506,7 @@ local function dropGun(r, push) -- the gun leaves his hands: a copy that really 
 	loose(g.PrimaryPart, aside * (4.5 + math.random() * 2) + push * 1.5 + r.vel + V3(0, 3, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, nil)
 	litterAt(g, 60)
 	takeable(r, g)
+	clear(g)
 end
 local function real(r, cf) -- out of the space of a man of the usual size (around the spot under his feet) into the world, and back
 	return r.s == 1 and cf or CF(r.spot + (cf.Position - r.spot) * r.s) * cf.Rotation

@@ -58,7 +58,7 @@ return {
 		doors = { beats = { "signal" }, map = "Map_M4b" }, -- not while he shoots out of them
 		capfloor = { need = "capfloor", gone = "capHand", map = "Map_M4b" }, -- it has slid out of his jacket: only then the word stands there
 	},
-	loot = { shotgun = { who = "M4_11", thing = "Shotgun", verb = "TAKE", label = "SHOTGUN", side = "right", away = 2, at = { 4, 0.1, 60 }, gone = "shotgun" } },
+	loot = { shotgun = { who = "M4_11", thing = "Shotgun", verb = "TAKE", label = "SHOTGUN", away = 2, at = { 4, 0.1, 60 }, gone = "shotgun" } },
 
 	-- the key
 	key = { again = 12, dark = 12, lit = 3, uses = 2, reach = 75, half = 24 }, -- seconds between two presses, the same when its lamps are gone (then it only honks and blinks), how long it blinds, how often one car can

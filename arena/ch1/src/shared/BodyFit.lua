@@ -8,7 +8,6 @@ local V3 = Vector3.new
 local abs, min, max = math.abs, math.min, math.max
 local GAP = 0.035 -- arm to chest
 local ARM, CHEST, SKULL = V3(0.5, 1, 0.5), V3(1.01, 1.0, 0.53), V3(0.53, 0.50, 0.53) -- half sizes, the clothes with it
-local HEAD = 0.56
 
 local function way(ap, ax, ay, az, ah, bp, bx, by, bz, bh) -- shortest way for box a out of box b: direction, depth (nil = they do not touch)
 	local d = ap - bp
@@ -44,22 +43,14 @@ local function way(ap, ax, ay, az, ah, bp, bx, by, bz, bh) -- shortest way for b
 end
 local X, Y, Z = Vector3.xAxis, Vector3.yAxis, Vector3.zAxis
 
+-- The head never leaves the neck (user, 2026-12-30: "remove how the head goes up, its just horrible"). It turns as far as it wants and nods only a little: so its chin needs no room
+local NOD, BACK, TIP = -0.27, 0.24, 0.20
 local function head(cf, s)
-	local r, p = cf.Rotation, cf.Position / s
-	local deep = 0
-	for x = -1, 1, 2 do
-		for z = -1, 1, 0.5 do
-			local q = p + r * V3(x * HEAD, -HEAD, z * HEAD)
-			if abs(q.Z) < 0.6 and abs(q.X) < 1.03 and q.Y < 1 then
-				deep = max(deep, 1 - q.Y)
-			end
-		end
-	end
-	if deep < 0.07 then
-		return cf
-	end
-	return r + (p + V3(0, min(deep - 0.04, 0.42), -max(0, -r.LookVector.Y) * 0.2)) * s -- looking down the chin slides forward over the edge of the chest
+	local nod, turn, tip = cf:ToEulerAnglesYXZ()
+	local r = CFrame.fromEulerAnglesYXZ(math.clamp(nod, NOD, BACK), math.clamp(turn, -1.4, 1.4), math.clamp(tip, -TIP, TIP))
+	return r + (V3(0, 1, 0) + r.UpVector * 0.5) * s
 end
+BodyFit.head = head
 local function push(cf, side, by) -- an arm (size 1) goes that way: around its shoulder as far as it can
 	local r, p = cf.Rotation, cf.Position
 	local from = V3(1.5 * side, 0.5, 0)

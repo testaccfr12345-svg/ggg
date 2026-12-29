@@ -538,6 +538,8 @@ function Body:put(base, nums, exact) -- shows these 29 numbers from this place o
 		local h, r, l = Fit.fit(inv * w.head, inv * w.ra, inv * w.la, size, mem, min(now - (mem.at or now), 0.1))
 		mem.at = now
 		w.head, w.ra, w.la = w.torso * h, w.torso * r, w.torso * l
+	else
+		w.head = w.torso * Fit.head(w.torso:ToObjectSpace(w.head), size)
 	end
 	local b = self.back
 	if b then
