@@ -1151,3 +1151,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 06:35: New objective: NO big words in the middle (rejected twice). I read "it shows in the pic too 40M" as: the marker on the target, but better: bigger painted gold arrow + big number (mark_gold.png), with his approved objective in the corner. Sent, waits.
 - 2026-12-30 06:45: The marker must look good close up too: FAR = gold arrow + meters, CLOSE (under about 8 m) = only the arrow, a bit smaller, over the thing, AT IT = the arrow becomes the use button (gold ring + hand + word). Same size on the screen always, never on the thing. Sent, waits.
 - 2026-12-30 06:50: UI 5 of 17 APPROVED: marker far, close, at it + objective in the corner, no big words.
+- 2026-12-30 07:00: UI review: he did not know what to approve on 6 of 17, everything on it was approved before. So 6, 7 and 9 are skipped (same buttons). Only show what is really NEW and say in one line what to look at.
