@@ -8,7 +8,7 @@ local Key = require(script.Parent.M4_Key)
 local SSS = game:GetService("ServerScriptService")
 
 local SIX = { "M4_1", "M4_2", "M4_3", "M4_4", "M4_5", "M4_6" }
-local LEAST = { ["USP Compact"] = { 12, 24 }, AKM = { 30, 60 } }
+local LEAST = { ["USP Compact"] = { 12, 24 }, ["USP Compact SD"] = { 12, 24 }, AKM = { 30, 60 } }
 local S = {} -- what has happened since this beat began. What has to survive a fall stands in the flags
 local function hub()
 	return require(SSS.EnemyHub)

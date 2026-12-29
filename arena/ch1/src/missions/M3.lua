@@ -371,7 +371,7 @@ end
 run = {
 	enter = {
 		clear("M3_1", "M3_2", "M3_3", "SQUARE", "ELENA"), { "peace", "off" }, { "safe", "off" }, set("lead", false), { "objective", 4 }, { "music", "PULSE fast" },
-		{ "checkpoint", "RUN", now = true, least = { ["USP Compact"] = { 12, 12 } } },
+		{ "checkpoint", "RUN", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } },
 		{ "spawn", "M3_4", "M3_5" }, function(G)
 			if G.flags.bellMiss then
 				G.play({ { "spawn", "M3_6", "M3_7" } })
@@ -404,7 +404,7 @@ run = {
 	end,
 	on = {
 		["use:cable"] = { again = true, set("strap"), { "caption", "strap" }, { "hint" } },
-		["strap:done"] = { again = true, set("strap", false), set("half"), { "checkpoint", "CABLE", now = true, least = { ["USP Compact"] = { 12, 12 } } } },
+		["strap:done"] = { again = true, set("strap", false), set("half"), { "checkpoint", "CABLE", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } } },
 		["enter:FALL"] = { again = true, function(G)
 			if S.falls then
 				return
@@ -453,7 +453,7 @@ local hold = {
 			end
 		end,
 		clear(table.unpack(LOFT)),
-		{ "checkpoint", "SHELL", now = true, least = { ["USP Compact"] = { 12, 12 } } }, { "safe", "off" }, { "music", "SILENCE" }, { "objective", 4 },
+		{ "checkpoint", "SHELL", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } }, { "safe", "off" }, { "music", "SILENCE" }, { "objective", 4 },
 		function()
 			cap(false)
 			hub().order("SPY", "hold", "none")

@@ -104,9 +104,15 @@ function Grip.man()
 	play:keep(function()
 		player:SetAttribute("Crouch", false)
 	end)
-	local has = char and char:FindFirstChildOfClass("Tool") -- the right hand has a gun
-	if not (has and has:GetAttribute("Left")) then
-		Control.hand("USP Compact")
+	local has = char and char:FindFirstChildOfClass("Tool") -- the right hand has a pistol: the one he holds, else the one he owns. In Mission 2 the silenced one takes the place of the first
+	local pack, pistols = player:FindFirstChild("Backpack"), { "USP Compact", "USP Compact SD", "Desert Eagle" }
+	if not (has and table.find(pistols, has.Name)) then
+		for _, name in pistols do
+			if pack and pack:FindFirstChild(name) then
+				Control.hand(name)
+				break
+			end
+		end
 	end
 	Kit.sound("cloth_grab")
 	local yaw0 = spot and Kit.angles(spot.LookVector) or 0
