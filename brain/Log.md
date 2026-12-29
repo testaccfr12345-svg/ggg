@@ -1077,3 +1077,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: sent the helper UI (Uncle Stone) as a zip, newest live version.
 - 2026-12-29: 'helper UI' means the whistle control wheel (Guards_Whistle.zip), sent.
 - 2026-12-29: showcase v3 feedback: hammer then straight to building, simple good build, real cursor.
+- 2026-12-29: showcase: exact wood texture required, asked him to open 4 locked pictures.
