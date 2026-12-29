@@ -655,7 +655,7 @@ end
 -- ============================================================ settings
 local ON_OFF = { { true, "ON" }, { false, "OFF" } }
 local ROWS = { -- tab = { word, rows { name of the setting, word, its values or nothing for steps } }
-	{ "PLAY", {
+	{ "GAME", {
 		{ "look", "LOOK SPEED", from = 1 }, { "aim", "AIM HELP", ON_OFF }, { "crouch", "CROUCH", { { "hold", "HOLD" }, { "tap", "TAP" } } },
 		{ "shake", "CAMERA SHAKE", { { 0, "OFF" }, { 5, "HALF" }, { 10, "FULL" } } },
 		{ "subs", "SUBTITLES", { { "off", "OFF" }, { "small", "SMALL" }, { "normal", "NORMAL" }, { "large", "LARGE" } } }, { "names", "NAMES", ON_OFF },

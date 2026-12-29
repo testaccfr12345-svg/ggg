@@ -1484,9 +1484,9 @@ function STYLE.runner(E, threat, tHead, t)
 			E.gone.there, E.gone.at = true, t + rnd(2.2, 4.5)
 			hide(E, true)
 			return
-		elseif t > E.gone.at - 0.8 and not E.gone.tell then
+		elseif t > E.gone.at - 1.2 and not E.gone.tell then
 			E.gone.tell = true
-			set(E, "Tell", true) -- 0.8 s before: whoever watches for it knows (light on his wrist, a floorboard)
+			set(E, "Tell", true) -- 1.2 s before: whoever watches for it knows (light on his wrist, a floorboard)
 			return
 		elseif t > E.gone.at then
 			E.gone = nil

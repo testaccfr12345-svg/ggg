@@ -535,7 +535,7 @@ ACT["next"] = function(a)
 	end
 	leave()
 	if id then
-		task.defer(start, id) -- this list belongs to a part that is over now
+		task.defer(start, id, replay) -- this list belongs to a part that is over now
 	else
 		task.defer(quit)
 	end
@@ -1573,7 +1573,7 @@ HEAR["next"] = function() -- NEXT on the end screen
 	if workspace:GetAttribute("Phase") == "end" and M then
 		local id = following()
 		if id then
-			start(id)
+			start(id, replay) -- after an old part the story goes on at its checkpoint, not at the start of its part
 		else
 			quit()
 		end
