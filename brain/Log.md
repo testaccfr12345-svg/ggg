@@ -1169,3 +1169,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 08:50: The small gun wheel under the thumb is "ass", the other one was better = the APPROVED weapons screen (big circle, black and white, yellow paint, name in the middle) stays. Control stays as he said: tap = fist <-> gun, hold and slide = this screen, let go on a gun. First time a short hint.
 - 2026-12-30 09:00: Weapons: first big screen again + a clear way to open it: the swap ring is yellow with the words HOLD / all guns beside it (picture W2). The words go away after he has used it a few times. Sent, waits. Note screen (paper) not judged yet.
 - 2026-12-30 09:05: Weapons APPROVED: yellow swap ring with HOLD / all guns, tap = fist or gun, hold = the first big screen.
+- 2026-12-30 09:10: Note (paper) APPROVED.
