@@ -1061,3 +1061,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 10:35: The Hit: a little blood and bruises on the face of the man he punches (code only, no upload).
 - 2026-12-29: The Hit: egg version 938 (guide mark, easier fists, face marks, sound fix try, gun turn, Missions 4 to 6).
 - 2026-12-29: Horizon showcase video: his own 10-step storyboard, only actual gameplay, end "The Horizon / out now!".
+- 2026-12-29 The Horizon: showcase video must use the literal same map, builds and tools from the live file, and must have sounds. Work goes on.
