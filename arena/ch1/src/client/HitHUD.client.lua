@@ -30,26 +30,27 @@ local Use, Held = Late.get("Use"), Late.get("Held")
 local LOOK = {
 	-- points from the right and the lower edge of the free area to the MIDDLE of the button, and its size. The first five are his (19 December)
 	Jump = { right = 48, bottom = 46, size = 64, icon = "Jump", word = "JUMP" },
-	Run = { right = 67, bottom = 133, size = 56, icon = "Run", word = "RUN" },
+	Run = { right = 67, bottom = 133, size = 58, icon = "Run", word = "RUN" },
 	Crouch = { right = 124, bottom = 35, size = 56, icon = "Crouch", word = "CROUCH" },
-	Fire = { right = 196, bottom = 112, size = 74, icon = "Fire", word = "FIRE", red = true },
-	Reload = { right = 67, bottom = 214, size = 52, icon = "Reload", word = "RELOAD" },
+	Fire = { right = 196, bottom = 112, size = 88, icon = "Fire", word = "FIRE", red = true },
+	Reload = { right = 67, bottom = 214, size = 54, icon = "Reload", word = "RELOAD" },
 	Block = { right = 280, bottom = 122, size = 58, icon = "Block", word = "BLOCK" },
-	Aim = { right = 280, bottom = 122, size = 58, word = "AIM" }, -- where BLOCK stands without a gun. The scope has its own buttons, all of this is away then
-	Swap = { right = 134, bottom = 182, size = 52 },
-	Use = { right = 236, bottom = 204, size = 68, icon = "Hand" },
-	Shove = { right = 236, bottom = 204, size = 58, icon = "Hand", word = "SHOVE" },
-	Phone = { left = 36, top = 142, size = 54, icon = "Hand", word = "PHONE" }, -- under what he has to do. Contacts
-	Pause = { left = 28, top = 34, size = 40 }, -- left = from the last button of Roblox's own bar, top = the middle of Roblox's own round button
-	bars = { 4, 14, 4, 0.08 }, -- pause: two bars wide, high, apart; how clear its dark is
-	ammo = { right = 14, name = { 9, 2, 27 }, mag = { 27, 55 }, rest = 11, gap = 5, line = { 110, 2, 62 } }, -- css, (space,) foot of the letters from the top · line: wide, high, y
+	Aim = { right = 280, bottom = 122, size = 56, word = "+", css = 30 }, -- where BLOCK stands without a gun. The scope has its own buttons, all of this is away then
+	Swap = { right = 134, bottom = 194, size = 62, word = "HOLD" }, -- tap = fists or the gun, hold = all of them
+	Use = { right = 236, bottom = 112, size = 78, css = 19 }, -- only for what is in his hand: AWAY, NEXT. A thing in the world has its word on itself (Use)
+	Shove = { right = 236, bottom = 208, size = 58, icon = "Hand", word = "SHOVE" },
+	Phone = { left = 36, top = 150, size = 50 }, -- under what he has to do. Contacts
+	Pause = { left = 28, top = 34, size = 44 }, -- left = from the last button of Roblox's own bar, top = the middle of Roblox's own round button
+	bars = { 4, 16, 4 }, -- pause: two bars wide, high, apart. Nothing around them
+	ammo = { right = 26, top = 12, icon = { 44, 36 }, mag = 46, rest = 20, gap = 7, low = 0.25 },
+	life = { w = 160, h = 9, low = 0.3, up = 17, plus = 15, run = { w = 104, h = 6, up = 15 } }, -- in the middle at the bottom: a white plus and the white bar, over it the yellow one while he runs
+	breath = { run = 9, back = 5, again = 0.3 }, -- s until he is out of breath, s until it is full again, part from which he may run again
 	fill = { 2, 30, 0.02 }, -- a held USE: its outline fills from the thumb (30 degrees under the right) both ways round: thick, where from, soft
 	stay = { Run = 0.25, Jump = 0.25, Use = 0.06 }, -- a button that is gone for less than this does not blink
 	slip = 6, -- points a finger may move before it turns the view
 	long = 0.3, -- s: a finger that stays longer on AIM looks through the scope only as long as it lies there
 	quiet = { 8, 0.35 }, -- letting go of CROUCH so near (studs) to a man who knows nothing: he stands up so much later (s)
 }
-local BASE = 1.193 -- Oswald: from the top of a line to the foot of its letters, times css
 
 -- ============================================================ what the others say
 local has = {} -- the attributes, asked once and then only when they change
@@ -68,22 +69,21 @@ end
 local buttons = {}
 for name, l in LOOK do
 	if type(l) == "table" and l.size then
-		local b = Ui.round(gui, { name = name, right = l.right, bottom = l.bottom, left = l.left, top = l.top, size = l.size, icon = l.icon, word = l.word, red = l.red })
+		local b = Ui.round(gui, { name = name, right = l.right, bottom = l.bottom, left = l.left, top = l.top, size = l.size, icon = l.icon, word = l.word, red = l.red, css = l.css })
 		buttons[name] = b
 	end
 end
 
--- pause: a brother of Roblox's own round button beside it, not of ours
+-- pause: two white strokes, nothing around them
 do
 	local b, l = buttons.Pause, LOOK.bars
-	b.gui.BackgroundColor3, b.gui.BackgroundTransparency = Color3.fromRGB(17, 18, 22), l[4]
-	b.stroke.Enabled = false -- Roblox's own has no line around it
+	b.ring.Visible = false
 	for i = -1, 1, 2 do
 		local bar = Instance.new("Frame")
 		bar.Name, bar.BorderSizePixel, bar.BackgroundColor3 = "Bar", 0, Ui.C.W
 		bar.AnchorPoint, bar.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(l[1], l[2])
 		bar.Position = UDim2.new(0.5, i * (l[1] + l[3]) / 2, 0.5, 0)
-		bar.Parent = b.gui
+		bar.Parent = b.inside
 	end
 	local free = Ui.gui("HitTop", 5, "top") -- an empty one: it lies where Roblox's own bar leaves room, whatever stands in the bar
 	local function place()
@@ -103,7 +103,7 @@ end
 -- PHONE: drawn by hand, and a red dot with the number of the new messages
 local dot
 do
-	local b = buttons.Phone.gui
+	local b = buttons.Phone.inside
 	local function part(parent, name, color, clear, w, h, x, y, round)
 		local f, c = Instance.new("Frame"), Instance.new("UICorner")
 		f.Name, f.BorderSizePixel, f.BackgroundColor3, f.BackgroundTransparency = name, 0, color, clear
@@ -112,17 +112,21 @@ do
 		f.Parent = parent
 		return f
 	end
-	buttons.Phone.image.ImageTransparency = 1 -- (only its place: there is no picture of a phone)
-	local body = part(b, "Body", Ui.C.WHITE, 0, 0.25, 0.44, 0.5, 0.36, 0.16)
+	local body = part(b, "Body", Ui.C.WHITE, 0, 0.27, 0.45, 0.5, 0.5, 0.16)
+	body.ZIndex = 3
 	part(body, "Glass", Color3.fromRGB(24, 25, 30), 0, 0.76, 0.68, 0.5, 0.46, 0.05)
-	dot = part(b, "New", Ui.C.RED, 0, 0.42, 0.42, 0.9, 0.1, 0.5)
+	dot = Ui.paint(b, "DabWhite", 0, 0, 0, 0, { Name = "New", ImageColor3 = Ui.C.RED:Lerp(Color3.new(1, 0.3, 0.2), 0.3), AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(0.56, 0.54), Position = UDim2.fromScale(0.92, 0.12) })
 	dot.Visible, dot.ZIndex = false, 5
-	local n = Instance.new("TextLabel")
-	n.Name, n.BackgroundTransparency, n.Size, n.TextScaled, n.Font, n.TextColor3, n.ZIndex, n.Text = "Count", 1, UDim2.fromScale(1, 1), true, Enum.Font.GothamBold, Ui.C.WHITE, 6, ""
-	n.Parent = dot
+	local n = Ui.text(dot, { name = "Count", text = "1", css = 14, k = false, color = Ui.C.WHITE })
+	n.gui.AnchorPoint, n.gui.Position, n.gui.ZIndex = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.48), 2
 	local function news()
 		local k = player:GetAttribute("PhoneNew") or 0
-		dot.Visible, n.Text = k > 0, k > 9 and "9+" or tostring(k)
+		if k > 0 and not dot.Visible then -- it is dabbed on
+			dot.Size = UDim2.fromScale(0.9, 0.86)
+			game:GetService("TweenService"):Create(dot, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromScale(0.56, 0.54) }):Play()
+		end
+		dot.Visible = k > 0
+		n:set(k > 9 and "9+" or tostring(k))
 	end
 	player:GetAttributeChangedSignal("PhoneNew"):Connect(news)
 	news()
@@ -132,45 +136,126 @@ for _, b in buttons do
 	b:show(false, 0)
 end
 
--- ============================================================ the rounds
+-- ============================================================ the rounds: his gun, how many are in it, how many more he has
 local ammo = Instance.new("Frame")
 ammo.Name, ammo.BackgroundTransparency, ammo.AnchorPoint, ammo.Visible = "Ammo", 1, Vector2.new(1, 0), false
 ammo.Parent = gui
+local ICON = { ["USP Compact"] = "USP", ["USP Compact SD"] = "USPSD", ["Mini Uzi"] = "Uzi", ["Remington 870"] = "R870", AKM = "AKM", M4A1 = "M4A1", AWM = "AWM", ["Desert Eagle"] = "Deagle", ["Gold Desert Eagle"] = "Deagle" }
 do
 	local C, l = Ui.C, LOOK.ammo
-	local title, mag, rest, line
+	local mag, rest, pic, push
 	local function place()
-		if not line then
+		if not (mag and rest and pic) then
 			return
 		end
-		local function foot(css, y) -- top of a line whose letters stand on y
-			return Ui.px(y - BASE * css)
-		end
-		ammo.Position = UDim2.new(1, -Ui.px(l.right), 0, 0)
-		ammo.Size = UDim2.fromOffset(Ui.px(l.line[1]), Ui.px(l.line[3] + l.line[2]))
-		title.gui.Position = UDim2.new(1, -title.width, 0, foot(l.name[1], l.name[3]))
-		rest.gui.Position = UDim2.new(1, -rest.width, 0, foot(l.rest, l.mag[2]))
-		mag.gui.Position = UDim2.new(1, -rest.width - Ui.px(l.gap) - mag.width, 0, foot(l.mag[1], l.mag[2]))
-		line.gui.Position = UDim2.new(1, -line.gui.Size.X.Offset, 0, Ui.px(l.line[3]))
+		local x = rest.width
+		ammo.Position, ammo.Size = UDim2.new(1, -Ui.px(l.right), 0, Ui.px(l.top)), UDim2.fromOffset(Ui.px(170), Ui.px(50))
+		rest.gui.Position = UDim2.new(1, -x, 0, Ui.px(26))
+		x += Ui.px(l.gap) + mag.width
+		mag.gui.Position = UDim2.new(1, -x, 0, -Ui.px(4))
+		x += Ui.px(l.gap + 3 + l.icon[1])
+		pic.Position, pic.Size = UDim2.new(1, -x, 0, Ui.px(6)), UDim2.fromOffset(Ui.px(l.icon[1]), Ui.px(l.icon[2]))
 	end
-	title = Ui.text(ammo, { name = "Gun", text = " ", css = l.name[1], weight = "SemiBold", color = C.GREY, space = l.name[2], caps = true, sized = place })
-	mag = Ui.text(ammo, { name = "Mag", text = "0", css = l.mag[1], weight = "Bold", color = C.W, sized = place })
-	rest = Ui.text(ammo, { name = "Reserve", text = "/ 0", css = l.rest, weight = "SemiBold", color = C.GREY, sized = place })
-	line = Ui.line(ammo, { w = l.line[1], h = l.line[2], tick = true })
-	Ui.changed:Connect(place)
+	mag = Ui.text(ammo, { name = "Mag", text = "0", css = l.mag, color = C.W, shadow = true, sized = place })
+	rest = Ui.text(ammo, { name = "Reserve", text = "0", css = l.rest, weight = "Regular", color = C.LABEL, shadow = true, sized = place })
+	push = Instance.new("UIScale")
+	push.Parent = mag.gui
+	pic = Ui.icon(ammo, "Gun_USP", l.icon[1], C.W)
+	Ui.changed:Connect(function()
+		task.defer(place)
+	end)
 	place()
+	local was
 	local function show()
 		if has.GunName then
-			title:set(has.GunName) -- does nothing while the name is the same
-			mag:set(has.Ammo or 0)
-			rest:set("/ " .. (has.AmmoReserve or 0))
-			line:to((has.Ammo or 0) / math.max(1, has.AmmoMax or 1))
+			local n = has.Ammo or 0
+			local icon = ICON[has.GunName]
+			for name, i in ICON do -- the guns write their name in their own way
+				icon = icon or string.upper(name) == string.upper(has.GunName) and i or nil
+			end
+			pic.Image = Ui.image("Gun_" .. (icon or "USP"))
+			mag:set(n)
+			mag:color(n <= math.max(1, (has.AmmoMax or 1) * l.low) and C.RED:Lerp(C.WHITE, 0.12) or C.W)
+			rest:set(has.AmmoReserve or 0)
+			if was and n < was then -- one less: the number feels it
+				push.Scale = 0.9
+				game:GetService("TweenService"):Create(push, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			end
+			was = n
+			place()
 		end
 	end
 	for _, name in { "GunName", "Ammo", "AmmoReserve", "AmmoMax" } do
 		news[name] = show
 	end
 	show()
+end
+
+-- ============================================================ his health, and his breath while he runs
+local life = Instance.new("Frame")
+life.Name, life.BackgroundTransparency, life.AnchorPoint, life.Visible = "Life", 1, Vector2.new(0.5, 1), false
+life.Parent = gui
+local breath, winded = 1, false
+local lifeStep
+do
+	local C, l = Ui.C, LOOK.life
+	local plus = Instance.new("Frame")
+	plus.Name, plus.BackgroundTransparency, plus.AnchorPoint, plus.Rotation, plus.Parent = "Plus", 1, Vector2.new(0.5, 0.5), 4, life
+	for _, e in { { 1, 0.34 }, { 0.34, 1 } } do
+		local f = Instance.new("Frame")
+		f.BorderSizePixel, f.BackgroundColor3, f.AnchorPoint, f.Position, f.Size, f.Parent = 0, C.W, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(e[1], e[2]), plus
+	end
+	local bar = Ui.line(life, { name = "Health", w = l.w, h = l.h, color = C.W, back = C.BLACK, rest = 0.5 })
+	local run = Ui.line(life, { name = "Breath", w = l.run.w, h = l.run.h, color = C.GOLD, back = C.BLACK, rest = 0.5, slant = true })
+	bar.gui.AnchorPoint, run.gui.AnchorPoint = Vector2.new(0.5, 0.5), Vector2.new(0.5, 0.5)
+	local function place()
+		local _, _, _, low = Ui.safe()
+		life.Size, life.Position = UDim2.fromOffset(Ui.px(210), Ui.px(40)), UDim2.new(0.5, 0, 1, low > 0 and Ui.px(4) or -Ui.px(2))
+		bar.gui.Position = UDim2.new(0.5, 0, 1, -Ui.px(l.up))
+		run.gui.Position = UDim2.new(0.5, 0, 1, -Ui.px(l.up + l.run.up))
+		plus.Position, plus.Size = UDim2.new(0.5, -Ui.px(l.w / 2 + 14), 1, -Ui.px(l.up)), UDim2.fromOffset(Ui.px(l.plus), Ui.px(l.plus))
+	end
+	Ui.changed:Connect(place)
+	place()
+	Ui.hide(run, 0)
+	local shown, running, at = 1, false, 0
+	function lifeStep(dt)
+		local c = player.Character
+		local h = c and c:FindFirstChildOfClass("Humanoid")
+		local part = h and math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1) or 1
+		if math.abs(part - shown) > 0.004 then
+			bar:to(part, part < shown and 0.18 or 0.4)
+			shown = part
+		end
+		at += dt
+		local low = part < l.low and part > 0
+		bar:color(low and C.RED:Lerp(C.WHITE, 0.14 + 0.14 * math.sin(at * 7)) or C.W)
+		-- breath
+		local moves = h and h.MoveDirection.Magnitude > 0.1
+		local runs = has.Sprint == true and moves
+		breath = math.clamp(breath + (runs and -dt / LOOK.breath.run or dt / LOOK.breath.back), 0, 1)
+		if breath <= 0 then
+			winded = true
+		elseif breath >= LOOK.breath.again then
+			winded = false
+		end
+		Control.winded = winded
+		if winded and has.Sprint then
+			player:SetAttribute("Sprint", false)
+		end
+		run:to(breath)
+		run:color(winded and C.RED:Lerp(C.GOLD, 0.35) or C.GOLD)
+		local need = runs or breath < 0.995
+		if need ~= running then
+			running = need
+			if need then
+				Ui.show(run, 0.18)
+				Ui.sweep(run.paint, 0.22)
+			else
+				Ui.hide(run, 0.35)
+			end
+		end
+	end
 end
 
 -- the outline of USE that fills while he holds it. A line that fills both ways round is a straight cut across the circle, so one gradient does it
@@ -180,10 +265,10 @@ local cut = Instance.new("UIGradient")
 do
 	local c, s = Instance.new("UICorner"), Instance.new("UIStroke")
 	c.CornerRadius, c.Parent = UDim.new(0.5, 0), fill
-	s.Color, s.Thickness, s.ApplyStrokeMode, s.BorderStrokePosition = Ui.C.WHITE, LOOK.fill[1], Enum.ApplyStrokeMode.Border, Enum.BorderStrokePosition.Inner
+	s.Color, s.Thickness, s.ApplyStrokeMode, s.BorderStrokePosition = Ui.C.GOLD, LOOK.fill[1], Enum.ApplyStrokeMode.Border, Enum.BorderStrokePosition.Inner
 	s.Parent = fill
 	cut.Rotation, cut.Parent = 180 + LOOK.fill[2], s
-	fill.Parent = buttons.Use.gui
+	fill.Parent = buttons.Use.inside
 end
 local filled = -1
 local function holding(part) -- 0 .. 1, or nil = he holds nothing
@@ -467,7 +552,45 @@ local function see(name, on, hard)
 	end
 	b:show(on and true or false)
 end
+local alive = nil
 local counting = false -- the rounds are on the screen
+-- the swap ring is yellow and says HOLD, all guns, for a while whenever he has a new one
+local learn, guns = 0, 1
+do
+	local b = buttons.Swap
+	b:on(true)
+	local box = Instance.new("Frame")
+	box.Name, box.BackgroundTransparency, box.AnchorPoint, box.Position, box.Size, box.Visible = "Hint", 1, Vector2.new(1, 0.5), UDim2.new(0, -6, 0.5, 0), UDim2.fromOffset(70, 36), false
+	box.Parent = b.inside
+	local one, two = Ui.text(box, { text = "HOLD", css = 19, shadow = true }), Ui.text(box, { text = "all guns", css = 14, weight = "Regular", color = Ui.C.LABEL, shadow = true })
+	local function place()
+		one.gui.AnchorPoint, one.gui.Position = Vector2.new(1, 0), UDim2.fromScale(1, 0)
+		two.gui.AnchorPoint, two.gui.Position = Vector2.new(1, 0), UDim2.new(1, 0, 0, Ui.px(19))
+	end
+	Ui.changed:Connect(place)
+	place()
+	local on = false
+	function b.hint(_, yes)
+		if yes ~= on then
+			on = yes
+			if yes then
+				Ui.show(box, 0.3)
+			else
+				Ui.hide(box, 0.4)
+			end
+		end
+	end
+	task.spawn(function()
+		while true do
+			local n = #Wheel.list()
+			if n > guns and n > 1 then
+				learn = os.clock() + 9
+			end
+			guns = n
+			task.wait(0.5)
+		end
+	end)
+end
 local FACE = {} -- what stands on a button now
 local function face(name, icon, word)
 	local f = FACE[name]
@@ -481,7 +604,8 @@ local function face(name, icon, word)
 		buttons[name]:word(word)
 	end
 end
-RunService.Heartbeat:Connect(function()
+RunService.Heartbeat:Connect(function(dt)
+	lifeStep(dt)
 	local hud, fight = Control.free("hud"), act()
 	local glass = hud and Ui.touch()
 	local paper = Held.up()
@@ -500,14 +624,15 @@ RunService.Heartbeat:Connect(function()
 	see("Reload", open and fight and gun)
 	see("Block", open and fight and has.FistFight == true)
 	see("Aim", open and fight and gun and has.Scope == true)
-	see("Use", glass and not ring and (paper or id), not glass or ring)
+	see("Use", glass and not ring and paper, not glass or ring)
 	see("Shove", open and fight and has.FistFight == true and not id)
 	see("Pause", open)
 	see("Phone", open and fight and not paper and has.FistFight ~= true)
 	local icon, short = Wheel.next()
 	see("Swap", ring and glass or open and fight and short ~= nil)
 	if short then
-		face("Swap", icon, short)
+		face("Swap", icon, "HOLD")
+		buttons.Swap:hint(os.clock() < learn)
 	end
 	if word then
 		face("Fire", MINE[word], word)
@@ -515,9 +640,7 @@ RunService.Heartbeat:Connect(function()
 		face("Fire", LOOK.Fire.icon, LOOK.Fire.word)
 	end
 	if paper then
-		face("Use", LOOK.Use.icon, Held.word() or "AWAY") -- the next page, the other side, away
-	elseif verb then
-		face("Use", LOOK.Use.icon, verb)
+		face("Use", nil, Held.word() or "AWAY") -- the next page, the other side, away
 	end
 
 	holding(Use.held())
@@ -525,6 +648,14 @@ RunService.Heartbeat:Connect(function()
 	buttons.Crouch:on(has.Crouch == true)
 	buttons.Block:on(has.BlockNow == true)
 	buttons.Aim:on(has.Aiming == true)
+	if hud ~= alive then
+		alive = hud
+		if hud then
+			Ui.show(life, 0.2)
+		else
+			Ui.hide(life, 0.12)
+		end
+	end
 	if (hud and gun) ~= counting then
 		counting = hud and gun
 		if counting then

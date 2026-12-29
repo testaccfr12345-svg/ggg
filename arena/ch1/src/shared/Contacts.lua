@@ -22,7 +22,7 @@ local books, order = {}, {} -- [part] = its threads
 local new, last = {}, { SAL = 1, MARCO = 2 } -- [name] = not read · when he wrote last
 local count, name = 10, nil
 local taught = false -- he knows the button
-local ASK = "CHECK YOUR *PHONE*"
+local ASK = "YOUR PHONE|A message came.|Phone"
 
 local function key(who)
 	return who == WHO and (name or HERS[workspace:GetAttribute("Mission")] and "ELENA") or who
@@ -103,7 +103,7 @@ function Contacts.news(who)
 end
 function Contacts.open()
 	taught = true
-	if HudText.goal() == ASK then
+	if HudText.goal() == "YOUR PHONE" then
 		HudText.objective(false)
 	end
 	Held.book(book)

@@ -1281,11 +1281,11 @@
   }
  },
  "objectives": {
-  "1": "FIND THE CAR",
-  "2": "HOLD OUT",
-  "3": "GET IN THE VAN",
-  "4": "GO INTO THE CHURCH",
-  "5": "WAIT IN THE DARK"
+  "1": "HIS CAR|Find it.|CarKey",
+  "2": "IT IS A TRAP|Stay alive.|usp",
+  "3": "ROSA'S VAN|Get in.|van",
+  "4": "UNKNOWN|Go into the church.|x",
+  "5": "HIS CAR|Wait in the dark.|CarKey"
  },
  "captions": {
   "card": {

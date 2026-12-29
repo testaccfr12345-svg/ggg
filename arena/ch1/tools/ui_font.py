@@ -19,7 +19,7 @@ def studio(name):
 
 
 FILES = {"Regular": studio("Oswald-Regular.ttf"), "Medium": core.STORE / "8075211253", "SemiBold": core.STORE / "8075212180", "Bold": studio("Oswald-Bold.ttf")}
-MORE = {"MerriweatherRegular": studio("Merriweather-Regular.ttf")}  # another family: name and weight in one word
+MORE = {"MerriweatherRegular": studio("Merriweather-Regular.ttf"), "LondrinaRegular": core.STORE / "105807312260296", "LondrinaHeavy": core.STORE / "86988649826829"}  # another family: name and weight in one word
 
 
 def main():
@@ -36,7 +36,7 @@ def main():
             b.guess_segment_properties()
             hb.shape(font, b, {"kern": kern, "liga": False})
             return sum(p.x_advance for p in b.glyph_positions) * 1000 / u
-        wide = ",".join(str(round(t["hmtx"][cm[ord(c)]][0] * 1000 / u)) for c in CHARS)
+        wide = ",".join(str(round(t["hmtx"][cm[ord(c)] if ord(c) in cm else cm[ord("-")]][0] * 1000 / u)) for c in CHARS)
         close = []
         for a in PAIRS:
             for b in PAIRS:

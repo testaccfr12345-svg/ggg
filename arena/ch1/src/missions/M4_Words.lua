@@ -75,11 +75,11 @@ W.phone = {
 	["M4_Y01"] = { who = "YOU", text = "why are you helping me", stay = 2.77, gap = 1.82, when = "Beat church: typed in the first night in the shop, she only wrote back that he should sleep. SEND sends it again." },
 }
 W.objectives = {
-	[1] = "FIND THE CAR",
-	[2] = "HOLD OUT",
-	[3] = "GET IN THE VAN",
-	[4] = "GO INTO THE CHURCH",
-	[5] = "WAIT IN THE DARK",
+	[1] = "HIS CAR|Find it.|CarKey",
+	[2] = "IT IS A TRAP|Stay alive.|usp",
+	[3] = "ROSA'S VAN|Get in.|van",
+	[4] = "UNKNOWN|Go into the church.|x",
+	[5] = "HIS CAR|Wait in the dark.|CarKey",
 }
 W.captions = {
 	["card"] = { title = "THE TRAP?", line = "Level two. No signal below the ramp." },

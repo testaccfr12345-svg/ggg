@@ -53,15 +53,17 @@ local rgb = Color3.fromRGB
 
 -- ============================================================ THE LOOK: all numbers of the design, only here
 Ui.C = {
-	W = rgb(233, 230, 225), -- titles, words on dark
-	RED = rgb(216, 69, 42), -- the only colour
+	W = rgb(236, 230, 216), -- titles, words on dark, white paint
+	GOLD = rgb(224, 166, 42), -- the yellow paint: chosen, important
+	INK = rgb(15, 12, 8), -- words on yellow paint
+	RED = rgb(214, 48, 38), -- only danger
 	WHITE = Color3.new(1, 1, 1), -- on red, icons, outlines
-	GREY = rgb(143, 138, 131), -- small and quiet things
+	GREY = rgb(163, 157, 146), -- small and quiet things
 	BG = rgb(14, 14, 15), -- ground of the menus
 	SAY = rgb(243, 241, 237), -- sentences
 	WHO = rgb(217, 138, 111), -- who speaks
 	FROM = rgb(201, 196, 188), -- who writes
-	LABEL = rgb(207, 202, 194), -- second line of a prompt
+	LABEL = rgb(222, 216, 202), -- second line of a prompt
 	HELP = rgb(169, 164, 156), -- help lines
 	LOCK = rgb(74, 72, 70), -- not open yet
 	PANEL = rgb(22, 22, 23), -- cards
@@ -75,41 +77,25 @@ local LOOK = {
 	bar = 58, -- Roblox's bar if it does not say how high it is
 	low = 355, -- lower areas make the round buttons smaller
 	fonts = { -- line: TextSize of Roblox = height of the line, CSS = size of the letters. base: where the letters stand, from the middle of the line
+		Londrina = { file = "rbxassetid://113086061264643", line = 1.183, base = 0.3535 }, -- everything but talking. Heavy and Regular
 		Oswald = { file = "rbxasset://fonts/families/Oswald.json", line = 1.482, base = 0.452 },
 		Merriweather = { file = "rbxasset://fonts/families/Merriweather.json", line = 1.257, base = 0.3555, dot = 1 }, -- dot: so many pixels bigger than TextSize says, on every screen (measured in the engine)
 	},
-	caps = 0.047, -- capitals stand so much (of css) under the middle of their line: buttons lift them
+	caps = 0.0075, -- capitals stand so much (of css) under the middle of their line: buttons lift them
 	shadow = { blur = 3, down = 1, clear = 0.45 },
 	show = { 0.20, Enum.EasingStyle.Sine, Enum.EasingDirection.Out },
 	hide = { 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut },
-	glass = { night = 0.68, day = 0.80, bright = 1.5, scale = 4, light = 0.30, most = 3, past = 0.92 }, -- how much light it takes away (bright = from this Lighting.Brightness on it is day), pixels of the pictures per point, the hairline and how far it reaches into the soft ends
-	brush = { color = rgb(4, 4, 5), dark = 0.90, ends = 152, wide = 1024, scale = 4, one = { "Say1a", "Say1b", "Say1c" }, two = { "Say2a", "Say2b" }, high = { 124, 224 }, sign = 8 }, -- the torn strip: ends = px of the picture that never stretch, sign = the triangle
-	strip = {
-		-- out = how far it goes over the lines of the words {left, top, right, bottom}. pictures = { up to this height of the glass, name, height of the picture }, tail = long soft ends outside of that
-		say = { torn = true, out = { 26, 3, 26, 3 } },
-		glass = { pictures = { { 45, "Glass1", 132 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 3, 12, 5 }, top = true },
-		goal = { pictures = { { 45, "GlassO", 112 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 2, 12, 4 }, low = true },
-		answer = { pictures = { { 45, "Glass1", 132 }, { math.huge, "Glass2", 232 } }, tail = 52, out = { 12, 3, 12, 5 }, low = true },
-		note = { pictures = { { 45, "GlassS", 104 }, { math.huge, "GlassS", 104 } }, tail = 30, out = { 9, 0, 9, 3 }, low = true },
+	strip = { -- out = how far the paint goes over the words, over = how much higher than they it is
+		say = { out = 40, over = 1.85, side = true }, glass = { out = 46, over = 1.7 }, goal = { out = 40, over = 1.8 }, answer = { out = 40, over = 1.72 }, note = { out = 28, over = 1.6 }, gold = { out = 40, over = 1.72, gold = true },
 	},
 	round = {
-		clear = 0.5, edge = 0.4, redEdge = 0.25, line = 1, gap = 3, icon = 0.42, space = 1,
-		word = { { 74, 10 }, { 64, 9 }, { 0, 8 } }, -- from this size on: css
-		alone = 0.2, -- word without an icon, part of the button
-		on = { 0.06, Enum.EasingStyle.Sine, Enum.EasingDirection.Out },
-		off = { 0.16, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut },
-		show = 0.12,
+		size = 1.04, icon = 0.42, danger = rgb(226, 62, 48), press = 0.88,
+		alone = 0.27, -- word without a picture, part of the button
+		on = { 0.05, Enum.EasingStyle.Sine, Enum.EasingDirection.Out },
+		off = { 0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut },
+		show = 0.14,
 	},
-	flat = {
-		corner = 4, clear = 0.95, edge = 0.88, left = 26, backLeft = 54, space = 4, backSpace = 3,
-		word = { { 92, 44 }, { 80, 38 }, { 0, 30 } }, -- from this height on: css
-		flash = 0.65, flashTime = { 0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out },
-		wait = 0.15, -- from the tap to what it does
-		off = 0.35, -- strength of a button that can not be used
-		hover = 0.55, focus = 2,
-		arrow = { 21, 30, 30 }, -- wide, high, from the right edge
-	},
-	thin = { back = 0.88, tick = { 5, 6 } },
+	flat = { out = 34, over = 1.78, wait = 0.13, off = 0.35, sweep = 0.24, away = 0.12 },
 	tick = { "rbxassetid://75625082576648", 0.13 },
 }
 -- icons: the drawn part of the 512 px picture {x, y, wide, high} and its size on a round button
@@ -300,10 +286,11 @@ local function scaleOf(parent) -- how big one px of the design is in here
 end
 
 local SIDE = { left = 0, middle = 0.5, right = 1 }
-function Ui.canvas(gui, side)
+function Ui.canvas(gui, side, w, h) -- w, h: another size of the design than 1280 x 720
+	w, h = w or 1280, h or 720
 	local x = SIDE[side or "left"]
 	local f = make("Frame", nil, {
-		Name = "Canvas", BackgroundTransparency = 1, AnchorPoint = Vector2.new(x, 0.5), Position = UDim2.fromScale(x, 0.5), Size = UDim2.fromOffset(1280, 720),
+		Name = "Canvas", BackgroundTransparency = 1, AnchorPoint = Vector2.new(x, 0.5), Position = UDim2.fromScale(x, 0.5), Size = UDim2.fromOffset(w, h),
 	})
 	f:SetAttribute("Canvas", true)
 	local scale = make("UIScale", f, { Name = "Fit" })
@@ -311,7 +298,7 @@ function Ui.canvas(gui, side)
 	local function fit()
 		local size = gui.AbsoluteSize
 		if size.X > 0 and size.Y > 0 then
-			scale.Scale = math.min(size.X / 1280, size.Y / 720)
+			scale.Scale = math.min(size.X / w, size.Y / h)
 		end
 	end
 	fit()
@@ -488,14 +475,18 @@ end
 
 -- ============================================================ words
 local fonts, wide, close = {}, {}, {}
-local function fontKey(weight, family) -- as it stands in UiFont: Oswald is the normal one
-	return family and family ~= "Oswald" and family .. weight or weight
+local WEIGHT = { Bold = "Heavy", SemiBold = "Heavy", Medium = "Regular", Regular = "Regular" }
+local function fontKey(weight, family) -- as it stands in UiFont: Londrina is the normal one, it has two weights
+	if not family then
+		return "Londrina" .. WEIGHT[weight], WEIGHT[weight]
+	end
+	return family ~= "Oswald" and family .. weight or weight, weight
 end
 function Ui.font(weight, family)
 	weight = weight or "Bold"
-	local key = fontKey(weight, family)
+	local key, real = fontKey(weight, family)
 	if not fonts[key] then
-		fonts[key] = Font.new(LOOK.fonts[family or "Oswald"].file, Enum.FontWeight[weight])
+		fonts[key] = Font.new(LOOK.fonts[family or "Londrina"].file, Enum.FontWeight[real])
 	end
 	return fonts[key]
 end
@@ -516,7 +507,7 @@ local function tables(weight, family)
 	return wide[key], close[key]
 end
 function Ui.base(css, line, family)
-	return (line or css * LOOK.fonts[family or "Oswald"].line) / 2 + css * LOOK.fonts[family or "Oswald"].base
+	return (line or css * LOOK.fonts[family or "Londrina"].line) / 2 + css * LOOK.fonts[family or "Londrina"].base
 end
 
 local UPPER = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ü"] = "Ü", ["ñ"] = "Ñ" }
@@ -691,7 +682,7 @@ function Text:layout()
 	end
 	-- Roblox: TextSize is a whole number up to 100. Bigger words get a scale. Single letters always sit in a big box that is scaled down: so they can stand
 	-- between two points, else the gaps are uneven ("TI TO")
-	local font = LOOK.fonts[o.family or "Oswald"]
+	local font = LOOK.fonts[o.family or "Londrina"]
 	local high = font.line
 	local ts = math.max(1, round(css * high - (font.dot or dot)))
 	local inner = self.apart and 100 or math.min(ts, 100)
@@ -710,7 +701,7 @@ function Text:layout()
 			for i = row[1], row[2] do
 				if hot[i] ~= red then
 					red, any = hot[i], true
-					table.insert(words, red and '<font color="#' .. C.RED:ToHex() .. '">' or "</font>")
+					table.insert(words, red and '<font color="#' .. C.GOLD:ToHex() .. '">' or "</font>")
 				end
 				table.insert(words, o.rich and ESCAPE[list[i]] or list[i])
 			end
@@ -745,7 +736,7 @@ function Text:layout()
 						local l = self:label(n, pass == 2)
 						l.Text, l.TextSize = list[i], inner
 						l.TextXAlignment = Enum.TextXAlignment.Left
-						l.TextColor3 = if pass == 2 then C.BLACK elseif hot[i] then C.RED else self.tint
+						l.TextColor3 = if pass == 2 then C.BLACK elseif hot[i] then C.GOLD else self.tint
 						l.Position, l.Size = UDim2.fromOffset(round((x + at[i] - from) / big), y), UDim2.fromOffset(math.ceil(size[i] / big) + 4, inner)
 						self:shadow(l, big)
 					end
@@ -819,6 +810,9 @@ function Ui.text(parent, o)
 	o = table.clone(o)
 	o.weight = o.weight or "Bold"
 	o.css = o.css or 17
+	if not o.family then -- these letters stand well as they are, no space between them
+		o.space = nil
+	end
 	local self = setmetatable({ o = o, box = {}, dark = {}, tint = o.color or C.W, width = 0, height = 0, rows = 0 }, Text)
 	self.hud = scaleOf(parent) -- true = points of the screen, false = pixels of a canvas
 	self.grows = self.hud and o.k ~= false -- k = false: the same size on every screen (words on round buttons)
@@ -865,7 +859,7 @@ local function warm(o) -- loads a picture before anybody sees it, also when it i
 	end
 end
 -- the small pictures come before everything else the game loads: the buttons, the brush behind the words, the menu. Together 1 MB. The papers, photos and locks are loaded with their mission
-local FIRST = { "^Icon_", "^Ui_Say", "^Menu_", "^Ui_Row", "^Ui_Aware", "^Ui_Glass" }
+local FIRST = { "^Ui_P_", "^Icon_", "^Ui_Aware" }
 local small
 function Ui.ready(seconds) -- yields until they are here, at most so long -> boolean
 	return Fetch.wait(small, seconds)
@@ -904,120 +898,206 @@ function Ui.icon(parent, name, px, color)
 	return o
 end
 
--- ============================================================ the dark behind words: NIGHT GLASS (pictures Ui_Glass*: white, only their strength counts)
-local BLACK = Color3.new(0, 0, 0)
-local function dark() -- on a bright place the glass takes more light away
-	return Lighting.Brightness >= LOOK.glass.bright and LOOK.glass.day or LOOK.glass.night
-end
-local function rise(list) -- { place 0..1, strength } from left to right -> how clear a line is there
-	local points = {}
-	for i, p in list do
-		points[i] = NumberSequenceKeypoint.new(i == 1 and 0 or i == #list and 1 or math.clamp(p[1], 0.001 * i, 1 - 0.001 * (#list - i)), 1 - p[2])
+-- ============================================================ PAINT: brush strokes, painted bars, gold things
+-- Ui.paint(parent, name, x, y, w, h, props) -> ImageLabel of a picture Ui_P_<name>. Ui.sweep(image, seconds, back): the brush draws it from left to right (back = takes it away)
+-- Ui.worn(parent, color, w, h, x, y): places where the paint is off, in the colour of the ground, over words
+-- Ui.gold(parent, what, px) -> Frame with the gold picture of a thing or a person: "keys" "usp" "van", or the name in RS.People
+function Ui.paint(parent, name, x, y, w, h, props)
+	local o = make("ImageLabel", nil, { Name = name, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Image = Ui.image("P_" .. name) })
+	for key, v in props or {} do
+		o[key] = v
 	end
-	return NumberSequence.new(points)
+	warm(o)
+	o.Parent = parent
+	return o
 end
-local Strip = {}
-Strip.__index = Strip
-local strokes = {} -- [list of pictures] = number of the last one: never the same twice
-function Strip:torn(by) -- one stroke of a wide brush. The torn ends stay as they are, only the middle gets longer
-	local b = LOOK.brush
-	local out = self.look.out
-	local l, t, r, d = round(out[1] * by), round(out[2] * by), round(out[3] * by), round(out[4] * by)
-	local high = self.h + t + d
-	self.back.Position = UDim2.fromOffset(-l, -t)
-	self.back.Size = UDim2.fromOffset(self.w + l + r, high)
-	self.back.SliceScale = by / b.scale
-	local two = high > 45 * by * (self.big or 1)
-	local list = two and b.two or b.one
-	if self.new or list ~= self.list then
-		self.new, self.list = false, list
-		strokes[list] = (strokes[list] or 0) % #list + 1
-		self.back.Image, self.back.SliceCenter = Ui.image(list[strokes[list]]), Rect.new(b.ends, 0, b.wide - b.ends, b.high[two and 2 or 1])
-	end
-	if self.sign then
-		local n = round(b.sign * by)
-		local right = self.at == "right"
-		self.sign.Size = UDim2.fromOffset(n, n)
-		self.sign.Position = UDim2.fromOffset(right and self.w + r + 1 or -l - 1, round(self.h / 2))
-		self.sign.Rotation = right and -90 or 90 -- the picture points down
-	end
-end
-function Strip:glass(by)
-	local look = self.look
-	local out = look.out
-	local l, t, r, b = round(out[1] * by), round(out[2] * by), round(out[3] * by), round(out[4] * by)
-	local tail = round(look.tail * by)
-	local wide, high = self.w + l + r + 2 * tail, self.h + t + b
-	self.back.Position = UDim2.fromOffset(-l - tail, -t)
-	self.back.Size = UDim2.fromOffset(wide, high)
-	self.back.SliceScale = by / LOOK.glass.scale
-	for _, p in look.pictures do -- each was sprayed for its height
-		if high <= p[1] * by then
-			if p[2] ~= self.drawn then
-				self.drawn = p[2]
-				local ends = look.tail * LOOK.glass.scale
-				self.back.Image, self.back.SliceCenter = Ui.image(p[2]), Rect.new(ends, 0, ends + 4 * LOOK.glass.scale, p[3])
+local EDGE = 0.07
+local sweeping = setmetatable({}, { __mode = "k" })
+function Ui.sweep(image, seconds, back, wait)
+	local g = image:FindFirstChild("Sweep") or make("UIGradient", image, { Name = "Sweep", Rotation = 4, Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5 - EDGE, 0), NumberSequenceKeypoint.new(0.5 - EDGE / 3, 0.35), NumberSequenceKeypoint.new(0.5 + EDGE, 1), NumberSequenceKeypoint.new(1, 1),
+	}) })
+	local from, to = Vector2.new(back and 0.6 or -0.62, 0), Vector2.new(back and -0.62 or 0.6, 0)
+	local n = (sweeping[image] or 0) + 1
+	sweeping[image] = n
+	g.Enabled, g.Offset = true, from
+	local how = TweenInfo.new(seconds, back and Enum.EasingStyle.Quad or Enum.EasingStyle.Quart, back and Enum.EasingDirection.In or Enum.EasingDirection.Out, 0, false, wait or 0)
+	TweenService:Create(g, how, { Offset = to }):Play()
+	if not back then
+		task.delay(seconds + (wait or 0) + 0.02, function()
+			if sweeping[image] == n then
+				g.Enabled = false
 			end
-			break
+		end)
+	end
+end
+function Ui.worn(parent, color, w, h, x, y)
+	return Ui.paint(parent, "Worn", 0, 0, w, h, { ImageColor3 = color, ScaleType = Enum.ScaleType.Crop, ImageRectOffset = Vector2.new(x or 0, y or 0), ImageRectSize = Vector2.new(1024, 1024 * h / w), ZIndex = 5 })
+end
+local GOLD_LIGHT, GOLD_SHADE = rgb(255, 236, 190), rgb(200, 190, 165)
+local function golden(p)
+	if p:IsA("MeshPart") then
+		p.TextureID = ""
+		local s = p:FindFirstChildOfClass("SurfaceAppearance")
+		if s then
+			s:Destroy()
 		end
 	end
-	local line = self.line
-	if wide ~= self.wide then
-		self.wide = wide
-		local from, full = (tail - tail * LOOK.glass.past) / wide, (tail + 4 * by) / wide
-		line.Ends.Transparency = rise({ { 0, 0 }, { from, 0 }, { full, 1 }, { 1 - full, 1 }, { 1 - from, 0 }, { 1, 0 } })
-		line.Size = UDim2.fromOffset(wide, 1)
-	end
-	line.Position = UDim2.fromOffset(-l - tail, look.top and -t or self.h + b - 1)
+	p.Color, p.Material, p.Reflectance = rgb(250, 238, 214), Enum.Material.SmoothPlastic, 0 -- the yellow comes from the glass over all of it
 end
+function Ui.gold(parent, what, px)
+	local box = make("Frame", nil, { Name = "Gold", BackgroundTransparency = 1 })
+	local hud = scaleOf(parent)
+	local function fit()
+		local n = round(px * (hud and k or 1))
+		box.Size = UDim2.fromOffset(n, n)
+	end
+	fit()
+	keep(box, fit)
+	local self = { gui = box }
+	local pic, view
+	function self.set(_, name)
+		if self.name == name then
+			return self
+		end
+		self.name = name
+		if view then
+			view:Destroy()
+			view = nil
+		end
+		local image = Ui.image("P_Obj_" .. string.lower(name), true)
+		if pic then
+			pic.Visible = image ~= ""
+		end
+		if image ~= "" then
+			pic = pic or make("ImageLabel", box, { Name = "Pic", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Fit })
+			pic.Image, pic.Visible = image, true
+			self.empty = false
+			warm(pic)
+			return self
+		end
+		-- a person we have no picture of: his real head, gold, seen a little from the side like on the painted ones
+		local people = ReplicatedStorage:FindFirstChild("People")
+		local man = people and people:FindFirstChild(string.upper(name))
+		local head = man and man:FindFirstChild("Head")
+		self.empty = head == nil
+		if head then
+			view = make("ViewportFrame", box, { Name = "View", ImageColor3 = rgb(255, 194, 66), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), LightColor = GOLD_LIGHT, Ambient = GOLD_SHADE, LightDirection = Vector3.new(-0.6, -0.8, 0.7) })
+			local world = make("WorldModel", view, {})
+			for _, p in man:GetDescendants() do
+				if p:IsA("BasePart") and (p.Position - head.Position).Magnitude < 1.1 and p.Size.Magnitude < 4.4 and p.Transparency < 1 and not string.find(p.Name, "Clothes") and p.Name ~= "Torso" and p.Name ~= "HumanoidRootPart" and not string.find(p.Name, "Arm") then
+					local c = p:Clone()
+					for _, x in c:GetDescendants() do
+						if x:IsA("JointInstance") or x:IsA("WeldConstraint") then
+							x:Destroy()
+						end
+					end
+					if string.find(p.Name, "^Eyes_") or string.find(p.Name, "^Mouth_") or string.find(p.Name, "Face") then
+						c.Color = C.INK -- eyes and mouth stay dark
+					else
+						golden(c)
+					end
+					c.Anchored, c.CFrame = true, head.CFrame:ToObjectSpace(p.CFrame)
+					c.Parent = world
+				end
+			end
+			local cam = make("Camera", view, { FieldOfView = 18.5 })
+			cam.CFrame = CFrame.lookAt(Vector3.new(-1.5, 0.25, -4.6), Vector3.new(0, 0.08, 0))
+			view.CurrentCamera = cam
+			return self
+		end
+		-- a thing of the game: the thing itself, gold, from its broad side
+		local model
+		for _, box_ in { "MenGuns", "Guns", "Things" } do
+			local f = ReplicatedStorage:FindFirstChild(box_)
+			model = model or f and (f:FindFirstChild(name) or f:FindFirstChild("It_" .. name)) or nil
+		end
+		if model and (model:IsA("Model") or model:IsA("BasePart")) then
+			self.empty = false
+			view = make("ViewportFrame", box, { Name = "View", ImageColor3 = rgb(255, 194, 66), BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), LightColor = GOLD_LIGHT, Ambient = GOLD_SHADE, LightDirection = Vector3.new(-0.5, -1, -0.6) })
+			local c = model:Clone()
+			if c:IsA("BasePart") then
+				local m = make("Model", nil, {})
+				c.Parent = m
+				c = m
+			end
+			for _, p in c:GetDescendants() do
+				if p:IsA("BasePart") and p.Transparency < 1 then
+					golden(p)
+					p.Anchored = true
+				elseif p:IsA("Decal") or p:IsA("BaseScript") then
+					p:Destroy()
+				end
+			end
+			c.Parent = make("WorldModel", view, {})
+			local cf, size = c:GetBoundingBox()
+			local thin = if size.Y < 0.3 * math.min(size.X, size.Z) then cf.UpVector elseif size.X <= size.Z then cf.RightVector else cf.LookVector
+			local up = math.abs(thin.Y) > 0.7 and cf.LookVector or Vector3.yAxis
+			local cam = make("Camera", view, { FieldOfView = 20 })
+			cam.CFrame = CFrame.lookAt(cf.Position + (thin + up * 0.18).Unit * math.max(size.X, size.Y, size.Z) * 2.95, cf.Position, up) * CFrame.Angles(0, 0, math.rad(-28))
+			view.CurrentCamera = cam
+		end
+		return self
+	end
+	if what then
+		self:set(what)
+	end
+	box.Parent = parent
+	return self
+end
+
+-- ============================================================ the dark behind words: one stroke of a wide brush. Its torn ends stay as they are, only the middle gets longer
+local BRUSH = { wide = 1024, high = 178, ends = 330, over = 1.32, out = 24, dark = 0.94 } -- over = how much higher than its words
+local Strip = {}
+Strip.__index = Strip
 function Strip:layout()
 	local by = self.hud and k or 1
 	self.gui.Size = UDim2.fromOffset(self.w, self.h)
-	if self.look.torn then
-		self:torn(by)
-	else
-		self:glass(by)
+	local out, high = round(self.look.out * by), round(self.h * self.look.over)
+	local wide = self.w + round(2.25 * out)
+	self.back.Position, self.back.Size = UDim2.fromOffset(-out, round((self.h - high) / 2)), UDim2.fromOffset(wide, high)
+	local scale = high / BRUSH.high
+	local short = wide < (2 * BRUSH.ends + 60) * scale -- a short one is the whole stroke, only smaller
+	self.back.ScaleType, self.back.SliceScale = short and Enum.ScaleType.Stretch or Enum.ScaleType.Slice, scale
+	if self.sign then
+		local n = round(9 * by)
+		local right = self.at == "right"
+		self.sign.Size, self.sign.Rotation = UDim2.fromOffset(n, n), right and -90 or 90 -- the picture points down
+		self.sign.Position = UDim2.fromOffset(right and self.w + round(8 * by) or -round(8 * by), round(self.h / 2))
 	end
 end
 function Strip:fit(w, h)
-	if w ~= self.w or h ~= self.h or self.new then
+	if w ~= self.w or h ~= self.h then
 		self.w, self.h = w, h
 		self:layout()
 	end
 	return self
 end
-function Strip:fresh(big) -- another line: another stroke. big = its letters are so much bigger than normal
-	self.new, self.big = true, big
+function Strip:fresh() -- another line: painted once more, the other way round
+	self.back.Rotation = self.back.Rotation == 0 and 180 or 0
 	return self
 end
 function Strip:side(where, hot) -- "left" | "right" = on this side of you he stands and you do not see him, nil = none. hot = he shouts
 	hot = hot == true
-	if self.look.torn and (where ~= self.at or hot ~= self.hot) then
+	if self.look.side and (where ~= self.at or hot ~= self.hot) then
 		if where and not self.sign then
-			self.sign = Ui.icon(self.gui, "Mark", LOOK.brush.sign, C.WHITE)
-			self.sign.Name, self.sign.AnchorPoint = "Side", Vector2.new(0.5, 0.5)
+			self.sign = Ui.paint(self.gui, "Mark", 0, 0, 9, 9, { Name = "Side", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3 })
 		end
 		self.at, self.hot = where, hot
-		if where then
-			self.sign.ImageColor3 = hot and C.RED or C.WHITE
-			self:layout()
-			settle(self.sign, 0)
-		end
 		if self.sign then
 			self.sign.Visible = where ~= nil
+			self:layout()
 		end
 	end
 	return self
 end
-function Strip:light(part, seconds) -- how bright the hairline is, 1 = as normal
-	if self.line then
-		settle(self.line, 1 - math.clamp(LOOK.glass.light * part, 0, 1), seconds and seconds > 0 and info(LOOK.show, seconds) or nil)
-	end
+function Strip:light()
 	return self
 end
 function Strip:fade(on, seconds)
 	if on then
 		Ui.show(self, seconds)
+		Ui.sweep(self.back, 0.26)
 	else
 		Ui.hide(self, seconds)
 	end
@@ -1026,36 +1106,20 @@ function Ui.strip(parent, kind)
 	local look = LOOK.strip[kind] or error("Ui.strip: no kind " .. tostring(kind), 2)
 	local self = setmetatable({ look = look, w = 0, h = 0, hud = scaleOf(parent) }, Strip)
 	self.gui = make("Frame", nil, { Name = "Strip_" .. kind, BackgroundTransparency = 1 })
-	self.back = make("ImageLabel", self.gui, {
-		Name = "Back", BackgroundTransparency = 1, ImageColor3 = look.torn and LOOK.brush.color or BLACK, ImageTransparency = 1 - (look.torn and LOOK.brush.dark or dark()), ZIndex = 0, ScaleType = Enum.ScaleType.Slice,
-	})
-	if not look.torn then
-		self.line = make("Frame", self.gui, { Name = "Line", BackgroundColor3 = C.W, BackgroundTransparency = 1 - LOOK.glass.light, BorderSizePixel = 0, Size = UDim2.fromOffset(0, 1) })
-		make("UIGradient", self.line, { Name = "Ends" })
-		local shade = Lighting:GetPropertyChangedSignal("Brightness"):Connect(function()
-			local clear = 1 - dark()
-			if self.back:GetAttribute("Look") ~= clear then
-				settle(self.back, clear)
-			end
-		end)
-		self.gui.Destroying:Once(function()
-			shade:Disconnect()
-		end)
-	end
+	self.back = Ui.paint(self.gui, look.gold and "LongGold" or "LongDark", 0, 0, 10, 10, { Name = "Back", ZIndex = 0, ImageTransparency = 1 - BRUSH.dark, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(BRUSH.ends, 0, BRUSH.wide - BRUSH.ends, BRUSH.high) })
 	self:layout()
 	if self.back.Image == "" then -- nobody has the picture: a plain dark ground, words stay readable
-		self.back.BackgroundColor3, self.back.BackgroundTransparency = BLACK, 0.2
+		self.back.BackgroundColor3, self.back.BackgroundTransparency = C.BLACK, 0.2
 	end
-	warm(self.back)
 	self.gui.Parent = parent
 	keep(self.gui, function()
-		self.wide = nil
 		self:layout()
 	end)
 	return self
 end
 
--- ============================================================ thin line that fills
+-- ============================================================ a painted bar that fills. o = { w, h = how thick the paint is, color, slant = both ends cut aslant, back = how clear the rest is }
+local PAINT = 2.45 -- so much higher than its paint is the picture
 local Line = {}
 Line.__index = Line
 function Line:to(part, seconds)
@@ -1074,27 +1138,24 @@ function Line:to(part, seconds)
 	else
 		self.fill.Size = UDim2.fromScale(part, 1)
 	end
-	if self.tick then
-		self.tick.Visible = part > 0
-	end
+end
+function Line:color(c)
+	self.paint.ImageColor3 = c
 end
 function Ui.line(parent, o)
 	local self = setmetatable({ part = 1 }, Line)
 	local hud = scaleOf(parent)
-	self.gui = make("Frame", nil, { Name = o.name or "Line", BackgroundColor3 = o.back or C.WHITE, BackgroundTransparency = LOOK.thin.back, BorderSizePixel = 0 })
-	self.fill = make("Frame", self.gui, { Name = "Fill", BackgroundColor3 = o.color or C.RED, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1) })
-	if o.tick then
-		self.tick = make("Frame", self.fill, {
-			Name = "Tick", BackgroundColor3 = o.color or C.RED, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(1, 0.5),
-		})
-		make("UICorner", self.tick, { CornerRadius = UDim.new(0, 1) })
-	end
+	local name = o.slant and "StrokeSlant" or "Stroke"
+	self.gui = make("Frame", nil, { Name = o.name or "Line", BackgroundTransparency = 1 })
+	self.back = Ui.paint(self.gui, name, 0, 0, 0, 0, { Name = "Rest", ImageColor3 = o.back or C.WHITE, ImageTransparency = 1 - (o.rest or 0.22), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5) })
+	self.fill = make("Frame", self.gui, { Name = "Fill", BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+	self.paint = Ui.paint(self.fill, name, 0, 0, 0, 0, { Name = "Paint", ImageColor3 = o.color or C.GOLD })
 	local function fit()
 		local by = hud and k or 1
-		self.gui.Size = UDim2.fromOffset(round(o.w * by), math.max(1, round((o.h or 2) * by)))
-		if self.tick then
-			self.tick.Size = UDim2.fromOffset(round(LOOK.thin.tick[1] * by), round(LOOK.thin.tick[2] * by))
-		end
+		local w, h = round(o.w * by), math.max(3, (o.h or 4) * by)
+		local high = round(h * PAINT)
+		self.gui.Size = UDim2.fromOffset(w, high)
+		self.back.Size, self.paint.Size = UDim2.new(1, 0, 0, high), UDim2.fromOffset(w, high)
 	end
 	fit()
 	self.gui.Parent = parent
@@ -1120,9 +1181,14 @@ UserInputService.WindowFocusReleased:Connect(function() -- a call comes in: no f
 end)
 
 function Round:edge()
-	local bright = self.held ~= nil or self.lit
-	local look = LOOK.round
-	settle(self.stroke, bright and 0 or (self.red and look.redEdge or look.edge), info(bright and look.on or look.off))
+	local held, look = self.held ~= nil, LOOK.round
+	local bright = held or self.lit
+	local color = if self.red then (held and C.WHITE or look.danger) elseif bright then C.GOLD else C.WHITE
+	TweenService:Create(self.ring, info(bright and look.on or look.off), { ImageColor3 = color }):Play()
+	if held ~= self.pressed then -- it gives way under the thumb and comes back with a little life
+		self.pressed = held
+		TweenService:Create(self.push, if held then TweenInfo.new(0.05, Enum.EasingStyle.Quad, Enum.EasingDirection.Out) else TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = held and look.press or 1 }):Play()
+	end
 end
 function Round:release()
 	local input = self.held
@@ -1145,11 +1211,16 @@ function Round:show(on, seconds)
 	if on ~= self.shown then
 		self.shown = on
 		self.gui.Interactable = on
+		seconds = seconds or LOOK.round.show
 		if on then
-			Ui.show(self.gui, seconds or LOOK.round.show)
+			Ui.show(self.gui, seconds)
+			if seconds > 0 then
+				self.push.Scale = 0.8
+				TweenService:Create(self.push, TweenInfo.new(seconds + 0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+			end
 		else
 			self:release()
-			Ui.hide(self.gui, seconds or LOOK.round.show)
+			Ui.hide(self.gui, seconds)
 		end
 	end
 end
@@ -1160,23 +1231,24 @@ function Round:layout()
 		return
 	end
 	local low = math.min(1, size.Y / LOOK.low)
-	local d = round(o.size * low)
+	local d = round(o.size * LOOK.round.size * low)
 	local x = if o.left then o.left * low else size.X - o.right * low
 	local y = if o.top then o.top * low else size.Y - o.bottom * low
 	self.gui.Size = UDim2.fromOffset(d, d)
 	self.gui.Position = UDim2.fromOffset(round(x - d / 2), round(y - d / 2))
-	-- icon and word stand in the middle as one block
+	-- the picture stands alone, a word only where there is no picture of it, or beside the ring (o.side)
 	local picked = self.picked
-	local css = (picked and step(look.word, o.size) or o.size * look.alone) * low
+	local css = (o.css or o.size * look.alone) * low
 	self.label:size(css)
 	local n = picked and round(o.size * (ICONS[picked] and ICONS[picked][2] or look.icon) * low) or 0
-	local words = self.label.words ~= ""
-	local gap = picked and words and look.gap or 0
-	local high = n + gap + (words and self.label.height or 0)
-	local from = round((d - high) / 2)
-	self.image.Visible = picked ~= nil
-	self.image.Size, self.image.Position = UDim2.fromOffset(n, n), UDim2.fromOffset(round((d - n) / 2), from)
-	self.label.gui.Position = UDim2.fromOffset(round((d - self.label.width) / 2), from + n + gap)
+	self.image.Visible = picked ~= nil and not self.drawn
+	self.image.Size, self.image.Position = UDim2.fromOffset(n, n), UDim2.new(0.5, -round(n / 2), 0.5, -round(n / 2))
+	self.label.gui.Visible = picked == nil or o.side == true
+	if o.side then
+		self.label.gui.Position = UDim2.fromOffset(-self.label.width - round(8 * low), round((d - self.label.height) / 2))
+	else
+		self.label.gui.Position = UDim2.fromOffset(round((d - self.label.width) / 2), round((d - self.label.height) / 2))
+	end
 end
 function Round:word(words)
 	if words ~= self.label.words then
@@ -1193,26 +1265,25 @@ function Round:icon(name)
 		self:layout()
 	end
 end
+local rings = 0
 function Ui.round(parent, o)
 	local look, red = LOOK.round, o.red == true
 	local self = setmetatable({ o = o, red = red, lit = false, shown = true, picked = o.icon }, Round)
 	self.downs, self.down = signal()
 	self.ups, self.up = signal()
-	local g = make("TextButton", nil, {
-		Name = o.name or o.icon or o.word, Text = "", AutoButtonColor = false, Active = true, Selectable = false, BorderSizePixel = 0,
-		BackgroundColor3 = red and C.RED or C.FILL, BackgroundTransparency = red and 0 or look.clear,
-	})
+	local g = make("TextButton", nil, { Name = o.name or o.icon or o.word, Text = "", AutoButtonColor = false, Active = true, Selectable = false, BorderSizePixel = 0, BackgroundTransparency = 1 })
 	self.gui = g
 	make("UICorner", g, { CornerRadius = UDim.new(0.5, 0) })
-	self.stroke = make("UIStroke", g, {
-		Color = C.WHITE, Transparency = red and look.redEdge or look.edge, Thickness = look.line, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		BorderStrokePosition = Enum.BorderStrokePosition.Inner,
-	})
-	self.image = make("ImageLabel", g, { Name = "Icon", BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ImageColor3 = C.WHITE })
+	self.inside = make("Frame", g, { Name = "Inside", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
+	self.push = make("UIScale", self.inside, { Name = "Push" })
+	rings = rings % 6 + 1 -- no two rings beside each other are the same stroke
+	self.ring = Ui.paint(self.inside, "Ring" .. rings - 1, 0, 0, 0, 0, { Name = "Ring", Size = UDim2.fromScale(1, 1), ImageColor3 = red and look.danger or C.WHITE })
+	self.image = make("ImageLabel", self.inside, { Name = "Icon", BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ImageColor3 = C.WHITE, ZIndex = 2 })
 	if o.icon then
 		picture(self.image, o.icon)
 	end
-	self.label = Ui.text(g, { text = o.word or "", css = step(look.word, o.size), weight = "SemiBold", color = C.WHITE, caps = true, space = look.space, k = false, name = "Word" })
+	self.label = Ui.text(self.inside, { text = o.word or "", css = o.css or 18, weight = "Bold", color = C.W, caps = true, k = false, shadow = true, name = "Word" })
+	self.label.gui.ZIndex = 2
 	g.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.Touch and not self.held and self.shown then
 			self.held = input
@@ -1240,31 +1311,78 @@ end
 local click = Instance.new("Sound")
 click.Name, click.SoundId, click.Volume = "Tick", LOOK.tick[1], LOOK.tick[2]
 click.Parent = SoundService
-function Ui.tick()
+function Ui.tick(loud) -- loud = part of the normal one (the mouse only passes over it)
 	local group = SoundService:FindFirstChild("Ui", true)
 	click.SoundGroup = group and group:IsA("SoundGroup") and group or nil
+	click.Volume, click.PlaybackSpeed = LOOK.tick[2] * (loud or 1), 0.97 + math.random() * 0.06
 	SoundService:PlayLocalSound(click)
+end
+local SOUNDS = { open = "paper_fly", close = "paper_turn", page = "page" }
+function Ui.sound(what) -- "open" a page comes, "close" it goes, "page" from one page to the next
+	pcall(function()
+		require(ReplicatedStorage.Mix).at(nil, SOUNDS[what] or what)
+	end)
 end
 
 local Flat = {}
 Flat.__index = Flat
 local closed = 0 -- one tap at a time in the whole menu
+function Flat:brush(on, seconds) -- the yellow stroke behind the word: painted when it is chosen, gone when another one is
+	on = on == true
+	if on == self.painted then
+		return
+	end
+	self.painted = on
+	self.label:color(on and (self.o.dark and C.W or C.INK) or self.o.color or C.W)
+	if on then
+		self.back.Visible = true
+		Ui.sweep(self.back, seconds or LOOK.flat.sweep)
+	else
+		Ui.sweep(self.back, LOOK.flat.away, true)
+		task.delay(LOOK.flat.away, function()
+			if not self.painted then
+				self.back.Visible = false
+			end
+		end)
+	end
+end
+function Flat:look(on) -- chosen by a finger, the mouse, pad or keys. In a group exactly one word has the paint
+	local group = self.o.group
+	if on then
+		for _, b in group or {} do
+			if b ~= self then
+				b:brush(false)
+			end
+		end
+		if not self.o.plain then
+			self:brush(true)
+		end
+	elseif not self.o.red then
+		self:brush(false)
+		for _, b in group or {} do
+			if b.o.red then
+				b:brush(true)
+			end
+		end
+	end
+end
 function Flat:press()
-	local look = LOOK.flat
 	local now = os.clock()
 	if not self.enabled or not self.gui.Visible or now < closed then
 		return
 	end
-	closed = now + look.wait
+	closed = now + LOOK.flat.wait
 	Ui.tick()
-	self.flash.BackgroundTransparency = look.flash
-	TweenService:Create(self.flash, info(look.flashTime), { BackgroundTransparency = 1 }):Play()
-	task.delay(look.wait, function()
+	self:look(true)
+	self.push.Scale = 0.93
+	TweenService:Create(self.push, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(LOOK.flat.wait, function()
 		self.taps:Fire()
 	end)
 end
 function Flat:word(words)
 	self.label:set(words)
+	self:layout()
 	return self
 end
 function Flat:enable(on)
@@ -1276,69 +1394,44 @@ function Flat:enable(on)
 	end
 	return self
 end
-function Flat:look(on) -- chosen by pad or keys
-	self.ring.Enabled = on == true
+function Flat:layout()
+	local o, look = self.o, LOOK.flat
+	local w, h = self.label.width, o.css * look.over
+	local x = o.center and (o.w - w) / 2 or o.right and o.w - w or 0
+	self.label.gui.Position = UDim2.fromOffset(round(x), round((o.h - self.label.height) / 2))
+	local out = o.out or look.out
+	self.back.Position, self.back.Size = UDim2.fromOffset(round(x - out), round((o.h - h) / 2)), UDim2.fromOffset(round(w + 2 * out), round(h))
 end
+-- o = { x, y, w, h, word, css, red = true (has the paint until another one is chosen), center | right, color, plain = true (never paint: BACK), group = list it belongs to, tilt }
 function Ui.flat(parent, o)
-	local look, red = LOOK.flat, o.red == true
-	local self = setmetatable({ o = o, enabled = true }, Flat)
+	local self = setmetatable({ o = o, enabled = true, painted = false }, Flat)
 	self.taps, self.tapped = signal()
-	local g = make("TextButton", nil, {
-		Name = o.name or o.word, Text = "", AutoButtonColor = false, Selectable = false, BorderSizePixel = 0,
-		BackgroundColor3 = red and C.RED or C.WHITE, BackgroundTransparency = red and 0 or look.clear,
-		Position = UDim2.fromOffset(o.x or 0, o.y or 0), Size = UDim2.fromOffset(o.w, o.h),
-	})
+	o.css = o.css or 29
+	local g = make("TextButton", nil, { Name = o.name or o.word, Text = "", AutoButtonColor = false, Selectable = false, BorderSizePixel = 0, BackgroundTransparency = 1, Position = UDim2.fromOffset(o.x or 0, o.y or 0), Size = UDim2.fromOffset(o.w, o.h) })
 	self.gui = g
-	make("UICorner", g, { CornerRadius = UDim.new(0, look.corner) })
+	self.inside = make("Frame", g, { Name = "Inside", BackgroundTransparency = 1, AnchorPoint = Vector2.new(o.center and 0.5 or o.right and 1 or 0, 0.5), Position = UDim2.fromScale(o.center and 0.5 or o.right and 1 or 0, 0.5), Size = UDim2.fromScale(1, 1), Rotation = o.tilt or 0 })
+	self.push = make("UIScale", self.inside, { Name = "Push" })
+	self.back = Ui.paint(self.inside, o.dark and "LongDark" or "LongGold", 0, 0, 0, 0, { Name = "Brush", Visible = false, ZIndex = 1 })
 	g.Parent = parent
-	if not red then
-		self.stroke = make("UIStroke", g, { Color = C.WHITE, Transparency = look.edge, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-		hairline(self.stroke, 1)
-	end
-	self.inside = make("Frame", g, { Name = "Inside", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
-	local grow = o.back and o.h / 64 or 1 -- the back button is one drawing in all sizes
-	local from = o.back and look.backLeft * grow or look.left
-	local css = o.css or (o.back and 30 * grow or step(look.word, o.h))
-	self.label = Ui.text(self.inside, {
-		text = o.word, css = css, weight = red and "Bold" or "SemiBold", color = red and C.WHITE or C.W, caps = true, space = o.back and look.backSpace or look.space,
-		fit = o.w - (o.center and 24 or from + look.left), name = "Label",
-	})
-	self.label.gui.AnchorPoint = Vector2.new(o.center and 0.5 or 0, 0.5)
-	self.label.gui.Position = UDim2.new(o.center and 0.5 or 0, o.center and 0 or round(from), 0.5, -round(css * LOOK.caps))
-	if o.arrow then
-		local w, h, side = look.arrow[1], look.arrow[2], look.arrow[3]
-		picture(make("ImageLabel", self.inside, {
-			Name = "Arrow", BackgroundTransparency = 1, ImageColor3 = C.WHITE, ScaleType = Enum.ScaleType.Stretch, AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -side, 0.5, 0), Size = UDim2.fromOffset(w, h),
-		}), "Arrow")
-	end
-	if o.back then -- the small angle to the left
-		local box = make("Frame", self.inside, { Name = "Chevron", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, round(22 * grow), 0.5, 0), Size = UDim2.fromOffset(18, 28) })
-		make("UIScale", box, { Scale = grow })
-		for _, s in { 1, -1 } do
-			make("Frame", box, { BackgroundColor3 = C.W, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(9, 14 - s * 5.6), Size = UDim2.fromOffset(18, 4), Rotation = -s * 45 })
+	self.label = Ui.text(self.inside, { text = o.word, css = o.css, weight = o.weight or "Bold", color = o.color or C.W, caps = true, name = "Label", sized = function()
+		if self.label then
+			self:layout()
 		end
+	end })
+	self.label.gui.ZIndex = 2
+	self:layout()
+	if o.group then
+		table.insert(o.group, self)
 	end
-	self.flash = make("Frame", g, { Name = "Flash", BackgroundColor3 = C.WHITE, BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 3 })
-	make("UICorner", self.flash, { CornerRadius = UDim.new(0, look.corner) })
-	self.flash:SetAttribute("Look", 1) -- a page that goes in the middle of the flash must not take it for the look of the button
-	local frame = make("Frame", g, { Name = "Ring", BackgroundTransparency = 1, Size = UDim2.new(1, 12, 1, 12), Position = UDim2.fromOffset(-6, -6), ZIndex = 4 })
-	make("UICorner", frame, { CornerRadius = UDim.new(0, look.corner + 3) })
-	self.ring = make("UIStroke", frame, { Name = "Focus", Color = C.RED, Enabled = false, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
-	hairline(self.ring, look.focus)
 	g.Activated:Connect(function()
 		self:press()
 	end)
-	if self.stroke then -- the mouse is over it
-		g.MouseEnter:Connect(function()
-			if device == "keys" and self.enabled then
-				settle(self.stroke, look.hover, info(LOOK.show, 0.1))
-			end
-		end)
-		g.MouseLeave:Connect(function()
-			settle(self.stroke, look.edge, info(LOOK.hide, 0.16))
-		end)
-	end
+	g.MouseEnter:Connect(function()
+		if device == "keys" and self.enabled and not self.painted and not o.plain then
+			Ui.tick(0.4)
+			self:look(true)
+		end
+	end)
 	return self
 end
 

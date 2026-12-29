@@ -1,4 +1,4 @@
--- THE HIT: the loading picture (client, ReplicatedStorage.Loader): black, the title, a thin red line. The picture and its times are the approved ones; only the title is another one for every mission.
+-- THE HIT: the loading picture (client, ReplicatedStorage.Loader): the title in worn white paint, a torn picture of the shop, a painted yellow bar (ui/paint/ui.html 09, approved)
 --   Loader.begin(o)      black and the title come at once, before anybody knows how long it takes (a card was tapped, the director loads a map). Does nothing when the picture is there already
 --   Loader.run(o)        the line fills while everything loads that is seen first. Yields until the end of the picture (its black stays), as long as something still arrives
 --   Loader.after(o)      after a film: waits for what stands around him, shows the picture only if that is not here yet
@@ -22,12 +22,10 @@ local Late = require(RS:WaitForChild("Late"))
 -- ============================================================ THE LOOK: all numbers, only here (px of the 1280 x 720 canvas)
 local S, D = Enum.EasingStyle, Enum.EasingDirection
 local LOOK = {
-	title = { css = 96, space = 1.3, x = 640, y = 350.5 },
-	line = { css = 24, x = 640, y = 452, color = "GREY" },
-	bar = { w = 300, h = 2, x = 640, y = 413, back = 0.93 },
-	glow = { { 8, 0.94 }, { 4, 0.88 } }, -- wider than the line by, how clear
-	count = { css = 13, x = 804, y = 414, after = 7, color = "GREY" }, -- a slow phone: how far it is, after so many seconds
-	tip = { w = 3, h = 6, color = Color3.fromRGB(255, 138, 106) }, halo = { 10, 0.85, Color3.fromRGB(255, 110, 70) },
+	title = { css = 76, x = 448, y = 62 },
+	line = { css = 15, x = 448, y = 345 },
+	bar = { w = 400, h = 9, x = 448, y = 378 },
+	count = { css = 15, x = 660, y = 378, after = 7 }, -- a slow phone: how far it is, after so many seconds
 	-- times (s)
 	black = { 0.35, S.Quad, D.Out }, alone = 0.8, bar_in = { 0.25, S.Quint, D.Out },
 	least = 2.6, quick = 0.7, -- the line needs at least so long
@@ -67,26 +65,30 @@ local function round(parent, r)
 	make("UICorner", parent, { CornerRadius = r })
 end
 black = make("TextButton", gui, { Name = "Black", Text = "", AutoButtonColor = false, Selectable = false, Visible = false, BorderSizePixel = 0, BackgroundColor3 = Color3.new(0, 0, 0), Size = UDim2.fromScale(1, 1) })
-canvas = Ui.canvas(gui, "middle")
+canvas = Ui.canvas(gui, "middle", 896, 414)
 canvas.Visible, canvas.ZIndex = false, 2
-title = Ui.text(canvas, { name = "Title", text = " ", css = LOOK.title.css, space = LOOK.title.space, caps = true, align = "center", fit = 1100 })
-line = Ui.text(canvas, { name = "Line", text = " ", css = LOOK.line.css, weight = "Regular", color = Ui.C[LOOK.line.color], align = "center" })
-count = Ui.text(canvas, { name = "Count", text = " ", css = LOOK.count.css, weight = "Medium", color = Ui.C[LOOK.count.color], align = "left" })
+local photo = Ui.paint(canvas, "PicWide", 448, 223, 944, 222, { Name = "Photo", AnchorPoint = Vector2.new(0.5, 0.5) })
+title = Ui.text(canvas, { name = "Title", text = " ", css = LOOK.title.css, caps = true, align = "center", fit = 760 })
+local worn = Ui.worn(title.gui, Color3.new(0, 0, 0), 10, 10, 90, 300)
+line = Ui.text(canvas, { name = "Line", text = " ", css = LOOK.line.css, family = "Merriweather", weight = "Regular", color = Ui.C.LABEL, align = "center" })
+count = Ui.text(canvas, { name = "Count", text = " ", css = LOOK.count.css, weight = "Regular", color = Ui.C.GREY, align = "left" })
 count.gui.AnchorPoint, count.gui.Position = Vector2.new(0, 0.5), UDim2.fromOffset(LOOK.count.x, LOOK.count.y)
 for _, e in { { title, LOOK.title }, { line, LOOK.line } } do
 	e[1].gui.AnchorPoint, e[1].gui.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(e[2].x, e[2].y)
 end
-do -- the thin line with its glow and its bright end
+do
 	local b = LOOK.bar
-	bar = make("Frame", canvas, { Name = "Bar", Visible = false, BorderSizePixel = 0, BackgroundColor3 = Ui.C.WHITE, BackgroundTransparency = b.back, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(b.x, b.y), Size = UDim2.fromOffset(b.w, b.h) })
-	fill = make("Frame", bar, { Name = "Fill", BackgroundTransparency = 1, Size = UDim2.fromScale(0, 1) })
-	for _, g in LOOK.glow do
-		round(make("Frame", fill, { Name = "Glow", BorderSizePixel = 0, BackgroundColor3 = Ui.C.RED, BackgroundTransparency = g[2], AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -g[1] / 2, 0.5, 0), Size = UDim2.new(1, g[1], 0, b.h + g[1]) }), UDim.new(1, 0))
+	local painted = Ui.line(canvas, { name = "Fills", w = b.w, h = b.h })
+	bar, fill = painted.gui, painted.fill
+	bar.Visible, bar.AnchorPoint, bar.Position = false, Vector2.new(0.5, 0.5), UDim2.fromOffset(b.x, b.y)
+	fill.Size = UDim2.fromScale(0, 1)
+	local function wide() -- the picture reaches over both edges of every screen
+		local w, h = Ui.screen()
+		photo.Size = UDim2.fromOffset(math.max(1040, w / math.max(0.01, canvas.Fit.Scale) + 140), 222)
 	end
-	make("Frame", fill, { Name = "Line", BorderSizePixel = 0, BackgroundColor3 = Ui.C.RED, Size = UDim2.fromScale(1, 1) })
-	local h, t = LOOK.halo, LOOK.tip
-	round(make("Frame", fill, { Name = "Halo", BorderSizePixel = 0, BackgroundColor3 = h[3], BackgroundTransparency = h[2], AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(h[1], h[1]) }), UDim.new(1, 0))
-	make("Frame", fill, { Name = "Tip", BorderSizePixel = 0, BackgroundColor3 = t.color, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(t.w, t.h) })
+	photo.ScaleType = Enum.ScaleType.Crop
+	Ui.changed:Connect(wide)
+	wide()
 end
 
 -- one number moves all parts of something: 0 = gone, 1 = as it was built
@@ -98,7 +100,9 @@ local function fader(root)
 		end
 	end
 	for _, o in { root, table.unpack(root:GetDescendants()) } do
-		if o:IsA("GuiObject") then
+		if o:IsA("ImageLabel") then
+			add(o, "ImageTransparency")
+		elseif o:IsA("GuiObject") then
 			add(o, "BackgroundTransparency")
 		end
 	end
@@ -131,6 +135,8 @@ end
 local function words(o)
 	if o.title then
 		title:set(o.title)
+		worn.Size = UDim2.fromOffset(title.width + 8, title.height)
+		worn.ImageRectSize = Vector2.new(1024, 1024 * title.height / math.max(1, title.width))
 	end
 	line:set(o.line or " ")
 end
@@ -150,10 +156,12 @@ function Loader.begin(o)
 	bar.Visible, count.gui.Visible = false, false
 	black.BackgroundTransparency, black.Visible, canvas.Visible = 1, true, true
 	TweenService:Create(black, info(LOOK.black), { BackgroundTransparency = 0 }):Play()
-	for _, t in { title, line } do
+	for _, t in { title, line, photo } do
 		Ui.hide(t, 0)
 		Ui.show(t, LOOK.black[1])
 	end
+	photo.Position = UDim2.fromOffset(436, 223)
+	TweenService:Create(photo, TweenInfo.new(14, Enum.EasingStyle.Linear), { Position = UDim2.fromOffset(460, 223) }):Play()
 	task.spawn(hold, mine)
 end
 
@@ -398,7 +406,7 @@ function Loader.after(o) -- the film is over (or skipped): what stands around hi
 	black.BackgroundTransparency = 0
 	bar.Visible, count.gui.Visible = true, true
 	barFade(0, 1, LOOK.bar_in)
-	fill.Size, bar.Size = UDim2.fromScale(0, 1), UDim2.fromOffset(LOOK.bar.w, LOOK.bar.h)
+	fill.Size = UDim2.fromScale(0, 1)
 	local mine, stop, was = number, os.clock() + LIMIT, -1
 	while number == mine and job.done < job.all and os.clock() < stop and os.clock() - Fetch.news < STILL do
 		local u = job.done / job.all
@@ -444,7 +452,7 @@ function Loader.run(o)
 	if not nap(math.max(0, since + LOOK.black[1] + LOOK.alone - os.clock())) then
 		return
 	end
-	fill.Size, bar.Size, bar.Visible = UDim2.fromScale(0, 1), UDim2.fromOffset(LOOK.bar.w, LOOK.bar.h), true
+	fill.Size, bar.Visible = UDim2.fromScale(0, 1), true
 	barFade(0, 1, LOOK.bar_in)
 	local limit, told = os.clock() + LIMIT + 6, nil
 	while number == mine and not (through and shown >= 1) and os.clock() < limit do
@@ -462,22 +470,16 @@ function Loader.run(o)
 	if not nap(LOOK.full) then
 		return
 	end
-	for _, p in fill:GetChildren() do -- it is full: one white blink, then it closes to the middle
-		local c = p.BackgroundColor3
-		p.BackgroundColor3 = Ui.C.WHITE
-		TweenService:Create(p, info(LOOK.flash), { BackgroundColor3 = c }):Play()
-	end
 	if not nap(LOOK.wait) then
 		return
 	end
-	TweenService:Create(bar, info(look.close), { Size = UDim2.fromOffset(0, LOOK.bar.h) }):Play()
 	barFade(1, 0, look.close)
 	if not nap(look.close[1]) then
 		return
 	end
 	bar.Visible = false
 	nap(look.pause)
-	for _, t in { title, line } do
+	for _, t in { title, line, photo } do
 		Ui.hide(t, look.title_out[1])
 	end
 	nap(look.title_out[1] + look.rest)

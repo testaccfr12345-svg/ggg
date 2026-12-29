@@ -16,7 +16,7 @@ def put(im, name, size=None):
 white = lambda im, col: Image.fromarray(np.dstack([(np.asarray(im)[..., :3] / np.array(col) * 255).clip(0, 255), np.asarray(im)[..., 3]]).astype(np.uint8))
 for i in range(6): put(op(f'ring_dark{i}.png'), f'Ring{i}', (256, 256))
 put(op('long_dark.png'), 'LongDark', (1024, 178)); put(op('long_gold.png'), 'LongGold', (1024, 178))
-put(op('bar_bone.png'), 'Bar', (1024, 132)); put(op('run_back.png'), 'BarSlant', (1024, 132)); put(op('line_gold_clean.png'), 'Line', (512, 48)); put(op('mark_gold.png'), 'Mark', (128, 128)); put(op('dab_gold0.png'), 'DabGold', (300, 284))
+put(op('bar_bone.png'), 'Stroke', (1024, 132)); put(op('run_back.png'), 'StrokeSlant', (1024, 132)); put(op('line_gold_clean.png'), 'Line', (512, 48)); put(op('mark_gold.png'), 'Mark', (128, 128)); put(op('dab_gold0.png'), 'DabGold', (300, 284))
 d = op('dab_red2.png'); g = np.asarray(d.convert('L')).astype(float); g = g / max(g.max(), 1) * 255; put(Image.fromarray(np.dstack([g, g, g, np.asarray(d)[..., 3]]).astype(np.uint8)), 'DabWhite', (300, 284))
 # worn letters: white where the paint is off, laid over the words in the colour of the ground
 def worn(n): a = 255 - np.asarray(op(n))[..., 3]; return Image.fromarray(np.dstack([np.full(a.shape, 255, np.uint8)] * 3 + [a]).astype(np.uint8))
@@ -27,7 +27,10 @@ line, base = 92 * k, None
 for i, w in enumerate(('THE', 'HIT')):
     x = (44 + 30) * k; content = sum(f.getmetrics()); y = (26 + 14) * k + i * line + (line - content) / 2
     for ch in w: dr.text((x, y), ch, font=f, fill=255); x += f.getlength(ch) - 2 * k
-t = t.rotate(2, center=((44 + 30) * k, (26 + 14) * k + 2 * line), resample=Image.BICUBIC).crop((0, 0, W, H)); c = np.asarray(op('chips.png').resize((round(1400 * .43 * k * .86),) * 2, Image.LANCZOS))[..., 3]; c = np.tile(c, (3, 3))[:H, :W]
+m = op('chips.png').resize((round(600 * k),) * 2, Image.LANCZOS).getchannel('A'); M = Image.new('L', t.size, 0)
+for ix in range(-1, 3):
+    for iy in range(0, 2): M.paste(m, (round((44 + 30 + ix * 600) * k), round((26 + 14 + iy * 600) * k)))
+t = Image.fromarray((np.asarray(t) / 255. * np.asarray(M)).astype(np.uint8)).rotate(2, center=((44 + 30) * k, (26 + 14 + 184) * k), resample=Image.BICUBIC).crop((0, 0, W, H)); c = np.full((H, W), 255.)
 a = (np.asarray(t) / 255. * c / 255.)[..., None]; b = np.asarray(s).astype(float); b[..., :3] = b[..., :3] * (1 - a) + np.array((15, 12, 8)) * a; put(Image.fromarray(b.astype(np.uint8)), 'SlabGold', (860, 900)); put(op('slab_dark.png'), 'SlabDark', (860, 900))
 for n, o, z in (('bw_gang', 'PicGang', (1024, 473)), ('bw_gun', 'PicGun', (1024, 473)), ('bw_shop', 'PicShop', (1024, 473)), ('bw_shop_wide', 'PicWide', (1024, 240)), ('bw_shop_torn', 'PicTorn', (1024, 433)), ('bw_vargo', 'PicVargo', (700, 470))):
     im = op(n + '.png'); im = im.convert('RGB') if np.asarray(im)[..., 3].min() == 255 else im; put(im, o, z)

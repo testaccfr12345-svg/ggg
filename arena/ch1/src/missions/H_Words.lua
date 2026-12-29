@@ -45,11 +45,11 @@ W.phone = {
 	["H3_U13"] = { who = "UNKNOWN", text = "Come back alive. Then I tell you.", stay = 3.56, gap = 2.43 },
 }
 W.objectives = {
-	[1] = "CHECK THE PHONE",
-	[2] = "TALK TO ELENA",
-	[5] = "GO TO THE VAN",
-	[6] = "GO OUTSIDE",
-	[7] = "GET ELENA",
+	[1] = "YOUR PHONE|A message came.|Phone",
+	[2] = "ELENA|Talk to her.|ELENA",
+	[5] = "ROSA'S VAN|Get in.|van",
+	[6] = "OUTSIDE|Lift the shutter.|x",
+	[7] = "ELENA|Get her back.|ELENA",
 }
 W.captions = {
 	["card_h1"] = { title = "MARCO'S SHOP", line = "There is a clean square in the ash." },

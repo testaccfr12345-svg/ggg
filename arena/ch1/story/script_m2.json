@@ -1257,10 +1257,10 @@
   }
  },
  "objectives": {
-  "1": "GET INSIDE",
-  "2": "FIND THE MAN WHO COUNTS",
-  "3": "SET THREE CHARGES",
-  "4": "GET OUT"
+  "1": "HIS GUNS|Get inside.|AKM",
+  "2": "THE BOOKKEEPER|He counts the guns.|CONTA",
+  "3": "HIS GUNS|Set three charges.|AKM",
+  "4": "GET OUT|It is going to blow.|van"
  },
  "captions": {
   "card": {

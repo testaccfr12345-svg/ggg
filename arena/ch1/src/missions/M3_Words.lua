@@ -79,12 +79,12 @@ W.phone = {
 	["M3_U12"] = { who = "UNKNOWN", text = "Good.", stay = 2.6, gap = 1.5, when = "Right after the answer." },
 }
 W.objectives = {
-	[1] = "OPEN THE CASE",
-	[2] = "FIND THREE MEN ON THE ROOFS",
-	[3] = "FIND MARCO'S CAP",
-	[4] = "DO NOT LOSE HIM",
-	[5] = "SHOOT ON THE BELL",
-	[6] = "READ HIS NOTEBOOK",
+	[1] = "THE RIFLE|Open the case.|AWM",
+	[2] = "HIS EYES|Find three men on the roofs.|BINOCULARS",
+	[3] = "MARCO'S CAP|Look for it on the square.|SPY",
+	[4] = "THE RED CAP|Do not lose him.|SPY",
+	[5] = "HIS EYES|Shoot when the bell rings.|AWM",
+	[6] = "HIS NOTEBOOK|Read it.|Notebook",
 }
 W.captions = {
 	["card"] = { title = "HIS EYES", line = "Sundays at noon. One red cap." },

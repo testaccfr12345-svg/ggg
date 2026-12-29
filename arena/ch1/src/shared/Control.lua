@@ -117,7 +117,7 @@ function Control.speed(wanted)
 	return p and math.min(wanted, p) or wanted
 end
 function Control.mayRun()
-	return not owner.move and not frozen and slowest() == nil
+	return not owner.move and not frozen and not Control.winded and slowest() == nil -- winded: out of breath (HitHUD)
 end
 function Control.mayJump()
 	return not owner.move and not owner.act and not frozen

@@ -70,6 +70,14 @@ end
 for i = 1, 4 do
 	arcs[i] = arc()
 end
+local dabs = {} -- red paint thrown on the edges of the picture
+do
+	local Ui = require(RS:WaitForChild("Ui"))
+	for _, e in { { -0.10, 0.02, 0.6, 0.95, -14 }, { 0.94, -0.30, 0.72, 0.7, 30 }, { 0.93, 0.72, 0.5, 0.52, -60 } } do -- x (width), y, wide, high (height), turned
+		local o = Ui.paint(gui, "DabWhite", 0, 0, 0, 0, { Name = "Paint", ImageColor3 = Color3.fromRGB(190, 24, 20), ImageTransparency = 1, Rotation = e[5], Position = UDim2.fromScale(e[1], e[2]), SizeConstraint = Enum.SizeConstraint.RelativeYY, Size = UDim2.fromScale(e[3], e[4]), ZIndex = 0 })
+		table.insert(dabs, o)
+	end
+end
 local grey = Instance.new("ColorCorrectionEffect") -- it hangs on the camera: Lighting belongs to Graphics alone
 grey.Name, grey.Enabled, grey.Parent = "HurtColor", false, workspace.CurrentCamera
 
@@ -133,6 +141,9 @@ RunService:BindToRenderStep("HurtFlash", Enum.RenderPriority.Camera.Value + 3, f
 		shown = red
 		for _, f in ipairs(edges) do
 			f.Visible, f.BackgroundTransparency = red > 0, 1 - red
+		end
+		for _, o in dabs do
+			o.ImageTransparency = 1 - math.min(0.8, red * 1.15)
 		end
 	end
 	greyed += (low - greyed) * (1 - math.exp(-dt * 5)) -- it goes and comes softly

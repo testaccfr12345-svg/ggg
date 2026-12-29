@@ -90,10 +90,10 @@ W.phone = {
 	["M2_U10"] = { who = "UNKNOWN", text = "First the crate. New nails.", stay = 3.13, gap = 2.1, when = "at once, when he goes into LOCKER or to the stairs without the flag crate; the red mark stands on crate 9 with it" },
 }
 W.objectives = {
-	[1] = "GET INSIDE",
-	[2] = "FIND THE MAN WHO COUNTS",
-	[3] = "SET THREE CHARGES",
-	[4] = "GET OUT",
+	[1] = "HIS GUNS|Get inside.|AKM",
+	[2] = "THE BOOKKEEPER|He counts the guns.|CONTA",
+	[3] = "HIS GUNS|Set three charges.|AKM",
+	[4] = "GET OUT|It is going to blow.|van",
 }
 W.captions = {
 	["card"] = { title = "HIS GUNS", line = "Twelve crates. One man counts them." },

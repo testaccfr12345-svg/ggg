@@ -24,11 +24,11 @@ local C = Ui.C
 
 -- ============================================================ THE LOOK: all numbers, only here (px of the design)
 local LOOK = {
-	verb = { css = 16, weight = "SemiBold", space = 1.5 },
-	label = { css = 13, weight = "Regular", gap = 8, down = 3 }, -- on the same line behind the verb
-	key = { size = 20, css = 13, line = 1, clear = 0.45, corner = 3, gap = 8 }, -- PC: the letter in a square · pad: Roblox's own picture
+	ring = 48, icon = 24, -- the painted ring with the hand in it, on a computer the letter E
+	verb = { css = 22, gap = 8 },
+	label = { css = 15, weight = "Regular", gap = 7, down = 5 }, -- on the same line behind the verb
+	key = 24,
 	above = { right = 12, up = 21, widest = 0.45 }, -- a small thing: the word stands over its left end, so far above it. Wider than that part of the screen: the word stands on it, where he looks
-	line = { h = 2, up = 2, under = 3 }, -- fills while he holds: on the lower edge of the glass, which is so far under the words
 	back = 0.2, -- seconds until the line is empty again
 	show = 0.12, hide = 0.08,
 	finger = { 64, 48 }, -- a finger hits at least so much around the word
@@ -216,38 +216,23 @@ local function place(s, eye)
 		s.root.Position = UDim2.fromOffset(x, y)
 	end
 end
-local function fit(s) -- key, verb and label beside each other, the strip around them
-	if not s.label then
-		return
+local function fit(s) -- the ring, the word beside it
+	local keys, pad = not Ui.touch(), Ui.device() == "pad"
+	s.hand.Visible, s.letter.gui.Visible, s.pad.Visible = not keys, keys and not pad, pad
+	if pad and s.pad.Image == "" then
+		s.pad.Image = UserInputService:GetImageForKeyCode(Enum.KeyCode.ButtonX)
 	end
-	local k = LOOK.key
-	local from = 0
-	local keys = not Ui.touch()
-	s.key.Visible = keys
-	if keys then
-		local n = Ui.px(k.size)
-		local pad = Ui.device() == "pad"
-		s.key.Size = UDim2.fromOffset(n, n)
-		s.key.Position = UDim2.fromOffset(0, math.floor((s.verb.height - n) / 2 + 0.5))
-		s.box.Visible, s.pad.Visible = not pad, pad
-		if pad and s.pad.Image == "" then
-			s.pad.Image = UserInputService:GetImageForKeyCode(Enum.KeyCode.ButtonX)
-		end
-		from = n + Ui.px(k.gap)
-	end
+	local n, i = Ui.px(LOOK.ring), Ui.px(LOOK.icon)
+	s.disc.Size = UDim2.fromOffset(n, n)
+	s.hand.Size, s.hand.Position = UDim2.fromOffset(i, i), UDim2.fromScale(0.5, 0.5)
+	local from = n + Ui.px(LOOK.verb.gap)
 	local small = s.label.words ~= ""
-	s.verb.gui.Position = UDim2.fromOffset(from, 0)
+	s.verb.gui.Position = UDim2.fromOffset(from, math.floor((n - s.verb.height) / 2))
 	s.label.gui.Visible = small
-	s.label.gui.Position = UDim2.fromOffset(from + s.verb.width + Ui.px(LOOK.label.gap), Ui.px(LOOK.label.down))
-	local w = from + s.verb.width + (small and Ui.px(LOOK.label.gap) + s.label.width or 0)
-	local h = s.verb.height
-	s.w, s.h = w, h
-	s.root.Size = UDim2.fromOffset(w, h)
-	s.strip:fit(w, h)
-	s.line.gui.Position = UDim2.fromOffset(from, h + Ui.px(LOOK.line.under - LOOK.line.up))
-	s.line.gui.Size = UDim2.fromOffset(w - from, math.max(1, Ui.px(LOOK.line.h)))
-	local fw, fh = math.max(w + Ui.px(24), LOOK.finger[1]), math.max(h + Ui.px(16), LOOK.finger[2])
-	s.finger.Size = UDim2.fromOffset(fw, fh)
+	s.label.gui.Position = UDim2.fromOffset(from + s.verb.width + Ui.px(LOOK.label.gap), math.floor((n - s.verb.height) / 2) + Ui.px(LOOK.label.down))
+	s.w, s.h = from + s.verb.width + (small and Ui.px(LOOK.label.gap) + s.label.width or 0), n
+	s.root.Size = UDim2.fromOffset(s.w, s.h)
+	s.finger.Size = UDim2.fromOffset(math.max(s.w + Ui.px(24), LOOK.finger[1]), math.max(n + Ui.px(16), LOOK.finger[2]))
 	s.finger.Visible = not keys
 	s.x = nil
 end
@@ -257,48 +242,75 @@ local function sign()
 	s.root = Instance.new("Frame")
 	s.root.Name, s.root.BackgroundTransparency, s.root.Visible = "Sign", 1, false
 	s.root.Parent = gui
-	s.strip = Ui.strip(s.root, "note")
-	local on = s.strip.gui
-	local k = LOOK.key
-	s.key = Instance.new("Frame")
-	s.key.Name, s.key.BackgroundTransparency = "Key", 1
-	s.key.Parent = on
-	s.box = Instance.new("Frame")
-	s.box.Name, s.box.BackgroundTransparency, s.box.Size = "Box", 1, UDim2.fromScale(1, 1)
-	local corner, edge = Instance.new("UICorner"), Instance.new("UIStroke")
-	corner.CornerRadius = UDim.new(0, k.corner)
-	edge.Color, edge.Transparency, edge.Thickness, edge.ApplyStrokeMode, edge.BorderStrokePosition = C.WHITE, k.clear, k.line, Enum.ApplyStrokeMode.Border, Enum.BorderStrokePosition.Inner
-	corner.Parent, edge.Parent, s.box.Parent = s.box, s.box, s.key
-	local letter = Ui.text(s.box, { text = "E", css = k.css, weight = "SemiBold", color = C.WHITE, name = "Letter" })
-	letter.gui.AnchorPoint, letter.gui.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	s.disc = Instance.new("Frame")
+	s.disc.Name, s.disc.BackgroundTransparency, s.disc.Parent = "Disc", 1, s.root
+	s.push = Instance.new("UIScale")
+	s.push.Parent = s.disc
+	local whole = UDim2.fromScale(1, 1)
+	s.ring = Ui.paint(s.disc, "Ring1", 0, 0, 0, 0, { Name = "Ring", Size = whole })
+	local gold = Ui.paint(s.disc, "Ring1", 0, 0, 0, 0, { Name = "Gold", Size = whole, ImageColor3 = C.GOLD, ZIndex = 2 })
+	local fill = Instance.new("UIGradient") -- while he holds, the yellow climbs up in the ring
+	fill.Rotation = -90
+	fill.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.49, 0), NumberSequenceKeypoint.new(0.51, 1), NumberSequenceKeypoint.new(1, 1) })
+	fill.Parent = gold
+	s.line = {}
+	function s.line.to(_, part, seconds)
+		local goal = Vector2.new(0, 0.5 - math.clamp(part, 0, 1))
+		if s.back then
+			s.back:Cancel()
+			s.back = nil
+		end
+		if seconds then
+			s.back = TweenService:Create(fill, TweenInfo.new(seconds), { Offset = goal })
+			s.back:Play()
+		else
+			fill.Offset = goal
+		end
+	end
+	function s.line.whole(_, yes) -- nothing to hold: the ring is yellow from the start
+		if yes then
+			s.line:to(1)
+		else
+			s.line:to(0)
+		end
+	end
+	s.hand = Ui.icon(s.disc, "Hand", LOOK.icon, C.WHITE)
+	s.hand.AnchorPoint, s.hand.ZIndex = Vector2.new(0.5, 0.5), 3
+	s.letter = Ui.text(s.disc, { text = "E", css = LOOK.key, color = C.WHITE, name = "Letter" })
+	s.letter.gui.AnchorPoint, s.letter.gui.Position, s.letter.gui.ZIndex = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 3
 	s.pad = Instance.new("ImageLabel")
-	s.pad.Name, s.pad.BackgroundTransparency, s.pad.Size, s.pad.ScaleType, s.pad.Visible = "Pad", 1, UDim2.fromScale(1, 1), Enum.ScaleType.Fit, false
-	s.pad.Parent = s.key
+	s.pad.Name, s.pad.BackgroundTransparency, s.pad.AnchorPoint, s.pad.Position, s.pad.Size, s.pad.ScaleType, s.pad.Visible, s.pad.ZIndex = "Pad", 1, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.55, 0.55), Enum.ScaleType.Fit, false, 3
+	s.pad.Parent = s.disc
 	local function again()
-		fit(s)
+		if s.finger and s.label then
+			fit(s)
+		end
 	end
 	local v, l = LOOK.verb, LOOK.label
-	s.verb = Ui.text(on, { text = "", css = v.css, weight = v.weight, space = v.space, color = C.W, caps = true, sized = again, name = "Verb" })
-	s.line = Ui.line(s.root, { w = 40, h = LOOK.line.h, color = C.WHITE })
-	s.line:to(0)
-	s.line.gui.Visible, s.line.gui.BackgroundTransparency = false, 1 -- only what is full shows
+	s.verb = Ui.text(s.root, { text = "", css = v.css, color = C.W, caps = true, shadow = true, sized = again, name = "Verb" })
 	s.finger = Instance.new("TextButton")
 	s.finger.Name, s.finger.Text, s.finger.BackgroundTransparency, s.finger.AutoButtonColor, s.finger.Selectable = "Finger", "", 1, false, false
 	s.finger.AnchorPoint, s.finger.Position, s.finger.ZIndex = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 5
+	local function press(on)
+		TweenService:Create(s.push, TweenInfo.new(on and 0.05 or 0.22, on and Enum.EasingStyle.Quad or Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = on and 0.86 or 1 }):Play()
+	end
 	s.finger.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.Touch and now and s.e == now then
 			s.touch = input
+			press(true)
+			Ui.tick(0.6)
 			down()
 		end
 	end)
 	s.finger.InputEnded:Connect(function(input)
 		if input == s.touch then
 			s.touch = nil
+			press(false)
 			up()
 		end
 	end)
 	s.finger.Parent = s.root
-	s.label = Ui.text(on, { text = "", css = l.css, weight = l.weight, color = C.LABEL, sized = again, name = "Label" })
+	s.label = Ui.text(s.root, { text = "", css = l.css, weight = l.weight, color = C.LABEL, shadow = true, sized = again, name = "Label" })
 	local h = Instance.new("Highlight")
 	h.Name, h.FillTransparency, h.OutlineColor, h.OutlineTransparency, h.DepthMode, h.Enabled = "UseOutline", 1, LOOK.outline.color, 1, Enum.HighlightDepthMode.Occluded, false
 	h.Parent = workspace
@@ -365,8 +377,9 @@ local function offer(e, thing)
 		s.e, s.gone, s.said = e, false, word(e)
 		s.verb:set(s.said)
 		s.label:set(e.o.label or "")
-		s.line:to(0)
-		s.line.gui.Visible = e.o.hold ~= nil
+		s.line:whole(e.o.hold == nil)
+		s.push.Scale = 0.7
+		TweenService:Create(s.push, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 		local mark = not e.man and (e.o.thing or small(thing)) or nil
 		s.body = mark or not e.man and small(e.o.part) or nil
 		place(s, workspace.CurrentCamera.CFrame)

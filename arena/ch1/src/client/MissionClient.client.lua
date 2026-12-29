@@ -308,6 +308,8 @@ function SHOW.fade(a)
 	HudText.fade((a[2] == "out" or a[2] == 1) and 1 or 0, s)
 	nap(s)
 end
+-- the right answer is yellow, the wrong one black. Not in here: every answer is a good one, all of them are yellow
+local RIGHT = { last = 1, count = 2, deal = 1 }
 function SHOW.choice(a, o) -- none = seconds: he may also say nothing, then n = 0
 	local id = a[2]
 	local list = type(a[3]) == "table" and a[3] or o.list or Lines.word("choices", id)
@@ -315,7 +317,11 @@ function SHOW.choice(a, o) -- none = seconds: he may also say nothing, then n = 
 		warn("MissionClient: no choice " .. tostring(id))
 		list = { "..." }
 	end
-	event("chose:" .. id .. ":" .. (HudText.choice(list, o) or 1))
+	event("chose:" .. id .. ":" .. (HudText.choice(list, (function()
+		o = o or {}
+		o.right = o.right or RIGHT[id]
+		return o
+	end)()) or 1))
 end
 function SHOW.timer(a)
 	HudText.timer(a[2] or false, a[3])
@@ -614,14 +620,23 @@ function PHASE.down(info)
 	if session ~= mine then
 		return
 	end
-	local hints = Lines.word("hints", info.beat)
-	local line = hints and #hints > 0 and hints[((info.falls or 1) - 1) % #hints + 1] or nil
-	call("HudText", "down", line or true)
-	remote:FireServer("retry", workspace:GetAttribute("Run"))
-	task.wait(3)
-	if session == mine then -- it got lost: once more, a double one does nothing
+	local function again()
+		if session ~= mine then
+			return
+		end
 		remote:FireServer("retry", workspace:GetAttribute("Run"))
+		task.wait(3)
+		if session == mine then -- it got lost: once more, a double one does nothing
+			remote:FireServer("retry", workspace:GetAttribute("Run"))
+		end
 	end
+	if workspace:GetAttribute("BotReady") then -- tests: nobody is there to press it
+		return again()
+	end
+	if down and down.token then
+		down.token:free()
+	end
+	Menus.fell(again)
 end
 PHASE["end"] = function(info)
 	ammo()
@@ -633,7 +648,7 @@ PHASE["end"] = function(info)
 	call("Wheel", "enable", false)
 	call("Mix", "state", "end")
 	Loader.away()
-	Menus.finish(info)
+	remote:FireServer("next") -- no page at the end of a mission, the story goes on
 end
 function PHASE.menu()
 	safely("clean", clean)

@@ -56,13 +56,13 @@ local LOOK = {
 	short = 355, -- lower areas make the round buttons smaller
 	card = {
 		-- strip = kind of Ui.strip, step = from line to line, wide = the longest line (with the name), name = before the words
-		say = { strip = "say", family = "Merriweather", css = 17, step = 25, weight = "Regular", color = C.SAY, wide = 430, most = 42, name = { color = Color3.fromRGB(141, 138, 133), blanks = 2 } },
-		text = { strip = "say", family = "Merriweather", css = 17, step = 25, weight = "Regular", color = C.SAY, wide = 430, most = 42, name = { color = Color3.fromRGB(141, 138, 133), blanks = 2 }, dots = ". . ." },
-		ghost = { strip = "say", family = "Merriweather", css = 17, step = 25, weight = "Regular", color = Color3.fromRGB(176, 172, 165), wide = 430, most = 42 }, -- a voice only he hears: no name, a little darker
+		say = { strip = "say", family = "Merriweather", css = 15, step = 24, weight = "Regular", color = C.W, wide = 460, most = 62, name = { color = C.GOLD, css = 17, face = 38, gap = 9 } },
+		text = { strip = "say", family = "Merriweather", css = 15, step = 24, weight = "Regular", color = C.W, wide = 460, most = 62, name = { color = C.GOLD, css = 17, face = 38, gap = 9 }, dots = ". . ." },
+		ghost = { strip = "say", family = "Merriweather", css = 15, step = 24, weight = "Regular", color = Color3.fromRGB(184, 177, 164), wide = 460, most = 62 }, -- a voice only he hears: no name, a little darker
 		goal = { strip = "goal", css = 15, weight = "SemiBold", color = C.W, wide = 372, caps = true, space = 1.2 },
-		hint = { strip = "glass", css = 16, step = 23, weight = "Medium", color = C.HELP, wide = 372 },
-		caption = { strip = "glass", css = 15, weight = "SemiBold", color = C.W, wide = 372, caps = true, space = 1.2, under = { css = 16, weight = "Medium", color = C.FROM, gap = 1 } },
-		film = { css = 27, weight = "SemiBold", color = C.W, wide = 700, caps = true, space = 6, shadow = true },
+		hint = { strip = "glass", css = 17, step = 24, weight = "Regular", color = C.W, wide = 372 },
+		caption = { strip = "glass", css = 21, weight = "SemiBold", color = C.W, wide = 372, caps = true, under = { css = 14, weight = "Regular", family = "Merriweather", color = C.LABEL, gap = 0 } },
+		film = { css = 54, weight = "SemiBold", color = C.W, wide = 800, caps = true, line = { 220, 13, 4 } },
 	},
 	dots = { first = 0.7, next = 0.35, out = 0.08 }, -- UNKNOWN writes: seconds before the first message and before the next one
 	back = { words = 0.42, line = 0.4, seconds = 0.2 }, -- what he has to do while somebody talks
@@ -70,17 +70,18 @@ local LOOK = {
 	-- in, out = seconds of the fade
 	fade = { say = { 0.08, 0.08 }, text = { 0.08, 0.08 }, goal = { 0.24, 0.4 }, hint = { 0.2, 0.2 }, caption = { 0.2, 0.25 }, film = { 0.8, 0.8 }, cut = 0.06, hud = 0.15 },
 	tick = { h = 2, over = 5, clear = 0.05, words = 0.5, draw = 0.35, hold = 0.35, off = 0.25 }, -- line through what is done: over = longer than the words on both sides
-	toast = { right = 14, top = 92, css = 15, weight = "SemiBold", space = 1, stay = 1.6, least = 0.7 },
-	count = { right = 14, top = 92, css = 13, weight = "SemiBold", space = 1, stroke = { 22, 2.5 }, gap = 4, line = 4, clear = 0.7, most = 6, stay = 3 },
-	mark = { w = 22, h = 18, css = 15, weight = "SemiBold", up = 1.2, edge = 64, right = { 70, 140 }, metre = 0.3, near = 1, gone = 7, show = 0.2, hide = 0.3 }, -- up = studs over a head, metre = metres in a stud, near = metres
-	timer = { top = 12, css = 30, weight = "Bold", cell = 17, colon = 9, line = 1, clear = 0.65, gap = 1, red = 30, run = 0.9, label = { css = 12, weight = "SemiBold", space = 2 } },
-	boss = { top = 14, css = 17, weight = "SemiBold", space = 4, w = 300, h = 2.5, under = 4, gap = 12, loss = 0.5, below = 66, parts = { VARGO = 3 } },
-	wave = { css = 17, weight = "SemiBold", space = 3, stay = 2.6 },
+	toast = { right = 26, top = 66, css = 20, weight = "SemiBold", space = 1, stay = 1.6, least = 0.7 },
+	count = { right = 26, top = 66, css = 18, weight = "SemiBold", space = 1, stroke = { 22, 2.5 }, gap = 4, line = 4, clear = 0.7, most = 6, stay = 3 },
+	mark = { w = 32, h = 15, css = 21, weight = "SemiBold", up = 1.2, edge = 64, right = { 70, 140 }, metre = 0.3, near = 1, gone = 7, show = 0.2, hide = 0.3 }, -- up = studs over a head, metre = metres in a stud, near = metres
+	timer = { top = 12, css = 34, weight = "Bold", cell = 19, colon = 10, line = 1, clear = 0.65, gap = 1, red = 30, run = 0.9, label = { css = 12, weight = "SemiBold", space = 2 } },
+	boss = { top = 8, css = 30, weight = "SemiBold", w = 322, h = 8, under = -5, gap = 5, loss = 0.5, below = 66, parts = { VARGO = 3 } },
+	wave = { css = 26, weight = "SemiBold", space = 3, stay = 2.6 },
 	keys = { css = 15, weight = "SemiBold", space = 1, right = 48, box = 20, letter = 13, gap = 8, apart = 18, stay = 6 },
 	choice = { css = 18, step = 25, weight = "Medium", left = 0.52, high = 44, down = 7, middle = 0.5894, clear = 0.2, lit = 3, finger = 40, least = 200, key = 20, go = 0.16, hold = 0.3, wait = 12, quiet = 8, line = { 2, 9, 220 } }, -- down = from the top of a row to its words, line = high, under the last row, wide
-	skip = { css = 16, weight = "SemiBold", space = 2, right = 14, top = 14, w = 96, h = 44 },
+	skip = { css = 21, weight = "SemiBold", space = 2, right = 14, top = 14, w = 96, h = 44 },
 	down = { css = 64, line = { css = 18, weight = "Regular", gap = 14, wide = 520 } },
 	bars = 2.2, -- wide : high of the film
+	goal = { x = 48, y = 58, icon = 44, gap = 8, css = 22, small = 14 }, -- top left: the gold thing, a big word, a small line
 	lash = 0.12, -- the soft edge of an eyelid, part of the height
 }
 -- ============================================================ THE RULES of the reading place
@@ -188,9 +189,17 @@ function Card:fit() -- the parts beside each other, the strip around them
 	local look = self.look
 	local w, h = self.words.width, self.words.height
 	if self.name then
-		local x = 0
-		if self.name.words ~= "" then -- on the same line as the words, two blanks between them. The second line begins under the first word
-			x = self.name.width + round(self.blank * Ui.k() * self.words.real / look.css)
+		local x, on = 0, self.name.words ~= ""
+		local n = self.look.name
+		local face = on and self.face and not self.face.empty and Ui.px(n.face * self.scale) or 0
+		if self.face then
+			self.face.gui.Visible = face > 0
+			self.face.gui.Size, self.face.gui.Position = UDim2.fromOffset(face, face), UDim2.fromOffset(0, round((h - face) / 2) - Ui.px(1))
+		end
+		if on then -- his gold face, his name, one line
+			x = face > 0 and face + Ui.px(7) or 0
+			self.name.gui.Position = UDim2.fromOffset(x, round((h - self.name.height) / 2))
+			x += self.name.width + Ui.px(n.gap)
 		end
 		self.words.gui.Position = UDim2.fromOffset(x, 0)
 		if self.dots then
@@ -218,6 +227,10 @@ function Card:fit() -- the parts beside each other, the strip around them
 	else
 		self.root.Size = UDim2.fromOffset(w, h)
 	end
+	if self.paint then
+		local l = look.line
+		self.paint.Position, self.paint.Size = UDim2.new(0.5, 0, 1, Ui.px(l[3])), UDim2.fromOffset(Ui.px(l[1]), Ui.px(l[2]))
+	end
 	if self.stroke then
 		local a = LOOK.tick
 		self.stroke.Position = UDim2.fromOffset(-Ui.px(a.over), round((Ui.base(look.css, look.step) - look.css * 0.405) * Ui.k()))
@@ -232,10 +245,10 @@ function Card:wrap() -- how long a line may be here
 	local k, scale = Ui.k(), self.scale or 1
 	local function limit(lines) -- the higher the words reach, the nearer are the buttons
 		local top = self.kind == "film" and 0 or Ui.px(LOOK.low.say + (look.css * 1.06 + (lines - 1) * (look.step or look.css * 1.482)) * scale)
-		local ends = lines == 1 and self.strip and self.strip.look.torn and self.strip.look.out[1] * 2 or 0 -- torn ends do not lie under CROUCH. The upper corner of two lines may touch FIRE, words never do
+		local ends = lines == 1 and self.strip and self.strip.look.out * 1.2 or 0 -- torn ends do not lie under CROUCH. The upper corner of two lines may touch FIRE, words never do
 		local px = math.min(look.wide * math.max(1, scale), room(top) * 2 / k - ends)
 		if self.name and self.name.words ~= "" then
-			px -= self.name.width / k + self.blank * scale
+			px -= self.name.width / k + (self.look.name.gap + self.look.name.face + 7) * scale
 		end
 		return math.max(80, math.floor(px))
 	end
@@ -247,11 +260,8 @@ function Card:wrap() -- how long a line may be here
 	if self.under then
 		self.under:wrap(limit(2))
 	end
-	for _, x in { self.name or false, self.dots or false } do -- too long, so the words got smaller: all of the line does
-		if x and x.o.css ~= self.words.real then
-			x.o.line = self.words.o.line * self.words.real / self.words.o.css
-			x:size(self.words.real)
-		end
+	if self.name and self.name.words ~= "" then -- too long, so the words got smaller: the name does too
+		self.name:size(look.name.css * self.words.real / look.css)
 	end
 end
 function Card:set(words, name, o)
@@ -269,6 +279,9 @@ function Card:set(words, name, o)
 	end
 	if self.name then
 		self.name:set(name or "")
+		if o.face then
+			self.face:set(o.face)
+		end
 		self.name.gui.Visible = (name or "") ~= ""
 	end
 	if self.under then
@@ -298,8 +311,9 @@ local function card(kind)
 		self:fit()
 	end
 	if look.name then
-		self.name = Ui.text(self.root, { text = "", family = look.family, css = look.css, line = look.step, weight = look.weight, color = look.name.color, sized = sized, name = "Who" })
-		self.blank = Ui.width(string.rep(" ", look.name.blanks), look.css, look.weight, 0, look.family)
+		self.face = Ui.gold(self.root, nil, look.name.face)
+		self.face.empty = true
+		self.name = Ui.text(self.root, { text = "", css = look.name.css, color = look.name.color, caps = true, sized = sized, name = "Who" })
 	end
 	self.words = Ui.text(self.root, {
 		text = "", family = look.family, most = look.most, css = look.css, line = look.step, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, even = true, rich = true, shadow = look.shadow,
@@ -311,7 +325,10 @@ local function card(kind)
 	end
 	if look.under then
 		local u = look.under
-		self.under = Ui.text(self.root, { text = "", css = u.css, weight = u.weight, color = u.color, wrap = look.wide, lines = 2, shadow = look.shadow, align = "center", sized = sized, name = "Under" })
+		self.under = Ui.text(self.root, { text = "", css = u.css, weight = u.weight, family = u.family, color = u.color, wrap = look.wide, lines = 2, shadow = look.shadow, align = "center", sized = sized, name = "Under" })
+	end
+	if look.line then
+		self.paint = Ui.paint(self.root, "Line", 0, 0, 0, 0, { Name = "Paint", AnchorPoint = Vector2.new(0.5, 0) })
 	end
 	if kind == "goal" then
 		self.stroke = frame(self.root, "Done")
@@ -430,7 +447,7 @@ local function stack() -- from the bottom up. What is there already moves only w
 	local y = base("say")
 	local air = Ui.px(LOOK.low.air)
 	local function put(c)
-		local out = c.strip and c.strip.look.out or NONE -- glass to glass
+		local out = NONE -- glass to glass
 		if c.y ~= y then
 			c.y = y
 			c.root.Position = UDim2.new(0.5, 0, 1, -y)
@@ -449,7 +466,7 @@ local function stack() -- from the bottom up. What is there already moves only w
 			end
 		end
 		if c then
-			local out = c.strip and c.strip.look.out or NONE
+			local out = NONE
 			local at = math.max(up, Ui.px(8)) + c.h + Ui.px(out[2] or 0) -- its lower edge, from the top
 			c.y = H - at
 			c.root.Position = UDim2.new(0.5, 0, 1, -c.y)
@@ -622,7 +639,7 @@ function T.say(model, who, words, stay, o)
 	local c = free(ghost and "ghost" or "say")
 	local t = Clock.now()
 	local till = t + math.max(stay or 0, 0.4 + letters(words) / LETTERS)
-	c:say(words, not ghost and not own and called(who) or nil, { scale = big() }, t, till)
+	c:say(words, not ghost and not own and called(who) or nil, { scale = big(), face = who }, t, till)
 	local r = {
 		rank = rank, key = key, who = who, id = o.who, model = model, card = c, quiet = quiet, alone = o.alone, from = not ghost and not o.radio and not o.phone and not own and (o.side or model) or nil, side = o.side,
 		shout = o.shout, far = o.shout and FAR.shout or FAR.calm, till = till, shown = nil, next = 0,
@@ -890,69 +907,99 @@ local function dutyStep(t, dt)
 		dutyOn(x.words, x.left, busy)
 	end
 end
+local struck = false -- the running one was done, not only replaced
 function T.objective(n, done)
 	local new = objective(n)
 	if n and not new then
 		warn("HudText: no objective " .. tostring(n))
 	end
-	local old = goal
+	struck = done == true and goal ~= nil and goal ~= new
 	goal = new
-	due = new and { words = new, left = STAY.goal } or nil
-	local d = duty
-	if done and old and old ~= new then
-		if not d or d.words ~= old then -- it comes once more to be struck out
-			if d then
-				away(d.card, LOOK.fade.cut)
-				duty = nil
-			end
-			if Control.free("hud") then
-				dutyOn(old, STAY.goal, false)
-			end
-		end
-		if duty and not duty.old then
-			strike(duty)
-		end
-	elseif d and d.words == new and not d.old then -- the same: it only stays longer
-		d.left, due = STAY.goal, nil
-	elseif d and not d.old then
-		dutyOff(new and LOOK.fade.cut or LOOK.fade.goal[2])
-	end
 end
-local always -- small, under the buttons at the top left, as long as there is something to do (owner, 29 Dec 2026: "add objectives")
+-- ===== the corner: a gold picture of the thing, a big word, a small line. "THE KEY|Tito has it.|keys" in data.objectives
+local function split(words)
+	local a, b, c = string.match(words or "", "^([^|]*)|?([^|]*)|?([^|]*)$")
+	return string.gsub(a or "", "%*", ""), b or "", c or ""
+end
 task.defer(function()
-	always = Ui.text(play, { text = " ", css = 17, weight = "SemiBold", color = C.W, caps = true, space = 1, shadow = true, name = "Always" })
-	local bar = Instance.new("Frame")
-	bar.Name, bar.BackgroundColor3, bar.BorderSizePixel, bar.Parent = "Line", C.RED, 0, play
+	local l = LOOK.goal
+	local x = frame(play, "Goal")
+	x.Visible = false
+	local thing = Ui.gold(x, nil, l.icon)
+	thing.gui.AnchorPoint = Vector2.new(0.5, 0.5)
+	local arrow = Ui.paint(x, "Mark", 0, 0, 0, 0, { Name = "Arrow", AnchorPoint = Vector2.new(0.5, 0.5), Rotation = -90 })
+	local one = Ui.text(x, { text = " ", css = l.css, color = C.W, caps = true, shadow = true, name = "Big" })
+	local two = Ui.text(x, { text = " ", css = l.small, weight = "Regular", color = C.LABEL, shadow = true, name = "Small" })
+	local stroke = Ui.paint(x, "Line", 0, 0, 0, 0, { Name = "Done", ZIndex = 5, Visible = false })
+	local grow = Instance.new("UIScale")
+	grow.Parent = thing.gui
 	local function place()
-		local x, y = Ui.px(30), Ui.px(72)
-		always.gui.Position, bar.Position, bar.Size = UDim2.fromOffset(x + Ui.px(9), y), UDim2.fromOffset(x, y), UDim2.fromOffset(math.max(2, Ui.px(3)), Ui.px(20))
+		local n = Ui.px(l.icon)
+		local L = Ui.safe()
+		x.Position, x.Size = UDim2.fromOffset(math.max(Ui.px(l.x), L + Ui.px(10)), Ui.px(l.y)), UDim2.fromOffset(Ui.px(260), n)
+		thing.gui.Position, arrow.Position, arrow.Size = UDim2.fromOffset(n / 2, n / 2), UDim2.fromOffset(n / 2, n / 2), UDim2.fromOffset(round(n * 0.62), round(n * 0.62))
+		one.gui.Position = UDim2.fromOffset(n + Ui.px(l.gap), Ui.px(2))
+		two.gui.Position = UDim2.fromOffset(n + Ui.px(l.gap), Ui.px(24))
+		stroke.Position, stroke.Size = UDim2.fromOffset(n + Ui.px(l.gap) - Ui.px(4), Ui.px(10)), UDim2.fromOffset(one.width + Ui.px(14), Ui.px(9))
 	end
 	each(place)
 	place()
-	local was
-	while true do
-		local words = goal and (string.gsub(goal, "%*", "")) or false
-		if words ~= was then
-			was = words
-			if words then
-				always:set(words)
-			end
-			always.gui.Visible, bar.Visible = words ~= false, words ~= false
+	local was, small, metres = nil, "", nil
+	local function come(words)
+		local big_, line, icon = split(words)
+		small, metres = line, nil
+		one:set(big_)
+		two:set(line)
+		thing:set(icon ~= "" and icon or "none")
+		arrow.Visible, thing.gui.Visible = thing.empty == true and icon ~= "x", thing.empty ~= true
+		if icon ~= "" and Ui.image("P_Obj_" .. string.lower(icon), true) ~= "" then
+			arrow.Visible, thing.gui.Visible = false, true
 		end
-		task.wait(0.2)
+		stroke.Visible = false
+		place()
+		grow.Scale = 0.6
+		Ui.show(x, 0.25)
+		TweenService:Create(grow, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		for i, t in { one, two } do -- the words slide out from behind the picture
+			local home = t.gui.Position
+			t.gui.Position = home - UDim2.fromOffset(Ui.px(16), 0)
+			TweenService:Create(t.gui, TweenInfo.new(0.32, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, i * 0.05), { Position = home }):Play()
+		end
+	end
+	while true do
+		if goal ~= was then
+			local old = was
+			was = goal
+			if old and x.Visible then
+				if struck then -- done: a stroke through it, then the next one
+					struck = false
+					stroke.Visible = true
+					Ui.sweep(stroke, 0.3)
+					sound("pencil_line")
+					task.wait(0.75)
+				end
+				Ui.hide(x, 0.18)
+				task.wait(0.2)
+			end
+			if goal and goal == was then
+				come(goal)
+			end
+		end
+		if x.Visible and small ~= "" then -- how far it still is
+			local at = workspace:GetAttribute("WayAt")
+			local m = at and round((at - workspace.CurrentCamera.CFrame.Position).Magnitude * LOOK.mark.metre)
+			if m ~= metres then
+				metres = m
+				two:set(m and m > 1 and small .. " " .. m .. " m" or small)
+			end
+		end
+		task.wait(0.1)
 	end
 end)
 function T.goal()
-	return goal and (string.gsub(goal, "%*", "")) or nil
+	return goal and (string.gsub(string.match(goal, "^[^|]*"), "%*", "")) or nil
 end
-function T.recall()
-	if goal and not due then
-		if duty and duty.words == goal and not duty.old then
-			duty.left = math.max(duty.left, STAY.recall)
-		else
-			due = { words = goal, left = STAY.recall }
-		end
-	end
+function T.recall() -- it stands in the corner all the time
 end
 
 -- ===== his phone in the pocket
@@ -967,7 +1014,6 @@ function T.buzz() -- something came in: one buzz for a burst
 	local t = Clock.now()
 	if t - buzzed > BURST then
 		sound("phone_buzz")
-		T.toast("NEW MESSAGE")
 	end
 	buzzed = t
 end
@@ -1271,15 +1317,12 @@ local boss = hold(function()
 		for i = 1, math.max(#x.lines, n) do
 			local l = x.lines[i]
 			if not l then
-				l = { back = frame(x.root, "Line" .. i) }
-				l.back.BackgroundColor3, l.back.BackgroundTransparency = C.WHITE, 0.82
-				l.loss, l.life = frame(l.back, "Loss"), frame(l.back, "Life")
-				l.loss.BackgroundColor3, l.loss.BackgroundTransparency, l.loss.Size = C.WHITE, 0, UDim2.fromScale(0, 1)
-				l.life.BackgroundColor3, l.life.BackgroundTransparency, l.life.ZIndex = C.RED, 0, 2
+				l = { bar = Ui.line(x.root, { name = "Life" .. i, w = 104, h = look.h, color = C.RED, back = C.BLACK, rest = 0.62 }) }
+				l.back = l.bar.gui
 				x.lines[i] = l
 			end
 			l.back.Visible = i <= n
-			l.back.Size, l.back.Position = UDim2.fromOffset(one, h), UDim2.fromOffset((i - 1) * (one + g), y)
+			l.back.Position = UDim2.fromOffset((i - 1) * (one + g), y)
 		end
 		local clock = timer(true)
 		x.root.Size = UDim2.fromOffset(one * n + g * (n - 1), y + h)
@@ -1300,12 +1343,7 @@ local function life(x, u, hard) -- the red goes at once, what the last hit took 
 	for i, l in x.lines do
 		if i <= n then
 			local part = math.clamp(u * n - (n - i), 0, 1) -- the first line gets empty first
-			l.life.Size = UDim2.fromScale(part, 1)
-			if hard then
-				l.loss.Size = UDim2.fromScale(part, 1)
-			elseif l.loss.Size.X.Scale ~= part then
-				TweenService:Create(l.loss, TweenInfo.new(0.35, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 0, false, LOOK.boss.loss), { Size = UDim2.fromScale(part, 1) }):Play()
-			end
+			l.bar:to(part, not hard and 0.16 or nil)
 		end
 	end
 end
@@ -1378,8 +1416,7 @@ local function newMark()
 	local x = {}
 	x.root = frame(play, "Mark")
 	x.root.Visible = false
-	x.sign = Ui.icon(x.root, "Mark", look.w, C.RED)
-	x.sign.AnchorPoint = Vector2.new(0.5, 0.5)
+	x.sign = Ui.paint(x.root, "Mark", 0, 0, 0, 0, { AnchorPoint = Vector2.new(0.5, 0.5) })
 	x.metres = Ui.text(x.root, { text = "", css = look.css, weight = look.weight, color = C.W, shadow = true, align = "center", name = "Metres" })
 	x.metres.gui.AnchorPoint = Vector2.new(0.5, 0)
 	return x
@@ -1454,6 +1491,8 @@ local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 	local p = head and head.Position + Vector3.new(0, look.up, 0) or x.at
 	local q = cam:PointToObjectSpace(p)
 	local e = Ui.px(look.edge)
+	local beat = Ui.px(look.w) * (1 + 0.05 * math.sin(t * 3.2)) -- it breathes a little
+	x.sign.Size = UDim2.fromOffset(beat, beat)
 	local cx, cy = W / 2, H / 2
 	local sx, sy = q.X, -q.Y
 	local ahead = q.Z < -0.3
@@ -1608,7 +1647,7 @@ local function choose(n) -- this one: the others go, it stays for a moment, then
 		if i ~= n then
 			Ui.hide(r.root, look.go)
 		else
-			r.words:color(C.WHITE)
+			Ui.tick()
 			r.lit(true)
 		end
 	end
@@ -1658,15 +1697,16 @@ function T.choice(list, o)
 		r.root = Instance.new("TextButton")
 		r.root.Name, r.root.Text, r.root.BackgroundTransparency, r.root.AutoButtonColor, r.root.Selectable = "Answer" .. i, "", 1, false, false
 		r.root.Parent = a.root
-		r.strip = Ui.strip(r.root, "answer")
-		r.words = Ui.text(r.strip.gui, { text = words, css = look.css, line = look.step, weight = look.weight, color = C.W, name = "Words" })
+		local gold = not (o and o.right) or o.right == i -- the right one is yellow, the wrong one is black
+		r.push = Instance.new("UIScale")
+		r.push.Parent = r.root
+		r.strip = Ui.strip(r.root, gold and "gold" or "answer")
+		r.words = Ui.text(r.strip.gui, { text = words, css = 23, caps = true, color = gold and C.INK or C.W, name = "Words" })
 		r.key = keycap(r.strip.gui, look)
 		r.lit = function(yes)
 			if r.on ~= yes then
 				r.on = yes
-				r.words:color(yes and C.WHITE or C.W)
-				Ui.show(r.words, yes and 0.06 or 0.16, yes and 1 or 1 - look.clear)
-				r.strip:light(yes and look.lit or 1, yes and 0.06 or 0.16)
+				TweenService:Create(r.push, TweenInfo.new(yes and 0.06 or 0.2, yes and Enum.EasingStyle.Quad or Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = yes and 1.06 or 1 }):Play()
 			end
 		end
 		r.root.InputBegan:Connect(function(input)
@@ -1682,36 +1722,30 @@ function T.choice(list, o)
 		end)
 		a.rows[i] = r
 	end
-	a.line = Ui.line(a.root, { w = look.line[3], h = look.line[1], color = C.W, back = C.W })
-	function a.put()
+	a.line = Ui.line(a.root, { w = 150, h = 3, color = C.W, rest = 0.12 })
+	function a.put() -- beside each other, over whoever speaks
 		local W, H = Ui.screen()
-		local x = round(W * look.left)
-		local high = Ui.px(look.high)
-		if Ui.touch() then -- a finger needs the same room on every phone
-			high = math.max(high, look.high)
-		end
-		local y = round(H * look.middle - high * #a.rows / 2)
-		y = math.min(y, round(H - base("say") - Ui.px(42) - Ui.px(look.line[2]) - #a.rows * high)) -- above whoever speaks
-		local wide = Ui.px(look.least)
-		for _, r in a.rows do
-			local w, h = 0, r.words.height
-			r.key.root.Visible = not Ui.touch()
+		local high, gap, wide = math.max(Ui.px(44), 44), Ui.px(46), 0
+		for i, r in a.rows do
+			local w = 0
+			r.key.root.Visible = not Ui.touch() and (Ui.device() ~= "pad" or r.on == true)
 			if not Ui.touch() then
-				local kw, kn = r.key.set(Ui.device() == "pad" and "ButtonA" or tostring(table.find(a.rows, r)))
-				r.key.root.Visible = Ui.device() ~= "pad" or r.on == true
-				r.key.root.Position = UDim2.fromOffset(0, round((h - kn) / 2))
-				w = kw + Ui.px(10)
+				local kw, kn = r.key.set(Ui.device() == "pad" and "ButtonA" or tostring(i))
+				r.key.root.Position = UDim2.fromOffset(0, round((r.words.height - kn) / 2))
+				w = kw + Ui.px(8)
 			end
 			r.words.gui.Position = UDim2.fromOffset(w, 0)
-			r.strip:fit(w + r.words.width, h)
-			wide = math.max(wide, w + r.words.width)
+			r.strip:fit(w + r.words.width, r.words.height)
+			r.w = w + r.words.width + Ui.px(52)
+			wide += r.w + (i > 1 and gap - Ui.px(26) or 0)
 		end
-		local before = Ui.px(look.finger) -- the finger may also hit the dark beside the words
-		for i, r in a.rows do
-			r.root.Position, r.root.Size = UDim2.fromOffset(x - before, y + (i - 1) * high), UDim2.fromOffset(before + wide + before, high)
-			r.strip.gui.Position = UDim2.fromOffset(before, Ui.px(look.down) + round((high - Ui.px(look.high)) / 2))
+		local x, y = round((W - wide) / 2), round(H - base("say") - Ui.px(44) - high)
+		for _, r in a.rows do
+			r.root.Position, r.root.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(r.w, high)
+			r.strip.gui.Position = UDim2.fromOffset(Ui.px(26), round((high - r.words.height) / 2))
+			x += r.w + gap - Ui.px(26)
 		end
-		a.line.gui.Position = UDim2.fromOffset(x, y + #a.rows * high + Ui.px(look.line[2]))
+		a.line.gui.Position = UDim2.fromOffset(round((W - a.line.gui.Size.X.Offset) / 2), y - Ui.px(14))
 	end
 	answer = a
 	for _, r in a.rows do
@@ -1723,7 +1757,11 @@ function T.choice(list, o)
 		lightOne(a, 1)
 	end
 	a.token = Control.take("talk", { "act" }, { tag = "choice", stay = true })
-	Ui.show(a.root, 0.2)
+	Ui.show(a.root, 0.14)
+	Ui.sound("open")
+	for i, r in a.rows do
+		Ui.sweep(r.strip.back, 0.26, false, (i - 1) * 0.08)
+	end
 	a.thread = coroutine.running()
 	return coroutine.yield()
 end
