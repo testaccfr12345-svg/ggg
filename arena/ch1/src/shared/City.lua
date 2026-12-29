@@ -457,9 +457,17 @@ end
 
 far, clap = single(), single()
 RunService.Heartbeat:Connect(City.step)
-local function ready() -- the map stands in the world, or another one does
+local ready
+function ready() -- the map stands in the world, or another one does
 	local name = workspace:GetAttribute("MapReady")
 	local m = name and workspace:FindFirstChild(name)
+	if name and not m then -- the word may be here before the map itself
+		task.spawn(function()
+			if workspace:WaitForChild(name, 60) and workspace:GetAttribute("MapReady") == name then
+				ready()
+			end
+		end)
+	end
 	if m ~= map then
 		if m then
 			City.start(m)

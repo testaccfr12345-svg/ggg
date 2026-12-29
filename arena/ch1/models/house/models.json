@@ -222,21 +222,6 @@
    "C": "tex/Hs_MoreB_C.jpg",
    "N": "tex/Hs_MoreB_N.jpg",
    "R": "tex/Hs_MoreB_R.png"
-  },
-  "Hs_T_TileWhite": {
-   "C": "tex/Hs_T_TileWhite_C.jpg",
-   "N": "tex/Hs_T_TileWhite_N.jpg",
-   "R": "tex/Hs_T_TileWhite_R.png"
-  },
-  "Hs_T_Lime": {
-   "C": "tex/Hs_T_Lime_C.jpg",
-   "N": "tex/Hs_T_Lime_N.jpg",
-   "R": "tex/Hs_T_Lime_R.png"
-  },
-  "Hs_T_Talavera": {
-   "C": "tex/Hs_T_Talavera_C.jpg",
-   "N": "tex/Hs_T_Talavera_N.jpg",
-   "R": "tex/Hs_T_Talavera_R.png"
   }
  },
  "models": [

@@ -473,9 +473,10 @@ function Walker:hold(on)
 end
 
 -- ===== one step
-local function steer(w, want, dt, quick) -- turns like a man: starts, turns, slows down. Gives what is left, in radians
+local function steer(w, want, dt, quick, keen) -- turns like a man: starts, turns, slows down. Gives what is left, in radians
 	local left = wrap(want - w.yaw)
-	local top, push = quick and 5.6 or 3, quick and 44 or 17
+	keen = keen or 0
+	local top, push = (quick and 5.6 or 3) * (1 + keen), (quick and 44 or 17) * (1 + keen)
 	w.spin += math.clamp(math.clamp(left * 6, -top, top) - w.spin, -push * dt, push * dt)
 	local by = w.spin * dt
 	if by * left > 0 and math.abs(by) > math.abs(left) then
@@ -581,7 +582,8 @@ local function walk(w, dt)
 			way = (way * far + Vector3.new(-way.Z, 0, way.X) * by).Unit
 		end
 	end
-	local off = steer(w, yawOf(way), dt, run)
+	local keen = o.keen and o.keen() or 0 -- 0 to 1: somebody is at his heels, he turns and starts harder
+	local off = steer(w, yawOf(way), dt, run, keen)
 	-- how fast
 	local pace = o.pace and o.pace(w, rest) or o.speed or 3
 	local slow, you = 1, false
@@ -599,8 +601,8 @@ local function walk(w, dt)
 		end
 	end
 	local quick = pace > 8 or o.quick
-	local up, down = quick and 24 or 5, quick and 30 or 5.5
-	local want = pace * slow * math.clamp(1.35 - off / 0.95, 0, 1) -- far off his way he turns first, then he goes
+	local up, down = quick and 24 + 30 * keen or 5, quick and 30 or 5.5
+	local want = pace * slow * math.clamp(1.35 - off / (0.95 + keen), 0, 1) -- far off his way he turns first, then he goes
 	if not o.through then
 		want = math.min(want, math.sqrt(2 * down * math.max(0, (rest > 2 and rest or math.min(rest, miss + 0.2)) - (o.slack or 0.05)))) -- on stairs the goal may lie right over his head
 	end

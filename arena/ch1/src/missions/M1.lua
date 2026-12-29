@@ -231,7 +231,11 @@ return {
 	beats = {
 		door = { -- B1
 			enter = { { "checkpoint", "START" }, function() table.clear(told) goalNow, storm = nil, 40 end, { "rain", 0.6 }, { "spawn", "BETO" }, function(G)
-				local start = { { "music", "STREET" }, { "wait", 1 }, { "text", "U01", "U02", "U03", wait = true }, { "wait", 7 }, function()
+				local start = { { "music", "STREET" }, { "wait", 1 }, { "text", "U01", "U02", "U03", wait = true }, function()
+					if not G.my.turned then
+						G.run({ { "teach", "look" } })
+					end
+				end, { "wait", 7 }, function()
 					if not G.my.turned then
 						G.run({ { "text", "U03b" } })
 					end
@@ -248,7 +252,7 @@ return {
 					if not G.inside.ROAD then
 						G.run({ { "flag", "kerb" }, { "drive", "PassingCar", "pass" }, { "wait", 2.4 }, { "flag", "kerb", false } }) -- a wall on the kerb while it passes
 					end
-				end, { "wait", 2.6 }, { "mark", "BETO", 3 }, { "text", "U04", "U05", wait = true }, goal(1), { "wait", 5 }, { "go", "call" } },
+				end, { "wait", 2.6 }, { "mark", "BETO", 3 }, { "text", "U04", "U05", wait = true }, goal(1), { "teach", "walk" }, { "wait", 5 }, { "go", "call" } },
 				["enter:ROAD"] = { { "go", "call" } },
 			},
 		},
@@ -267,7 +271,7 @@ return {
 				local s = G.state("BETO")
 				if not G.crouch and (s == "phone" or s == "calm") and G.time > 3 and near(G, "BetoPhone", 24) and not G.my.low then
 					G.my.low, told.low = true, true
-					G.run({ { "text", "U08" } })
+					G.run({ { "text", "U08" }, { "teach", "crouch" } })
 				end
 			end,
 		},
@@ -311,7 +315,7 @@ return {
 			end, goal(4), { "rain", 0.85 }, { "music", "SILENCE" }, { "flag", "thread" }, function(G)
 				if first("U18") then
 					told.loud = G.flags.loud
-					G.run({ { "caption", "gun" }, { "wait", 3.5 }, function() -- a shot in these seconds has said it already
+					G.run({ { "caption", "gun" }, { "wait", 3.5 }, { "teach", "gun" }, function() -- a shot in these seconds has said it already
 						if G.flags.loud == told.loud then
 							G.run({ { "text", G.flags.loud and "U18b" or "U18" } })
 						end
@@ -364,7 +368,7 @@ return {
 				if not G.flags.car then
 					G.run({ { "drive", "TitosCar", "tito" } })
 				end
-			end, { "wait", 3 }, { "flag", "car" }, { "rain", 1 }, { "music", "GUNS" }, { "wait", 2.9 }, { "spawn", "TITO", "FLACO", "RAFA" }, function(G)
+			end, { "wait", 3 }, { "flag", "car" }, { "rain", 1 }, { "music", "GUNS" }, { "wait", 2.9 }, { "pocket" }, { "spawn", "TITO", "FLACO", "RAFA" }, function(G)
 				G.run({ { "order", "yard", G.flags.loud and "arriveLoud" or "arriveQuiet", "CrewFire" } })
 			end },
 			on = {
@@ -392,9 +396,15 @@ return {
 		},
 		home = { -- B12
 			enter = { goal(5), { "rain", 0.4 }, function(G) -- one of three, so his name comes on every way through the mission
-				local lives = G.fell.NUEVO == "beaten"
+				local lives, how = false, G.fell.NUEVO
 				for name in pairs(data.men) do
-					lives = lives or G.state(name) ~= nil
+					lives = lives or name ~= "NUEVO" and G.state(name) ~= nil
+				end
+				if how and how ~= "beaten" and how ~= "fists" then
+					G.run({ { "flag", "nuevoDead" } }) -- Mission 6 asks for it: then nobody opens the kitchen door
+				end
+				if G.state("MEMO") and not G.flags.memoRan then
+					G.run({ { "flag", "memoRan" } }) -- he still stands at the lift: he lives, so he talks
 				end
 				G.run({ { "text", G.flags.memoRan and "U21b" or lives and "U21c" or "U21" } })
 			end },
@@ -409,8 +419,8 @@ return {
 					for id in pairs(G.secrets or {}) do
 						n += id ~= "WO" and 1 or 0
 					end
-					local list = { { "wait", 1.6 }, { "music", "SILENCE" }, { "caption", "phone" }, { "text", "V1", "V2", G.flags.memoRan and "V3b" or "V3", hand = true, wait = true }, -- Tito's phone in your pocket
-						{ "wait", 1.2 }, { "blink", 1.4 }, { "wait", 0.5 }, { "music", "DOOR" }, { "scene", "home" }, { "wait", 2.5 }, { "finish" } } -- dark, then the street again: you stand in his door
+					local list = { { "wait", 1.6 }, { "music", "SILENCE" }, { "caption", "phone" }, { "wait", 3 }, { "text", "V1", "V2", G.flags.memoRan and "V3b" or "V3", hand = true, wait = true }, -- Tito's phone in your pocket
+						{ "wait", 1.2 }, { "blink", 1.4 }, { "wait", 0.5 }, { "music", "DOOR" }, { "scene", "home", wait = true }, { "wait", 0.3 }, { "finish" } } -- dark, then the street again: you stand in his door
 					if n == 5 then
 						table.insert(list, 1, { "text", "U23", hand = true, wait = true })
 					end

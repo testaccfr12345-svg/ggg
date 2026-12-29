@@ -50,24 +50,13 @@ local ORDER = { 2, 5, 8, 11 }
 local function pick() -- the car that would answer now, how many keys he has
 	local best, score, have = nil, -1e9, 0
 	local cam = Kit.eye()
-	local men = workspace:FindFirstChild("Enemies")
-	local fight = FIGHT[workspace:GetAttribute("Beat")]
-	for _, n in ipairs(ORDER) do
+		for _, n in ipairs(ORDER) do
 		if flag("key" .. n) then
 			have += 1
 			local mid, cf = beam(n)
-			if mid then
-				local d = (mid - cam.Position) * V(1, 0, 1)
-				local s = d.Magnitude > 1 and d.Unit:Dot(cam.LookVector) or 0
-				if fight then
-					s -= flag("out" .. n) and 6 or 0
-					for _, m in ipairs(men and men:GetChildren() or {}) do
-						local root = m:FindFirstChild("HumanoidRootPart")
-						s += root and not m:GetAttribute("Dead") and m:GetAttribute("State") == "combat" and inBeam(cf, root.Position) and 1 or 0
-					end
-				else
-					s += n == 2 and 3 or 0 -- on the way down it is always hers
-				end
+			if mid then -- the car nearest the middle of his view
+				local d = (cf.Position - cam.Position) * V(1, 0, 1)
+				local s = d.Magnitude > 1 and d.Unit:Dot((cam.LookVector * V(1, 0, 1)).Unit) or 0
 				if s > score then
 					best, score = n, s
 				end
@@ -134,7 +123,7 @@ function PLAYS.key(play)
 			if beat == "taps" then
 				n, have = 2, 1
 			end
-			local w = wait > 0 and wait <= 12 and tostring(wait) or have > 1 and FIGHT[beat] and "PRESS " .. n or "PRESS"
+			local w = wait > 0 and wait <= 12 and tostring(wait) or have > 1 and n and "PRESS " .. n or "PRESS"
 			if w ~= words then
 				words = w
 				if button then
@@ -356,13 +345,14 @@ function PLAYS.three(play)
 	for i, n in ipairs({ "4", "B", "C" }) do
 		prints[i] = play:keep(Kit.thing("PhotoPrint" .. n, 0.95))
 	end
-	local back = play:keep(part(V(1.14, 0.004, 0.855), Color3.fromRGB(228, 224, 212))) -- her writing on the back of the last one
-	local face = light("SurfaceGui", back, { Face = Enum.NormalId.Top, CanvasSize = Vector2.new(570, 428), LightInfluence = 0.7 })
+	local back = play:keep(part(V(1.14, 0.855, 0.004), Color3.fromRGB(228, 224, 212))) -- her writing on the back of the last one
+	local face = light("SurfaceGui", back, { Face = Enum.NormalId.Front, CanvasSize = Vector2.new(570, 428), LightInfluence = 0.7 })
 	local words = light("TextLabel", face, { Size = UDim2.fromScale(0.9, 0.3), Position = UDim2.fromScale(0.05, 0.34), BackgroundTransparency = 1, TextScaled = true, TextColor3 = Color3.fromRGB(24, 24, 28), Text = data.papers.photo4.lines[1] })
 	pcall(function()
 		words.FontFace = Font.fromEnum(Enum.Font.Fondamento)
 	end)
 	local arm, sleeve = play:keep(part(V(0.34, 0.34, 0.5), Arms.SKIN)), play:keep(part(V(0.4, 0.4, 1.5), Color3.fromRGB(58, 58, 62), Enum.Material.Fabric))
+	local written = CFrame.fromMatrix(V(0, 0, 0), V(-1, 0, 0), V(0, 0, -1), V(0, -1, 0)) -- the writing looks up out of the print, its upper edge away from him
 	local lap = CF(1.72, 4.28, -4.75) * ANG(math.rad(16), 0, 0)
 	local dash = CF(-0.75, 5.0, -6.35)
 	local stage, t = nil, 0
@@ -393,7 +383,7 @@ function PLAYS.three(play)
 			end
 			p:PivotTo(cf)
 			if i == 1 then
-				back.CFrame = cf * CF(0, -0.004, 0) * ANG(0, 0, math.rad(180))
+				back.CFrame = cf * CF(0, -0.004, 0) * ANG(0, 0, math.rad(180)) * written
 			end
 		end
 		-- the cap lies crooked on the dashboard. Her hand comes and pushes it straight, nobody says a word
@@ -515,5 +505,10 @@ end
 for _, name in ipairs({ "Mission", "Phase", "Beat", "Run", "MapReady" }) do
 	workspace:GetAttributeChangedSignal(name):Connect(later)
 end
+workspace.ChildAdded:Connect(function(x) -- the words above may be here before the map itself
+	if x.Name == workspace:GetAttribute("MapReady") then
+		later()
+	end
+end)
 Ui.changed:Connect(later)
 later()

@@ -862,7 +862,11 @@ return {
 					G.run({ { "order", "w3", "attack" } })
 				elseif my.deal == "wait" and G.alive("w3") > 0 and G.inside.PRESSROOM and math.min(far(G, "M5_10") or 99, far(G, "M5_11") or 99) < 24 then
 					my.deal, my.at, my.shot = "talk", G.time, (you()):GetAttribute("ShotAt")
-					G.run({ { "talk", "M5_10", { "M5_10_01" } }, { "flag", "deal" } })
+					G.run({ { "talk", "M5_10", { "M5_10_01" } }, function()
+						if my.deal == "talk" then -- he shot while the man still spoke: then PUT DOWN must not come any more, it would hide THROW for ever
+							G.run({ { "flag", "deal" } })
+						end
+					end })
 				elseif my.deal == "talk" or my.deal == "wait" then
 					local shot = (you()):GetAttribute("ShotAt")
 					my.shot = my.shot or shot

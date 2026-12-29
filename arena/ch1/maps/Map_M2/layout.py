@@ -17,15 +17,15 @@ L = {"name": "Map_M2", "blocks": [], "wedges": [], "parts": [], "props": [], "th
 
 # ===== how things look while the map is grey (material, variant, colour). The finished look only changes this table
 LOOKS = {
-    "asphalt": ["Asphalt", "M1_AsphaltWet", [150, 154, 160]], "salt": ["Salt", "", [196, 200, 204]], "saltheap": ["Salt", "", [206, 209, 212]], "board": ["WoodPlanks", "HitCrate", [140, 122, 100]],
-    "floor": ["Concrete", "M1_ConcreteDry", [172, 176, 178]], "quay": ["Concrete", "M1_ConcreteWet", [176, 182, 188]], "plinth": ["Concrete", "M1_ConcreteDry", [140, 146, 150]],
-    "tin": ["Metal", "HitMetal", [124, 136, 142]], "tinin": ["Metal", "HitMetal", [104, 112, 116]], "roof": ["Metal", "HitMetal", [84, 92, 98]], "steel": ["Metal", "HitMetal", [92, 98, 102]],
-    "grate": ["DiamondPlate", "", [96, 102, 106]], "rail": ["Metal", "HitMetal", [150, 140, 96]], "brick": ["Brick", "M1_BrickGrey", [150, 154, 158]], "plaster": ["Concrete", "M1_Plaster", [168, 164, 150]],
-    "wood": ["WoodPlanks", "HitCrate", [150, 132, 108]], "sack": ["Fabric", "HitFabric", [188, 190, 186]], "rack": ["Metal", "HitMetal", [70, 88, 112]], "goods": ["Cardboard", "HitCardboard", [138, 120, 98]],
-    "cover": ["Concrete", "HitConcrete", [120, 128, 134]], "door": ["Metal", "HitMetal", [92, 116, 112]], "dark": ["SmoothPlastic", "", [34, 38, 42]], "green": ["Metal", "HitMetal", [66, 96, 78]],
-    "white": ["Metal", "HitMetal", [196, 200, 202]], "rust": ["CorrodedMetal", "HitRust", [140, 104, 88]], "petrol": ["Metal", "HitMetal", [54, 88, 96]], "pale": ["Metal", "HitMetal", [168, 172, 166]],
-    "water": ["Glass", "", [10, 16, 22]], "rubber": ["Rubber", "", [40, 42, 44]], "wire": ["DiamondPlate", "", [120, 126, 128]], "glow": ["Neon", "", [255, 214, 150]], "glowcold": ["Neon", "", [214, 230, 255]],
-    "glass": ["Glass", "", [120, 136, 138]], "red": ["Neon", "", [216, 60, 40]], "paper": ["SmoothPlastic", "", [214, 208, 190]], "far": ["Concrete", "", [44, 50, 58]],
+    "asphalt": ["Asphalt", "M1_AsphaltWet", [132, 134, 138]], "salt": ["Salt", "", [194, 188, 176]], "saltheap": ["Salt", "", [212, 204, 190]], "board": ["WoodPlanks", "HitCrate", [132, 108, 82]],
+    "floor": ["Concrete", "M1_ConcreteDry", [158, 154, 146]], "quay": ["Concrete", "M1_ConcreteWet", [150, 154, 156]], "plinth": ["Concrete", "M1_ConcreteDry", [128, 126, 118]],
+    "tin": ["CorrodedMetal", "HitRust", [138, 142, 134]], "tinin": ["Metal", "HitMetal", [104, 112, 108]], "roof": ["CorrodedMetal", "HitRust", [92, 90, 86]], "steel": ["CorrodedMetal", "HitRust", [112, 108, 100]],
+    "grate": ["DiamondPlate", "", [108, 104, 94]], "rail": ["Metal", "HitMetal", [176, 146, 56]], "brick": ["Brick", "M1_BrickGrey", [150, 122, 108]], "plaster": ["Concrete", "M1_Plaster", [182, 170, 142]],
+    "wood": ["WoodPlanks", "HitCrate", [150, 124, 92]], "sack": ["Fabric", "HitFabric", [196, 188, 170]], "rack": ["Metal", "HitMetal", [70, 88, 112]], "goods": ["Cardboard", "HitCardboard", [150, 122, 88]],
+    "cover": ["Concrete", "HitConcrete", [132, 130, 124]], "door": ["Metal", "HitMetal", [88, 118, 108]], "dark": ["SmoothPlastic", "", [34, 38, 42]], "green": ["Metal", "HitMetal", [66, 96, 78]],
+    "white": ["Metal", "HitMetal", [196, 200, 202]], "rust": ["CorrodedMetal", "HitRust", [140, 98, 76]], "petrol": ["Metal", "HitMetal", [54, 88, 96]], "pale": ["Metal", "HitMetal", [168, 172, 166]],
+    "water": ["Glass", "", [6, 12, 18]], "rubber": ["Rubber", "", [34, 34, 36]], "wire": ["DiamondPlate", "", [128, 130, 126]], "glow": ["Neon", "", [255, 214, 150]], "glowcold": ["Neon", "", [214, 230, 255]],
+    "glass": ["Glass", "", [120, 136, 138]], "red": ["Neon", "", [216, 60, 40]], "paper": ["SmoothPlastic", "", [214, 208, 190]], "far": ["CorrodedMetal", "HitRust", [70, 76, 84]],
 }
 
 
@@ -410,7 +410,7 @@ path("vanquay", [(40, 4, -60), (69.4, 4, -60)], Speed=16, Stop=True); path("vano
 # cameras: from here the pictures of this map are taken, and what the film of 2.10 needs
 CAMS = {
     "P1_van": ((-1.4, 6.6, 126.4), (-6, 9, 60)), "P2_yard": ((-1.8, 2.8, 101), (-6, 6, 60)), "P3_ramp": ((-24.4, 2.8, 61), (-12, 8, 46)), "P4_hallin": ((-10, 8.5, 42.5), (8, 13, -20)), "P5_lane3": ((23.5, 6.8, 29), (23.5, 9, -20)),
-    "P6_stairs": ((26.4, 8.5, -27.4), (11, 13.2, -17.4)), "P7_office": ((32.2, 22.5, -40.6), (21.5, 20.2, -38.2)), "P8_cage": ((12.6, 22.5, 36.6), (28, 19.6, 24)), "P9_lookout": ((-7.4, 22.5, -11), (3, 7, -50)), "P10_quay": ((-3.6, 8.5, -44.6), (16, 7.4, -66)),
+    "P6_stairs": ((26.4, 8.5, -27.4), (11, 13.2, -17.4)), "P7_office": ((32.2, 22.5, -40.6), (21.5, 20.2, -38.2)), "P8_cage": ((12.6, 22.5, 36.6), (28, 19.6, 24)), "P9_lookout": ((-7.4, 22.5, -11), (3, 7, -50)), "P10_quay": ((-3.6, 8.5, -47.8), (16, 7.4, -66)),
     "P11_overview": ((-75, 95, 120), (0, 0, 20)), "P12_blast": ((150, 9.2, -60), (20, 16, -30)), "P13_belt": ((-29, 14.6, 50), (0, 2, 95)), "P14_belttop": ((-29, 13.6, 41), (-18, 8, 0)), "P15_catwalk": ((9, 22.5, 12), (9, 20, -34)), "P16_van": ((26, 8.5, -52), (66, 8, -60)),
 }
 for k, (a, b) in CAMS.items(): L.setdefault("cams", {})[k] = {"pos": r3(a), "look": r3(b)}
@@ -466,8 +466,11 @@ return {{
 
 
 L["looks"], L["stand"] = LOOKS, {k: {"look": v[0], "col": [r3(c) for c in v[1]]} for k, v in STAND.items()}
-SKYLOOK = dict(ClockTime=10, Latitude=75, Brightness=.45, Ambient=[72, 82, 100], OutdoorAmbient=[92, 106, 130], EnvDiffuse=.3, EnvSpecular=.6, Exposure=.3, ShiftTop=[200, 215, 255], AtmoDensity=.48, AtmoOffset=0, AtmoHaze=0, AtmoColor=[184, 198, 222], AtmoDecay=[110, 122, 142], CCContrast=.03, CCSaturation=-.06, CCBrightness=.01, CCTint=[250, 252, 255], BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)      # fog: 0.48 = about 40 % at 100 studs (maps/LOOK_GUIDE.md)
+SKYLOOK = dict(ClockTime=10, Latitude=75, Brightness=.45, Ambient=[108, 116, 132], OutdoorAmbient=[112, 126, 150], EnvDiffuse=.3, EnvSpecular=.6, Exposure=.62, ShiftTop=[200, 215, 255], AtmoDensity=.52, AtmoOffset=0, AtmoHaze=0, AtmoColor=[190, 205, 225], AtmoDecay=[110, 122, 142], CCContrast=0, CCSaturation=.02, CCBrightness=.035, CCTint=[250, 252, 255], BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)      # fog: 0.48 = about 40 % at 100 studs (maps/LOOK_GUIDE.md)
 L["light"] = SKYLOOK
+
+for _l in L["lamps"]:          # the moon through the skylights must reach the floor: fill for the hall, nobody is seen by it (lit 0)
+    if _l["kind"] == "moon": _l.update(brightness=5, range=58, angle=68)
 
 if __name__ == "__main__":
     seen = {}

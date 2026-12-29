@@ -2,13 +2,13 @@
 local D = {}
 
 D.id = { -- asset number of every file, 0 = not there: silent. SoundIds (made by the build out of assets/ids.json) wins
-	HitMoves = 990000000534, -- 61.7 s, mono: foley of a gym bag, coats, shoes, a blade on wood and metal
-	HitThings = 990000000535, -- 52.8 s, mono: glass, metal, wood, boxes, bottles, steel doors, guns that fall
-	HitClicks = 990000002470, -- 60.1 s, mono: switches, locks, beeps of real devices, coins, radio, what bursts, a rifle
-	HitHands = 990000002471, -- 219.1 s, mono: phone, paper, keys, wooden doors, drawers, a safe, gates, chains, the intro film: what may come a few hundredths late
-	HitAir = 990000002472, -- 389.6 s, stereo: rain, storm, town, harbour, square and rooms
-	HitPlaces = 990000002473, -- 403.8 s, mono: small machines and water at their places, low beds of machines and wind
-	HitFar = 990000002474, -- 333.1 s, mono: thunder, dogs, trains, bells, cars, a van, alarms
+	HitMoves = 137373898903561, -- 61.7 s, mono: foley of a gym bag, coats, shoes, a blade on wood and metal
+	HitThings = 88468261679738, -- 52.8 s, mono: glass, metal, wood, boxes, bottles, steel doors, guns that fall
+	HitClicks = 127160920379574, -- 60.1 s, mono: switches, locks, beeps of real devices, coins, radio, what bursts, a rifle
+	HitHands = 109584647695594, -- 219.1 s, mono: phone, paper, keys, wooden doors, drawers, a safe, gates, chains, the intro film: what may come a few hundredths late
+	HitAir = 81409847710070, -- 389.6 s, stereo: rain, storm, town, harbour, square and rooms
+	HitPlaces = 102457856446969, -- 403.8 s, mono: small machines and water at their places, low beds of machines and wind
+	HitFar = 94118992830457, -- 333.1 s, mono: thunder, dogs, trains, bells, cars, a van, alarms
 	HitSteps = 137459509372459, -- 76.8 s, mono: footsteps
 }
 

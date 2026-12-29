@@ -127,7 +127,8 @@ def light(i, uses):
     for x in (".jpg", ".png"):
         if (LIGHT / (mark + x)).exists():
             return LIGHT / (mark + x)
-    from PIL import Image
+    from PIL import Image, ImageFile
+    ImageFile.MAXBLOCK = 1 << 23  # a noisy picture with optimize=True needs more room than PIL thinks
     im = Image.open(f)
     im = im.convert("RGBA") if im.mode in ("RGBA", "LA", "P", "PA") or "transparency" in im.info else im.convert("RGB")
     if im.mode == "RGBA" and im.getchannel("A").getextrema()[0] >= 250:

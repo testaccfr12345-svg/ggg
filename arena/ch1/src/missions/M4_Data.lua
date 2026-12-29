@@ -26,15 +26,15 @@ return {
 		-- the six. The fan is loud: they hear steps only from near
 		M4_1 = hired("M4_1", "Pillar9", "V2", "GUARD_A", { k = 0.45, hearWalk = 6, hearRun = 15 }),
 		M4_2 = hired("M4_2", "Pillar12", "V5", "GUARD_B", { k = 0.55, hearWalk = 6, hearRun = 15 }),
-		M4_3 = hired("M4_3", "LaneLeft", "V1", "GUARD_C"),
-		M4_4 = hired("M4_4", "LaneRight", "V6", "GUARD_A"),
-		M4_5 = hired("M4_5", "Pillar14", "V4", nil, { kind = "Soldier" }),
-		M4_6 = hired("M4_6", "Pillar15", "V3", nil, { kind = "Soldier" }),
+		M4_3 = hired("M4_3", "LaneLeft", "V3", "GUARD_C"),
+		M4_4 = hired("M4_4", "LaneRight", "V1", "GUARD_A"),
+		M4_5 = hired("M4_5", "Pillar14", "V6", nil, { kind = "Soldier" }),
+		M4_6 = hired("M4_6", "Pillar15", "V4", nil, { kind = "Soldier" }),
 		-- the second wave, behind the stair door
 		M4_7 = hired("M4_7", "FuseBox", "V8", nil, { kind = "Soldier", group = "rows" }),
-		M4_8 = hired("M4_8", "StairDoor1", "V1", nil, { kind = "Soldier", group = "rows" }),
+		M4_8 = hired("M4_8", "StairDoor1", "V4", nil, { kind = "Soldier", group = "rows" }),
 		M4_9 = hired("M4_9", "StairDoor3", "V3", nil, { kind = "Soldier", group = "rows" }),
-		M4_10 = hired("M4_10", "StairDoor2", "V2", nil, { kind = "Soldier", group = "rows" }),
+		M4_10 = hired("M4_10", "StairDoor2", "V6", nil, { kind = "Soldier", group = "rows" }),
 		M4_11 = hired("M4_11", "StairDoor", "V7", nil, { kind = "Heavy", group = "rows" }),
 	},
 	marks = {
@@ -61,7 +61,7 @@ return {
 	loot = { shotgun = { who = "M4_11", thing = "Shotgun", verb = "TAKE", label = "SHOTGUN", side = "right", away = 2, at = { 4, 0.1, 60 }, gone = "shotgun" } },
 
 	-- the key
-	key = { again = 12, dark = 5, lit = 3, uses = 2, reach = 75, half = 24 }, -- seconds between two presses, the same when its lamps are gone (then it only honks and blinks), how long it blinds, how often one car can
+	key = { again = 12, dark = 12, lit = 3, uses = 2, reach = 75, half = 24 }, -- seconds between two presses, the same when its lamps are gone (then it only honks and blinks), how long it blinds, how often one car can
 	cars = { [2] = "HerCar", [5] = "Car5", [8] = "Car8", [11] = "Car11" },
 	blink = { n = 4, on = 0.34, off = 0.26 }, -- orange: client draws it, server moves the men in the dark between two
 	-- seconds of the second wave: row1, row2, the big man, row3, row4, two honks, the van. told = Rosa knew and comes 45 s earlier

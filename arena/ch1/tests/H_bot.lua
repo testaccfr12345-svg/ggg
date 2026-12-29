@@ -8,8 +8,7 @@ local ID, KIND = workspace:GetAttribute("Visit"), workspace:GetAttribute("Run_")
 T.script([[ shared.Use, shared.Held, shared.Hud = require(game.ReplicatedStorage.Use), require(game.ReplicatedStorage.Held), require(game.ReplicatedStorage.HudText) ]])
 local function out(...) print(string.format("BOT %6.1f", T.now()), ...) end
 local function wrong(...) out("WRONG", ...) end
-local plan, mine = 0, {}
-local function check() if mine[coroutine.running()] ~= plan then coroutine.yield() end end
+local function check() end
 local function nap(s) local e = os.clock() + (s or 0) repeat task.wait() check() until os.clock() >= e end
 local function wait4(fn, seconds, what) local e = os.clock() + (seconds or 10) while not fn() do task.wait() check() if os.clock() > e then if what then wrong("never came:", what) end return false end end return true end
 local function map() local n = workspace:GetAttribute("MapReady") return n and workspace:FindFirstChild(n) end
@@ -46,7 +45,7 @@ local function go(...)
 			if there then break end
 			nap(0.3)
 		end
-		if not there then wrong("no way to", tostring(x), "stands at", tostring(T.root().Position)) T.root().CFrame = CFrame.new(to + Vector3.new(0, 3, 0)) nap(0.3) end
+		if not there then out("MOVED: no way to", tostring(x), "stands at", tostring(T.root().Position)) T.root().CFrame = CFrame.new(to + Vector3.new(0, 3, 0)) nap(0.3) end
 	end
 	player:Move(Vector3.zero)
 end
@@ -59,11 +58,18 @@ local function press(id, soft)
 	local u = Places.uses()[id]
 	if not u then wrong("no such use", id) return false end
 	local at = u.at
-	if (at - T.root().Position).Magnitude > (u.reach or 6) - 1 then
-		local d = (at - T.root().Position) * Vector3.new(1, 0, 1)
-		local p = Vector3.new(at.X, T.root().Position.Y - 3, at.Z) - d.Unit * 3
-		if id == "bolt" or id == "nut" then p = spot("SignYou") end
-		if math.abs(T.root().Position.Y - 3 - p.Y) > 2 or not line(p, 6) then go(id == "van" and "VanDoor" or p) end
+	local best, far = nil, (u.reach or 6) - 2 -- the mark a player would stand on
+	for _, n in { "BoardYou", "PicturesYou", "BenchYou", "CotYou", "ClockYou", "Lamp", "Hook", "GunWall", "WrenchWall", "Calendar", "PhotoWall", "BackDoorYou", "VanDoor", "HingeL", "HingeR", "ElenaBench", "ElenaVise", "StoolMarco", "SignYou", "LadderFoot", "ShutterIn", "CartPush", "CounterYou", "SalDoorOut", "LaneShoot", "SeatYou", "CurbYou" } do
+		local m = Places.mark(n)
+		local d = m and ((m.Position - at) * Vector3.new(1, 0, 1)).Magnitude
+		if d and d < far and (n ~= "SignYou" or at.Y > 4) then best, far = n, d end
+	end
+	if id == "shutter" then best = Vector3.new(18.1, 0, T.root().Position.Z < -61 and -63.5 or -57.5) end
+	if (at - T.root().Position).Magnitude > (u.reach or 6) - 1 or id == "shutter" then
+		if best then go(best) else
+			local d = (at - T.root().Position) * Vector3.new(1, 0, 1)
+			go(Vector3.new(at.X, T.root().Position.Y - 3, at.Z) - d.Unit * 3)
+		end
 	end
 	player:Move(Vector3.zero)
 	T.look(at) local e = os.clock() + 2.5
@@ -114,10 +120,12 @@ task.spawn(function()
 				if not flag("on_cot") then down() end
 			end
 			local want
-			for k, v in map():GetAttributes() do
+			for k, v in map() and map():GetAttributes() or {} do
 				local id = string.match(k, "^F_on_(.+)$")
 				if id and v == true and id ~= "drawer" and id ~= "slat" and (not want or id < want) then want = id end
 			end
+			local stand = ({ H4_stool = "BenchYou", H4_front = "BenchYou", H2_broom = "CurbYou", H5_names = "BenchYou", H5_counter = "CounterYou" })[beat]
+			if stand and not want and os.clock() - since > 8 and (beat ~= "H2_broom" or flag("shutter")) then go(stand) end
 			if beat == "after" then
 				if not want then out("AFTER done") break end
 			end

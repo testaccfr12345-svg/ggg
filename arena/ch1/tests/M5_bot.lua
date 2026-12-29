@@ -120,7 +120,7 @@ function P.shelf(n)
 	heard("M5_COUNTER_F_02", 25) use("machine")
 	heard("M5_ELENA_04", 30) go("friday") if not flag("eighton") then use("friday") putAway() end wait4(function() return flag("eighton") end, 5, "TAKE") hand("m5eight")
 	heard(n == 2 and "M5_ELENA_05" or "M5_ELENA_20", 20) heard("M5_COUNTER_F_03", 25) nap(1)
-	go("corridordoor") go("EYES")
+	go("corridordoor") if not flag("door_corr") then use("corridordoor") nap(1.6) end go("EYES") -- the guard who opens it may be down already
 end
 function P.eyes()
 	heard("M5_ELENA_22", 20) go("box") use("box") heard("M5_ELENA_06") heard("M5_ELENA_35", 40) nap(1)
@@ -211,6 +211,24 @@ local function on(what, a, b)
 	elseif what == "do" then
 		local w = {} for _, v in ipairs(a) do table.insert(w, tostring(v)) end out("DO", table.concat(w, " "))
 	end
+end
+if REAL then -- against real men he defends himself like a slow player: 1.5 s after he sees one who fights, that one is down. loud: whoever he sees
+	task.spawn(function()
+		local ray = RaycastParams.new()
+		while task.wait(1.5) do
+			local you, me = game.Players.LocalPlayer.Character, workspace:GetAttribute("Phase") == "play" and workspace:FindFirstChild("Enemies")
+			local best, near = nil, 70
+			for _, m in me and you and you:FindFirstChild("HumanoidRootPart") and me:GetChildren() or {} do
+				local who, h, state = m:GetAttribute("Who"), m:FindFirstChildOfClass("Humanoid"), m:GetAttribute("State")
+				if who and string.match(who, "^M5_%d+$") and h and h.Health > 0 and state ~= "beaten" and (KIND == "loud" or state == "combat") then
+					local eye, to = you.HumanoidRootPart.Position + Vector3.new(0, 1.4, 0), m:GetPivot().Position + Vector3.new(0, 1, 0)
+					ray.FilterDescendantsInstances = { you, me }
+					if (to - eye).Magnitude < near and not workspace:Raycast(eye, to - eye, ray) then best, near = who, (to - eye).Magnitude end
+				end
+			end
+			if best then out("DEFENDS", best, math.floor(near)) ask:InvokeServer("fall", best, "shot") end
+		end
+	end)
 end
 remote.OnClientEvent:Connect(on)
 T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the director")

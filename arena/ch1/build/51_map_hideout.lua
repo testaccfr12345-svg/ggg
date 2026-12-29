@@ -60,12 +60,17 @@ if inside then
 	local m = K.new("Model", F.Things, { Name = "ShopInside" })
 	local want = {}
 	for _, w in L.shop do
-		want[w[1]] = true
+		want[w[1]] = look(w[2], w[9])
 	end
 	for _, p in inside:GetChildren() do
 		if want[p.Name] and p:IsA("BasePart") then
 			local c = K.off(p:Clone())
 			c.CFrame, c.Anchored, c.CastShadow = HOME * p.CFrame, true, true
+			local l = want[p.Name]
+			c.Material, c.MaterialVariant = Enum.Material[l[1]], l[2]
+			if l[3] then
+				c.Color = Color3.fromRGB(l[3][1], l[3][2], l[3][3])
+			end
 			c.Parent = m
 			shown[p.Name] = true
 		end
@@ -169,6 +174,10 @@ local function parts(m, at, list)
 		local p = M:part(V(q[2], q[3], q[4]), at * CF(q[5], q[6], q[7]) * A(rad(q[8]), rad(q[9]), rad(q[10])), q[11], q[12], m, { Name = "Part", CanCollide = false, CanQuery = false, MaterialVariant = q[13] or "", Transparency = q[14] or 0 })
 		if q[1] ~= "b" then
 			p.Shape = if q[1] == "c" then Enum.PartType.Cylinder else Enum.PartType.Ball
+		end
+		local pic = q[15] -- { picture, columns, rows, column, row }: one field of a picture on the side that looks away from the wall
+		if pic then
+			K.new("Texture", p, { Name = "Print", Face = Enum.NormalId.Back, Texture = K.url(pic[1]), StudsPerTileU = q[2] * pic[2], StudsPerTileV = q[3] * pic[3], OffsetStudsU = q[2] * pic[4], OffsetStudsV = q[3] * pic[5] })
 		end
 	end
 end
@@ -309,6 +318,12 @@ local function build(e, m, at) -- fills the model m
 	if e.glow then -- a small light that belongs to it: colour, brightness, range
 		local h = m:FindFirstChildWhichIsA("BasePart")
 		K.new("PointLight", h, { Name = "Glow", Color = Color3.fromRGB(e.glow[1][1], e.glow[1][2], e.glow[1][3]), Brightness = e.glow[2], Range = e.glow[3], Shadows = false })
+	end
+	if e.cab then -- the roof light of a cab: it drives with the car (without it the driver's face was black at night)
+		local root = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
+		local a = K.new("Attachment", root, { Name = "Cab" })
+		a.CFrame = root.CFrame:ToObjectSpace(at * CF(e.cab[1], e.cab[2], e.cab[3]))
+		K.new("PointLight", a, { Name = "Glow", Color = Color3.fromRGB(255, 208, 160), Brightness = 1.4, Range = 7, Shadows = false })
 	end
 	for name, s in not props and e.seats or {} do
 		M:part(V(1.6, 0.3, 1.6), at * CF(s[1], s[2] - 0.15, s[3]), { 40, 42, 46 }, "Fabric", m, { Name = name, Transparency = 1, CanCollide = false, CanQuery = false })

@@ -3,7 +3,7 @@
 --   Chapter.order · Chapter.get(id) -> { id, kind = "mission" | "visit" | "test", n, title, day, line, map, guns }
 --   Chapter.after(id) -> id | nil          what comes next
 --   Chapter.missions() -> the six missions in order
---   Chapter.state(id, done) -> "done" | "next" | "locked"       done = book.done: { M1 = true, H1 = true ... }
+--   Chapter.state(id, done) -> "done" | "next" | "locked" | "open" (only in a file made with build.py --open)       done = book.done: { M1 = true, H1 = true ... }
 --   Chapter.way(id, done) -> id            where he really starts when he taps a card: a new mission begins with the visit before it, nobody jumps from one mission into the next
 --   Chapter.owned(id) -> { names }         the guns he has when this part begins, out of all parts before it
 local Chapter = { title = "PAYBACK", number = 1 }
@@ -63,7 +63,7 @@ function Chapter.state(id, done)
 		return "done"
 	end
 	local m = before(id, "mission")
-	return (not m or done[m]) and "next" or "locked"
+	return (not m or done[m]) and "next" or workspace:GetAttribute("AllOpen") and "open" or "locked"
 end
 function Chapter.way(id, done)
 	local visit = before(id, "visit")

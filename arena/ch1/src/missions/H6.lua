@@ -14,12 +14,12 @@ local function nut(G)
 	C.man(G, "ROSA", "VanSeat", "drive")
 	G.play({ { "fade", "in", 1.5 }, { "caption", "day_h6" } })
 	C.scene(G, "h6_sign", { hands = {
-		{ "wrench", obj = 18, after = function() G.play({ { "flag", "wrenchTape", false }, { "sound", "tape_peel" } }) end },
+		{ "wrench", obj = 18, before = function() G.play({ { "clear", "friends" }, { "vehicle", "Van", "van_out" } }) end, after = function() G.play({ { "flag", "wrenchTape", false }, { "sound", "tape_peel" } }) end },
 		{ "nut" },
 		{ "bolt", after = function() G.play({ { "flag", "nutOnSign" }, { "music", "SILENCE" } }) end },
 		{ "shutter", obj = 19, done = function() return G.flags.shutter end },
-	}, with = { H6_ROSA_02 = function() G.play({ { "vehicle", "Van", "van_out" } }) end } })
-	G.play({ { "clear", "friends" }, { "go", "H6_say" } })
+	} })
+	G.play({ { "go", "H6_say" } })
 end
 local function say(G)
 	G.play({ { "checkpoint", "SAY" }, { "flag", "photo4OnBench" }, { "flag", "photo4Pinned", false }, { "flag", "newsHung", false }, { "flag", "newsElena", false }, { "music", "SILENCE" } })

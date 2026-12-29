@@ -103,7 +103,7 @@ LAMPS = [  # id, kind, place, colour, brightness, range, angle (0 = all sides), 
     ("A2", "barn", (5.2, 9.3, 25), WARM, 5.6, 26, 118, (-12.2, -6.9, -0.5), "Alley1", "no", 0, 11),  # lights the wall behind him: he is a dark man in front of it
     ("K1", "barn", (8, 10.1, 58.2), WARM, 3.6, 34, 118, (0, -1, -0.45), "Knuckle", "no", 1, 14),
     ("K2", "tube", (25.6, 8.9, 55), TUBE, 2, 20, 150, (0, -1, 0), "Knuckle", "no", 0, 10),
-    ("L1", "bulb", (3.5, 8.6, 70), WARM, 2, 21, 0, None, "LockUp", "no", 1, 12),
+    ("L1", "bulb", (3.5, 8.6, 70), WARM, 2, 21, 0, None, "LockUp", "no", 0, 12),
     ("P1", "tube", (20, 14.2, 79), TUBE, 1.3, 24, 150, (0, -1, 0), "Passage", "no", 0, 10),
     ("P2", "tube", (20, 14.2, 90), TUBE, 1.3, 24, 150, (0, -1, 0), "Passage", "bad", 0, 10),
     ("G1", "barn", (48.8, 8.9, 75), TUBE, 4, 26, 118, (0.45, -1, 0), "Gangway", "no", 1, 9),

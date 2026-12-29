@@ -5,6 +5,7 @@
 -- NUMBERS of one man, all optional, fields of data.men[WHO]: gun (AKM USP UZI R870 DEAGLE DEAGLE_GOLD), model (name in RS.People), health, sees, k (how fast he notices, 1 = soldier), hearWalk, hearRun,
 --	light = true (flashlight on) or "dark" (only where it is dark), belt = true (calm he has the gun in his belt, PeopleAnim draws him), area = "BOX" (he never leaves this area), post = studs (stays so near to his mark),
 --	call = seconds until he has told the others, scared = true + exit = "Mark" (backs off, throws two wild shots, runs away), says = { spot = "M6", ... } (a line of the mission instead of the shout, once), fix = false (never goes to a lamp that went out)
+--	voice = "V3" (whose words and voice he has, Barks.of). mumble, camera, car are only said by voices that have them. A model with Variants (X, X_2, X_3): the next one for every man, after a fall the same one again
 --	Boss, Bodyguard: places = { marks } (where he can stand), dark = "ZONE" (he puts the lights of it out when it begins). Bodyguard: lamps = { ids of RS.Look } (he stays out of their light and puts them out, 3 s each; when all of them burn he has nowhere to stand).
 --	Boss: last = "Mark" (there his last phase begins: he walks at you in the open). Attributes for the picture: Life 0..1, Phase, Tap 1 2 3 + TapAt (his ring on wood), Tell (0.8 s before the Bodyguard strikes: his watch glows)
 --	data.kinds[kind] = other numbers for all men of a kind in this mission.
@@ -22,6 +23,7 @@ local SSS = game:GetService("ServerScriptService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
+local Barks = require(RS:WaitForChild("Barks"))
 local Moves = require(RS:WaitForChild("SoldierMoves"))
 local Places = require(RS:WaitForChild("Places"))
 local Hub = require(SSS:WaitForChild("EnemyHub")) -- knows who is held by the neck and who is gone
@@ -100,7 +102,7 @@ local function numbers(kind, sp)
 		C.hit, C.reach = { s.hit_near or C.hit[1], s.hit_far or C.hit[2] }, { s.near or 15, s.far or 75 }
 	end
 	put(D.kinds and D.kinds[kind])
-	for _, n in ipairs({ "health", "k", "hearWalk", "hearRun", "call", "ear", "model", "area", "post", "exit", "like", "reload", "dmg", "stroll", "last", "dark", "fix", "skill" }) do
+	for _, n in ipairs({ "health", "k", "hearWalk", "hearRun", "call", "ear", "model", "area", "post", "exit", "like", "reload", "dmg", "stroll", "last", "dark", "fix", "skill", "walk" }) do
 		local v = sp:GetAttribute(n)
 		if v ~= nil then
 			C[n] = v
@@ -151,6 +153,32 @@ local function bark(E, group, must)
 	end
 	E.model:SetAttribute("BarkGroup", group)
 	E.model:SetAttribute("BarkAt", t)
+end
+
+local function has(E, group) -- some shouts only a few voices have
+	local v = E.model:GetAttribute("Voice") or E.who
+	local own, only = Barks.of and Barks.of[v], Barks.only and Barks.only[workspace:GetAttribute("Mission")]
+	only = only and only[v]
+	return own ~= nil and own[group] ~= nil or only ~= nil and only[group] ~= nil
+end
+local function mumble(E, t) -- alone at his post he talks to himself: you hear where he is before you see him
+	if t < E.mumbleAt then
+		return
+	end
+	E.mumbleAt = t + rnd(25, 40)
+	local y = Senses.you()
+	local at = E.hrp.Position
+	if E.aware > 0 or not y or (y.at - at).Magnitude > 60 or not has(E, "mumble") then
+		return
+	end
+	for _, o in pairs(men) do
+		if o ~= E and o.alive and (o.hrp.Position - at).Magnitude < 16 then
+			return
+		end
+	end
+	local mine, last = E.barkAt, lastBark
+	bark(E, "mumble")
+	E.barkAt, lastBark, E.mumbled = mine, last, t -- it must not keep anybody from saying something important
 end
 
 -- ----- posture
@@ -706,9 +734,20 @@ Stealth.Lure:Connect(function(pos, reach, why, lamp)
 	end
 	lure(pos, reach, why, lamp)
 end)
-Stealth.Call:Connect(function(group, pos)
+Stealth.Call:Connect(function(group, pos, by)
 	local y = Senses.you()
 	local seen = pos and y and (y.at - pos).Magnitude < 12 -- somebody sees you, or it is only a place
+	if by == "camera" and pos then -- the one who is nearest says it to the others
+		local best, d
+		for _, E in pairs(men) do
+			if E.alive and not E.held and not HUNTS[E.state] and (group == nil or E.group == group) and has(E, "camera") and (not best or (pos - E.hrp.Position).Magnitude < d) then
+				best, d = E, (pos - E.hrp.Position).Magnitude
+			end
+		end
+		if best then
+			task.delay(rnd(0.2, 0.45), bark, best, "camera", true)
+		end
+	end
 	for _, E in pairs(men) do
 		if E.alive and not E.held and (group == nil or E.group == group) then
 			if pos and not seen and not HUNTS[E.state] and E.state ~= "flee" and E.state ~= "beaten" and not E.busy then
@@ -753,6 +792,7 @@ local function point(E, line, t) -- he has come to a point of his round
 	end
 end
 local function calm(E, t)
+	mumble(E, t)
 	if E.belt and E.drawn and t > (E.beltAt or 0) then
 		draw(E, false)
 	end
@@ -1444,9 +1484,9 @@ function STYLE.runner(E, threat, tHead, t)
 			E.gone.there, E.gone.at = true, t + rnd(2.2, 4.5)
 			hide(E, true)
 			return
-		elseif t > E.gone.at - 0.8 and not E.gone.tell then
+		elseif t > E.gone.at - 1.2 and not E.gone.tell then
 			E.gone.tell = true
-			set(E, "Tell", true) -- 0.8 s before: whoever watches for it knows (light on his wrist, a floorboard)
+			set(E, "Tell", true) -- 1.2 s before: whoever watches for it knows (light on his wrist, a floorboard)
 			return
 		elseif t > E.gone.at then
 			E.gone = nil
@@ -1730,6 +1770,19 @@ local function think(E, dt)
 		if E.burst > 0 then
 			endBurst(E, t)
 		end
+		if E.blinked ~= E.dazzled then
+			E.blinked = E.dazzled
+			if has(E, "car") then
+				bark(E, "car", true)
+			end
+		end
+	end
+	if E.mumbled and E.state ~= "calm" then -- he noticed something: he breaks off in the middle of it
+		if t - E.mumbled < 5 and E.barkAt < E.mumbled then
+			E.model:SetAttribute("BarkGroup", "hush")
+			E.model:SetAttribute("BarkAt", t)
+		end
+		E.mumbled = nil
 	end
 	if E.shootAt then
 		thing(E, t)
@@ -2278,6 +2331,9 @@ local function spawnAt(sp)
 	local m = Walker.body(body, sp.CFrame * CFrame.new(0, -sp.Size.Y / 2, 0), nil, C.health)
 	m.Name = kind
 	local hum, hrp = m:FindFirstChildOfClass("Humanoid"), m:FindFirstChild("HumanoidRootPart")
+	if m:GetScale() ~= 1 then -- the big man's middle is higher over his boots
+		m:PivotTo((sp.CFrame + V3(0, 3 * m:GetScale() - sp.Size.Y / 2, 0)) * hrp.CFrame:ToObjectSpace(m:GetPivot()))
+	end
 	hum.AutoRotate, hum.WalkSpeed = true, C.stroll
 	hands(m, C.gun)
 	local phases = C.phases
@@ -2305,6 +2361,7 @@ local function spawnAt(sp)
 	local E = Senses.new(m, sp, C)
 	E.kind, E.who, E.group = kind, who, sp:GetAttribute("Group")
 	E.sent, E.said = {}, {}
+	E.mumbleAt = now() + rnd(6, 25)
 	E.blade = math.rad(C.blade)
 	E.ammo, E.barkAt, E.fireAfter, E.shots, E.burst, E.nextShot, E.nextBurst, E.nextPin, E.nextMove = C.mag, -9, 0, 0, 0, 0, 0, 0, 0
 	E.hideUntil, E.outUntil, E.hidAt, E.hurtAt, E.patience, E.hiding, E.reloading, E.li = 0, 0, 0, -9, rnd(C.patience), false, false, 0

@@ -104,9 +104,15 @@ function Grip.man()
 	play:keep(function()
 		player:SetAttribute("Crouch", false)
 	end)
-	local has = char and char:FindFirstChildOfClass("Tool") -- the right hand has a gun
-	if not (has and has:GetAttribute("Left")) then
-		Control.hand("USP Compact")
+	local has = char and char:FindFirstChildOfClass("Tool") -- the right hand has a pistol: the one he holds, else the one he owns. In Mission 2 the silenced one takes the place of the first
+	local pack, pistols = player:FindFirstChild("Backpack"), { "USP Compact", "USP Compact SD", "Desert Eagle" }
+	if not (has and table.find(pistols, has.Name)) then
+		for _, name in pistols do
+			if pack and pack:FindFirstChild(name) then
+				Control.hand(name)
+				break
+			end
+		end
 	end
 	Kit.sound("cloth_grab")
 	local yaw0 = spot and Kit.angles(spot.LookVector) or 0
@@ -180,7 +186,7 @@ function Grip.man()
 			end
 			l.Position = UDim2.fromOffset(x + (i - 2) * Ui.px(21), y)
 		end
-		-- his head turns 100 degrees to each side, his body lies there
+		-- his head turns 130 degrees to each side (the man with the Uzi comes from behind his shoulder, at 107), his body lies there
 		slide += (slips * 0.5 - slide) * math.min(1, dt * 9)
 		jolt = math.max(0, jolt - dt * 2.4)
 		local strain = 0.12 + 0.18 * math.min(1, t / 20)
@@ -203,7 +209,7 @@ function Grip.man()
 		elseif Control.free("camera") then
 			local eye = camera.CFrame
 			local yaw, pitch = Kit.angles(eye.LookVector)
-			local d = math.clamp(Kit.off(yaw0, yaw), -100, 100)
+			local d = math.clamp(Kit.off(yaw0, yaw), -130, 130)
 			local p = math.clamp(pitch, -72, 40)
 			if math.abs(Kit.off(yaw0 + d, yaw)) > 0.01 or p ~= pitch then
 				camera.CFrame = CFrame.new(eye.Position) * CFrame.Angles(0, math.rad(yaw0 + d), 0) * CFrame.Angles(math.rad(p), 0, 0)

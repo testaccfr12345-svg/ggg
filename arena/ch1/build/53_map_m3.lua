@@ -108,6 +108,29 @@ end
 for _, w in L.walls do
 	M:wall(table.unpack(w))
 end
+-- roof edges where a fall makes no sense: nothing is seen, only the player is stopped. Jumps, landings, walkways, cable, plank and the grab edge stay open
+for _, e in ipairs({ -- { x = edge, z from, to, roof top } or { z = edge, x from, to, roof top }
+	{ "x", -25, 0, 40, 40 }, -- LAUNDRY west (north, south and the piece before the walkway stand in layout.json)
+	{ "x", 65, 8, 44, 37 }, { "z", 8, 33, 65, 37 }, { "z", 44, 33, 45, 37 }, { "z", 44, 62, 65, 37 }, -- R1
+	{ "x", 40, 51, 73, 36 }, { "x", 68, 51, 73, 36 }, { "z", 51, 40, 45, 36 }, { "z", 51, 62, 68, 36 }, { "z", 73, 62, 68, 36 }, -- R2
+	{ "x", 32, 82, 114, 31 }, { "x", 62, 82, 114, 31 }, { "z", 82, 32, 40, 31 }, { "z", 114, 32, 44, 31 }, -- R3, the tin
+	{ "x", 36, 124, 150, 33 }, { "x", 66, 124, 150, 33 }, { "z", 124, 36, 44, 33 }, { "z", 124, 62, 66, 33 }, { "z", 150, 58, 66, 33 }, -- R4
+	{ "x", 30, 158, 186, 38 }, { "x", 62, 158, 186, 38 }, { "z", 158, 30, 37, 38 }, { "z", 158, 58, 62, 38 }, { "z", 186, 30, 40, 38 }, { "z", 186, 59, 62, 38 }, -- R5
+	{ "x", 28, 224, 240, 39 }, { "x", 58, 224, 240, 39 }, { "z", 224, 28, 36, 39 }, { "z", 224, 52, 58, 39 }, { "z", 240, 28, 37, 39 }, -- R6
+	{ "x", 30, 247, 264, 38 }, { "z", 247, 30, 37, 38 }, { "z", 247, 58, 62, 38 }, -- R7
+	{ "x", 84, 104, 187, 42 }, { "z", 104, 84, 104, 42 }, { "x", 84, 187, 229, 28 }, { "x", 104, 187, 229, 28 }, -- R8
+	{ "x", 112, 131, 206, 40 }, { "x", 138, 104, 206, 40 }, { "z", 104, 112, 138, 40 }, { "z", 206, 112, 113, 40 }, { "z", 206, 136, 138, 40 }, -- R9
+	{ "x", 112, 213, 278, 38 }, { "x", 138, 213, 298, 38 }, { "z", 213, 112, 113, 38 }, { "z", 213, 136, 138, 38 }, { "z", 298, 112, 138, 38 }, -- R10
+	{ "z", 278, 80, 105, 38 }, { "z", 300, 80, 105, 38 }, { "x", 80, 278, 283.5, 38 }, -- R11
+	{ "x", 34, 283, 311, 38 }, { "z", 283, 34, 68, 38 }, { "x", 68, 300.5, 311, 38 }, { "z", 311, 34, 36, 38 }, { "z", 311, 60, 68, 38 }, -- R12
+}) do
+	local at, a, b, top = e[2], e[3], e[4], e[5]
+	if e[1] == "x" then
+		M:wall(at - 0.2, at + 0.2, top, top + 22, a, b)
+	else
+		M:wall(a, b, top, top + 22, at - 0.2, at + 0.2)
+	end
+end
 
 -- ===== what moves with a flag (Props, Maps)
 local TURN = { S = 0, E = math.pi / 2, N = math.pi, W = -math.pi / 2 }
@@ -149,6 +172,20 @@ for _, t in L.things do
 	dressed(m, p)
 	if t.ajar then -- stands open in the map, its flag shuts it
 		m:PivotTo(m.WorldPivot * CFrame.Angles(0, math.rad(t.ajar), 0))
+	end
+end
+
+-- the long case: it lies on its stand only once he has put it there (flag casedown)
+do
+	local m = Instance.new("Model")
+	m.Name, m.Parent = "LongCase", F.Moving
+	m:SetAttribute("Kind", "show")
+	m:SetAttribute("Flag", "casedown")
+	m:SetAttribute("Thin", true)
+	local body = M:box(-14.4, -10.6, 43.2, 43.7, .5, 1.7, look("CaseDark"), m, "Leaf")
+	m.WorldPivot = body.CFrame
+	for _, x in { -13.6, -11.4 } do
+		M:box(x, x + .3, 43.3, 43.55, 1.7, 1.76, look("Metal"), m, "Leaf")
 	end
 end
 

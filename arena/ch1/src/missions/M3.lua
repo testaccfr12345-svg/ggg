@@ -29,6 +29,15 @@ local function man(who)
 	local m = hub().first(who)
 	return m, m and m:FindFirstChild("HumanoidRootPart")
 end
+local function cap(off) -- the red cap on his head (part Hat of the man): under it there is only hair
+	local m = man("SPY")
+	local hat = m and m:FindFirstChild("Hat", true)
+	for _, p in hat and { hat, table.unpack(hat:GetDescendants()) } or {} do
+		if p:IsA("BasePart") then
+			p.Transparency = off and 1 or 0
+		end
+	end
+end
 local function standing(G) -- how many of the three are still on their roofs
 	local n = 0
 	for _, who in ipairs(FAR) do
@@ -110,11 +119,17 @@ local case = {
 		{ "wait", 1 }, { "text", "M3_U01", wait = true }, tell("post"),
 	},
 	on = {
+		["use:putdown"] = { set("casedown") },
 		["use:case"] = { set("case") },
 		["use:glass"] = { set("glass"), { "caption", "glass" }, { "text", "M3_U03" }, { "go", "three" } },
+		["after:15"] = { function(G)
+			if not G.flags.case then
+				G.run({ { "hint" } })
+			end
+		end },
 		["after:25"] = { function(G)
 			if not G.flags.case then
-				G.run({ { "text", "M3_U02" }, { "hint" } })
+				G.run({ { "text", "M3_U02" } })
 			end
 		end },
 		["after:55"] = { { "hint" }, { "mark", "CASE", 8 } },
@@ -157,6 +172,16 @@ local three = {
 		end
 	end,
 	on = {
+		["after:8"] = { function(G)
+			if not next(S.found) then
+				G.run({ { "hint" } })
+			end
+		end },
+		["after:30"] = { function(G)
+			if missing() then
+				G.run({ { "hint" } })
+			end
+		end },
 		["glass:M3_1"] = found("M3_1"), ["glass:M3_2"] = found("M3_2"), ["glass:M3_3"] = found("M3_3"),
 		["done:wave"] = { set("lead", false), { "choice", "wave", wait = true } },
 		["chose:wave:1"] = Scenes.answer("wave", 1, { acts = { [4] = { { "look", "M3_2", false } } }, done = "waved" }),
@@ -183,7 +208,7 @@ local bell = {
 		function()
 			S.leaves, S.heard = nil, nil
 		end,
-		{ "checkpoint", "BELL", now = true }, set("lead", false), { "objective", 2 }, { "music", "SILENCE" },
+		{ "checkpoint", "BELL", now = true }, set("lead", false), { "objective", 5 }, { "music", "SILENCE" },
 	},
 	tick = function(G)
 		if G.flags.rifle and standing(G) == 0 then
@@ -207,7 +232,7 @@ local bell = {
 		["breath"] = { tell("still") },
 		["bell:heard"] = { function(G)
 			S.heard = true
-			G.run({ set("bellMiss"), set("heard") })
+			G.run({ set("bellMiss"), set("heard"), { "hint" } })
 			for _, who in ipairs({ "M3_2", "M3_1", "M3_3" }) do -- one line in all: the first who still stands
 				if G.alive(who) > 0 then
 					G.event("heard:" .. who)
@@ -245,7 +270,7 @@ local caps = {
 				hub().order(who, "calm")
 			end
 		end,
-		{ "peace", "on", pace = 12 }, { "safe", "on" }, function(G) -- the rifle goes down: one blink, then he stands where the wall is low and the whole square lies below him
+		{ "peace", "off" }, function(G) -- (no "peace" and no "safe" here: they hold his "act", the binoculars need it and hold it themselves) the rifle goes down: one blink, then he stands where the wall is low and the whole square lies below him
 			if not G.near("BELL", 4) then
 				G.play({ { "blink", 0.45 }, { "wait", 0.15 }, { "place", "BELL", cut = true } })
 			end
@@ -346,7 +371,7 @@ end
 run = {
 	enter = {
 		clear("M3_1", "M3_2", "M3_3", "SQUARE", "ELENA"), { "peace", "off" }, { "safe", "off" }, set("lead", false), { "objective", 4 }, { "music", "PULSE fast" },
-		{ "checkpoint", "RUN", now = true, least = { ["USP Compact"] = { 12, 12 } } },
+		{ "checkpoint", "RUN", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } },
 		{ "spawn", "M3_4", "M3_5" }, function(G)
 			if G.flags.bellMiss then
 				G.play({ { "spawn", "M3_6", "M3_7" } })
@@ -378,8 +403,8 @@ run = {
 		end
 	end,
 	on = {
-		["use:cable"] = { again = true, set("strap"), { "caption", "strap" } },
-		["strap:done"] = { again = true, set("strap", false), set("half"), { "checkpoint", "CABLE", now = true, least = { ["USP Compact"] = { 12, 12 } } } },
+		["use:cable"] = { again = true, set("strap"), { "caption", "strap" }, { "hint" } },
+		["strap:done"] = { again = true, set("strap", false), set("half"), { "checkpoint", "CABLE", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } } },
 		["enter:FALL"] = { again = true, function(G)
 			if S.falls then
 				return
@@ -397,8 +422,11 @@ end
 
 -- ===== the unfinished house: hold him
 local redcap = { -- what the two do while they talk. The numbers and pauses are the script's
-	["M3_SPY_10"] = { set("capDown"), { "act", "SPY", "look_past", 1.2 } },
+	["M3_SPY_10"] = { { "look", "SPY", "you" }, { "act", "SPY", "look_past", 1.2 } },
 }
+redcap[Scenes.at("redcap", "M3_SPY_10") - 1] = { set("capDown"), function()
+	cap(true)
+end, { "look", "SPY", "CapFalls" } } -- the pause in which the cap sails down: both look after it
 local after = {
 	["M3_SPY_12"] = { { "look", "SPY", false } },
 	["M3_YOU_06"] = { { "look", "SPY", "CapFalls" } },
@@ -406,7 +434,7 @@ local after = {
 	["M3_SPY_14"] = { { "order", "SPY", "walk", "SpySit", { speed = 3, face = true } }, { "act", "SPY", "hold_cup", 5 } },
 	["M3_SPY_15"] = { { "order", "SPY", "pose", "sit_floor" }, { "look", "SPY", false } },
 	["M3_SPY_16"] = { { "act", "SPY", "let_cup_go", 3 } },
-	["M3_SPY_17"] = { { "act", "SPY", "nod", 0.8 } },
+	["M3_SPY_17"] = { { "look", "SPY", "you" }, { "act", "SPY", "nod", 0.8 } },
 	["M3_SPY_18"] = { { "act", "SPY", "show_hands", 1.4 } },
 	["M3_SPY_19"] = { { "act", "SPY", "touch_pocket", 1.6 } },
 	["M3_SPY_20"] = { { "look", "SPY", "you" } },
@@ -425,8 +453,9 @@ local hold = {
 			end
 		end,
 		clear(table.unpack(LOFT)),
-		{ "checkpoint", "SHELL", now = true, least = { ["USP Compact"] = { 12, 12 } } }, { "safe", "off" }, { "music", "SILENCE" }, { "objective", 4 },
+		{ "checkpoint", "SHELL", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } }, { "safe", "off" }, { "music", "SILENCE" }, { "objective", 4 },
 		function()
+			cap(false)
 			hub().order("SPY", "hold", "none")
 			hub().order("SPY", "place", "SpyHang", "hang")
 			hub().order("SPY", "look", "you")
@@ -496,7 +525,7 @@ local function asks(G) -- her first question. Once, when he has read it or did n
 end
 local book = {
 	enter = {
-		{ "safe", "on" }, clear("SPY", "UZI"), { "peace", "off" }, { "objective", false }, { "music", "PLACE" }, set("canPull", false), set("bookLies"),
+		{ "safe", "on" }, clear("SPY", "UZI"), { "peace", "off" }, { "objective", 6 }, { "music", "PLACE" }, set("canPull", false), set("bookLies"),
 		function()
 			S.asked, S.sent, S.reads = nil, nil, nil
 		end,
@@ -511,7 +540,12 @@ local book = {
 	end,
 	on = {
 		["use:uzi"] = { { "give", "Mini Uzi" }, { "caption", "uzi" }, set("uzi") },
-		["use:book"] = { { "secret", "book" }, function()
+		["after:15"] = { function(G) -- hint times of READ_THROUGH: when a hint shows by itself the first time
+			if not S.reads then
+				G.run({ { "hint" } })
+			end
+		end },
+		["use:book"] = { { "objective", false }, { "secret", "book" }, function()
 			S.reads = true
 		end },
 		["away:book"] = { { "wait", 2.4 }, asks },
@@ -541,6 +575,7 @@ local on = { -- in every beat: what somebody says goes on while the next beat be
 	["noon"] = Scenes.list("noon", { acts = { ["M3_1_05"] = { { "act", "M3_1", "look_watch", 1.6 } }, ["M3_2_12"] = { { "look", "M3_2", "you" } } } }),
 	["still"] = Scenes.list("still", { from = "M3_MARCO_01" }),
 	["five"] = Scenes.list("five"),
+	["done:five"] = { { "hint" } },
 	["frame"] = Scenes.list("frame", { acts = { [2] = { set("near", "MarcoFrame") }} }),
 	["lost"] = { { "fail" } }, -- too far behind him, or he let go: black, and once more from the checkpoint
 	["done:frame"] = { set("near", false) },
@@ -561,11 +596,11 @@ return {
 	id = "M3", version = 1, place = "CASE", start = "case", data = data, on = on,
 	people = { "M3_1", "M3_2", "M3_3", "M3_4", "M3_5", "UZI" }, papers = { "posts", "book" }, keep = { "bellMiss", "letGo" },
 	points = { -- workspace attribute Start = "M3:BELL": right there (tests)
-		BELL = { have = { { "Knife", -1, -1 }, { "USP Compact", 12, 36 }, { "AWM", 5, 15 } }, beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
-		RUN = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true }, alive = { "SPY" } },
-		CABLE = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
-		SHELL = { have = HAS, beat = "hold", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
-		END = { have = HAS, beat = "book", flags = { case = true, glass = true, rifle = true, half = true, edge = true, bookLies = true }, alive = {} },
+		BELL = { have = { { "Knife", -1, -1 }, { "USP Compact", 12, 36 }, { "AWM", 5, 15 } }, beat = "bell", flags = { casedown = true, case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
+		RUN = { have = HAS, beat = "run", flags = { casedown = true, case = true, glass = true, rifle = true }, alive = { "SPY" } },
+		CABLE = { have = HAS, beat = "run", flags = { casedown = true, case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
+		SHELL = { have = HAS, beat = "hold", flags = { casedown = true, case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
+		END = { have = HAS, beat = "book", flags = { casedown = true, case = true, glass = true, rifle = true, half = true, edge = true, bookLies = true }, alive = {} },
 	},
 	beats = { case = case, three = three, bell = bell, caps = caps, seen = seen, run = run, hold = hold, book = book },
 }

@@ -40,9 +40,9 @@ return {
 	uses = uses,
 	choices = choices,
 	looks = {
-		square = { at = Vector3.new(15.6, 0.2, -64), reach = 14, cone = 14, hold = 0.8 },
-		hook = { at = Vector3.new(10.3, 5.5, -62.9), reach = 9, cone = 10, hold = 0.6 },
-		ladder = { at = Vector3.new(9, 3, -50.3), reach = 20, cone = 12, hold = 0.6 },
-		box = { at = Vector3.new(26, 3.4, -74), reach = 9, cone = 10, hold = 0.6 },
+		square = { at = { 15.6, 0.2, -64 }, reach = 14, cone = 14, hold = 0.8 },
+		hook = { at = { 10.3, 5.5, -62.9 }, reach = 9, cone = 10, hold = 0.6 },
+		ladder = { at = { 9, 3, -50.3 }, reach = 20, cone = 12, hold = 0.6 },
+		box = { at = { 26, 3.4, -74 }, reach = 9, cone = 10, hold = 0.6 },
 	},
 }

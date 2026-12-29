@@ -9,7 +9,7 @@ local function cart(G)
 	C.scene(G, "h1_wall", { hands = {
 		{ "order", obj = 2, after = function() C.flags(G, { "orderHung" }) end },
 		{ "news", after = function() C.flags(G, { "newsHung" }) end },
-		{ "calendar", after = function() C.flags(G, { "calendarHung" }) G.play({ { "mark", Vector3.new(25.6, 5.4, -65.9), 2 } }) end },
+		{ "calendar", after = function() C.flags(G, { "calendarHung" }) end },
 		{ "gun_USP", done = function() return G.flags.gun_USP end },
 	} })
 	if C.scene(G, "h1_answer", { hands = { { "phone", obj = 3 }, { "cot", obj = 3 } } }) then
@@ -17,7 +17,7 @@ local function cart(G)
 	end
 end
 local function honk(G)
-	G.play({ { "fade", "out", 0 }, { "flag", "time", "h1_evening" }, { "flag", "shutter", false }, { "flag", "tool1" }, { "flag", "phoneAtCot" }, { "flag", "salLight" }, { "flag", "salBlinds" }, { "flag", "salCup" },
+	G.play({ { "fade", "out", 0 }, { "flag", "time", "h1_evening" }, { "flag", "shutter", false }, { "flag", "tool1" }, { "flag", "phoneAtCot" }, { "flag", "lamp" }, { "flag", "salLight" }, { "flag", "salBlinds" }, { "flag", "salCup" },
 		{ "checkpoint", "EVENING" }, { "place", "EVENING", cut = true }, { "music", "PLACE" } })
 	C.man(G, "SPY", "DinerWindow", "sit_chair")
 	G.play({ { "fade", "in", 1.2 }, { "caption", "day_h1b" }, { "sound", "phone_buzz" } })

@@ -19,7 +19,7 @@ local function names(G)
 	end
 	C.scene(G, "h5_names", { near = "BenchYou", hands = { pay("pay_shoe", "env_shoe"), bags(G) > 1 and pay("pay_laundry", "env_laundry"), pay("pay_sal", "env_sal") },
 		with = { H5_ROSA_01 = function() G.play({ { "walk", "ELENA", "ElenaOut1", wait = true } }) end } })
-	G.play({ { "objective", false }, { "walk", "ELENA", "ElenaOut3", wait = true }, { "clear", "friends" }, { "flag", "money", false }, { "flag", "herPhone" } })
+	G.play({ { "objective", false }, { "walk", "ELENA", "ElenaRadio", wait = true, limit = 8 }, { "walk", "ELENA", "ElenaOut3", wait = true, limit = 6 }, { "clear", "friends" }, { "flag", "money", false }, { "flag", "herPhone" } })
 	G.play({ { "sound", "car_doors" }, { "go", "H5_vise" } })
 end
 local function vise(G)
@@ -64,4 +64,8 @@ local function bag(G)
 		G.play({ { "next" } })
 	end
 end
-return C.part(5, { place = "NAMES", start = "H5_names", beats = { H5_names = names, H5_vise = vise, H5_counter = counter, H5_bag = bag } })
+local part = C.part(5, { place = "NAMES", start = "H5_names", beats = { H5_names = names, H5_vise = vise, H5_counter = counter, H5_bag = bag } })
+part.on["use:drawer"] = { function(G)
+	G.play({ { "flag", "drawerOpen" }, { "flag", "on_drawer", false }, { "sound", "prop_wood" } })
+end }
+return part

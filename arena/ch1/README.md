@@ -31,6 +31,7 @@ Build into your own scratch folder, never into this one. Two people never share 
 - `--dev` test yard with 2 soldiers, GunTuner, buttons BUG and FLY, LAB missions
 - `--phone` all our meshes and pictures lie inside the file, for Rustudio on the iPhone, nothing has to be uploaded (Map_M1: 21 MB). Never upload such a file: only Rustudio can read it. Sounds without a real number are silent there
 - `--fresh` forget what earlier builds kept
+- `--open` for the owner's tests: every mission of the page can be picked from the start. Never for the published game
 
 ## Play
 ```

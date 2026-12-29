@@ -332,19 +332,24 @@ function Scenes.hands(data)
 		end
 		quiet, map, lamp, light = false, nil, nil, nil
 	end
+	local turn = 0
 	local function come()
 		leave()
-		local new = Places.map()
-		if not new or new.Name ~= "Map_M5" then
+		turn += 1
+		local mine = turn
+		if workspace:GetAttribute("MapReady") ~= "Map_M5" then
+			return
+		end
+		local new = Places.whole("Map_M5", 40, function() -- the word MapReady may be here before the map itself: then none of his prompts would ever come
+			return mine ~= turn
+		end)
+		if mine ~= turn or not new or new.Name ~= "Map_M5" then
 			return
 		end
 		map = new
-		local stop = os.clock() + 20
-		while map == new and #new:GetDescendants() < (new:GetAttribute("Count") or 0) and os.clock() < stop do -- until all of it has come over
-			task.wait()
-		end
-		lamp = map == new and data.lamp.of(new)
+		lamp = data.lamp.of(new)
 		if not lamp then
+			warn("M5_Scenes: the map has no lamp, his prompts do not come")
 			return
 		end
 		light = lamp.model:FindFirstChildWhichIsA("SpotLight", true)

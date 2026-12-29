@@ -8,7 +8,7 @@ local Key = require(script.Parent.M4_Key)
 local SSS = game:GetService("ServerScriptService")
 
 local SIX = { "M4_1", "M4_2", "M4_3", "M4_4", "M4_5", "M4_6" }
-local LEAST = { ["USP Compact"] = { 12, 24 }, AKM = { 30, 60 } }
+local LEAST = { ["USP Compact"] = { 12, 24 }, ["USP Compact SD"] = { 12, 24 }, AKM = { 30, 60 } }
 local S = {} -- what has happened since this beat began. What has to survive a fall stands in the flags
 local function hub()
 	return require(SSS.EnemyHub)
@@ -18,6 +18,9 @@ local function set(name, v)
 end
 local function fresh() -- first line of every beat
 	table.clear(S)
+end
+local function hint(beat, n) -- that line, not the next one
+	return { "hint", data.hints[beat][n] }
 end
 local function when(test, list) -- a list that runs only if this is true at that moment, and is waited for
 	return function(G)
@@ -91,9 +94,10 @@ local booth = {
 		end, set("torch"), { "wait", 3.2 }, { "caption", "nosignal" } },
 		["use:key2"] = { { "caption", "key2" }, function()
 			S.key = true
-		end, { "wait", 6 }, when(isnt("pressed"), { { "hint", "car" } }) },
+		end, { "wait", 2 }, hint("booth", 2) },
 		["nokey"] = { again = true, { "hint" }, { "mark", "KeyBoard", 5 } },
-		["after:35"] = { when(isnt("key2"), { { "hint" }, { "mark", "KeyBoard", 8 } }) },
+		["after:12"] = { when(isnt("key2"), { hint("booth", 1) }) },
+		["after:35"] = { when(isnt("key2"), { { "mark", "KeyBoard", 8 } }) },
 		["after:75"] = { when(isnt("key2"), { { "mark", "KeyBoard", 12 } }) },
 		["enter:DECK"] = { { "go", "car" } },
 	},
@@ -108,7 +112,7 @@ end }
 -- ===== her car
 local car = {
 	enter = {
-		fresh, { "checkpoint", "BOOTH", now = true }, set("torch", false), { "peace", "off" }, { "objective", 1 }, { "music", "PULSE" }, { "clear", "ROSA" }, { "vehicle", "RosaVanOut", false },
+		fresh, { "checkpoint", "BOOTH", now = true }, set("torch", false), { "peace", "off" }, { "objective", 1 }, { "music", "PULSE" }, { "clear", "ROSA" }, { "vehicle", "RosaVanOut", false }, hint("car", 1),
 		function(G)
 			if not G.flags.early then
 				G.play({ set("car_light"), set("car_open") })
@@ -123,8 +127,13 @@ local car = {
 	tick = function(G)
 		if not G.flags.early or G.flags.car_light then
 			return
-		elseif G.alive("M4_1") + G.alive("M4_2") == 0 then
-			G.run({ { "wait", 1 }, set("waiting", false), set("car_light"), set("car_open") })
+		end
+		if not S.five and G.flags.waiting and (S.down or G.near("CapUse", 9)) then -- the dark corner
+			S.five = true
+			G.run({ { "objective", 5 }, { "mark", "Corner6", 6 }, hint("car", 3) })
+		end
+		if G.alive("M4_1") + G.alive("M4_2") == 0 then
+			G.run({ { "wait", 1 }, set("waiting", false), set("car_light"), set("car_open"), { "objective", 1 } })
 			S.done = true
 			G.flags.car_light = true -- at once, else the next tick does it again
 		elseif not S.talk and G.time > 4 and (G.near("TalkA", 40) or G.time > 60) and calm(G, "M4_1") and calm(G, "M4_2") then
@@ -136,7 +145,9 @@ local car = {
 		end
 	end,
 	on = {
-		["done:places"] = { when(function(G)
+		["done:places"] = { function()
+			S.down = true
+		end, when(function(G)
 			return calm(G, "M4_1")
 		end, { { "look", "M4_1", false }, { "order", "M4_1", "guard", "Pillar9" } }) },
 		["use:wait"] = { again = true, function(G)
@@ -148,7 +159,7 @@ local car = {
 			for who, mark in pairs({ M4_1 = "Pillar9", M4_2 = "Pillar12" }) do
 				hub().order(who, "place", mark)
 			end
-			G.play({ { "caption", "wait" }, { "wait", 1.5 }, set("waiting", false), set("car_light"), set("car_open"), { "fade", "in", 0.8, wait = true }, { "safe", "off" } })
+			G.play({ { "caption", "wait" }, { "wait", 1.5 }, set("waiting", false), set("car_light"), set("car_open"), { "objective", 1 }, { "fade", "in", 0.8, wait = true }, { "safe", "off" } })
 		end },
 		["use:cap"] = { set("cap"), set("waiting", false), { "go", "taps" } },
 		["after:12"] = { when(isnt("pressed2"), { { "hint" } }) },
@@ -206,7 +217,7 @@ local taps = {
 		set("stair_gate"), set("stair_door", false), { "sound", "door_shut", "StairDoor" }, { "wait", 0.5 }, { "sound", "lock_turn", "StairFoot" }, set("lead", "FlashLook"), { "wait", 0.5 },
 		function()
 			S.ready = true
-		end, set("press"), { "wait", 5 }, { "hint" }, { "wait", 7 }, function(G) -- he does nothing: the men begin without it
+		end, set("press"), { "wait", 4 }, { "hint" }, { "wait", 8 }, function(G) -- he does nothing: the men begin without it
 			if S.ready then
 				S.ready = nil
 				G.play({ set("press", false), { "clear", "SPY" }, { "go", "hold" } })
@@ -258,7 +269,7 @@ local hold = {
 		{ "power", "row4", "on" }, { "wait", 0.35 }, { "power", "row3", "on" }, { "music", "PULSE fast" }, set("fan_off", false), { "wait", 0.3 }, { "power", "row2", "on" }, { "wait", 0.3 }, { "power", "row1", "on" }, { "safe", "off" }, { "wait", 0.6 },
 		{ "objective", 2 }, function()
 			each(SIX, "fire", true)
-		end, { "wait", 0.8 }, speak("M4_3_11"), { "wait", 6 }, { "hint" },
+		end, { "wait", 0.8 }, speak("M4_3_11"), { "wait", 3.2 }, { "hint" },
 	},
 	tick = function(G)
 		if G.time > 4 and G.alive("six") == 0 or G.time > data.hold then
@@ -311,6 +322,7 @@ local rows = {
 	enter = {
 		function(G)
 			fresh()
+			Key.fresh(G) -- also after a fall
 			S.t = data.rows[G.flags.toldHer and "told" or "calm"]
 		end,
 		{ "power", "row1", "on" }, { "power", "row2", "on" }, { "power", "row3", "on" }, { "power", "row4", "on" }, set("stair_gate"),
@@ -333,12 +345,12 @@ local rows = {
 			S.plan = {
 				{ t[1], function(g) g.run({ speak("M4_7_11") }) dark(1, "Row1A", "Push3")(g) end },
 				{ t[2], function(g) g.run({ speak("M4_7_12") }) dark(2, "Row2A", "Row2B")(g) end },
-				{ t[3], { { "spawn", "M4_11" }, { "order", "M4_11", "attack" }, { "wait", 0.6 }, speak("M4_11_01"), { "wait", 3 }, { "hint" } } },
+				{ t[3], { { "spawn", "M4_11" }, { "order", "M4_11", "attack" }, { "wait", 0.6 }, speak("M4_11_01"), { "wait", 3 }, hint("rows", 2) } },
 				{ t[4], function(g) g.run({ speak("M4_7_13") }) dark(3, "Row3A", "Row3B")(g) end },
 				{ t[5], function(g)
 					g.run({ speak("M4_7_14") })
 					dark(4)(g) -- no border any more
-					g.run({ { "wait", 1 }, { "hint" }, { "order", "M4_7", "hold", false }, { "order", "M4_7", "attack" } })
+					g.run({ { "wait", 1 }, hint("rows", 1), { "order", "M4_7", "hold", false }, { "order", "M4_7", "attack" } })
 				end },
 				{ t[6], { { "sound", "car_horn", "RampTop" }, { "wait", 0.45 }, { "sound", "car_horn", "RampTop" }, { "objective", 3 }, { "wait", 0.7 }, speak("M4_8_11"), { "spawn", "M4_9" }, function()
 					each(WAVE, "fire", false) -- they take the van for one of theirs
@@ -384,7 +396,7 @@ local van = {
 		end,
 		{ "order", "ROSA", "ride", "RosaVan", { seat = "SeatRosa" } }, { "wait", 0.3 }, { "place", "VAN", cut = true }, { "wait", 0.9 }, { "scene", "m4_van", wait = true }, set("barrier"), set("grille", false), set("grille_torn"), { "wait", 0.3 },
 		{ "checkpoint", "VAN", now = true, least = LEAST },
-		{ "lamps", "RosaVan", "on" }, { "objective", 3 }, { "music", "SILENCE" }, { "order", "ROSA", "ride", "RosaVan", { seat = "SeatRosa" } }, set("kick"), { "safe", "off" }, Scenes.say("M4_ROSA_01"),
+		{ "lamps", "RosaVan", "on" }, { "objective", 3 }, { "music", "SILENCE" }, { "order", "ROSA", "ride", "RosaVan", { seat = "SeatRosa" } }, set("kick"), { "safe", "off" }, hint("van", 1), Scenes.say("M4_ROSA_01"),
 		function() -- their rifles are down for three seconds
 			each(WAVE, "fire", false)
 			S.up = true
@@ -394,7 +406,7 @@ local van = {
 				hub().order(who, "attack")
 				hub().order(who, "hold", who == "M4_8" and "LaneLeft" or who == "M4_10" and "LaneRight" or "Row3B", 14) -- nobody follows him into the van
 			end
-		end, { "wait", 8 }, { "hint" }, { "mark", "VanJump", 6 },
+		end, { "wait", 8 }, { "mark", "VanJump", 6 },
 	},
 	tick = function(G)
 		if G.flags.kick and not S.low and not S.kicks and G.near("VanJump", 6) then
@@ -457,7 +469,7 @@ local function also(on, more)
 end
 local RIDE = {
 	{ 2, { Scenes.say("M4_ROSA_02") } }, { 3, { Scenes.say("M4_ROSA_03") } }, { 6, { Scenes.say("M4_ROSA_14") } },
-	{ 7.4, flagline("loop_Car1", "near") }, { 9, { Scenes.say("M4_ROSA_04") } }, { 17, { { "hint" } } },
+	{ 7.4, flagline("loop_Car1", "near") }, { 9, { Scenes.say("M4_ROSA_04"), hint("ride", 1) } }, { 17, { hint("ride", 2) } },
 	{ 34, function(G)
 		G.run({ Scenes.say("M4_ROSA_15") })
 		if not G.flags.broke_Car1 then -- he was not good enough: the car has had enough of it, not he

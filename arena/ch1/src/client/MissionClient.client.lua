@@ -142,11 +142,11 @@ function SHOW.hint(a)
 end
 -- one line of help about his own hands, once in his life: { "teach", "crouch" }. Key, word, pad (a finger sees only the word). The fists teach theirs by themselves
 local TEACH = {
-	look = { { "MOUSE", "LOOK", pad = "Thumbstick2" } },
-	walk = { { "W A S D", "WALK", pad = "Thumbstick1" }, { "LeftShift", "RUN", pad = "ButtonL3" } },
-	crouch = { { "C", "CROUCH", pad = "ButtonB" } },
-	gun = { { "LeftMouse", "FIRE", pad = "ButtonR2" }, { "RightMouse", "AIM", pad = "ButtonL2" }, { "R", "RELOAD", pad = "ButtonX" } },
-	swap = { { "Q", "HOLD FOR ALL WEAPONS", pad = "ButtonY" } },
+	look = { { "MOUSE", "LOOK", pad = "Thumbstick2", touch = "DRAG TO LOOK" } },
+	walk = { { "W A S D", "WALK", pad = "Thumbstick1", touch = "LEFT THUMB TO WALK" }, { "LeftShift", "RUN", pad = "ButtonL3", touch = false } },
+	crouch = { { "C", "CROUCH", pad = "ButtonB", touch = false } },
+	gun = { { "LeftMouse", "FIRE", pad = "ButtonR2", touch = false }, { "RightMouse", "AIM", pad = "ButtonL2", touch = false }, { "R", "RELOAD", pad = "ButtonX", touch = false } },
+	swap = { { "Q", "HOLD FOR ALL WEAPONS", pad = "ButtonY", touch = "HOLD THE GUN BUTTON FOR ALL WEAPONS" } },
 }
 local taught, knows = -9, {}
 function SHOW.teach(a)
@@ -192,6 +192,11 @@ function SHOW.sound(a, o)
 end
 function SHOW.fx(a) -- what burns, smokes, flies, falls: { "fx", "fuse", THING }, all its words stand at the top of Flames
 	call("Flames", "word", a)
+end
+function SHOW.pocket() -- men come: the phone he still reads goes away by itself
+	if Held.up() == "phone" then
+		Held.close()
+	end
 end
 function SHOW.warm(a) -- a scene that comes soon: its people and pictures are loaded before it begins
 	call("Stage", "warm", a[2])

@@ -194,7 +194,7 @@ def ids(codes, r):
     known = {str(e["id"]): n for n, e in Table().d.items()}
     content = core.HOME / ".local/share/rustudio/studio/content"
     for file, code in codes.items():
-        for m in re.finditer(r"(?<![\w.])(\d{9,16})(?![\w.])|rbxasset://([\w/.\- ]+)", code):
+        for m in re.finditer(r"(?<![\w.])(\d{9,16})(?![\w.])|rbxasset://([\w/.\- ]+)", re.sub(r'mouth = "\d*"', lambda x: " " * len(x[0]), code)):  # lip tables are digits, no asset numbers
             if m[1]:
                 if m[1] not in known and m[1][0] != "0" and m[1] not in ("2147483647", "2147483648", "4294967295") and not re.search(r"(seed|Seed|SEED|time|Random)[^\n]*$", code[max(0, m.start() - 40):m.start()]):
                     r.add("BROKEN", "asset id that is not in assets/ids.json", file, m[1], line_of(code, m.start()))

@@ -55,3 +55,4 @@ for _, x in { { "Players", "GunDebris" }, { "GunDebris", "GunDebris" }, { "Held"
 	{ "Sight", "SeeThrough" }, { "Sight", "GunDebris" } } do
 	P:CollisionGroupSetCollidable(x[1], x[2], false)
 end
+workspace:SetAttribute("AllOpen", _G.BUILD_FLAGS and _G.BUILD_FLAGS.opened or nil) -- build.py --open: a file for tests, every mission can be picked

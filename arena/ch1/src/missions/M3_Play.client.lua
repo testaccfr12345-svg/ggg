@@ -13,11 +13,11 @@ local function part(name)
 	return require(Missions:WaitForChild(name))
 end
 
-local function chase() -- more than 70 studs behind him for 6 s: he is gone
+local function chase() -- further behind him than data.lost.far for 6 s: he is gone (not counted while he hangs on the strap)
 	local play = Kit.new()
 	local far, left = data.lost.far, data.lost.seconds
 	play:on(RunService.Heartbeat, function(dt)
-		if Control.still() then
+		if Control.still() or Kit.flag("strap") then
 			return
 		end
 		local man, root = Places.man("SPY"), Kit.root()
@@ -137,6 +137,11 @@ end
 for _, name in ipairs({ "Mission", "Phase", "Beat", "Run", "MapReady" }) do
 	workspace:GetAttributeChangedSignal(name):Connect(later)
 end
+workspace.ChildAdded:Connect(function(x) -- the words above may be here before the map itself
+	if x.Name == workspace:GetAttribute("MapReady") then
+		later()
+	end
+end)
 Control.onChange(function(thing)
 	if thing == "camera" then
 		later()
