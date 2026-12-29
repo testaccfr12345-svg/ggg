@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """lite.py PLACE.rbxl [--make] : lighter pictures for phones. It looks where every picture of this place is used and says which ones may be smaller; --make writes them and puts them into the table.
 
-The rules (LOOK of a phone, 2026-12-29: Mission 1 wanted 150 MB on the first start):
-  normal maps            512   (what lies in his own hand stays 1024)
-  roughness, metalness   256 on things, 512 on walls and floors
-  colours                512 on things that are nowhere bigger than SMALL studs, everything else stays
+The rules are in rule(). Pictures without clear pixels become jpg. Normal, roughness and metalness of things are not in the file at all any more (build.py), only those of the ground, the walls and the guns in his hand.
 The big files stay where they were made, assets/lite.json remembers them (name -> file). After --make: upload.py plan, pack, take as always.
 """
 import argparse, collections, json, re, sys
@@ -13,10 +10,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import assets, core, rbxm
 
-SMALL = 4.2
+BIG = 26  # studs: house fronts and wide things keep 1024
 NOTE, OUT = core.CH1 / "assets/lite.json", core.CH1 / "assets/lite"
 HAND = re.compile(r"^(ReplicatedStorage/(\w+_Viewmodel|Guns|HeldThings|HandThings)|StarterPack|ServerStorage/Tools)")
-MAPS = {"ColorMap": "C", "NormalMap": "N", "RoughnessMap": "R", "MetalnessMap": "M", "TextureID": "C", "Texture": "D"}
+MAPS = {"ColorMap": "C", "NormalMap": "N", "RoughnessMap": "R", "MetalnessMap": "M", "TextureID": "C", "Texture": "D", **{f"Skybox{x}": "S" for x in ("Back", "Down", "Front", "Left", "Right", "Up", "Bk", "Dn", "Ft", "Lf", "Rt")}}
 
 
 def uses(place):
@@ -48,13 +45,18 @@ def uses(place):
 
 
 def rule(use, now):
-    """the side this picture may have, None = as it is"""
+    """the side this picture may have. Every picture that is no ui, paper or face goes through this: the owner's phone gets 100 to 190 KB a second (measured 29 Dec 2026)"""
     kinds, side = {u[0] for u in use}, max(now)
-    if any(u[2] for u in use) or "D" in kinds or len(kinds) != 1:
+    if "D" in kinds or len(kinds) != 1:
         return None
     k, wall, big = kinds.pop(), any(u[1] == 0 for u in use), max(u[1] for u in use)
-    want = {"N": 512, "R": 512 if wall else 256, "M": 512 if wall else 256, "C": 1024 if wall or big > SMALL else 512}[k]
-    return want if want < side else None
+    if any(u[2] for u in use):  # in his own hand
+        return min(side, {"C": 1024, "N": 512, "R": 256, "M": 256}[k])
+    if k == "S":
+        return min(side, 512)
+    if k == "C":
+        return min(side, 512 if wall or big < BIG else 1024)
+    return min(side, 512 if k == "N" else 256)
 
 
 def main():
@@ -75,8 +77,8 @@ def main():
         for n in names.get(i, [])[:1]:
             w, h = table[n].get("size") or (0, 0)
             before += w * h
-            want = rule(use, (w, h))
-            if want:
+            want = max(w, h) if n.endswith("_F") else rule(use, (w, h))  # _F = the ten eyes and mouths of a person on one sheet
+            if want and not table[n]["file"].startswith("arena/ch1/assets/lite/"):
                 k = want / max(w, h)
                 w, h = round(w * k), round(h * k)
                 todo.append((n, (w, h)))
@@ -88,10 +90,15 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for n, to in todo:
         src = core.REPO / table[n]["file"]
-        im = Image.open(src)
+        im = Image.open(src if src.exists() else assets.store_file(table[n]["id"], ".png"))
         im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info else "RGB" if im.mode not in ("L", "RGB") else im.mode)
-        f = OUT / f"{n}.png"
-        im.resize(to, Image.LANCZOS).save(f, optimize=True)
+        im = im.resize(to, Image.LANCZOS)
+        clear = im.mode == "RGBA" and im.getextrema()[3][0] < 250
+        f = OUT / f"{n}{'.png' if clear else '.jpg'}"
+        if clear:
+            im.save(f, optimize=True)
+        else:
+            im.convert("L" if im.mode == "L" else "RGB").save(f, quality=90 if n.endswith("_N") or "Sky" in n else 80, optimize=True)
         for other in names[str(table[n]["id"])]:
             note[other] = note.get(other) or table[n]["file"]
             assets.add([str(f)], name=other)

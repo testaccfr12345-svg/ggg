@@ -235,6 +235,15 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
         report = json.loads(back[0])
         w.lua("game:GetService('ServerStorage').BuildKit:Destroy() _G.BUILD_DATA, _G.BUILD_PROPS = nil, nil")
         w.lua("for _, m in game:GetDescendants() do if m:IsA('Model') and not m:IsA('WorldRoot') and not m.PrimaryPart then m.WorldPivot = m:GetPivot() end end")
+        # only the colour of things: their other three pictures were most of the download, a phone on a bad line saw white things without skin for minutes (29 Dec 2026). Guns in his hand keep all of them
+        w.lua("""for _, s in game:GetDescendants() do
+            if s:IsA("SurfaceAppearance") then
+                local way = s:GetFullName()
+                if not (string.find(way, "Viewmodel") or string.find(way, "ReplicatedStorage.Guns.") or string.find(way, "HeldThings")) then
+                    s.NormalMap, s.RoughnessMap, s.MetalnessMap = "", "", ""
+                end
+            end
+        end""")
         # Roblox only lets a game load what lies in the file as an object. A number that only a script knows is refused ("Requester does not have permission", seen on the owner's phone):
         # so every picture and sound the scripts name lies here once more
         _, back = w.lua("""local all, out = {}, {}
