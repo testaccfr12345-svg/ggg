@@ -209,6 +209,9 @@ function SHOW.scene(a, o)
 	HudText.fade(0, 0) -- the scene begins with its own black
 	Loader.away()
 	local ok = safely("scene " .. tostring(id), Stage.play, id, o) -- the film LIGHT too: "intro", "home"
+	if id == "intro" and session == mine then
+		safely("Loader", Loader.after, {})
+	end
 	scenes -= 1
 	if not ok and session == mine then
 		HudText.fade(0, 0.2)
@@ -501,7 +504,7 @@ function PHASE.loading(info)
 		end)
 	end
 	local begun = os.clock()
-	while session == mine and (not through and os.clock() - begun < 100 or not warm and os.clock() - begun < 40) do -- the limit of the Loader itself is 80 s
+	while session == mine and (not through and os.clock() - begun < 350 or not warm and os.clock() - begun < 40) do -- the limit of the Loader itself is 80 s
 		task.wait()
 	end
 	if session == mine then

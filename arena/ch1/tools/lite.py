@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""lite.py PLACE.rbxl [--make] : lighter pictures for phones. It looks where every picture of this place is used and says which ones may be smaller; --make writes them and puts them into the table.
+"""lite.py PLACE.rbxl [--make] | lite.py --ui [--make] : lighter pictures for phones. It looks where every picture of this place is used and says which ones may be smaller; --make writes them and puts them into the table.
 
 The rules are in rule(). Pictures without clear pixels become jpg. Normal, roughness and metalness of things are not in the file at all any more (build.py), only those of the ground, the walls and the guns in his hand.
-The big files stay where they were made, assets/lite.json remembers them (name -> file). After --make: upload.py plan, pack, take as always.
+The big files stay where they were made, assets/lite.json remembers them (name -> file). --ui: papers, photos and menu pictures keep their size, only the file gets lighter (jpg, or 256 colours when parts are clear). After --make: upload.py plan, pack, take as always.
 """
-import argparse, collections, json, re, sys
+import argparse, collections, io, json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -59,11 +59,44 @@ def rule(use, now):
     return min(side, 512 if k == "N" else 256)
 
 
+def ui(make):
+    from PIL import Image
+    note = json.loads(NOTE.read_text()) if NOTE.exists() else {}
+    before = after = n = 0
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, e in core.Table().d.items():
+        src = core.REPO / e["file"]
+        if e["kind"] != "image" or not name.startswith(("Ui_", "Menu_", "Photo_")) or "/lite/" in e["file"] or not src.exists() or src.stat().st_size < 60000:
+            continue
+        im = Image.open(src).convert("RGBA")
+        clear = im.getextrema()[3][0] < 250
+        b = io.BytesIO()
+        if clear:
+            im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(b, "PNG", optimize=True)
+        else:
+            im.convert("RGB").save(b, "JPEG", quality=84, optimize=True)
+        old, new = src.stat().st_size, len(b.getvalue())
+        if new > 0.7 * old:
+            continue
+        n, before, after = n + 1, before + old, after + new
+        if make:
+            f = OUT / f"{name}{'.png' if clear else '.jpg'}"
+            f.write_bytes(b.getvalue())
+            note[name] = note.get(name) or e["file"]
+            assets.add([str(f)], name=name)
+    if make:
+        NOTE.write_text(json.dumps(note, indent=1, sort_keys=True) + "\n")
+    print(f"{n} ui pictures: {before / 1e6:.1f} -> {after / 1e6:.1f} MB")
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("place")
+    a.add_argument("place", nargs="?")
+    a.add_argument("--ui", action="store_true")
     a.add_argument("--make", action="store_true")
     o = a.parse_args()
+    if o.ui:
+        return ui(o.make)
     from PIL import Image
     table = core.Table().d
     names = collections.defaultdict(list)

@@ -6,11 +6,11 @@
 --   Fetch.report() -> { ok, failed, open, lost = { address = why } }     for the test line
 local ContentProvider = game:GetService("ContentProvider")
 
-local WORKERS, PACK = 8, 4 -- so many calls at the same time, so many things in one call
+local WORKERS, PACK = 8, 2 -- so many calls at the same time, so many things in one call
 local AGAIN = 6 -- s, then what did not come is asked for one more time
-local SLOW = 30 -- s for one call, then the next one begins and this one goes on beside it: one thing that hangs must not hold up the rest
+local SLOW = 25 -- s for one call, then the next one begins and this one goes on beside it: one thing that hangs must not hold up the rest. It only counts as done when it is really here
 
-local Fetch = {}
+local Fetch = { news = os.clock() } -- news = when the last thing came
 local Job = {}
 Job.__index = Job
 local jobs, busy, number = {}, 0, 0
@@ -24,9 +24,10 @@ local function heard(id, status)
 		state[id] = name
 	end
 end
-local function load(list)
-	local wrong, through = false, false
+local function load(list, done) -- done(good) when it is really through, yields only until the next pack may begin
+	local through = false
 	task.spawn(function()
+		local wrong = false
 		local ok, err = pcall(ContentProvider.PreloadAsync, ContentProvider, list, function(id, status)
 			heard(id, status)
 			wrong = wrong or state[id] ~= true
@@ -36,12 +37,12 @@ local function load(list)
 			warn("Fetch: " .. tostring(err))
 		end
 		through = true
+		done(not wrong)
 	end)
 	local stop = os.clock() + SLOW
 	while not through and os.clock() < stop do
 		task.wait()
 	end
-	return not wrong
 end
 local function take() -- the next pack: the lowest rank, in it the oldest job
 	local best
@@ -64,23 +65,26 @@ local function work()
 		if not job then
 			break
 		end
-		if not load(list) and not job.second then
-			table.move(list, 1, #list, #job.lost + 1, job.lost)
-		end
-		job.done += #list
-		if job.done >= job.all then
-			local i = table.find(jobs, job)
-			if i then
-				table.remove(jobs, i)
+		load(list, function(good)
+			if not good and not job.second then
+				table.move(list, 1, #list, #job.lost + 1, job.lost)
 			end
-			if #job.lost > 0 and not job.stopped then
-				task.delay(AGAIN, function()
-					if not job.stopped then
-						Fetch.job(job.lost, 9, true)
-					end
-				end)
+			job.done += #list
+			Fetch.news = os.clock()
+			if job.done >= job.all then
+				local i = table.find(jobs, job)
+				if i then
+					table.remove(jobs, i)
+				end
+				if #job.lost > 0 and not job.stopped then
+					task.delay(AGAIN, function()
+						if not job.stopped then
+							Fetch.job(job.lost, 9, true)
+						end
+					end)
+				end
 			end
-		end
+		end)
 	end
 	busy -= 1
 end
