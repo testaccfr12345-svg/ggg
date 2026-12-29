@@ -926,3 +926,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Video UI: film menus in the PC view (16:9) and CROP to vertical, never the squeezed phone layout. Show only the crafting side, NOT the inventory panel.
 - Fastest way for future showcase videos: user records the real game (PC best), Claude cuts + adds sound + end text. Rendering here is slow (no graphics card, about 2 s per picture).
 - Showcase video v2 sent (2026-12-29, 31 s): all feedback above done. Elephants, start of the build and second punch are still in lower quality, sharp versions get swapped in after. Ending sound = the game's own deep death boom + craft-complete sound. Nothing posted.
+- 'Helper UI' (user, 2026-12-29) = the WHISTLE guards control wheel (zips/Guards_Whistle.zip), NOT Uncle Stone. Both zips sent.
+- Showcase video v3 feedback (user, 2026-12-29): after crafting the building hammer NO more tree chopping, go straight to building; make the build simple and good; show the game's REAL cursor in the menu. Work on the video was stopped by the user right after, waiting for go.
