@@ -5,7 +5,7 @@ local function salt(G)
 	C.open(G, 2, "h2_night")
 	C.flags(G, { "case", "canSpare" })
 	C.flags(G, { "tape2", "pictures1" }, false)
-	G.play({ { "flag", "shutter", false }, { "flag", "lamp", false }, { "checkpoint", "SALT" }, { "music", "SILENCE" }, { "fade", "in", 1.5 }, { "caption", "day_h2a" } })
+	G.play({ { "flag", "shutter", false }, { "flag", "lamp", false }, { "checkpoint", "SALT" }, { "place", "ShutterIn", cut = true }, { "music", "SILENCE" }, { "fade", "in", 1.5 }, { "caption", "day_h2a" } })
 	C.scene(G, "h2_case", { hands = {
 		{ "lamp", done = function() return G.flags.lamp end, after = function() G.play({ { "music", "QUIET" }, { "caption", "case" } }) end },
 		{ "phone" },
@@ -31,7 +31,7 @@ local function broom(G)
 	G.play({ { "sound", "broom", "SalCurb" }, { "fade", "in", 1.2 }, { "caption", "day_h2b" } })
 	C.hand(G, "shutter", { obj = 21, done = function() return G.flags.shutter end })
 	C.scene(G, "h2_broom", { near = "CurbYou", with = { H2_SAL_04 = function() G.play({ { "walk", "SAL", "SalCurb2" } }) end } })
-	G.play({ { "walk", "SAL", "SalDoorIn" } })
+	G.play({ { "flag", "salDoor" }, { "walk", "SAL", "SalDoorIn" } })
 	C.text(G, "H2_U03")
 	C.hand(G, "case", { obj = 4, after = false })
 	G.play({ { "flag", "case", false } })
