@@ -2225,7 +2225,7 @@
 "MenGuns/USP_Mag": {"id": 81540832211512, "fake": false, "kind": "mesh", "file": "arena/ch1/guns/world/MenGuns.fbx", "model": 80369480695646, "mesh": "USP_Mag", "size": [0.1447, 0.8411, 0.3903], "at": [0.0, 0.0, 0.0], "tris": 419, "was": 990000000736},
 "MenGuns/UZI_Body": {"id": 89111176854401, "fake": false, "kind": "mesh", "file": "arena/ch1/guns/world/MenGuns.fbx", "model": 80369480695646, "mesh": "UZI_Body", "size": [0.1959, 1.5731, 2.1978], "at": [0.0, 0.0, 0.0], "tris": 2290, "was": 990000000737},
 "MenGuns/UZI_Mag": {"id": 96010236892213, "fake": false, "kind": "mesh", "file": "arena/ch1/guns/world/MenGuns.fbx", "model": 80369480695646, "mesh": "UZI_Mag", "size": [0.1547, 0.9274, 0.258], "at": [0.0, 0.0, 0.0], "tris": 284, "was": 990000000738},
-"Menu_Chapter1": {"id": 137180055173686, "fake": false, "kind": "image", "file": "arena/ch1/assets/files/Menu_Chapter1.png", "model": null, "mesh": null, "size": [716, 544], "was": 990000003170},
+"Menu_Chapter1": {"id": 990000003136, "fake": true, "kind": "image", "file": "arena/ch1/assets/files/Menu_Chapter1.png", "model": null, "mesh": null, "size": [716, 544], "was": 137180055173686},
 "Menu_Chapter2": {"id": 134288653178502, "fake": false, "kind": "image", "file": "arena/ch1/assets/files/Menu_Chapter2.png", "model": null, "mesh": null, "size": [716, 544]},
 "Menu_Click": {"id": 75625082576648, "fake": false, "kind": "sound", "file": "arena/sfx/v8/c3_soft.ogg", "model": null, "mesh": null, "size": 0.03},
 "Microwave": {"id": 97526956416938, "fake": false, "kind": "model", "file": "arena/ch1/models/house/Microwave.fbx", "meshes": ["Body", "Glass"], "sha": "7acd8f4332a7", "was": 990000001666},

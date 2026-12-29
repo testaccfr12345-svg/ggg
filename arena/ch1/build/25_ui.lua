@@ -1,7 +1,7 @@
--- ReplicatedStorage.UiIds: the numbers of all pictures of the screen (names Icon_*, Ui_* and Photo_* of assets/ids.json). Ui.image("Run") reads them
+-- ReplicatedStorage.UiIds: the numbers of all pictures of the screen (names Icon_*, Ui_*, Photo_* and Menu_* of assets/ids.json). Ui.image("Run") reads them
 local names = {}
 for name, e in K.ids do
-	if e.kind == "image" and (string.match(name, "^Icon_") or string.match(name, "^Ui_") or string.match(name, "^Photo_")) then
+	if e.kind == "image" and (string.match(name, "^Icon_") or string.match(name, "^Ui_") or string.match(name, "^Photo_") or string.match(name, "^Menu_")) then
 		table.insert(names, name)
 	end
 end
