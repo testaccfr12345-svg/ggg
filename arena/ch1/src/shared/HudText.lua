@@ -20,7 +20,7 @@
 -- T.toast(words)                    small, on the right: +24
 -- T.choice(list, o) -> number       yields. Two or three short answers. No answer for 12 s = 1. o.none = seconds: he may say nothing, a thin line runs out, then 0. "..." as the last one = the same, it is picked by itself after 8 s.
 --     Thrown away by clear() it never comes back
--- T.keys(list, seconds)             help line { { "E", "OPEN" }, .. }: key and word. false = away
+-- T.keys(list, seconds)             help line { { "E", "OPEN" }, .. }: key and word. touch = other words for a finger, touch = false = not for a finger. false = away
 -- NUMBERS AND SIGNS
 -- T.mark(name, seconds)             red mark on a man (WHO), a mark or a thing of the map. seconds = false: away
 -- T.timer(seconds, label)           counts down by Clock.now(), false = away. Another number while it runs: the figures run there, he sees it
@@ -344,6 +344,7 @@ local now = nil -- what else stands there: { kind, card, from, till, item }
 local queue = {} -- what waits
 local restAt = -9 -- until then nothing new
 local top, topMoved = 0, nil -- points from the lower edge of the screen to the upper edge of all that; the help line for fingers stands above it
+local raised = false -- a phone or a paper is up: the speech stands at the top of the screen, one strip only
 local function stack() -- from the bottom up. What is there already moves only when somebody new needs the place under it
 	local y = base("say")
 	local air = Ui.px(LOOK.low.air)
@@ -354,6 +355,31 @@ local function stack() -- from the bottom up. What is there already moves only w
 			c.root.Position = UDim2.new(0.5, 0, 1, -y)
 		end
 		y += c.h + Ui.px(out[2] or 0) + Ui.px(out[4] or 0) + air
+	end
+	if raised then
+		local c = rows[1] and rows[1].card or now and now.card
+		local _, H = Ui.screen()
+		local _, up = Ui.safe()
+		for _, list in cards do
+			for _, o in list do
+				if o.busy and o ~= c and (now and o == now.card or o == (rows[2] and rows[2].card)) then
+					o.y, o.root.Position = nil, UDim2.new(0.5, 0, 0, -1000)
+				end
+			end
+		end
+		if c then
+			local out = c.strip and c.strip.look.out or NONE
+			local at = math.max(up, Ui.px(8)) + c.h + Ui.px(out[2] or 0) -- its lower edge, from the top
+			c.y = H - at
+			c.root.Position = UDim2.new(0.5, 0, 1, -c.y)
+		end
+		if y ~= top then
+			top = y
+			if topMoved then
+				topMoved()
+			end
+		end
+		return
 	end
 	for _, r in rows do
 		put(r.card)
@@ -380,6 +406,13 @@ local function restack()
 		now.card.y = nil
 	end
 	stack()
+end
+function T.raise(on) -- Held says it every frame
+	on = on and true or false
+	if on ~= raised then
+		raised = on
+		restack()
+	end
 end
 each(function()
 	if now then
@@ -557,13 +590,16 @@ function T.line(id, mark)
 end
 
 -- ===== everything else that is read, one after the other
+local function held() -- he holds a phone or a paper before his eyes
+	return Late.has("Held", "up") and Late.get("Held").up()
+end
 local function allowed(kind)
+	local up = held() -- he reads already: only what comes in on that phone
 	if KIND[kind].scene then
-		return true
+		return not (up and kind == "caption") -- it would lie over the first lines of his paper: it comes when he puts it away
 	elseif not Control.free("hud") then
 		return false
 	end
-	local up = Late.has("Held", "up") and Late.get("Held").up() -- he reads already: only what comes in on that phone
 	return not up or up == "phone" and kind == "text"
 end
 local function insert(item) -- the same thing twice is once
@@ -594,7 +630,7 @@ function cut() -- somebody more important wants the place: what he could not rea
 	local seen, whole = t - n.from, n.till - n.from
 	finish(LOOK.fade.cut)
 	restAt = t + 0.08
-	if KIND[n.kind].keep and n.item.words and seen < whole * 0.6 and not n.item.again then -- (a goal that only goes away has no new words)
+	if (KIND[n.kind].keep or n.kind == "caption" and held()) and n.item.words and seen < whole * 0.6 and not n.item.again then -- (a goal that only goes away has no new words)
 		n.item.again, n.item.asked = true, t
 		table.insert(queue, 1, n.item)
 	end
@@ -654,7 +690,9 @@ local function read(t)
 	end
 	for i = #queue, 1, -1 do -- waited too long
 		local item = queue[i]
-		if not KIND[item.kind].keep and t - item.asked > KIND[item.kind].wait then
+		if item.kind == "caption" and held() then
+			item.asked = t -- what a thing is waits until he has read
+		elseif not KIND[item.kind].keep and t - item.asked > KIND[item.kind].wait then
 			table.remove(queue, i)
 		end
 	end
@@ -1361,9 +1399,10 @@ local keys = hold(function()
 		for i, it in x.items do
 			it.key.root.Visible, it.word.gui.Visible = false, false
 			local e = x.list and x.list[i]
-			if e then
+			local touch = Ui.touch()
+			if e and not (touch and e.touch == false) then
 				local key = Ui.device() == "pad" and e.pad or e[1]
-				local touch = Ui.touch()
+				it.word:set(touch and e.touch or e[2] or "")
 				high = math.max(high, it.word.height)
 				if not touch and key then
 					local w, n = it.key.set(key)
@@ -1410,6 +1449,14 @@ function T.keys(list, seconds)
 			x.items[i] = it
 		end
 		it.word:set(e[2] or "")
+	end
+	local any = not Ui.touch() -- a finger does not need the names of buttons he sees
+	for _, e in list do
+		any = any or e.touch ~= false
+	end
+	if not any then
+		on(x, false)
+		return
 	end
 	x.put()
 	x.till = Clock.now() + (seconds or look.stay)

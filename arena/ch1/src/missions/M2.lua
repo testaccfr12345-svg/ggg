@@ -371,7 +371,7 @@ local function switch(G) -- the big switch: your own dark is over, the clock jum
 	if G.flags.power_all then
 		return
 	end
-	G.play({ set("power_all"), sound("switch_big", "M2_8"), set("gate"), { "clock", 80 }, { "music", "PULSE fast tone_clock" }, { "power", "ramp", "on" }, { "power", "lane1", "on" }, { "power", "lane2", "on" }, { "power", "lane3", "on" }, { "power", "stairs", "on" } })
+	G.play({ set("power_all"), sound("switch_big", "M2_8"), { "clock", 80 }, { "music", "PULSE fast tone_clock" }, { "power", "ramp", "on" }, { "power", "lane1", "on" }, { "power", "lane2", "on" }, { "power", "lane3", "on" }, { "power", "stairs", "on" } })
 	for who, mark in pairs({ M2_7 = "M2_7In", M2_8 = "M2_8In" }) do
 		if G.alive(who) > 0 and not G.flags.loud then
 			G.run({ { "walk", who, mark, 3 } })
@@ -412,7 +412,7 @@ local function passing(G)
 end
 local night = {
 	enter = {
-		fresh, { "objective", 4 }, { "spawn", "M2_7", "M2_8", "CONTA", "NEPHEW" }, { "vehicle", "Van", "vanquay", put = true }, hint("night", 1),
+		fresh, { "objective", 4 }, { "spawn", "M2_7", "M2_8", "CONTA", "NEPHEW" }, { "vehicle", "Van", "vanquay", put = true }, set("gate"), hint("night", 1),
 	},
 	on = {
 		["enter:LOOKOUT"] = { passing },
@@ -505,7 +505,7 @@ local van = {
 		end, { "place", "VAN" }, hint("van", 1),
 	},
 	on = {
-		["use:pulldoor"] = { { "wait", 1.2 }, say("M2_YOU_11"), say("M2_ROSA_05"), { "wait", 1 }, set("gunsGone"), { "objective", false }, { "scene", "salt_snow", wait = true }, { "finish" } },
+		["use:pulldoor"] = { { "wait", 1.2 }, say("M2_YOU_11"), say("M2_ROSA_05"), { "wait", 1 }, set("gunsGone"), { "clear", "quay" }, { "clear", "car" }, { "clear", "memo" }, { "clear", "gate" }, { "objective", false }, { "scene", "salt_snow", wait = true }, { "finish" } },
 	},
 }
 

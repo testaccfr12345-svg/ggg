@@ -215,7 +215,8 @@ Life.curve = curve
 
 -- ===== from the numbers of a pose to the blocks =====
 -- An arm: its end at the hand, it lies along his forearm (e = way from the hand to the elbow), but always runs over the shoulder. So bent arms look bent and no shoulder ever stands open
-local function armDir(hand, sh, e)
+local function armDir(hand, sh, e, near) -- near: a spot may let its arm pass the shoulder further (hand at the ear)
+	near = near or NEAR
 	local d = sh - hand
 	local n = d.Magnitude
 	if n < 0.05 then
@@ -223,7 +224,7 @@ local function armDir(hand, sh, e)
 	end
 	d /= n
 	e = e.Magnitude > 0.05 and e.Unit or d
-	if n <= NEAR then
+	if n <= near then
 		return e
 	end
 	local c = clamp(e:Dot(d), -1, 1)
@@ -232,7 +233,7 @@ local function armDir(hand, sh, e)
 	if m < 1e-4 then
 		return d
 	end
-	local most = asin(NEAR / n * smooth((c + 0.55) / 0.75)) -- the widest angle: none at all when the elbow points away from the shoulder
+	local most = asin(near / n * smooth((c + 0.55) / 0.75)) -- the widest angle: none at all when the elbow points away from the shoulder
 	if most < 1e-3 then
 		return d
 	end
@@ -1856,7 +1857,7 @@ function Life:hands(dt, q, b)
 		local side = i == 1 and 1 or -1
 		local base = i == 1 and AT.vrx or AT.vlx
 		local sh = chest * V3(SHOULDER.X * side, SHOULDER.Y + shrug, SHOULDER.Z)
-		local src, hand, elbow, T, wait, speed, turnT
+		local src, hand, elbow, T, wait, speed, turnT, ear
 		-- 1. the act  2. his gestures  3. the pose  4. they hang
 		local other = act and self.actOther
 		local track = act and (((side > 0) ~= (other or false)) and act.r or ((side > 0) == (other or false)) and act.l) or nil
@@ -1891,6 +1892,7 @@ function Life:hands(dt, q, b)
 					hand += flat * V3(0.05 * sin(self.t * 5.2), 0.02 * sin(self.t * 5.2 + 1), 0.07 * sin(self.t * 5.2 + 0.5)) * (side > 0 and 1 or -0.35) * smooth((b.at - 0.4) * 3)
 				end
 				src, T, wait = self.actId * 100 + n, key[3], 0
+				ear = type(spot) == "table" and spot.near or nil
 			elseif key then
 				T = key[3]
 			end
@@ -1931,9 +1933,9 @@ function Life:hands(dt, q, b)
 			end
 		end
 		if not hand then
-			local m = side * (self.hang + 0.045)
-			local v = V3(m, -0.962, -0.012)
-			local e = V3(-m, 0.99, 0.03)
+			local m = side * (self.hang * 0.5 + 0.015) -- close to the body, the hands a little in front
+			local v = V3(m, -0.960, -0.075)
+			local e = V3(-m, 0.99, 0.08)
 			if gait > 0.003 then
 				v = v:Lerp(V3(W[base], W[base + 1], W[base + 2]), gait)
 				e = e:Lerp(V3(W[base + 3], W[base + 4], W[base + 5]), gait)
@@ -1995,7 +1997,11 @@ function Life:hands(dt, q, b)
 		if n > long then
 			hand = sh + d * ((long + 0.10 * (1 - exp((long - n) / 0.10))) / n)
 		end
-		local arm = chest:Inverse() * lay(hand, armDir(hand, sh, elbow), R.RightVector)
+		local nk = i == 1 and "nearR" or "nearL"
+		local near = self[nk] or NEAR
+		near += ((ear or type(src) == "table" and src.near or NEAR) - near) * (self.fresh and 1 or 1 - exp(-6 * dt))
+		self[nk] = near
+		local arm = chest:Inverse() * lay(hand, armDir(hand, sh, elbow, near), R.RightVector)
 		-- an arm that reaches behind his neck would spin about itself like a drill: it turns after, never quicker than a wrist does
 		local was, u, x = i == 1 and self.rollR or self.rollL, arm.UpVector, arm.RightVector
 		if was.x and not self.fresh then
@@ -2168,6 +2174,8 @@ local function pose(name, kind, t)
 	P[name] = t
 	return t
 end
+local EAR = at("h", 0.86, -0.20, -0.14, 0.17, -0.89, -0.43) -- the phone at his ear: the elbow down and a little in front, not out to the side
+EAR.near = 1.3 -- so the block lies exactly along the elbow way (below it the shoulder rule turns it out like a wing)
 local function both(space, x, y, z, ex, ey, ez) -- the same for both hands
 	return at(space, x, y, z, ex, ey, ez), at(space, -x, y, z, -ex, ey, ez)
 end
@@ -2177,7 +2185,7 @@ local function arms(name, r, l)
 	ARMS[name] = { name = name, r = r, l = l }
 end
 arms("hang")
-arms("front", at("c", 0.50, -0.93, -0.80, 0.80, 0.75, 0.55), at("c", -0.46, -0.90, -0.86, -0.80, 0.75, 0.55)) -- one hand holds the other in front of the belt
+arms("front", at("c", 0.84, -0.95, -0.72, 0.15, 0.92, 0.36), at("c", -0.80, -0.93, -0.78, -0.15, 0.92, 0.36)) -- hands low in front of the belt, the arms close to the body (hands together stood out like an A from behind)
 arms("back", at("c", 0.58, -0.92, 0.72, 0.65, 0.9, -0.40), at("c", -0.54, -0.88, 0.78, -0.65, 0.9, -0.40))
 arms("belt", at("c", 0.98, -0.78, -0.62, 0.62, 0.75, 0.50), at("c", -0.98, -0.78, -0.62, -0.62, 0.75, 0.50)) -- thumbs in the belt
 arms("belt_r", at("c", 0.98, -0.78, -0.62, 0.62, 0.75, 0.50))
@@ -2188,7 +2196,7 @@ arms("cross", at("c", -0.10, 0.02, -1.06, 1.0, 0.25, 0.62), at("c", 0.12, 0.30, 
 arms("hold_arm", at("c", -0.18, -0.26, -0.98, 1.0, 0.45, 0.45), at("c", -0.98, -0.98, -0.60, -0.36, 0.90, 0.42)) -- one hand holds the other arm: she makes herself small
 Life.ARMS = ARMS
 Life.LIKES = { -- what they do with them, by mood (more often in the list = more often done)
-	calm = { "hang", "hang", "pocket", "belt_r", "front", "cross", "pocket_l" },
+	calm = { "hang", "hang", "hang", "pocket", "belt_r", "front", "pocket_l" }, -- "cross" read as a doll with its arms out on a man who does nothing
 	tired = { "hang", "hang", "pocket", "pocket_l" },
 	afraid = { "front", "hold_arm", "hang" },
 	angry = { "hang", "hang", "belt" },
@@ -2220,7 +2228,7 @@ pose("hands_up", "stand", { upper = true, carries = true, tor = { 2, 0, 0 }, shr
 pose("hands_head", "stand", { upper = true, carries = true, tor = { 1, 0, 0 }, r = at("h", 0.78, 0.10, 0.36, 0.85, -0.80, -0.35), l = at("h", -0.78, 0.10, 0.36, -0.85, -0.80, -0.35), T = 0.6 })
 
 -- ----- with something in the hand
-pose("on_phone", "stand", { upper = true, carries = true, head = { -3, 3, -5 }, tor = { -1.5, 0, 1 }, r = at("h", 0.86, -0.16, -0.16, 0.50, -0.92, -0.42), T = 0.55, prop = "ear", thing = "phone" })
+pose("on_phone", "stand", { upper = true, carries = true, head = { -4, 4, -11 }, tor = { -1.5, 0, 1.5 }, r = EAR, T = 0.55, prop = "ear", thing = "phone" })
 pose("read_phone", "stand", { upper = true, carries = true, eyes = "work", eyesP = -0.55, head = { 0, 0, 0 }, tor = { -4, 0, 0 }, r = at("c", 0.62, -0.10, -1.18, 0.55, -0.25, 0.9), T = 0.5, prop = "read", thing = "phone" })
 pose("carry_box", "stand", { thing = "box", upper = true, carries = true, tor = { 5, 0, 0 }, r = at("c", 0.98, -0.74, -1.12, 0.42, 0.72, 0.62), l = at("c", -0.98, -0.74, -1.12, -0.42, 0.72, 0.62), T = 0.4 })
 pose("carry_bag", "stand", { thing = "bag", upper = true, carries = true, tor = { 0, 0, 3.5 }, load = -0.4, r = at("c", 1.62, -1.08, -0.06, 0.02, 1, 0.05) }) -- heavy: he leans away from it
@@ -2444,7 +2452,7 @@ act("draw", 3.4, { thing = "pistol", oneHand = true, look = false, shows = 0.66,
 -- ----- small things of this story
 act("push_straight", 1.6, { look = false, r = { { 0, at("t", 0.82, 3.20, -1.52, 0.55, 0.05, 0.85), 0.42 }, { 0.62, at("t", 0.60, 3.20, -1.58, 0.60, 0.05, 0.85), 0.40 }, { 1.12, nil, 0.5 } }, head = { { 0 }, { 0.4, -20, -8 }, { 1.0, -20, -7 }, { 1.5, 0, 0, 0, "rest" } } }) -- her hand pushes a thing straight
 act("tap2", 0.9, { r = { { 0, at("t", 0.80, 3.20, -1.36, 0.45, 0.25, 0.9), 0.22 }, { 0.28, at("t", 0.80, 3.30, -1.36, 0.45, 0.25, 0.9), 0.09 }, { 0.37, at("t", 0.80, 3.20, -1.36, 0.45, 0.25, 0.9), 0.06 }, { 0.56, at("t", 0.80, 3.30, -1.36, 0.45, 0.25, 0.9), 0.09 }, { 0.65, at("t", 0.80, 3.20, -1.36, 0.45, 0.25, 0.9), 0.06 } }, contact = { 0.43, 0.71 }, lasts = true }) -- and no third
-act("answer", 1.2, { shows = 0.42, thing = "handset", prop = { { 0, "ear" } }, r = { { 0, at("t", 1.12, 3.20, -1.52, 0.35, 0.25, 0.9), 0.40 }, { 0.48, at("h", 0.86, -0.16, -0.16, 0.50, -0.92, -0.42), 0.50 } }, contact = { 0.40 }, lasts = true }) -- the phone on the desk
+act("answer", 1.2, { shows = 0.42, thing = "handset", prop = { { 0, "ear" } }, r = { { 0, at("t", 1.12, 3.20, -1.52, 0.35, 0.25, 0.9), 0.40 }, { 0.48, EAR, 0.50 } }, contact = { 0.40 }, lasts = true }) -- the phone on the desk
 act("put_down", 1.0, { hides = 0.55, thing = "handset", prop = { { 0, "ear" } }, r = { { 0, at("t", 1.12, 3.20, -1.52, 0.35, 0.25, 0.9), 0.52 }, { 0.62, nil, 0.45 } }, contact = { 0.54 } })
 act("wipe_face", 1.8, { look = false, swap = true, r = { { 0, at("h", 0.22, -0.06, -1.02, 0.80, -0.55, -0.10), 0.42 }, { 0.55, at("h", 0.52, -0.10, -0.92, 0.80, -0.55, -0.05), 0.36 }, { 1.05, nil, 0.55 } }, head = { { 0 }, { 0.4, -12, 5 }, { 0.95, -10, -4 }, { 1.6, 0, 0, 0, "rest" } } })
 act("wipe_side", 1.4, { r = { { 0, at("c", 1.12, -0.42, -0.60, 0.42, 0.75, 0.5), 0.26 }, { 0.30, at("c", 1.12, -0.86, -0.52, 0.42, 0.80, 0.4), 0.24 }, { 0.58, at("c", 1.12, -0.40, -0.60, 0.42, 0.75, 0.5), 0.24 }, { 0.84, at("c", 1.14, -0.88, -0.50, 0.42, 0.80, 0.4), 0.24 }, { 1.05, nil, 0.4 } }, head = { { 0 }, { 0.3, -8 }, { 1.2, 0, 0, 0, "rest" } } }) -- dries his hand on his clothes
@@ -2486,7 +2494,7 @@ held("lift_hand", 1.8, 0.6, 1.2, { swap = true, r = { { 0, at("c", 1.66, 1.62, -
 held("arm_up", 1.6, 0.5, 1.0, { swap = true, r = { { 0, at("c", 2.12, 1.52, -0.52, -0.42, -0.85, 0.22), 0.34 }, { 1.0, nil, 0.5 } }, chest = { { 0 }, { 0.3, 3 }, { 1.0, 2 }, { 1.6, 0 } }, head = { { 0 }, { 0.3, 6 }, { 1.0, 4 }, { 1.6, 0 } } }) -- shouts to the others
 held("pull_collar", 1.5, 0.5, 0.95, { swap = true, r = { { 0, at("c", 0.46, 0.72, -0.86, 0.90, -0.45, 0.35), 0.40 }, { 0.46, at("c", 0.62, 0.66, -0.96, 0.85, -0.45, 0.40), 0.22 }, { 0.95, nil, 0.5 } }, head = { { 0 }, { 0.42, 6, 0, 6 }, { 0.9, 5, 0, 6 }, { 1.5, 0, 0, 0, "rest" } } })
 held("press_radio", 1.8, 0.45, 1.3, { swap = true, r = { { 0, at("c", -0.42, 0.52, -0.92, 1.0, -0.30, 0.45), 0.38 }, { 1.3, nil, 0.5 } }, head = { { 0 }, { 0.38, -6, 14, 3, "rest" }, { 1.3, -6, 14, 3, "rest" }, { 1.8, 0, 0, 0, "rest" } } }) -- the radio on his shoulder
-held("hand_ear", 1.8, 0.55, 1.3, { swap = true, r = { { 0, at("h", 0.86, -0.14, -0.16, 0.50, -0.92, -0.42), 0.50 }, { 1.3, nil, 0.55 } }, head = { { 0 }, { 0.5, -5, 0, -4 }, { 1.3, -5, 0, -4 }, { 1.8, 0, 0, 0, "rest" } } }) -- as if the phone was still there; the free hand: a finger in the other ear
+held("hand_ear", 1.8, 0.55, 1.3, { swap = true, r = { { 0, EAR, 0.50 }, { 1.3, nil, 0.55 } }, head = { { 0 }, { 0.5, -5, 0, -4 }, { 1.3, -5, 0, -4 }, { 1.8, 0, 0, 0, "rest" } } }) -- as if the phone was still there; the free hand: a finger in the other ear
 held("rub_fingers", 2.2, 0.5, 1.6, { look = false, rub = true, r = { { 0, at("c", 0.44, -0.62, -1.02, 0.75, 0.55, 0.6), 0.42 }, { 1.6, nil, 0.55 } }, l = { { 0.05, at("c", -0.34, -0.60, -1.04, -0.75, 0.55, 0.6), 0.42 }, { 1.6, nil, 0.55 } }, head = { { 0 }, { 0.5, -20 }, { 1.6, -18 }, { 2.2, 0, 0, 0, "rest" } } })
 held("rub_knee", 2.0, 0.5, 1.4, { rub = true, r = { { 0, at("s", 0.84, 0.60, -1.36, 0.35, 0.60, 0.7), 0.42 }, { 1.4, nil, 0.5 } }, head = { { 0 }, { 0.4, -14, -6 }, { 1.4, -10, -4 }, { 2.0, 0, 0, 0, "rest" } } })
 held("hand_shoulder", 1.6, 0.5, 1.0, { r = { { 0, at("b", 0.72, 4.22, -1.60, 0.35, -0.10, 0.95), 0.42 }, { 1.0, nil, 0.5 } }, chest = { { 0 }, { 0.4, -3 }, { 1.0, -3 }, { 1.6, 0 } }, contact = { 0.40 } })

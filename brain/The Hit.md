@@ -421,3 +421,4 @@ For ALL guns in The Hit:
   - **Key**: yes, ROBLOX_KEY_PLACE may be used to READ our own The Hit models (mesh numbers). Nothing else with it.
   - **First test**: "Only a file": he gets a file and opens it in Rustudio. Nothing goes on Roblox as a game.
 - 2026-12-28 23:08: he sleeps now: "donot ask for perms or anything cause u know im not here". Tonight decide everything myself (inside the rules above).
+- 2026-12-29 01:00: Chapter 1: all six missions play from start to end (bots, real engine), all maps have their look, 45 people, 958 voice lines. 12 sounds uploaded to his account, 1255 models and pictures are going up. Newest state: `arena/ch1/STATE.md` (last chapter).

@@ -679,6 +679,7 @@ local function hunt(t) -- somebody is after him
 	return hunted
 end
 RunService:BindToRenderStep("Held", Enum.RenderPriority.Camera.Value + 3, function(dt)
+	HudText.raise(Held.up()) -- the words get out of the way of what he holds
 	local n = now
 	if not n or Control.still() then
 		return
