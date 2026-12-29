@@ -53,7 +53,7 @@ return {
 		{ id = "A2", kind = "barn", pos = { 5.2, 9.3, 25 }, color = { 255, 220, 178 }, brightness = 5.6, range = 26, angle = 118, zone = "Alley1", flicker = "no", aim = { -0.87, -0.492, -0.036 }, shadow = 0, lit = 11 },
 		{ id = "K1", kind = "barn", pos = { 8, 10.1, 58.2 }, color = { 255, 220, 178 }, brightness = 3.6, range = 34, angle = 118, zone = "Knuckle", flicker = "no", aim = { 0, -0.912, -0.41 }, shadow = 1, lit = 14 },
 		{ id = "K2", kind = "tube", pos = { 25.6, 8.9, 55 }, color = { 222, 255, 232 }, brightness = 2, range = 20, angle = 150, zone = "Knuckle", flicker = "no", aim = { 0, -1, 0 }, shadow = 0, lit = 10 },
-		{ id = "L1", kind = "bulb", pos = { 3.5, 8.6, 70 }, color = { 255, 220, 178 }, brightness = 2, range = 21, angle = 0, zone = "LockUp", flicker = "no", aim = false, shadow = 1, lit = 12 },
+		{ id = "L1", kind = "bulb", pos = { 3.5, 8.6, 70 }, color = { 255, 220, 178 }, brightness = 2, range = 21, angle = 0, zone = "LockUp", flicker = "no", aim = false, shadow = 0, lit = 12 },
 		{ id = "P1", kind = "tube", pos = { 20, 14.2, 79 }, color = { 222, 255, 232 }, brightness = 1.3, range = 24, angle = 150, zone = "Passage", flicker = "no", aim = { 0, -1, 0 }, shadow = 0, lit = 10 },
 		{ id = "P2", kind = "tube", pos = { 20, 14.2, 90 }, color = { 222, 255, 232 }, brightness = 1.3, range = 24, angle = 150, zone = "Passage", flicker = "bad", aim = { 0, -1, 0 }, shadow = 0, lit = 10 },
 		{ id = "G1", kind = "barn", pos = { 48.8, 8.9, 75 }, color = { 222, 255, 232 }, brightness = 4, range = 26, angle = 118, zone = "Gangway", flicker = "no", aim = { 0.41, -0.912, 0 }, shadow = 1, lit = 9 },
