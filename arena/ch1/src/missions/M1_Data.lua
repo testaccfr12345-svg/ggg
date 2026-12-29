@@ -1243,7 +1243,7 @@ return {
 			["line"] = "Marco's tag is still on the ring.",
 		},
 	},
-	["objectives"] = { "CROSS THE STREET", "FIND THE KEY", "TAKE HIS GUN", "GET THE KEY FROM TITO", "OPEN THE SHOP" },
+	["objectives"] = { "CROSS THE STREET", "FIND THE KEY", "TAKE HIS GUN", "GET THE KEY FROM TITO", "OPEN THE SHOP", "TURN ON THE LIGHT", "READ THE WORK ORDER" },
 	["hints"] = {
 		["call"] = { "Wait until he turns his back.", "Crouch for the last steps." },
 		["knife"] = { "Let him swing, then hit." },

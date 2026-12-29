@@ -234,6 +234,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
         _, back = w.lua(HEAD + (BUILD / "check.lua").read_text())
         report = json.loads(back[0])
         w.lua("game:GetService('ServerStorage').BuildKit:Destroy() _G.BUILD_DATA, _G.BUILD_PROPS = nil, nil")
+        w.lua("for _, m in game:GetDescendants() do if m:IsA('Model') and not m:IsA('WorldRoot') and not m.PrimaryPart then m.WorldPivot = m:GetPivot() end end")
         # Roblox only lets a game load what lies in the file as an object. A number that only a script knows is refused ("Requester does not have permission", seen on the owner's phone):
         # so every picture and sound the scripts name lies here once more
         _, back = w.lua("""local all, out = {}, {}

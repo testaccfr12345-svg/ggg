@@ -412,9 +412,9 @@ return {
 				["reached:MEMO:MemoTurns"] = { { "flag", "memoRan" } },
 				["reached:MEMO:MemoOut"] = { { "clear", "MEMO" }, { "flag", "memoRan" } },
 				["use:lock"] = { { "flag", "lock" } },
-				["use:shutter"] = { { "flag", "shutter" }, { "clear" }, { "rain", 0.25 }, { "music", "HOME" }, goal(nil) }, -- nobody comes any more
-				["use:light"] = { { "flag", "light" }, { "music", "DOOR" } },
-				["event:away:WO"] = { { "wait", 1.2 }, { "text", "Y05", "U22", hand = true, wait = true }, function(G)
+				["use:shutter"] = { { "flag", "shutter" }, { "clear" }, { "rain", 0.25 }, { "music", "HOME" }, goal(6) }, -- nobody comes any more
+				["use:light"] = { { "flag", "light" }, { "music", "DOOR" }, goal(7) },
+				["event:away:WO"] = { goal(nil), { "wait", 1.2 }, { "text", "Y05", "U22", hand = true, wait = true }, function(G)
 					local n = 0
 					for id in pairs(G.secrets or {}) do
 						n += id ~= "WO" and 1 or 0

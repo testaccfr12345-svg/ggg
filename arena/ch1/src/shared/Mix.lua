@@ -549,6 +549,7 @@ local function tones(dt)
 end
 
 -- ===== every frame =====
+local LOUD = 3 -- on his iPhone everything was far too quiet (29 Dec 2026: "sounds barely appear"). The guns were loud enough, they go up only a little
 local set = {}
 local function volume(name, v)
 	if math.abs((set[name] or -1) - v) > 0.0005 then
@@ -574,13 +575,13 @@ function Mix.step(dt)
 	deaf = math.max(0, deaf - deafFall * dt)
 	talkNow += math.clamp((talking > 0 and 1 or 0) - talkNow, -dt / 0.6, dt / 0.15)
 	tones(dt)
-	volume("Guns", now[1])
+	volume("Guns", now[1] * 0.6)
 	volume("World", now[2] * (talkNow > 0 and lin(-1.5 * talkNow) or 1))
 	volume("Air", now[3] * lin(airNow - duck - 3 * talkNow))
 	volume("Tone", now[4] * lin(-0.6 * duck - 5 * talkNow))
 	volume("Ui", now[5])
-	volume("Voice", now[6] * slider.Voices)
-	volume("Sound", slider.Sound)
+	volume("Voice", now[6] * slider.Voices * LOUD)
+	volume("Sound", slider.Sound * LOUD)
 	local high, mid = math.max(-80, now[7] - deaf), now[8] - 0.4 * deaf
 	ears(G.SoundEQ, "ear", high, mid)
 	ears(G.VoiceEQ, "mouth", 0.6 * math.max(-80, (stateName == "down" and now[7] or 0) - deaf), stateName == "down" and 0.5 * now[8] or -0.2 * deaf)

@@ -395,6 +395,13 @@ if set then
 		attr(body(b[1], { table.unpack(b, 2, 7) }, b[8], "Bounds", b[10]), { Surface = true, Slam = b[9] })
 	end
 end
+do -- the shop before he has lit the lamp: a little night comes in, and the cord of the lamp can be found (owner: "veryyy dark, maybe make it slightly show")
+	for _, l in { { V(20, 6.2, -68), Color3.fromRGB(150, 172, 214), 1.5, 24 }, { V(20, 5, -79), Color3.fromRGB(150, 172, 214), 1, 20 }, { V(14.65, 5.6, -65.8), Color3.fromRGB(255, 196, 120), 0.45, 8 } } do
+		local p = M:part(V(0.2, 0.2, 0.2), l[1], { 0, 0, 0 }, "SmoothPlastic", "Things", HIDDEN)
+		p.Name = "NightIn"
+		K.new("PointLight", p, { Color = l[2], Brightness = l[3], Range = l[4], Shadows = false })
+	end
+end
 
 -- ===== places: invisible parts, the name counts (src/shared/Places.lua)
 for _, m in L.marks do

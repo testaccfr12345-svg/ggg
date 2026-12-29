@@ -57,6 +57,9 @@ local armR, armL = makeArm("RightArm"), makeArm("LeftArm")
 local rel, group = {}, {}
 local function load(src)
 	local m, list = src:Clone(), {}
+	if not m.PrimaryPart then
+		m.WorldPivot = CFrame.identity -- see PistolClient
+	end
 	m:ScaleTo(SC)
 	local pivot = m:GetPivot()
 	for _, p in ipairs(m:GetDescendants()) do

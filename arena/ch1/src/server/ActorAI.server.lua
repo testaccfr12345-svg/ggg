@@ -1329,6 +1329,7 @@ local function fallen(me, how)
 	for _, p in m:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
+			p.CollisionGroup = "Held" -- nobody slides off a body
 		end
 	end
 	m:SetAttribute("Dead", true) -- the client lets him fall

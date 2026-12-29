@@ -2193,6 +2193,11 @@ local function beaten(E)
 	Hub.state(E.model, "beaten")
 	crouch(E, false)
 	gun(E, false)
+	for _, p in ipairs(E.model:GetDescendants()) do
+		if p:IsA("BasePart") then
+			p.CollisionGroup = "Held" -- one walks over somebody who lies there
+		end
+	end
 	E.model:SetAttribute("NoGrab", true)
 	E.model:SetAttribute("Disarmed", true) -- the gun leaves his hand
 	Senses.light(E, false)
@@ -2285,6 +2290,7 @@ local function fallen(E) -- the server only turns him into a still thing that no
 	for _, p in ipairs(m:GetDescendants()) do
 		if p:IsA("BasePart") then
 			p.CanCollide, p.CanTouch, p.CanQuery = false, false, false
+			p.CollisionGroup = "Held" -- a Humanoid makes its head and chest solid again: then the player slid off the body
 		end
 	end
 	m:SetAttribute("Aim", false)

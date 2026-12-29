@@ -146,6 +146,8 @@ W.objectives = {
 	[3] = "TAKE HIS GUN",
 	[4] = "GET THE KEY FROM TITO",
 	[5] = "OPEN THE SHOP",
+	[6] = "TURN ON THE LIGHT",
+	[7] = "READ THE WORK ORDER",
 }
 W.captions = {
 	["card"] = { title = "FIRST STEP", line = "They hung a new lock on Marco's door." },
