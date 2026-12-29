@@ -70,8 +70,8 @@ end
 
 local P = {}
 function P.case()
-	if KIND == "nothing" then for _, id in { "rifle", "cable", "grab", "pull", "book", "uzi" } do push(id) end is("nothing happens", workspace:GetAttribute("Beat"), "case") till(function() return texts.M3_U02 end, 40, "help with the case") else nap(3) end
-	go(Vector3.new(-13, 40, 6)) rest() aim(Vector3.new(-12.5, 43.5, 1)) snap("case") use("posts") use("case") is("open", flag("case"), true) nap(0.5) use("glass") end
+	if KIND == "nothing" then for _, id in { "rifle", "cable", "grab", "pull" } do push(id) end is("nothing happens", workspace:GetAttribute("Beat"), "case") till(function() return texts.M3_U02 end, 40, "help with the case") else nap(3) end
+	go(Vector3.new(-13, 40, 6)) rest() aim(Vector3.new(-12.5, 43.5, 1)) snap("case") use("posts") nap(1) go(T.root().Position + Vector3.new(0, 0, 3), 0.6) rest() nap(0.8) use("case") is("open", flag("case"), true) nap(0.5) use("glass") end
 function P.three()
 	local g = player.PlayerGui.ScopeGlass.Glass till(function() return g.Visible end, 5, "the glass") nap(0.5)
 	if KIND == "nothing" then return end -- 20 s: led to the hotel. The other two: help, then led there

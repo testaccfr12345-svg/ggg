@@ -37,8 +37,8 @@ end
 local Hub, Vitals, Loadout, Maps, Saves = need("EnemyHub"), need("Vitals"), need("Loadout"), need("Maps"), need("Saves")
 local Places, Lines, Drive = require(RS:WaitForChild("Places")), require(RS:WaitForChild("Lines")), require(RS:WaitForChild("Drive"))
 local Chapter, Voices = require(RS:WaitForChild("Missions"):WaitForChild("Chapter")), require(RS:WaitForChild("VoiceData"))
-local Stealth = SSS:FindFirstChild("Stealth") -- cameras, alarm, what is found: only when the brains have it
-Stealth = Stealth and require(Stealth)
+local Stealth, Senses = SSS:FindFirstChild("Stealth"), SSS:FindFirstChild("Senses") -- cameras, alarm, what is found, what is heard: only when the brains have it
+Stealth, Senses = Stealth and require(Stealth), Senses and require(Senses)
 
 local remote = RS:FindFirstChild("Mission") or Instance.new("RemoteEvent")
 remote.Name, remote.Parent = "Mission", RS
@@ -391,6 +391,9 @@ function ACT.noise(a)
 end
 function ACT.cover(a)
 	Hub.cover(a[2] or 1)
+	if Senses and Senses.mute then -- also a shot right beside them
+		Senses.mute(a[2] or 1)
+	end
 end
 function ACT.dazzle(a)
 	local p = Hub.mark(a[2])

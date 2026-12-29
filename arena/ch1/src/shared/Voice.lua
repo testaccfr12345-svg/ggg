@@ -31,7 +31,7 @@ local TABLE = 12 -- loudness values a second
 local SMALL = { radio = "Radio", phone = "Phone", head = "Head" } -- groups of Mix with a small loudspeaker in it
 local EARLY = 0.09 -- the click of the radio comes first
 
--- ===== files: which one belongs to which part says its name (V_M2_1), the shouts V_BARK.. belong to every mission =====
+-- ===== files: a part needs those with its own lines ("M2_CONTA_01"), and the shouts ("V3_spot_2") belong to every mission. PARTS in the table wins =====
 local url = Mix.url
 local function filesOf(part)
 	local own = type(Data.PARTS) == "table" and Data.PARTS[part]
@@ -39,10 +39,13 @@ local function filesOf(part)
 		return own
 	end
 	local list = {}
-	for _, v in pairs(Data) do
+	for id, v in pairs(Data) do
 		local file = type(v) == "table" and v.file
-		if file and not table.find(list, file) and (string.sub(file, 1, #part + 3) == "V_" .. part .. "_" or string.match(file, "^V_BARK")) then
-			table.insert(list, file)
+		if file and not table.find(list, file) then
+			local group = string.match(id, "_(%l+)_%d+") -- <VOICE>_<group>_<n>
+			if string.sub(id, 1, #part + 1) == part .. "_" or group and Barks[group] then
+				table.insert(list, file)
+			end
 		end
 	end
 	return list

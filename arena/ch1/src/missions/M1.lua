@@ -364,7 +364,7 @@ return {
 				if not G.flags.car then
 					G.run({ { "drive", "TitosCar", "tito" } })
 				end
-			end, { "wait", 3 }, { "flag", "car" }, { "rain", 1 }, { "music", "GUNS" }, { "wait", 2.9 }, { "spawn", "TITO", "FLACO", "RAFA" }, function(G)
+			end, { "wait", 3 }, { "flag", "car" }, { "rain", 1 }, { "music", "GUNS" }, { "wait", 2.9 }, { "pocket" }, { "spawn", "TITO", "FLACO", "RAFA" }, function(G)
 				G.run({ { "order", "yard", G.flags.loud and "arriveLoud" or "arriveQuiet", "CrewFire" } })
 			end },
 			on = {

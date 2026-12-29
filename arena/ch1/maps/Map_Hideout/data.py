@@ -17,7 +17,8 @@ def SB(x0, x1, y0, y1, z0, z1):  # box of the shop -> box of the map
     return (round(x0 + OX, 3), round(x1 + OX, 3), y0, y1, round(z0 + OZ, 3), round(z1 + OZ, 3))
 
 
-ASH, LOW, TOP = (66, 62, 60), (48, 48, 49), (44, 42, 41)  # burnt plaster over the line, under it, ceiling: the numbers of RS.Sets.ShopBurnt
+ASH, LOW, TOP = (66, 62, 60), (104, 112, 106), (92, 82, 74)
+BRICK = (172, 150, 136)  # burnt plaster over the line, under it, ceiling: the numbers of RS.Sets.ShopBurnt
 CREAM, GREEN, TILE = (196, 186, 164), (104, 126, 112), (150, 146, 138)  # Sal's walls, his tiles, his floor
 STEEL, IRON, WOOD, OLDWOOD, PAPER = (92, 94, 96), (54, 52, 50), (120, 96, 72), (92, 80, 66), (214, 206, 188)
 RED, WHITE, DARK = (138, 40, 32), (222, 218, 208), (30, 31, 33)
@@ -30,7 +31,7 @@ GROUND = [  # name, look, box, colour
     ("CurbNear", "ConcreteWet", (-112, 112, -1, 0.05, -15.6, -15)),
     ("CurbFar", "ConcreteWet", (-112, 112, -1, 0.05, -45, -44.4)),
     ("Alley1", "AsphaltWet", (-7, 7, -1, 0, 0, 44)),
-    ("ShopFloor", "ConcreteDry", (10, 30, -1, 0, -86, -60), (92, 88, 84)),
+    ("ShopFloor", "ConcreteDry", (10, 30, -1, 0, -86, -60), (150, 138, 124)),
     ("ShopSill", "ConcreteWet", (24.4, 28.9, -1, 0, -87.3, -86)),
     ("DinerFloor", "Tiles", (-32.5, -8.5, -1, 0, 0.9, 18.6), TILE),
     ("DinerSill", "ConcreteWet", (-23.75, -19.25, -1, 0, 0, 0.9)),
@@ -49,13 +50,13 @@ HOUSES = [  # name, box, material of a bullet hole
 ]
 
 
-def two(name, x0, x1, z0, z1, y0=0, y1=10, wall=ASH, low=LOW):
+def two(name, x0, x1, z0, z1, y0=0, y1=10, wall=BRICK, low=LOW):
     """a wall of the shop: dark under 3, burnt plaster over it. x0.. in the shop. The name is the one in RS.Sets.ShopBurnt.Inside: when the set is there it gives the look, this one stays as the body"""
     out = []
     if y0 < 3:
         out.append((name + "Low", "Plaster", SB(x0, x1, y0, min(3, y1), z0, z1), low))
     if y1 > 3:
-        out.append((name, "Plaster", SB(x0, x1, max(3, y0), y1, z0, z1), wall))
+        out.append((name, "BrickSoot", SB(x0, x1, max(3, y0), y1, z0, z1), wall))
     return out
 
 
@@ -85,13 +86,13 @@ WALLS = [  # other walls one sees as parts: Sal's room, the lane
     ("SalFront4", "Plaster", (-25.1, -23.75, 0, 10, 0, 0.5)), ("SalFront5", "Plaster", (-23.75, -19.25, 7.5, 10, 0, 0.5)), ("SalFront6", "Plaster", (-19.25, -17.1, 0, 10, 0, 0.5)),
     ("SalFront7", "Plaster", (-17.1, -9.5, 0, 2.6, 0, 0.5)), ("SalFront8", "Plaster", (-17.1, -9.5, 8, 10, 0, 0.5)), ("SalFront9", "Plaster", (-9.5, -7, 0, 10, 0, 0.5)),
     # the same wall from inside
-    ("SalIn1", "Plain", (-32.5, -31.5, 0, 9.6, 0.5, 0.9), CREAM), ("SalIn2", "Plain", (-31.5, -25.1, 0, 2.6, 0.5, 0.9), GREEN), ("SalIn3", "Plain", (-31.5, -25.1, 8, 9.6, 0.5, 0.9), CREAM),
-    ("SalIn4", "Plain", (-25.1, -23.75, 0, 9.6, 0.5, 0.9), CREAM), ("SalIn5", "Plain", (-23.75, -19.25, 7.5, 9.6, 0.5, 0.9), CREAM), ("SalIn6", "Plain", (-19.25, -17.1, 0, 9.6, 0.5, 0.9), CREAM),
-    ("SalIn7", "Plain", (-17.1, -9.5, 0, 2.6, 0.5, 0.9), GREEN), ("SalIn8", "Plain", (-17.1, -9.5, 8, 9.6, 0.5, 0.9), CREAM), ("SalIn9", "Plain", (-9.5, -8.5, 0, 9.6, 0.5, 0.9), CREAM),
-    ("SalWLow", "Tiles", (-33.1, -32.5, 0, 3.4, 0, 19.2), GREEN), ("SalW", "Plain", (-33.1, -32.5, 3.4, 9.6, 0, 19.2), CREAM),
-    ("SalELow", "Tiles", (-8.5, -7.9, 0, 3.4, 0, 19.2), GREEN), ("SalE", "Plain", (-8.5, -7.9, 3.4, 9.6, 0, 19.2), CREAM),
-    ("SalBLow", "Tiles", (-32.5, -8.5, 0, 3.4, 18.6, 19.2), GREEN), ("SalB", "Plain", (-32.5, -8.5, 3.4, 9.6, 18.6, 19.2), CREAM),
-    ("SalCeiling", "Plain", (-33.1, -7.9, 9.6, 10, 0, 19.2), (176, 168, 152)),
+    ("SalIn1", "Plaster", (-32.5, -31.5, 0, 9.6, 0.5, 0.9), CREAM), ("SalIn2", "Plaster", (-31.5, -25.1, 0, 2.6, 0.5, 0.9), GREEN), ("SalIn3", "Plaster", (-31.5, -25.1, 8, 9.6, 0.5, 0.9), CREAM),
+    ("SalIn4", "Plaster", (-25.1, -23.75, 0, 9.6, 0.5, 0.9), CREAM), ("SalIn5", "Plaster", (-23.75, -19.25, 7.5, 9.6, 0.5, 0.9), CREAM), ("SalIn6", "Plaster", (-19.25, -17.1, 0, 9.6, 0.5, 0.9), CREAM),
+    ("SalIn7", "Plaster", (-17.1, -9.5, 0, 2.6, 0.5, 0.9), GREEN), ("SalIn8", "Plaster", (-17.1, -9.5, 8, 9.6, 0.5, 0.9), CREAM), ("SalIn9", "Plaster", (-9.5, -8.5, 0, 9.6, 0.5, 0.9), CREAM),
+    ("SalWLow", "Tiles", (-33.1, -32.5, 0, 3.4, 0, 19.2), GREEN), ("SalW", "Plaster", (-33.1, -32.5, 3.4, 9.6, 0, 19.2), CREAM),
+    ("SalELow", "Tiles", (-8.5, -7.9, 0, 3.4, 0, 19.2), GREEN), ("SalE", "Plaster", (-8.5, -7.9, 3.4, 9.6, 0, 19.2), CREAM),
+    ("SalBLow", "Tiles", (-32.5, -8.5, 0, 3.4, 18.6, 19.2), GREEN), ("SalB", "Plaster", (-32.5, -8.5, 3.4, 9.6, 18.6, 19.2), CREAM),
+    ("SalCeiling", "Plaster", (-33.1, -7.9, 9.6, 10, 0, 19.2), (176, 168, 152)),
     # the lane
     ("LaneShop1", "BrickSoot", (9.5, 24.4, 0, 10.8, -87.3, -87)), ("LaneShop2", "BrickSoot", (28.9, 31, 0, 10.8, -87.3, -87)), ("LaneShop3", "BrickSoot", (24.4, 28.9, 7.5, 10.8, -87.3, -87)),
     ("RoofEdge", "Trim", (9.5, 30.5, 10.8, 12, -87.5, -86.7)), ("RoofBack", "BrickSoot", (10, 30, 10.8, 30, -72.4, -72)),
@@ -323,6 +324,17 @@ for _n, _x0, _x1 in (("W", -31.5, -25.1), ("E", -17.1, -9.5)):
     add("SalBlindUp" + _n, at=(_m, 2.6, 0.98), attr={"Kind": "show", "Flag": "salBlinds"}, parts=[("b", _w - 0.1, 0.5, 0.14, 0, 5.1, 0, 0, 0, 0, (188, 180, 158), "SmoothPlastic", "")])
 add("Counter", at=(-22, 0, 10), folder="Things", solid=[(0, 1.7, 0, 15, 3.4, 2.4)], parts=[
     ("b", 15.3, 0.18, 2.7, 0, 3.31, 0, 0, 0, 0, (168, 160, 144), "Marble", ""), ("b", 15, 3.22, 2.2, 0, 1.61, 0.1, 0, 0, 0, GREEN, "SmoothPlastic", ""), ("b", 15.3, 0.12, 0.1, 0, 3.31, -1.36, 0, 0, 0, STEEL, "Metal", ""), ("b", 15, 0.4, 0.2, 0, 0.2, -1.02, 0, 0, 0, STEEL, "Metal", ""), ("c", 14.6, 0.16, 0.16, 0, 0.75, -1.45, 0, 0, 0, STEEL, "Metal", "")])
+_OAK, _DARK, _CHROME = (128, 86, 54), (62, 52, 46), (188, 190, 194)
+add("SalFloor", at=(0, 0, 0), folder="Things", parts=[("b", 2.4, 0.02, 2.4, -31.3 + i * 2.4, 0.012, 2.1 + k * 2.4, 0, 0, 0, (78, 58, 52), "Slate", "") for i in range(10) for k in range(7) if (i + k) % 2 == 0])
+add("SalCounterFront", at=(-22, 0, 10), folder="Things", parts=[("b", 1.05, 2.55, 0.1, -6.9 + i * 1.25, 1.72, -1.04, 0, 0, 0, _OAK if i % 3 else (112, 74, 48), "WoodPlanks", "") for i in range(12)]
+    + [("b", 15.1, 0.42, 0.14, 0, 0.22, -1.05, 0, 0, 0, _DARK, "Metal", ""), ("c", 14.8, 0.16, 0.16, 0, 0.62, -1.5, 0, 0, 0, _CHROME, "Metal", ""), ("b", 15.2, 0.14, 0.14, 0, 3.08, -1.1, 0, 0, 0, _CHROME, "Metal", "")]
+    + [("b", 0.1, 0.1, 0.45, x, 0.62, -1.28, 0, 0, 0, _CHROME, "Metal", "") for x in (-6.8, -2.3, 2.3, 6.8)]
+    + [p for x in (-5.4, 0.6, 5.6) for p in (("b", 0.5, 0.55, 0.3, x, 3.68, -0.4, 0, 8, 0, _CHROME, "Metal", ""), ("b", 0.4, 0.3, 0.32, x, 3.72, -0.4, 0, 8, 0, (222, 216, 200), "Fabric", ""), ("c", 0.06, 0.9, 0.9, x + 1.4, 3.44, -0.3, 0, 0, 90, (214, 208, 194), "Marble", ""))])
+add("SalTrim", at=(0, 0, 0), folder="Things", parts=[q for y, h, c, m in ((3.45, 0.2, _OAK, "Wood"), (0.2, 0.4, _DARK, "Wood"), (8.7, 0.16, _OAK, "Wood")) for q in (
+    ("b", 0.14, h, 17.7, -32.45, y, 9.75, 0, 0, 0, c, m, ""), ("b", 0.14, h, 17.7, -8.55, y, 9.75, 0, 0, 0, c, m, ""), ("b", 23.9, h, 0.14, -20.5, y, 18.55, 0, 0, 0, c, m, ""))]
+    + [("b", 0.5, 0.3, 17.7, x, 9.45, 9.75, 0, 0, 0, _OAK, "Wood", "HitWood") for x in (-26.5, -20.5, -14.5)])
+for _n, _m, _at, _yaw in (("PicA", "PictureHarbour", (-32.4, 6.2, 6.0), 90), ("PicB", "PictureFields", (-32.4, 6.0, 13.0), 90), ("PicC", "PictureRanch", (-8.6, 6.2, 9.0), -90), ("Fan", "CeilingFan", (-20.5, 8.5, 6.0), 0), ("Clock", "MantelClock", (-24.6, 3.4, 18.0), 180)):
+    add("Sal" + _n, model=_m, at=_at, yaw=_yaw, folder="Things", solid=[])
 for _i, _x in enumerate((-29.0, -26.6, -24.2)):
     add("SalStool%d" % (_i + 1), at=(_x, 0, 7.4), folder="Things", solid=[(0, 1.2, 0, 1.0, 2.4, 1.0)], parts=[("c", 0.24, 1.35, 1.35, 0, 2.3, 0, 0, 0, 90, RED, "SmoothPlastic", ""), ("c", 2.2, 0.26, 0.26, 0, 1.1, 0, 0, 0, 90, STEEL, "Metal", ""), ("c", 0.1, 1.2, 1.2, 0, 0.05, 0, 0, 0, 90, STEEL, "Metal", "")])
 for _n, _m, _x, _s in (("1", "KitchenBase", -30.2, 3), ("2", "Stove", -27.4, 2.2), ("3", "KitchenSink", -24.3, 3.6), ("4", "KitchenDrawers", -21.4, 1.8), ("5", "KitchenBase", -18.9, 3)):

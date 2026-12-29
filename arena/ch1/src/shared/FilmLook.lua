@@ -23,7 +23,7 @@ end
 -- ===== the air
 local DAY = {
 	ClockTime = 9.4, GeographicLatitude = 86, -- this puts the sun low in front of the big door, direction (.29, .36, .89)
-	Brightness = 6, ColorShift_Top = rgb(255, 232, 200), Ambient = rgb(62, 61, 64), OutdoorAmbient = rgb(196, 182, 162), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0.15,
+	Brightness = 7, ColorShift_Top = rgb(255, 232, 200), Ambient = rgb(62, 61, 64), OutdoorAmbient = rgb(196, 182, 162), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0.15,
 	AtmoDensity = 0.40, AtmoOffset = 0.25, AtmoHaze = 3, AtmoGlare = 0.3, AtmoColor = rgb(214, 190, 160), AtmoDecay = rgb(150, 122, 98), AtmoStart = 0,
 	CCContrast = 0.05, CCBrightness = 0, CCSaturation = -0.12, CCTint = rgb(255, 244, 228), BloomIntensity = 0.5, BloomSize = 24, BloomThreshold = 1.1,
 }
@@ -38,12 +38,12 @@ local FIRE = {
 	CCContrast = 0.04, CCBrightness = 0, CCSaturation = 0.06, CCTint = rgb(255, 246, 238), BloomIntensity = 0.7, BloomSize = 30, BloomThreshold = 0.95,
 }
 local MORNING = {
-	ClockTime = 12, GeographicLatitude = 40, Brightness = 2, ColorShift_Top = rgb(240, 238, 234), Ambient = rgb(120, 118, 114), OutdoorAmbient = rgb(168, 164, 158), EnvDiffuse = 0.1, EnvSpecular = 0.4, Exposure = 0.45,
-	AtmoDensity = 0.46, AtmoOffset = 0, AtmoHaze = 2.4, AtmoGlare = 0, AtmoColor = rgb(186, 187, 190), AtmoDecay = rgb(152, 153, 158), AtmoStart = 10,
+	ClockTime = 12, GeographicLatitude = 40, Brightness = 2, ColorShift_Top = rgb(240, 238, 234), Ambient = rgb(120, 118, 114), OutdoorAmbient = rgb(168, 164, 158), EnvDiffuse = 0.1, EnvSpecular = 0.4, Exposure = 0.75,
+	AtmoDensity = 0.36, AtmoOffset = 0, AtmoHaze = 1.6, AtmoGlare = 0, AtmoColor = rgb(214, 202, 188), AtmoDecay = rgb(176, 164, 150), AtmoStart = 10,
 	CCContrast = 0.02, CCBrightness = 0, CCSaturation = -0.4, CCTint = rgb(255, 249, 242), BloomIntensity = 0.2, BloomSize = 20, BloomThreshold = 1.2,
 }
 local ASHES = table.clone(MORNING) -- the same morning, seen from the middle of the black shop
-ASHES.Ambient, ASHES.OutdoorAmbient, ASHES.Brightness, ASHES.Exposure = rgb(70, 71, 75), rgb(104, 106, 112), 0.6, 0.3
+ASHES.Ambient, ASHES.OutdoorAmbient, ASHES.Brightness, ASHES.Exposure = rgb(86, 87, 91), rgb(124, 126, 132), 0.8, 0.55
 ASHES.CCSaturation, ASHES.AtmoDensity = -0.2, 0.2
 local ROOM = {
 	ClockTime = 10, GeographicLatitude = 75, Brightness = 0.2, ColorShift_Top = rgb(200, 214, 255), Ambient = rgb(50, 55, 70), OutdoorAmbient = rgb(50, 55, 70), EnvDiffuse = 0.1, EnvSpecular = 0.4, Exposure = 0.2,
@@ -52,7 +52,7 @@ local ROOM = {
 }
 Look.air = { day = DAY, dusk = DUSK, fire = FIRE, morning = MORNING, ashes = ASHES, room = ROOM } -- tonight and home: the light of the mission itself
 Look.own = {} -- what one shot wants different from the air of its place: { S07 = { Exposure = 0.1 } }
-Look.late = { S15 = { 0.45, { Ambient = rgb(27, 28, 34), Exposure = -0.1 } } } -- second in the shot, what changes then
+Look.late = { S15 = { 0.45, { Ambient = rgb(24, 25, 30), Exposure = 0.5 } } } -- second in the shot, what changes then
 function Look.of(shot, late) -- the air of a shot, nil = the light of the mission itself
 	local air = Look.air[shot.place]
 	if not air then
@@ -104,9 +104,9 @@ local function fill(b, range) -- so weak that nobody sees it: it only keeps the 
 	end })
 end
 local function fire(k)
-	return lamp({ name = "fire1", kind = "spot", at = V(0, 4.2, -8), to = V(0, 2.5, 30), color = rgb(255, 120, 40), bright = 24 * (k or 1), range = 60, angle = 120, shadow = true, now = function(l, _, T)
+	return lamp({ name = "fire1", kind = "spot", at = V(0, 4.2, -8), to = V(0, 2.5, 30), color = rgb(255, 120, 40), bright = 19 * (k or 1), range = 60, angle = 120, shadow = true, now = function(l, _, T)
 		l.b = l.bright * Look.fire(T)
-	end }), lamp({ name = "fire2", kind = "point", at = V(0, 3, 2), color = rgb(255, 140, 50), bright = 4 * (k or 1), range = 28, now = function(l, _, T)
+	end }), lamp({ name = "fire2", kind = "point", at = V(0, 3, 2), color = rgb(255, 140, 50), bright = 3 * (k or 1), range = 28, now = function(l, _, T)
 		l.b = l.bright * Look.fire(T)
 		l.at = V(0, 3 + 0.25 * (Look.fire(T) - 1), 2)
 	end })
@@ -152,16 +152,16 @@ Look.lamps = {
 	S08 = { bulb() },
 	S09 = { bulb(1.6), fill() },
 	S10 = { bulb() },
-	S11 = { bulb(), fill() },
+	S11 = { bulb(2.2), fill() },
 	S12 = { bulb(), fill() },
 	S13 = { bulb(1.6), fill() },
-	S14 = { bulb(), cartBounce, fill() },
+	S14 = { bulb(2.4), cartBounce, fill() },
 	S15 = { bulb(3, 17, 57.9), r },
 	S16 = { torch(), bulb(2), late, fill() },
-	S17 = { bulb(6, 22), lamp({ name = "spill", kind = "spot", at = V(0, 6, -6), to = V(0, 2, 16), color = rgb(255, 196, 130), bright = 7, range = 40, angle = 100, shadow = true }), street("street1", 14, 21, 3) },
+	S17 = { bulb(4, 22), lamp({ name = "spill", kind = "spot", at = V(0, 6, -6), to = V(0, 2, 16), color = rgb(255, 196, 130), bright = 4, range = 40, angle = 100, shadow = true }), street("street1", 14, 21, 3) },
 	S18 = { f1, f2, street("street1", 14, 21) },
 	S19 = { f1, f2, street("street1", 14, 21) },
-	S20 = { f1, f2, h, r, lamp({ name = "cabin", kind = "spot", color = rgb(255, 130, 46), bright = 5, range = 12, angle = 50, now = function(l, _, T, seen)
+	S20 = { f1, f2, h, r, lamp({ name = "cabin", kind = "spot", color = rgb(255, 130, 46), bright = 9, range = 12, angle = 70, now = function(l, _, T, seen)
 		l.at, l.to = seen.car * V(5.5, 4.4, 2), seen.car * V(-1, 3.7, 2.3)
 		l.b = l.bright * Look.fire(T)
 	end }) },

@@ -74,7 +74,7 @@ local LOOK = {
 	low = 355, -- lower areas make the round buttons smaller
 	fonts = { -- line: TextSize of Roblox = height of the line, CSS = size of the letters. base: where the letters stand, from the middle of the line
 		Oswald = { file = "rbxasset://fonts/families/Oswald.json", line = 1.482, base = 0.452 },
-		Merriweather = { file = "rbxasset://fonts/families/Merriweather.json", line = 1.257, base = 0.3555 },
+		Merriweather = { file = "rbxasset://fonts/families/Merriweather.json", line = 1.257, base = 0.3555, dot = 1 }, -- dot: so many pixels bigger than TextSize says, on every screen (measured in the engine)
 	},
 	caps = 0.047, -- capitals stand so much (of css) under the middle of their line: buttons lift them
 	shadow = { blur = 3, down = 1, clear = 0.45 },
@@ -689,8 +689,9 @@ function Text:layout()
 	end
 	-- Roblox: TextSize is a whole number up to 100. Bigger words get a scale. Single letters always sit in a big box that is scaled down: so they can stand
 	-- between two points, else the gaps are uneven ("TI TO")
-	local high = LOOK.fonts[o.family or "Oswald"].line
-	local ts = math.max(1, round(css * high - dot))
+	local font = LOOK.fonts[o.family or "Oswald"]
+	local high = font.line
+	local ts = math.max(1, round(css * high - (font.dot or dot)))
 	local inner = self.apart and 100 or math.min(ts, 100)
 	local big = ts / inner
 	if big ~= 1 and not self.big then
@@ -1026,6 +1027,9 @@ function Ui.strip(parent, kind)
 		end)
 	end
 	self:layout()
+	if self.back.Image == "" then -- nobody has the picture: a plain dark ground, words stay readable
+		self.back.BackgroundColor3, self.back.BackgroundTransparency = BLACK, 0.2
+	end
 	warm(self.back)
 	self.gui.Parent = parent
 	keep(self.gui, function()
@@ -1363,7 +1367,9 @@ local function key(code)
 		walk(MOVE[code])
 	elseif SIDEWAYS[code] and e and e.side then
 		e:side(SIDEWAYS[code])
-	elseif PRESS[code] and focus.seen and e and e.press then
+	elseif PRESS[code] and not focus.seen then -- as with the arrows: the first key only shows where you are
+		choose(focus.at)
+	elseif PRESS[code] and e and e.press then
 		e:press()
 	elseif BACK[code] and list.back then
 		list.back()

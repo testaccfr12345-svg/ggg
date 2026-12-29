@@ -29,6 +29,12 @@ VM.Abs = function(a) return v3(math.abs(a.X), math.abs(a.Y), math.abs(a.Z)) end 
 local function deep(v) if realtype(v) ~= "table" or getmetatable(v) then return v end local o = {} for k, x in v do o[k] = deep(x) end return o end
 """
 
+# we only look at lamps: a prop whose pictures are not here is an empty box that has every part one asks it for, and the tools of the material steps (K.m3 ..) do nothing
+STAND_IN = """do local was = K.prop K.prop = function(...) local ok, m = pcall(was, ...) if ok and m then return m end
+	m = Instance.new('Model') rawset(m, 'FindFirstChild', function(self, name) local p = Instance.new('Part') p.Name = name p.Parent = self return p end) return m end end
+for _, name in { 'm3', 'm4', 'church' } do K[name] = K[name] or setmetatable({ LOOK = {} }, { __index = function() return function() return Instance.new('Model') end end }) end
+"""
+
 
 def play(n, test):
     """runs a test text (offline.lua, preview.lua) on the real map n, gives back what it printed"""
@@ -40,7 +46,7 @@ def play(n, test):
         mod(m, "RSs", SHARED / f"{m}.lua")
     out.append('module("Flames", RSs, function() return { map = function() end, candles = function() return {} end } end)')
     out.extend(world.maps("", {n}) if n != "Map_Nobody" else ["local IDS = {} local f = Instance.new('Folder') f.Name = 'Maps' f.Parent = SS local l = Instance.new('Folder') l.Name = 'Look' l.Parent = RSs"])
-    kit = "local pk = (function() " + (CH1 / "build/propkit.lua").read_text() + "\nend)() pk(K)\ndo local was = K.prop K.prop = function(...) local ok, m = pcall(was, ...) return ok and m or Instance.new('Model') end end\n"  # a prop whose picture list is not here is an empty box: we only look at lamps
+    kit = "local pk = (function() " + (CH1 / "build/propkit.lua").read_text() + "\nend)() pk(K)\n" + STAND_IN
     out = [x.replace("end)() mk(K)\n", "end)() mk(K)\n" + kit) for x in out]
     lst = SHARED / "Look" / f"{n}.lua"
     if lst.exists():

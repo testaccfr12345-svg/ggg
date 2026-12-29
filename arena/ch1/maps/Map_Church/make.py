@@ -421,8 +421,8 @@ L["zones"] = {"Street": ["S1", "D1", "G1", "K1"], "Porch": ["D1", "G1", "S1", "C
 L["zoneBoxes"] = [["Entry", -20, 20, -24, 1.2], ["Nave", -20, 20, -84, -24], ["Porch", P0, P1, 1.2, 8.2], ["Street", -60, 60, 1.2, 64]]
 L["start"] = [15.5, YARD + .1, 28, SX, 2]
 C = lambda *c: {"rgb": c}
-L["look"] = dict(ClockTime=14.1, Latitude=0, Brightness=.75, BrightnessLow=.1, ShiftTop=C(176, 200, 255), Ambient=C(132, 136, 143), AmbientLow=C(88, 100, 126), OutdoorAmbient=C(76, 88, 112), EnvDiffuse=.2, EnvSpecular=.6, Exposure=.12,
-                 AtmoDensity=.24, AtmoOffset=0, AtmoHaze=1.1, AtmoColor=C(62, 72, 90), AtmoDecay=C(44, 50, 64), CCContrast=.04, CCSaturation=-.02, CCBrightness=.01, CCTint=C(252, 252, 255), BloomIntensity=.5, BloomSize=20, BloomThreshold=1.1)
+L["look"] = dict(ClockTime=14.1, Latitude=0, Brightness=.75, BrightnessLow=.1, ShiftTop=C(176, 200, 255), Ambient=C(58, 62, 72), AmbientLow=C(46, 52, 66), OutdoorAmbient=C(50, 60, 82), EnvDiffuse=.2, EnvSpecular=.6, Exposure=.12,
+                 AtmoDensity=.24, AtmoOffset=0, AtmoHaze=1.1, AtmoColor=C(62, 72, 90), AtmoDecay=C(44, 50, 64), CCContrast=.04, CCSaturation=-.02, CCBrightness=.01, CCTint=C(252, 252, 255), BloomIntensity=.3, BloomSize=20, BloomThreshold=1.1)
 L["sun"] = SUN
 sunfile = HERE / "sun.json"  # measured in the engine by tests: ClockTime and Latitude at which the light comes from SUN
 if sunfile.exists():
