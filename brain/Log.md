@@ -1177,3 +1177,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 10:00: Bars: the pointed tip at the start is gone too. Start and end look the same: flat and a little wiggly. For ALL bars (health, stamina, loading, settings, grab).
 - 2026-12-30 10:15: Bar ends straighter (only a tiny wiggle). Stamina = a real bar like health, a bit thinner and shorter, with SLANTED ends, running man beside it, over the health; still only while he runs. Picture L1 sent, waits.
 - 2026-12-30 10:20: Stamina bar: slightly smaller, NO icon, in the middle over the health bar.
+- 2026-12-30 10:25: Health and stamina APPROVED.
