@@ -1050,3 +1050,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Hit: user said yes: check Missions 4 to 6 in pictures and repair what looks bad (three cheap workers).
 - 2026-12-29: Horizon issues checked: 7 private sounds, pirate fix ready (not published), crash cause open.
 - 2026-12-29: Horizon: wants more videos; 7 silent ideas sent, waits for his pick.
+- 2026-12-29: The Hit: user wants it published into egg (his test game), without a lobby for now. He wants to see progress as videos and pictures, often.
+- 2026-12-29 09:26: The Hit: Chapter 1 published to egg, version 936.

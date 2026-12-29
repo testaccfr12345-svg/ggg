@@ -336,6 +336,22 @@ function PLAYS.cap(play) -- he sits in the salt and has it again: he brushes the
 		cap:PivotTo(Kit.eye() * CF(-0.62, -0.86 - (1 - up) * 0.8 + math.sin(t * 1.1) * 0.012, -1.7) * ANG(math.rad(56), 0, 0) * ANG(0, math.rad(12) + 0.14 * math.sin(math.min(t, 2) * 5), 0))
 	end)
 end
+function PLAYS.cab(play) -- her dome light: without it she is a shadow behind the side window
+	local bulb = play:keep(Instance.new("Part"))
+	bulb.Anchored, bulb.CanCollide, bulb.CanQuery, bulb.CanTouch, bulb.Transparency, bulb.Size = true, false, false, false, 1, V(0.2, 0.2, 0.2)
+	light("PointLight", bulb, { Color = Color3.fromRGB(255, 214, 164), Range = 7, Brightness = 2, Shadows = false })
+	play:step(function()
+		local her = workspace:FindFirstChild("Enemies")
+		for _, m in her and her:GetChildren() or {} do
+			local head = m:GetAttribute("Who") == "ROSA" and m:FindFirstChild("Head")
+			if head then
+				bulb.CFrame, bulb.Parent = head.CFrame * CF(0, 0.7, -1.6), workspace
+				return
+			end
+		end
+		bulb.Parent = nil
+	end)
+end
 local STAGE = { -- where his look is led in the last picture
 	[1] = V(0, 5.7, -5.2), [2] = V(1.75, 4.3, -4.9), [3] = V(1.7, 5.2, -5.6), [4] = V(-0.7, 5.15, -6.4),
 }
@@ -425,6 +441,7 @@ local function wanted(set)
 		set.key = wantsKey() and Ui.device() or nil
 		set.lit = FIGHT[beat] or nil
 		set.torch = beat == "booth" and flag("torch") or nil
+		set.cab = beat == "booth" and not flag("torch") or nil
 		set.held = beat == "taps" and flag("held") or nil
 		set.lead = beat == "taps" and flag("lead") or nil
 		set.gun = flag("gunLies") and beat == "van" or nil

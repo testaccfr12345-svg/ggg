@@ -168,7 +168,7 @@ Tests: `walk_server.lua` + `walk_client.lua` (ways), `look_client.lua` (pictures
 |booth|B1|
 |entrance|H1 H2|
 |ramp|P1 P2 P3|
-|street|S1|
+|street|S1 S3 S4|
 |exit|EX|
 |stair|T1|
 |service|V1 V2|

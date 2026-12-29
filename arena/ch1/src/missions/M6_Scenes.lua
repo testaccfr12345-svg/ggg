@@ -58,6 +58,16 @@ end
 local function eyes(cast)
 	return { mode = "eyes", stand = "SceneYou", free = { 40, 22 }, cast = people(cast or { VARGO = { at = "VargoChair", pose = "sit_chair", mood = "tired" } }), skip = false }
 end
+local function bare() -- every part of the talk builds him anew: after hat_off his hat lies on his knee, not on his head too
+	return { "run", function()
+		local f = workspace:FindFirstChild("StageCast")
+		local m = f and f:FindFirstChild("VARGO")
+		local h = m and m:FindFirstChild("Hat")
+		if h then
+			h.Transparency = 1
+		end
+	end }
+end
 local function screen(on) -- the phone on the desk: who calls, and that the day is over
 	return { "run", function()
 		local phone = require(RS.Places).thing("VargoPhone")
@@ -113,7 +123,7 @@ local MAKE = {
 		start = { act("hat_off", 1.8), lead(FACE, 1.2, 1.2), look(false) },
 		M6_VARGO_03 = { look("you"), lead(FACE) },
 	})) end,
-	friday2 = function() return scene(eyes(), script_("m6_friday", "hold_out", "answer", {
+	friday2 = function() return scene(scene(eyes(), { bare() }), script_("m6_friday", "hold_out", "answer", {
 		M6_VARGO_04 = { act("lift_nut", 1.8), { "sound", "ring_touch", "VARGO", 0.5 }, look({ "SceneYou", 0, 3.6, -1.5 }), lead({ "VargoChair", 0, 3.4, -3 }, 0.8, 1) },
 		M6_VARGO_06 = { act("wipe_face", 1.6), lead(FACE) },
 		M6_VARGO_07 = { look({ "VargoChair", 0.6, 2.4, -1.6 }) },
@@ -132,7 +142,7 @@ local MAKE = {
 		["after:M6_VARGO_15:2"] = { { "sound", "ring_tap", "VARGO", 0.7 }, { "caption", "tik" } },
 		["after:M6_VARGO_15:3"] = { { "slide", "VargoHat", { "VargoChair", 1.8, 0.5, -1.6 }, 0.7, late = 0.9 }, { "pose", "VARGO", "sit_back" }, look(false) },
 	})) end,
-	friday3 = function() return scene(eyes({ VARGO = { at = "VargoChair", pose = "sit_back" }, ROSA = { at = "RosaIn", pose = "stand", mood = "sad" } }), script_("m6_friday", "answer", nil, {
+	friday3 = function() return scene(scene(eyes({ VARGO = { at = "VargoChair", pose = "sit_back" }, ROSA = { at = "RosaIn", pose = "stand", mood = "sad" } }), { bare() }), script_("m6_friday", "answer", nil, {
 		M6_FRIDAY_01 = { { "slide", "VargoHat", { "VargoChair", 1.8, 0.5, -1.6 }, 0 }, lead(FACE, 1, 1) },
 		["after:M6_YOU_11"] = { { "thunder", 3 }, { "sound", "thunder_near", nil, 0.9, late = 0.6 }, { "sound", "thunder", nil, 0.35, late = 1.6 } },
 		M6_FRIDAY_02 = { lead(WINDOW, 1.1, 1.8) },
