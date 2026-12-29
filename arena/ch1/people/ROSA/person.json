@@ -2,12 +2,12 @@
  "who": "ROSA",
  "about": "45, drives, dry and quick",
  "woman": true,
- "skin": [184, 132, 100],
- "face": {"seed": 4, "eh": 0.08, "tilt": 0.06, "brow": 0.021, "bcol": [24, 20, 19], "bin": 0.04, "bmid": 0.08, "bout": 0.06, "mouth": 0.19, "bend": 0.008, "lips": [150, 44, 44], "mole": [-0.15, -0.15, 0.011], "full": 0.031, "fold": 1},
+ "skin": [190, 138, 106],
+ "face": {"seed": 4, "iris": [62, 42, 30], "ew": 0.14, "eh": 0.1, "ex": 0.138, "ey": 0.15, "tilt": 0.08, "lid": 0.018, "wing": 0.55, "fold": 1, "brow": 0.024, "bx0": 0.06, "bx1": 0.245, "bin": 0.056, "bmid": 0.09, "bout": 0.062, "bcol": [28, 22, 21], "mouth": 0.17, "lips": [150, 56, 52], "full": 0.036, "mt": 0.007, "bend": 0.004, "nose": 0.6, "shine": 0.4, "mole": [-0.13, -0.15, 0.01]},
  "hair": {"style": "bob", "color": [27, 21, 21], "gloss": 0.8, "part": 0.14},
  "wear": [
-  {"type": "tee", "color": [52, 50, 54]},
-  {"type": "leather", "color": [104, 66, 42]}
+  {"type": "tee", "color": [44, 43, 46]},
+  {"type": "leather", "color": [88, 54, 36]}
  ],
  "bottom": {"type": "jeans", "color": [40, 42, 50], "turnup": 0, "worn": 0.3},
  "belt": {"color": [38, 28, 24], "buckle": "brass", "size": [0.24, 0.17]},
