@@ -1676,7 +1676,6 @@
 "It_RifleCase/Lid": {"id": 112685270135385, "fake": false, "kind": "mesh", "file": "arena/ch1/models/square/It_RifleCase.fbx", "model": 82202946437602, "mesh": "Lid", "size": [4.412, 0.291, 1.55], "at": [0.0, 0.4555, 0.009], "tris": 998, "was": 990000000893},
 "It_Torch": {"id": 124468115535496, "fake": false, "kind": "model", "file": "arena/ch1/models/square/It_Torch.fbx", "meshes": ["Body", "Lens"], "sha": "eade1b40ca49", "was": 990000000894},
 "It_Torch/Body": {"id": 87116800180835, "fake": false, "kind": "mesh", "file": "arena/ch1/models/square/It_Torch.fbx", "model": 124468115535496, "mesh": "Body", "size": [0.4293, 0.2379, 0.9849], "at": [0.0971, 0.0001, 0.0065], "tris": 1454, "was": 990000000895},
-"It_Torch/Lens": {"id": 100719476457472, "fake": false, "kind": "mesh", "file": "arena/ch1/models/square/It_Torch.fbx", "model": 124468115535496, "mesh": "Lens", "size": [0.1647, 0.1647, 0.0008], "at": [0.0, 0.0, 0.4855], "tris": 44},
 "It_Walkie": {"id": 124913535817376, "fake": false, "kind": "model", "file": "arena/ch1/models/square/It_Walkie.fbx", "meshes": ["Body"], "sha": "ae190391eb16", "was": 990000001991},
 "It_Walkie/Body": {"id": 134483007650796, "fake": false, "kind": "mesh", "file": "arena/ch1/models/square/It_Walkie.fbx", "model": 124913535817376, "mesh": "Body", "size": [0.331, 1.025, 0.235], "at": [-0.0065, 0.5125, -0.0265], "tris": 648, "was": 990000001992},
 "Kettle": {"id": 138365572448503, "fake": false, "kind": "model", "file": "arena/ch1/models/house/Kettle.fbx", "meshes": ["Body"], "sha": "d97aece8ac24", "was": 990000000897},

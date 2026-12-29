@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """chapter_run.py [--from ID] [--place FILE] [--log]: the whole chapter in one go, M1 H1 .. M6 H6, the real brains and the bots of every part one after the other.
 A conductor in the game starts the right bot (and its server half) when the part changes. Says one line per part; exit 0 = got to the end page of H6."""
-import argparse, sys, time
+import argparse, re, sys, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "tools"), str(HERE)]
@@ -20,95 +20,84 @@ if not a.place:
 def src(name):
     return (HERE / name).read_text()
 def lua(text):
-    return "[=====[" + "\n" + text + "]=====]"
-def bot(*files, cut=()):
-    t = "\n".join(src(f) for f in files)
-    for old in cut:  # in the chapter the director starts every part itself
-        assert old in t, old
-        t = t.replace(old, "")
-    return BOT + t
+    return "[======[\n" + text + "]======]"
+def plain(text):  # a real script may not write another one's Source: what a half or bot would start that way, runs inside it
+    text = re.sub(r'T\.script\("([^"\n]*)"\)', lambda m: "do " + m[1] + " end", text)
+    return re.sub(r"(?:T\.script\(|s\.Source = )\[(=*)\[(.*?)\]\1\]\)?", lambda m: "do " + m[2] + "\nend", text, flags=re.S)
+def script(part, text):  # sleeps until its part comes, is gone when it is over
+    return BOT + f"""T.script = true -- what it would have started stands inside already
+repeat task.wait() until workspace:GetAttribute("Mission") == "{part}"
+task.spawn(function() repeat task.wait(0.1) until workspace:GetAttribute("Mission") ~= "{part}" script:Destroy() end)
+""" + text
 
-BOTS = {"M1": bot("bot_kit.luau", "bot_m1.lua"), "M2": bot("M2_bot.lua"), "M3": bot("M3_bot.lua"), "M4": bot("M4_bot.lua"), "M5": bot("M5_bot.lua"),
-        "M6": bot("M6_bot.lua", cut=['remote:FireServer("play", "M6", from ~= nil)']),
-        "H": bot("H_bot.lua", cut=['remote:FireServer("play", ID)', 'remote:FireServer("next")'])}
+ORDER = [f"{k}{i}" for i in range(1, 7) for k in "MH"]
+BOTS = {"M1": src("bot_kit.luau") + "\n" + src("bot_m1.lua"), "M2": src("M2_bot.lua"), "M3": src("M3_bot.lua"), "M4": src("M4_bot.lua"), "M5": src("M5_bot.lua"), "M6": src("M6_bot.lua")}
+for part, text in (("M6", 'remote:FireServer("play", "M6", from ~= nil)'),):
+    assert text in BOTS[part]
+    BOTS[part] = BOTS[part].replace(text, "")
+H = src("H_bot.lua")
+for text in ('remote:FireServer("play", ID)', 'remote:FireServer("next")'):
+    assert text in H, text
+    H = H.replace(text, "")
+CLIENT = {}
+for part in ORDER:
+    head = f"""workspace:SetAttribute("Run_", "{"right" if part[0] == "H" else "quiet"}") workspace:SetAttribute("Visit", "{part}")
+workspace:SetAttribute("BotReady", true) workspace:SetAttribute("Start", "chapter")
+"""  # his side only: the bots read what is theirs, and do not ask for their part themselves
+    CLIENT[part] = script(part, head + plain(BOTS.get(part, H)))
 HALF = {"M2": M2_run.SERVER, "M4": M4_run.SERVER, "M6": src("M6_men.lua")}  # server halves beside bot_men.lua
-STILL = "T.stop = function() end\n"  # no half ends the run when its part is over
+HALF = {part: script(part, "T.stop = function() end\n" + plain(text)) for part, text in HALF.items()}
+HALF["men"] = BOT + plain(src("bot_men.lua"))
+NEXT = """local remote, n = game:GetService("ReplicatedStorage"):WaitForChild("Mission"), 0
+while true do
+	task.wait(0.25)
+	local id = workspace:GetAttribute("Mission")
+	n = workspace:GetAttribute("Phase") == "end" and id ~= "H6" and n + 1 or 0
+	if n > 32 then n = 0 remote:FireServer("next") end
+end
+"""
+def make(kind, name, where, source):
+    return f"""do local s = Instance.new("{kind}") s.Name, s.Source = "{name}", {lua(source)} s.Parent = {where} end\n"""
+SERVER_MAKE = 'workspace:SetAttribute("Bot", "real")\n' + "".join(make("Script", "Half_" + k, 'game:GetService("ServerScriptService")', v) for k, v in HALF.items())
+MINE = 'game.Players:GetPlayers()[1]:WaitForChild("PlayerScripts")'
+CLIENT_MAKE = [make("LocalScript", "Bot_" + k, MINE, v) for k, v in CLIENT.items()] + [make("LocalScript", "Next", MINE, NEXT)]
 
-SERVER = f"""
-workspace:SetAttribute("Bot", "real")
-T.script({lua(src("bot_men.lua"))})
-local HALF = {{ {", ".join(f"{k} = {lua(BOT + STILL + v)}" for k, v in HALF.items())} }}
-task.spawn(function()
-	local last
-	while true do
-		task.wait(0.1)
-		local id = workspace:GetAttribute("Mission")
-		if id and id ~= last then
-			last = id
-			workspace:SetAttribute("Run_", string.sub(id, 1, 1) == "H" and "right" or "quiet")
-			workspace:SetAttribute("Visit", id)
-			workspace:SetAttribute("BotReady", true)
-			workspace:SetAttribute("BotDone", nil)
-			workspace:SetAttribute("Start", "chapter") -- the bots do not ask for their part themselves
-			if HALF[id] then T.script(HALF[id]) end
-			print(string.format("PART %s at %d s, %d things, %d KB", id, T.now(), #workspace:GetDescendants(), gcinfo()))
-			workspace:SetAttribute("Conduct", id)
-		end
-	end
-end)
-"""
-CLIENT = f"""
-local BOTS = {{ {", ".join(f"{k} = {lua(v)}" for k, v in BOTS.items())} }}
-local remote = game:GetService("ReplicatedStorage"):WaitForChild("Mission")
-local running, id
-task.spawn(function()
-	T.untilTrue(function() return workspace:GetAttribute("Phase") == "menu" end, 60, "the menu")
-	remote:FireServer("play", "{a.first}")
-	local ended = 0
-	while true do
-		task.wait(0.25)
-		local now = workspace:GetAttribute("Conduct")
-		if now ~= id then
-			id, ended = now, 0
-			if running then running:Destroy() end
-			running = T.script(BOTS[id] or BOTS.H)
-		end
-		if workspace:GetAttribute("Phase") == "end" and id ~= "H6" and workspace:GetAttribute("Mission") == id then
-			ended += 0.25
-			if ended >= 8 then ended = 0 remote:FireServer("next") end
-		end
-	end
-end)
-"""
 # what the runners of the single parts pass over, too
 LATER = M2_run.LATER + ("Ui.image: nobody has the picture", "Player died; respawning", "Attempt to connect failed")
 seen, good, part, since, t0 = set(), False, None, 0, time.time()
 def news(g):
-    global part, since
-    for l in str(g.log()).splitlines():
-        if l.startswith("Info: PART"):
-            part, since = l.split()[2], clock
-        keep = a.log or "PART " in l or "WRONG" in l or "BOT " in l and ("DONE" in l or " END" in l) or l.startswith(("Error", "Warn")) and not any(x in l for x in LATER)
-        if keep and (l not in seen or "PART " in l):
+    x = g.log()
+    rows = [t for t in x.prints if a.log or "BOT " in t and any(w in t for w in ("WRONG", "DONE", " END"))]
+    rows += [f"{kind}: {e[0]}" for kind, es in (("ERROR", x.errors), ("warning", x.warnings)) for e in es if not any(w in e[0] for w in LATER)]
+    for l in rows:
+        if l not in seen:
             seen.add(l)
             print(l[:260], flush=True)
-with Game(place, quick=True, name=None) as g:
+ASK = "local w = workspace return string.format('%s %s %s|%d|%d', tostring(w:GetAttribute('Phase')), tostring(w:GetAttribute('Mission')), tostring(w:GetAttribute('Beat')), #w:GetDescendants(), gcinfo())"
+with Game(place, quick=True, name="chapter") as g:
     g.play()
     g.run(2)
-    g.lua(SERVER, "server")
-    g.lua(CLIENT, "client")
+    g.lua(SERVER_MAKE, "server")
+    for code in CLIENT_MAKE:
+        g.lua(code, "client")
+    g.run(2)
+    g.lua(f'game:GetService("ReplicatedStorage").Mission:FireServer("play", "{a.first}")', "client")
     clock = 0
     while True:
-        g.run(10)
-        clock += 10
+        g.run(5)
+        clock += 5
         news(g)
-        now = g.lua("return tostring(workspace:GetAttribute('Phase')) .. ' ' .. tostring(workspace:GetAttribute('Mission')) .. ' ' .. tostring(workspace:GetAttribute('Beat'))", "client")
+        now, things, mem = g.lua(ASK, "client").split("|")
+        if now.split()[1] != part and now.split()[0] == "play":
+            part, since = now.split()[1], clock
+            print(f"PART {part} at {clock} s, {things} things, {mem} KB", flush=True)
         if now.startswith("end H6"):
             good = True
-            g.run(5); news(g)
+            g.run(5)
+            news(g)
             break
         if clock - since > a.stuck:
-            print("STUCK", now, "after", a.stuck, "s of game in this part")
+            print("STUCK", now, "after", a.stuck, "s of game in this part", flush=True)
             break
     print(f"{'OK: the end of the chapter' if good else 'BAD: not to the end'} ({now}), {clock} s of game, {time.time() - t0:.0f} s")
 sys.exit(0 if good else 1)
