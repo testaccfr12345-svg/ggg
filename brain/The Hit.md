@@ -537,3 +537,4 @@ For ALL guns in The Hit:
 - 2026-12-30 10:45: Pause: NO head icon, all text buttons in one straight line at the left, same size and colour, LAST CHECKPOINT is now CHECKPOINT. Rule: text buttons are never crooked or shifted. Main menu lined up the same way.
 - 2026-12-30 10:55: Pause: CHECKPOINT and START OVER are out, only RESUME, SETTINGS, QUIT (I read it so, told him). NEW: one confirmation window for everything (question, small line, YES and NO that look the same). Picture C1 sent, waits.
 - 2026-12-30 11:00: Pause (RESUME, SETTINGS, QUIT) and the confirmation window APPROVED.
+- 2026-12-30 11:05: Settings APPROVED. Only credits is left.
