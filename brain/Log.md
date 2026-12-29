@@ -1065,3 +1065,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Hit: egg version 940: story hang of 939 fixed, steady hands, BUG and REPORT buttons, test version starts at the beginning after every join.
 - 2026-12-29 The Horizon: showcase video must use the literal same map, builds and tools from the live file, and must have sounds. Work goes on.
 - 2026-12-29: The Horizon showcase video v1 (31 s, real gameplay, game sounds) finished and sent to the user; waiting for feedback.
+- 2026-12-29: showcase video v2 feedback: no inventory zoom, two punches, craft axe then building hammer, no stone, elephants far away, no bush in the house, end text centred with better sound.

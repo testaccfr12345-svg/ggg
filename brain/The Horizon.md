@@ -915,3 +915,11 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Filmed on the newest live map file (far islands left out, too big for this machine). Friends = 2 test players. Elephants and whale move by themselves, only their start spot was picked.
 - Not the same as live: wood wall picture is locked on his friend's account (plank material instead), a few sounds are locked too.
 - Lesson: animals move differently at 30 and 60 fps, so test animal shots at the final fps. With 3 players the game clock is 3.6 s off for sound sync.
+
+### Showcase video v2, user feedback (2026-12-29)
+- Inventory: NO zoom in.
+- New start: punch 1x, skip, punch 1 more, open inventory, click craft on the axe fast, skip, show craft finished with its sound, chop wood 1x, open inventory again, craft the building hammer, get some more wood, then build.
+- Stone part REMOVED.
+- Elephants NOT close: seen from far away, moving.
+- Remove the bush inside the building.
+- End text: really in the centre, better, good readable size and position, better sound.
