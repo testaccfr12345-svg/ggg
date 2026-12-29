@@ -982,3 +982,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Big rule: must not look AI, real effort, like made by professionals.
 - Fake test players for this one: 14 to 21 years old (not under 14).
 - Test results before that (6 AI players each, not real CTR): beard + standing zombie 2/6 taps, beard + fight 0/6 ("fight too tiny, face looks bored"), live picture 1/6 both times.
+- Correction from him (same day): it is a LION, NOT a bear. He likes the picture where the man SITS ON TOP of the animal. "make the human dominant as fuck and badass": the caveman must clearly win, on top, in control.
