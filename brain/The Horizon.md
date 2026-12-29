@@ -972,3 +972,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Everything is from the game: AvatarLook head (all "Caveman" options), wood hut, campfire, zombies, rendered in the real engine. Mine: sky, moon, hills, light, colours.
 - Sources in `the-horizon/design/thumb_beard/` (head.luau + run11.sh = head and mask, n_pz.* = zombies and hut cut-outs, v3.py = puts it together). Pictures in scratchpad `th2/v3b.png` (orange), `v3a.png` (yellow).
 - Blind test round 14 running (6 fake players). Not sent as final, nothing uploaded.
+- Test round 14 (6 fake players, small AI test, not CTR): clean version (`v3b/v3a`) = tapped by 1 of 6 in orange and 1 of 6 in yellow (same 16 year old, first tap both times) plus 1 third tap; 0 "cheap"; 2 "never" (orange). Live one 2 of 6. All said: smart, not AI, but zombies too tiny, "nothing happens".
+- Test round 15: two big orange zombies behind him (`v6a`) = 1 of 6 (first tap), live one 1 of 6. "Goofy, steal attention". DROPPED. Everybody asked for the scene in the beard to be much bigger.
+- Now `th2/v9.png` (v9.py, K=1.25): zoomed in, one big real zombie (type 2, the stitched green one, no open brain) grabbing towards the hut by the fire, shoulders in shadow. Round 16 running.

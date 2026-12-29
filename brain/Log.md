@@ -1198,3 +1198,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 13:20: ‼️ ANIMATIONS ARE THE MOST IMPORTANT PART of the story: study how people really move, never robotic. = every new movement of the film comes from REAL MOTION CAPTURE (film/lab), not from hand made poses. And: do not waste many tokens (work alone, no agent teams).
 - 2026-12-29: The Horizon: thumbnail: he lets me choose the idea; study more, take time, make it good.
 - 2026-12-29: The Horizon: thumbnail idea chosen and built: night world inside the caveman's hair and beard; in the fake player test.
+- 2026-12-29: The Horizon: thumbnail beard idea: big zombies behind him dropped, zoomed in on a big attack inside the beard (v9), last test running.
