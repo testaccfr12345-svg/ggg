@@ -1185,3 +1185,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 11:00: Pause (RESUME, SETTINGS, QUIT) and the confirmation window APPROVED.
 - 2026-12-30 11:05: Settings APPROVED. Only credits is left.
 - 2026-12-30 11:15: Support window drawn (18b): 25, 100, 500 Robux, same window as the confirmation. FACT: in the game now nothing happens on a tap, the 3 developer products do not exist yet (ProductId 0 in Menus.lua). He has to make them in "testing" and give the numbers. Waits for his yes to credits + support.
+- 2026-12-30 11:25: Credits: MADE BY CROWCRUMB (not GROVELGRAVES), changed in the game code too. Credits and support window APPROVED = all 17 screens are through. Extra screens that were still missing: sneaking (? fills gold over his head = he hears something, ! red = he sees you). Sent, waits.
