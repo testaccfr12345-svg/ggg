@@ -1200,3 +1200,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Horizon: thumbnail idea chosen and built: night world inside the caveman's hair and beard; in the fake player test.
 - 2026-12-29: The Horizon: thumbnail beard idea: big zombies behind him dropped, zoomed in on a big attack inside the beard (v9), last test running.
 - 2026-12-30 15:00: story PAYBACK built into all missions and visits; key scenes (opening, Vargo beaten, Rosa's betrayal) play real motion capture. Not published yet: voices to him first, then his Rustudio.
+- 2026-12-29: Thumbnail: he passed on beard world + zombie fight. New idea from him: caveman pulls a bear's jaws apart with both hands (Samson style), must look professional, not AI, test players 14-21.
