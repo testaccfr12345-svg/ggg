@@ -1243,3 +1243,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 
 - 2026-12-29 The Horizon: 5 more skill packs downloaded, 6 skills installed. 12 new thumbnail ideas sent as text, my pick = calm on the raft with the beach full of zombies. Waiting for his pick.
 - 2026-12-29 The Horizon: user wants the showcase video first ("get back to the vid, send me"). v4 = real building, 3 elephants, new zombie part. Thumbnail ideas wait.
+- 2026-12-29 The Horizon: showcase video v4 sent, waiting for feedback.
