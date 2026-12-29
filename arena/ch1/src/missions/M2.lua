@@ -219,6 +219,20 @@ local locker = {
 }
 
 -- ===== 2.6 the office
+-- what Conta does between the lines: the act notes of the script
+local function conta(verb, what, more)
+	return { "order", "CONTA", verb, what, more }
+end
+local PHONE, WINDOW = Vector3.new(28.8, 21, -39.4), Vector3.new(10, 6, -20)
+local function faceYou(G) -- he turns his chair to where you stand, so you see his face and not his back
+	local seat = require(RS.Places).mark("CONTA")
+	if seat and G.pos then
+		local to = Vector3.new(G.pos.X, seat.Position.Y, G.pos.Z)
+		if (to - seat.Position).Magnitude > 1 then
+			G.play({ conta("place", CFrame.lookAt(seat.Position, to), "sit_chair"), conta("look", "you") })
+		end
+	end
+end
 local function ring()
 	return function(G)
 		G.play({ sound("phone_ring", "receiver"), { "wait", 1.2 } })
@@ -226,11 +240,15 @@ local function ring()
 end
 local function talking(G) -- his hand is on the receiver: the rings go on only while it lies there
 	local plan = { say("M2_YOU_05"), ring(), say("M2_CONTA_09"), ring(), say("M2_CONTA_10"), say("M2_YOU_06"), say("M2_CONTA_11"), ring(), say("M2_CONTA_12"), ring(), say("M2_CONTA_13") }
+	local acts = { [3] = conta("look", PHONE), [5] = conta("look", "NEPHEW"), [7] = conta("act", "shake_head", 1.4), [9] = conta("look", PHONE), [11] = conta("stand") }
 	while (S.at or 0) < #plan do
 		if not S.holding then
 			return
 		end
 		S.at = (S.at or 0) + 1
+		if acts[S.at] then
+			G.play({ acts[S.at] })
+		end
 		G.play({ plan[S.at] })
 	end
 	S.fifth = true
@@ -239,24 +257,27 @@ local function after(held) -- he let go after the fifth ring, or he held on
 	return function(G)
 		S.decided = true
 		local tik = { sound("phone_dead", "receiver"), { "caption", "tik" }, { "wait", 1.2 } }
+		faceYou(G)
+		G.play({ conta("stand") })
 		if held then
-			G.play({ set("heldRing"), ring(), { "wait", 1 } })
+			G.play({ set("heldRing"), ring(), conta("look", PHONE), { "wait", 1 } })
 			G.play(tik)
 			G.play({ say("M2_CONTA_17"), say("M2_YOU_08"), say("M2_CONTA_16") })
 		else
-			G.play({ say("M2_CONTA_14") })
+			G.play({ conta("act", "wipe", 1), { "wait", 0.8 }, conta("pose", "on_phone"), say("M2_CONTA_14") })
+			G.play({ conta("pose", "stand"), conta("act", "put_down", 1) })
 			G.play(tik)
 			G.play({ say("M2_YOU_07"), say("M2_CONTA_15"), say("M2_YOU_08"), say("M2_CONTA_16") })
 		end
-		G.play({ { "wait", 1.4 }, say("M2_CONTA_18"), say("M2_YOU_09"), say("M2_CONTA_19"), { "wait", 1 }, set("case"), { "order", "CONTA", "stand" }, { "wait", 1 },
-			say("M2_CONTA_20"), say("M2_CONTA_21"), say("M2_CONTA_22"), function()
+		G.play({ { "wait", 1.4 }, conta("look", "you"), say("M2_CONTA_18"), say("M2_YOU_09"), conta("act", "point", 1.4), say("M2_CONTA_19"), { "wait", 1 }, conta("look", PHONE), conta("act", "pick_up", 1.4), set("case"), { "wait", 1 },
+			conta("look", "you"), say("M2_CONTA_20"), conta("act", "hand_over", 1.6), say("M2_CONTA_21"), conta("act", "put", 1.2), say("M2_CONTA_22"), function()
 				S.case = true
 			end, { "mark", "envelope", 8 } })
 	end
 end
 local function begin(G) -- the talk
 	local loud = G.flags.loud
-	G.play({ { "music", "SILENCE" }, { "wait", 2 } })
+	G.play({ conta("pose", "write"), { "music", "SILENCE" }, { "wait", 2 } })
 	if not loud and not G.facts.memoRan then
 		G.play({ say("M2_CONTA_01") })
 	elseif loud then
@@ -266,26 +287,29 @@ local function begin(G) -- the talk
 	G.play({ hint("office", 1) })
 end
 local function put(G)
-	G.play({ set("put_down"), sound("phone_put", "put_down"), { "wait", 1.4 } })
+	G.play({ set("put_down"), sound("phone_put", "put_down"), conta("pose", "sit_chair"), { "wait", 0.6 } })
+	faceYou(G)
+	G.play({ { "wait", 0.8 } })
 	if G.flags.loud then
-		G.play({ say("M2_YOU_03"), { "wait", 1.6 }, say("M2_NEPHEW_04"), { "wait", 1.5 }, say("M2_CONTA_26"), { "wait", 1.4 } })
+		G.play({ say("M2_YOU_03"), { "wait", 1.6 }, say("M2_NEPHEW_04"), { "wait", 1.5 }, conta("look", "you"), say("M2_CONTA_26"), { "wait", 1.4 } })
 	else
 		G.play({ say("M2_YOU_02") })
 		if not G.facts.memoRan then
-			G.play({ say("M2_CONTA_02") })
+			G.play({ conta("pose", "hold_edges"), say("M2_CONTA_02") })
 		end
-		G.play({ say("M2_YOU_03"), { "wait", 1.6 }, say("M2_NEPHEW_02"), { "wait", 1.5 }, say("M2_CONTA_03"), { "wait", 1.2 } })
+		G.play({ say("M2_YOU_03"), { "wait", 1.6 }, say("M2_NEPHEW_02"), { "wait", 1.5 }, conta("look", "you"), say("M2_CONTA_03"), { "wait", 1.2 } })
 	end
-	G.play({ say("M2_CONTA_04"), say("M2_YOU_04"), say("M2_CONTA_05"), say("M2_CONTA_06"), say("M2_CONTA_07"), { "wait", 1.2 }, sound("phone_ring", "receiver"), function()
+	G.play({ conta("pose", "sit_lean"), say("M2_CONTA_04"), say("M2_YOU_04"), conta("pose", "sit_chair"), conta("look", "NEPHEW"), say("M2_CONTA_05"), conta("look", WINDOW), say("M2_CONTA_06"),
+		conta("look", PHONE), say("M2_CONTA_07"), { "wait", 1.2 }, sound("phone_ring", "receiver"), conta("act", "take", 1.6), function()
 		S.rings = true
 	end })
 end
 local function gone(G) -- both go, then what lies in the envelope
-	G.play({ say("M2_CONTA_23") })
+	G.play({ conta("look", "ContaKnock"), say("M2_CONTA_23") })
 	if not G.flags.loud then
 		G.play({ say("M2_NEPHEW_03"), say("M2_CONTA_24") })
 	end
-	G.play({ set("nephew"), set("nephewout"), { "walk", "CONTA", "ContaKnock", 3 }, { "wait", 3 }, { "order", "CONTA", "place", "Leave1" }, { "order", "NEPHEW", "place", "Leave1" },
+	G.play({ set("nephew"), set("nephewout"), { "walk", "CONTA", "ContaKnock", 3 }, { "wait", 2.2 }, conta("act", "open_door", 0.8), { "wait", 0.8 }, { "order", "CONTA", "place", "Leave1" }, { "order", "NEPHEW", "place", "Leave1" },
 		{ "wait", 1.4 }, { "photo", "photo2" }, { "wait", 2.4 }, say("M2_YOU_10"), { "wait", 2.2 }, { "text", "M2_Y05", "M2_U07", hand = true, wait = true }, { "go", "cage" } })
 end
 local office = {

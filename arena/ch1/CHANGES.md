@@ -339,3 +339,5 @@ MISSION M2 > MAPS M2: no Use for the night shift board (the mission puts 'shift'
 PEOPLE (PeopleLife.lua): hand at the ear (on_phone, answer, hand_ear) is one spot EAR: elbow down and in front, no wing (a spot may set .near = how far the arm block passes the shoulder). Idle arms hang a bit forward and closer; calm men no longer cross their arms on their own.
 HELD + HUDTEXT: while a phone or paper is up, the speech strip stands at the top (one strip only): HudText.raise, Held says it every frame.
 C MAIN > BASE, VOICE: every build ended with exit 1 since the first voice pack: build.py took the lip tables (mouth = "1666...") for asset numbers. It skips them now (1 line in tools/build.py).
+MISSION M2 > BRAINS: one word in SoldierAI.numbers: data.men[WHO].walk is read too (how fast a man goes to his lamp). M2 uses it, nothing else changes.
+MISSION M2 > MAPS M2: wish: the mark for the lamp of lane 2 looks south, so a man who mends it looks into the lane he should not see; a look to the north (his back to where you go) would make the cord more useful.

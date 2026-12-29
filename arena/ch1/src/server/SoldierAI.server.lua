@@ -102,7 +102,7 @@ local function numbers(kind, sp)
 		C.hit, C.reach = { s.hit_near or C.hit[1], s.hit_far or C.hit[2] }, { s.near or 15, s.far or 75 }
 	end
 	put(D.kinds and D.kinds[kind])
-	for _, n in ipairs({ "health", "k", "hearWalk", "hearRun", "call", "ear", "model", "area", "post", "exit", "like", "reload", "dmg", "stroll", "last", "dark", "fix", "skill" }) do
+	for _, n in ipairs({ "health", "k", "hearWalk", "hearRun", "call", "ear", "model", "area", "post", "exit", "like", "reload", "dmg", "stroll", "last", "dark", "fix", "skill", "walk" }) do
 		local v = sp:GetAttribute(n)
 		if v ~= nil then
 			C[n] = v
