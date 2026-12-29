@@ -31,9 +31,7 @@ BASE = dict(
     mouth=0.270, bend=0.036, mt=0.021, my=0.0, skew=0.0, lipmark=0.062, lips=None, full=0.030,
     cheek=0.0, wrinkle=0,
     stache=None, scol=(92, 88, 83), beard=None, beardcol=(30, 24, 22), stub=0.0,
-    scars=(), cutbrow=0, mole=None, freckles=0,
-    # a made-up woman (user, 2026-12-30: "change that face"): eyes with white, iris and light, long lashes. iris = colour, None = the solid eyes
-    iris=None, wing=1.0, shadow=None, blush=0.0, nose=0.0, shine=0.0)
+    scars=(), cutbrow=0, mole=None, freckles=0)
 WOMAN = dict(woman=True, ew=0.086, eh=0.094, lid=0.017, lash=1.0, brow=0.016, bin=0.050, bmid=0.076, bout=0.052, mouth=0.170, bend=0.014, mt=0.012, lipmark=0.0, lips=(128, 62, 58), full=0.027)
 # what a state changes: height of the eye, tilt (+ = inner end down), lid down, brows in / all, frown lines
 STATE = {"open": {}, "narrow": dict(h=0.60, down=0.010, tilt=0.03, under=1), "shut": dict(shut=1), "worry": dict(h=1.05, tilt=-0.20, down=-0.004, bin=0.030, ball=0.006),
@@ -172,37 +170,6 @@ def lines(p, m):
         p.fill(P, (92, 48, 32), 0.75)
 
 
-def glam(p, m, q, T, h, s):
-    """an almond eye: white, iris, pupil, two lights, thick upper lash line with a wing"""
-    w, t, ink = m["ew"], m["lid"], m["ink"]
-    top = [(-w * 0.52, -h * 0.50), (-w * 0.34, -h * 0.10), (-w * 0.02, h * 0.10), (w * 0.30, h * 0.04), (w * 0.54, -h * 0.22)]
-    low = [(w * 0.54, -h * 0.22), (w * 0.34, -h * 0.70), (0.0, -h * 0.90), (-w * 0.34, -h * 0.74), (-w * 0.52, -h * 0.50)]
-    if m["shadow"]:
-        p.fill(shape(T([(-w * 0.46, -h * 0.2), (-w * 0.1, h * 0.42), (w * 0.4, h * 0.46), (w * 0.86, h * 0.40)]), T([(w * 0.86, h * 0.40), (w * 0.5, -h * 0.2), (-w * 0.46, -h * 0.2)])), m["shadow"], 0.55)
-    E = shape(T(top), T(low))
-    c = p.fill(E, (236, 230, 224))
-    p.fill(shape(T(top), T([(w * 0.54, -h * 0.30), (0.0, -h * 0.16), (-w * 0.52, -h * 0.56)])), (170, 158, 152), 0.55, clip=c)  # shadow of the lashes
-    a = np.linspace(0, 2 * np.pi, 48)
-    r = m["eh"] * 0.50
-    ball = lambda x, y, k: T(np.stack([x + np.cos(a) * k, y + np.sin(a) * k], 1))
-    cy = -h * 0.34
-    p.fill(ball(0.004, cy, r), ink, clip=c)
-    p.fill(ball(0.004, cy, r * 0.84), m["iris"], clip=c)
-    p.fill(ball(0.004, cy - r * 0.34, r * 0.52), tuple(min(255, int(v * 1.45 + 14)) for v in m["iris"]), 0.65, clip=c)
-    p.fill(ball(0.004, cy, r * 0.46), ink, clip=c)
-    lx = -0.30 * r * s  # the light comes from one side for both eyes
-    p.fill(ball(0.004 + lx, cy + r * 0.36, r * 0.24), (255, 252, 248), clip=c)
-    p.fill(ball(0.004 - lx, cy - r * 0.42, r * 0.12), (255, 252, 248), 0.8, clip=c)
-    p.fill(brush(T([(-w * 0.10, -h * 0.90), (w * 0.26, -h * 0.76), (w * 0.52, -h * 0.30)]), [0.002, 0.007, 0.012]), ink, 0.9)
-    g = m["wing"]
-    p.fill(brush(T(top), [t * 0.35, t * 0.95, t * 1.25, t * 1.35, t * 1.1]), ink)
-    p.fill(shape(T([(w * 0.28, h * 0.12), (w * 0.60, h * 0.06), (w * (0.62 + 0.30 * g), h * (0.10 + 0.36 * g))]), T([(w * (0.62 + 0.30 * g), h * (0.10 + 0.36 * g)), (w * 0.66, -h * 0.12), (w * 0.50, -h * 0.30)]), T([(w * 0.50, -h * 0.30), (w * 0.28, h * 0.12)])), ink)
-    for x, y, l in ((0.10, 0.12, 0.6), (0.30, 0.12, 0.8), (0.46, 0.04, 1.0)):  # single lashes
-        p.fill(brush(T([(w * x, h * y), (w * (x + 0.10 * l), h * (y + 0.22 * l)), (w * (x + 0.24 * l), h * (y + 0.36 * l))]), [0.012, 0.008, 0.001]), ink)
-    if m["fold"]:
-        p.fill(brush(T([(-w * 0.36, h * 0.16), (0.0, h * 0.36), (w * 0.40, h * 0.30)]), [0.001, 0.007, 0.002]), ink, 0.75)
-
-
 def eyes(m, state):
     q = STATE[state]
     p = Pen(TOP, m["zoom"], m["drop"])
@@ -228,8 +195,6 @@ def eyes(m, state):
             if m["lash"]:
                 for i, d in enumerate((0.030, 0.056, 0.080)):
                     p.fill(brush(T([(d, e - 0.006), (d + 0.016, e - 0.028)]), [0.010, 0.002]), ink)
-        elif m["iris"]:
-            glam(p, m, q, T, h, s)
         else:
             z = m["point"]  # 1 = a point below like the soldier, 0 = round
             E = shape(T([(-w / 2, 0.004), (w / 2, 0.004)]), T([(w / 2, 0.0), (w * 0.49, -h * 0.52)]),
@@ -238,17 +203,15 @@ def eyes(m, state):
             p.fill(E, ink)
         if not q.get("shut"):
             # the lid: flat and heavy
-            if m["iris"]:
-                pass
-            elif m["lash"]:
+            if m["lash"]:
                 L = np.concatenate([T([(bi, 0.0), (bo * 0.80, 0.0)]), T([(bo * 0.80, 0.0), (bo * 1.10, 0.020)]), T([(bo * 1.34, 0.044)]), T([(bo * 1.02, t * 1.55), (bo * 0.62, t * 1.25), (bi * 0.55, t * 1.05), (bi, t * 0.45)])])
                 p.fill(L, ink)
                 p.fill(brush(T([(bo * 0.86, 0.002), (bo * 1.18, 0.012)]), [0.014, 0.003]), ink)
             else:
                 p.fill(T([(bi, 0.0), (bo, 0.0), (bo + 0.006, t), (bi, t)]), ink)
-            if q.get("under") and not m["iris"]:
+            if q.get("under"):
                 p.fill(brush(T([(bi * 0.80, -h * 0.80), (0.0, -h * 1.20), (bo * 0.85, -h * 0.78)]), [0.003, 0.010, 0.012, 0.003]), ink, 0.92)
-            if m["fold"] and not m["iris"]:
+            if m["fold"]:
                 f = m["fold"]
                 p.fill(brush(T([(bi * 0.72, t + 0.012), (0.0, t + 0.021), (bo * 0.80, t + 0.014), (bo * 1.16, t - 0.006)]), [0.003, 0.009 * f, 0.010 * f, 0.008 * f, 0.002]), ink, 0.95)
         for i in range(int(m["bag"])):
@@ -286,9 +249,6 @@ def eyes(m, state):
 def mouth(m, state):
     p = Pen(SEAM, m["zoom"], m["drop"])
     ink = m["ink"]
-    if m["nose"]:
-        for s in (-1, 1):
-            p.fill(brush([(s * 0.024, -0.098), (s * 0.016, -0.108), (s * 0.006, -0.104)], [0.002, 0.008, 0.002]), (96, 54, 44), m["nose"])
     y = MY + m["my"]
     o, wk = {"rest": (0, 1), "a": (0.088, 0.86), "o": (0.080, 0.46), "e": (0.050, 0.98), "hard": (0, 1.04)}[state]
     if m["woman"]:
@@ -328,9 +288,6 @@ def mouth(m, state):
             lo = shape([(-h_, z), (0, y), (h_, z)], [(h_, z), (w * 0.47, y - o * 0.60 - f * 0.40), (w * 0.24, y - o - f * 0.62), (0, y - o - f * 0.74), (-w * 0.24, y - o - f * 0.62), (-w * 0.47, y - o * 0.60 - f * 0.40), (-h_, z)])
             p.fill(up, lp)
             p.fill(lo, light_)
-    if lp and m["shine"]:
-        z = y - (o or 0) - m["full"] * (0.62 if not o else 0.42)
-        p.fill(brush([(-w * 0.20, z + 0.003), (0, z), (w * 0.12, z + 0.002)], [0.002, 0.009, 0.002]), (255, 214, 206), m["shine"])
     # ------------------------------------------------ the mouth itself
     if o:
         z = y - bend * 0.55  # corners: a little higher than with a shut mouth
