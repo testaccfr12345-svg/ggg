@@ -1,28 +1,17 @@
--- THE HIT, visit H3: her frame on the bench, the answer, his clock, the van. Then M4.
+-- THE HIT, visit H3 (half a minute): his car, at midnight. Then M4.
 local C = require(script.Parent.H_Common)
 
-local function frame(G)
+local function phone(G)
 	C.open(G, 3, "h3_evening")
-	C.flags(G, { "frameThere", "tool3" })
-	C.flags(G, { "tape3", "notebookPinned", "photo3" }, false)
-	G.play({ { "flag", "shutter", false }, { "checkpoint", "FRAME" }, { "music", "PLACE" }, { "fade", "in", 1.5 }, { "caption", "day_h3" } })
-	C.hand(G, "shutter", { obj = 21, done = function() return G.flags.shutter end })
-	C.scene(G, "h3_frame", { hands = {
-		{ "frame", obj = 8, after = function() G.play({ { "flag", "frameThere", false } }) end },
-		{ "turn", done = function() return G.my.turned end, mark = false },
-		{ "nail3", after = function() G.play({ { "flag", "photo3" }, { "photo", "photo3" } }) end },
-		{ "notebook", after = function() C.flags(G, { "notebookPinned" }) end },
-	} })
-	C.hand(G, "phone", { obj = 9 })
-	C.scene(G, "h3_answer")
-	G.play({ { "music", "QUIET" } })
-	C.hand(G, "clock", { obj = 10, after = false })
-	G.play({ { "caption", "clock" }, { "sound", "clock_strike" } })
-	C.scene(G, "h3_clock", { hands = { { "tape", after = function() G.play({ { "flag", "tape3" }, { "flag", "tool3", false }, { "caption", "tool_torch" } }) end } } })
-	G.play({ { "fade", "out", 1 }, { "wait", 1.5 }, { "place", "CotYou", cut = true }, { "fade", "in", 1 } })
-	G.play({ { "flag", "shutter", false } })
+	G.play({ { "flag", "shutter", false }, { "flag", "phoneAtCot" }, { "flag", "lamp" }, { "flag", "salLight" }, { "rain", 0, seconds = 0 }, { "checkpoint", "EVENING" }, { "place", "EVENING", cut = true }, { "music", "PLACE" }, { "fade", "in", 1.2 }, { "caption", "day_h3" }, { "sound", "phone_buzz" } })
+	if not C.hand(G, "phoneCot", { obj = 1 }) then
+		return
+	end
+	C.text(G, "H3_U11")
+	C.text(G, "H3_Y11")
+	C.text(G, "H3_U13")
 	if C.van(G, "h3_van") then
 		G.play({ { "next" } })
 	end
 end
-return C.part(3, { place = "FRAME", start = "H3_frame", beats = { H3_frame = frame } })
+return C.part(3, { place = "EVENING", start = "H3_phone", beats = { H3_phone = phone } })

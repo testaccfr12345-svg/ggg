@@ -112,7 +112,7 @@ function SHOW.text(a, o) -- a new burst or a new beat ends the old one: what was
 		if session ~= mine then
 			return
 		end
-		local other = m.who ~= "YOU" and m.who or o.to or "FRIEND?"
+		local other = m.who ~= "YOU" and m.who or o.to or "UNKNOWN"
 		threads[other] = threads[other] or {}
 		if o.hand then
 			if Held.up() ~= "phone" then

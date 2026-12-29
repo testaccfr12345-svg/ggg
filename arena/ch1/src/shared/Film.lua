@@ -13,8 +13,8 @@ local Things = require(here:WaitForChild("FilmThings"))
 local Look = require(here:WaitForChild("FilmLook"))
 local Lamps = require(here:WaitForChild("SceneLamps"))
 local Shots = require(here:WaitForChild("Shots"))
-local Subs = require(here:WaitForChild("Subs"))
 local Cues = require(here:WaitForChild("Cues"))
+local Cut = require(here:WaitForChild("Payback")) -- the list that is played: his story. The old shots and their acting are only its material
 local Arms = require(here:WaitForChild("Arms"))
 local Graphics = require(here:WaitForChild("Graphics"))
 local GameRules = require(here:WaitForChild("GameRules"))
@@ -31,9 +31,16 @@ for _, s in Shots do
 		s.keys = Fix.cams[s.id]
 	end
 end
-local MEN = { marco = "MARCO", vargo = "VARGO", heavy = "BIGMAN", driver = "BODYGUARD", you = "YOU" }
+local MEN = { marco = "MARCO", vargo = "VARGO", heavy = "BIGMAN", driver = "BODYGUARD", you = "YOU", rosa = "ROSA" }
 local BIG = { heavy = 1.12 } -- the acting is made for a man of this size
-local OFF = { marco = { "Hat", "Extra_Chain" }, you = { "Extra_Chain" } } -- his cap lies on the cart, the chain with the nut is moved by the film. You get it only in the ashes
+local OFF = { marco = { "Hat", "Extra_Chain" }, you = { "Extra_Chain" }, vargo = { "Extra_Chain" } } -- his cap lies on the cart, the chain with the nut is moved by the film. You get it only in the ashes
+local NOBODY = {}
+local OLD = {}
+for _, s in Shots do
+	if type(s) == "table" and s.id then
+		OLD[s.id] = s
+	end
+end
 local BLOCKS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 
 -- ===== the acting, unpacked once
@@ -54,6 +61,12 @@ local function unpack()
 		local bytes = Encoding:DecompressBuffer(Encoding:Base64Decode(buffer.fromstring(D.data)), Enum.CompressionAlgorithm.Zstd)
 		assert(buffer.len(bytes) == D.size, "the acting has the wrong length")
 		acting = Core.actors(D.tracks, bytes)
+		local D2 = require(here:WaitForChild("CutData2"))
+		local more = Encoding:DecompressBuffer(Encoding:Base64Decode(buffer.fromstring(D2.data)), Enum.CompressionAlgorithm.Zstd)
+		assert(buffer.len(more) == D2.size, "the new acting has the wrong length")
+		for id, men in Core.actors(D2.tracks, more) do
+			acting[id] = men
+		end
 	end)
 	unpacking = false
 	if not ok then
@@ -140,6 +153,18 @@ do
 end
 local turnOf = {}
 function sound.hit(name, loud, at)
+	local shot = string.match(name, "^gun:(.+)$")
+	if shot then -- a sound of the guns
+		pcall(function()
+			local G = require(here.GunSounds)
+			if shot == "eagle" then
+				G.eagle()
+			else
+				G.play(shot, loud)
+			end
+		end)
+		return
+	end
 	local M, d = sound.M, sound.D and sound.D.film and sound.D.film[name]
 	if not (M and d and d.pack) then
 		return
@@ -149,7 +174,7 @@ function sound.hit(name, loud, at)
 end
 function sound.hits() -- the lines of Cues, each so much earlier as its sound needs until things touch: the bang is there when the door hits the top
 	local list = {}
-	for i, h in Cues.hits do
+	for i, h in Cut.hits do
 		local d = sound.D and sound.D.film and sound.D.film[h[2]]
 		local ok, lead = pcall(function()
 			return sound.M.lead(d.pack) / d.speed
@@ -200,7 +225,7 @@ Run.__index = Run
 local FREE = { S02 = { 9, 5, 0.4 }, S16 = { 9, 5, 0.4 }, S24 = { 9, 5, 0.4 }, S07 = { 1.5, 1.5, 1 }, S14 = { 1.5, 1.5, 1 }, S28 = { 1.5, 1.5, 1 } } -- where the player may look around: degrees to the side, up, share of the camera
 local function begin(name)
 	local self = setmetatable({ name = name, T = 0, men = {}, now = nil, longs = {}, voiceAt = 1, faceAt = 1, hitAt = 1, look = Vector2.zero, moves = {}, cfs = {}, poses = {} }, Run)
-	self.shots = name == "home" and Shots.home or Shots
+	self.shots = name == "home" and Shots.home or Cut.shots
 	self.acting = unpack()
 	local map = Places.map()
 	self.folder = Instance.new("Folder")
@@ -244,10 +269,10 @@ end
 
 -- a cut: other place, other light, other lamps, all in this one picture
 function Run:cut(shot)
-	self.now, self.late = shot, Look.late[shot.id]
+	self.now, self.late = shot, not shot.as and Look.late[shot.id] or nil
 	self.things:place(shot.place)
 	local air = Look.of(shot)
-	local lights = self.lamps:cut(Look.lamps[shot.id] or {})
+	local lights = self.lamps:cut(Look.lamps[shot.as or shot.id] or {})
 	self.lights = lights
 	Graphics.guest("filmLamp", nil)
 	if air then
@@ -265,7 +290,7 @@ function Run:cut(shot)
 end
 function Run:words(T)
 	while true do
-		local w = Subs.words[self.voiceAt]
+		local w = Cut.words[self.voiceAt]
 		if not w or w[1] > T then
 			return
 		end
@@ -283,7 +308,7 @@ function Run:words(T)
 end
 function Run:faces(T)
 	while true do
-		local f = Subs.faces[self.faceAt]
+		local f = Cut.faces[self.faceAt]
 		if not f or f[1] > T then
 			break
 		end
@@ -318,7 +343,7 @@ function Run:sounds(T)
 			sound.hit(h[2], h[3], h[4] and self.things.space * h[4])
 		end
 	end
-	for i, row in Cues.long do
+	for i, row in Cut.long do
 		local l = self.longs[i]
 		if not l and T >= row.from and T < row.to then
 			l = sound.long(row, T) or { row = row, none = true }
@@ -344,10 +369,19 @@ function Run:frame(T, dt, still)
 	if self.name == "home" and not still then
 		t = T
 	end
+	local film = T
 	if shot ~= self.now then
 		self:cut(shot)
 	end
-	local cf, lens = Core.camera(shot, index, t)
+	local from = shot.from or 0
+	local cf, lens
+	if shot.keys then
+		cf, lens = Core.camera(shot, index, t)
+	else -- the camera of the old shot, at its own second
+		cf, lens = Core.camera(OLD[shot.id], index, t + from)
+	end
+	local base = OLD[shot.id]
+	T, t = shot.T and shot.T + t or base and base.at + from + t or T, t + from -- from here on the clock of the old film: lamps, swings and things know only that one
 	local free = FREE[shot.id]
 	if free and GameRules.FilmLook ~= false then -- his thumb moves the light or the look a little, it comes back by itself
 		self.look = self.look:Lerp(Vector2.zero, 1 - math.exp(-dt * 0.9))
@@ -364,10 +398,17 @@ function Run:frame(T, dt, still)
 	end
 	-- people
 	local men, tracks = self.poses, self.acting[shot.id] or {}
+	local other = shot.borrow or NOBODY
 	table.clear(men)
 	for who, m in self.men do
-		local track = tracks[who]
-		if track and Core.pose(track, t, m.pose) then
+		local track, second = tracks[who], t
+		if other[who] then
+			local b = other[who]
+			track, second = self.acting[b[1]] and self.acting[b[1]][who], b[2] + t
+		elseif shot.hide and table.find(shot.hide, who) then
+			track = nil
+		end
+		if track and Core.pose(track, second, m.pose) then
 			men[who] = m.pose
 			if shot.id == "S29" then -- the recorded arms turn over in three pictures: softer
 				local was, k = self.softArms, 1 - math.exp(-dt * 13)
@@ -421,7 +462,10 @@ function Run:frame(T, dt, still)
 		Arms.pose("scene", a.right, a.left, a)
 	end
 	self.lamps:step(space, nil, t, T, self.things.seen)
-	local rain = self.name == "home" and nil or Look.rain(T)
+	local rain = nil
+	if self.name ~= "home" and shot.id ~= "S30" then
+		rain = film >= Cut.rainFrom and film < Cut.rainTo and Cut.rain.k * Core.E(film, Cut.rainFrom, Cut.rainFrom + 4) or 0
+	end
 	if rain and rain ~= self.rain then
 		self.rain = rain
 		Graphics.rain(rain, 0)
@@ -472,7 +516,7 @@ function Film.play(name, o)
 	local over = math.min(o.to or math.huge, last.at + last.len)
 	run.rainBefore = workspace:GetAttribute("Rain")
 	run.hits = sound.hits()
-	for list, field in { [Subs.words] = "voiceAt", [Subs.faces] = "faceAt", [run.hits] = "hitAt" } do -- a start in the middle: what is long over is not played
+	for list, field in { [Cut.words] = "voiceAt", [Cut.faces] = "faceAt", [run.hits] = "hitAt" } do -- a start in the middle: what is long over is not played
 		while field ~= "faceAt" and list[run[field]] and list[run[field]][1] < T - 0.05 do
 			run[field] += 1
 		end
@@ -509,7 +553,7 @@ function Film.play(name, o)
 				run:faces(T)
 				run:sounds(T)
 			end
-			shell:frame(bar, name == "home" and 0 or Core.black(T, Shots.black), name == "home" and 0 or Core.lids(T, Shots.lids))
+			shell:frame(bar, name == "home" and 0 or Core.black(T, Cut.black), name == "home" and 0 or Core.lids(T, Cut.lids))
 			return cf, fov
 		end,
 	})
@@ -568,7 +612,7 @@ function Film.at(T, name)
 			local cf, fov, bar = run:frame(h.T, dt, true)
 			run.faceAt = 1
 			run:faces(h.T)
-			h.shell:frame(bar, Core.black(h.T, Shots.black), 0)
+			h.shell:frame(bar, Core.black(h.T, Cut.black), 0)
 			return cf, fov
 		end,
 	})

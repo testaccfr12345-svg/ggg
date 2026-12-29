@@ -434,40 +434,11 @@
    "fx": "dry",
    "gap": 0.6
   },
-  "M5_YOU_10": {
-   "who": "YOU",
-   "text": "Friday the 23rd. That's a week before.",
-   "say": "Friday the twenty-third. That's a week before.",
-   "mood": "slow, quiet, works it out",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "M5_YOU_11": {
-   "who": "YOU",
-   "text": "Elena.",
-   "mood": "quiet, held back, nearly a question",
-   "fx": "dry",
-   "gap": 0.5
-  },
   "M5_ELENA_15": {
    "who": "ELENA",
    "text": "Take the bags.",
    "mood": "flat, cold, a little too fast",
    "fx": "radio",
-   "gap": 0.6
-  },
-  "M5_ELENA_16": {
-   "who": "ELENA",
-   "text": "What is it?",
-   "mood": "careful, worried, low",
-   "fx": "radio",
-   "gap": 0.5
-  },
-  "M5_YOU_12": {
-   "who": "YOU",
-   "text": "Nothing.",
-   "mood": "flat, quiet, closed",
-   "fx": "dry",
    "gap": 0.6
   },
   "M5_YOU_20": {
@@ -698,6 +669,48 @@
    "fx": "shout",
    "gap": 0.3,
    "voice": "V1"
+  },
+  "M5_YOU_24": {
+   "who": "YOU",
+   "text": "Garage. Twelve thousand.",
+   "mood": "reads it, slow",
+   "fx": "room",
+   "gap": 1.4
+  },
+  "M5_ELENA_36": {
+   "who": "ELENA",
+   "text": "That is all he owed?",
+   "mood": "quiet, cannot believe it",
+   "fx": "radio",
+   "gap": 1.0
+  },
+  "M5_YOU_25": {
+   "who": "YOU",
+   "text": "That was all.",
+   "mood": "flat",
+   "fx": "room",
+   "gap": 1.2
+  },
+  "M5_YOU_26": {
+   "who": "YOU",
+   "text": "Vargo pays a driver. Every Friday.",
+   "mood": "puzzled, reads on",
+   "fx": "room",
+   "gap": 0.8
+  },
+  "M5_ELENA_37": {
+   "who": "ELENA",
+   "text": "Who?",
+   "mood": "short",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M5_YOU_27": {
+   "who": "YOU",
+   "text": "No name.",
+   "mood": "plain",
+   "fx": "room",
+   "gap": 1
   }
  },
  "scenes": [
@@ -1310,7 +1323,7 @@
     "YOU",
     "ELENA"
    ],
-   "purpose": "You find the day and ask her with one word. From here on each of you hides something.",
+   "purpose": "Marco died for twelve thousand. And somebody drives for Vargo every Friday: the book has no name.",
    "order": [
     {
      "choice": "take_eagle",
@@ -1335,24 +1348,19 @@
      ]
     },
     {
-     "line": "M5_YOU_10",
-     "act": "You have read the three lines twice before you speak."
+     "line": "M5_YOU_24"
     },
     {
-     "wait": 2.4,
-     "act": "Hiss."
+     "line": "M5_ELENA_36"
     },
     {
-     "line": "M5_YOU_11",
-     "act": "You have stopped moving."
+     "line": "M5_YOU_25"
     },
     {
-     "wait": 1.8,
-     "act": "On her side paper is pushed straight on wood."
+     "wait": 1.8
     },
     {
-     "line": "M5_ELENA_15",
-     "act": "You do not take the bags."
+     "line": "M5_ELENA_15"
     },
     {
      "choice": "thumb",
@@ -1367,12 +1375,13 @@
      ]
     },
     {
-     "line": "M5_ELENA_16",
-     "act": "She has heard that nothing moves."
+     "line": "M5_YOU_26"
     },
     {
-     "line": "M5_YOU_12",
-     "act": "The envelope goes into your jacket, to the other eight."
+     "line": "M5_ELENA_37"
+    },
+    {
+     "line": "M5_YOU_27"
     },
     {
      "choice": "close_book",
@@ -1973,9 +1982,9 @@
    "title": "HIS BOOK",
    "kind": "book",
    "lines": [
-    "Fri 23. Garage 500. saw the salt",
-    "asked friday. he says no",
-    "close on the 30th"
+    "Garage. 12,000. says no more",
+    "took the chain. now even",
+    "driver. Fri. 500. as always"
    ],
    "where": "STORE, in the safe, the envelope GARAGE sticks in this page",
    "look": "Vargo's small tired pencil"

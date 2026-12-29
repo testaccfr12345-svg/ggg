@@ -741,6 +741,69 @@
    "fx": "room",
    "gap": 0.2,
    "old": "M1_Y9"
+  },
+  "M1_VARGO_04": {
+   "who": "VARGO",
+   "text": "Twelve thousand. Where is it?",
+   "mood": "polite, slow, already tired of the answer",
+   "fx": "room",
+   "gap": 0.3
+  },
+  "M1_VARGO_05": {
+   "who": "VARGO",
+   "text": "Then I take something else.",
+   "mood": "quiet, calm, looks at the necklace",
+   "fx": "room",
+   "gap": 0.3
+  },
+  "M1_VARGO_06": {
+   "who": "VARGO",
+   "text": "Now we're even.",
+   "mood": "very quiet, to himself",
+   "fx": "room",
+   "gap": 0.3
+  },
+  "M1_YOU_10": {
+   "who": "YOU",
+   "text": "Marco. I got us some food.",
+   "mood": "tired, warm, a normal evening",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M1_YOU_11": {
+   "who": "YOU",
+   "text": "...Marco?",
+   "mood": "he stops, very quiet",
+   "fx": "room",
+   "gap": 0.3
+  },
+  "M1_YOU_12": {
+   "who": "YOU",
+   "text": "Marco! Hey. Marco!",
+   "mood": "scared, loud, he will not believe it",
+   "fx": "room",
+   "gap": 0.3
+  },
+  "M1_YOU_13": {
+   "who": "YOU",
+   "text": "Who did this?",
+   "mood": "broken, then hard",
+   "fx": "room",
+   "gap": 0.3
+  },
+  "M1_YOU_14": {
+   "who": "YOU",
+   "text": "Gold. Only Vargo shoots gold.",
+   "mood": "cold, slow, he understands",
+   "fx": "room",
+   "gap": 0.3
+  },
+  "M1_VARGO_07": {
+   "who": "VARGO",
+   "text": "Drive.",
+   "mood": "low, tired, from the back seat",
+   "fx": "room",
+   "gap": 0.3
   }
  },
  "scenes": [
@@ -1629,12 +1692,12 @@
  "texts": {
   "M1_U00": {
    "from": "UNKNOWN",
-   "text": "I know who killed Marco.",
+   "text": "Vargo killed Marco. He killed my husband too.",
    "when": "the film, on your phone, 22:41"
   },
   "M1_U00b": {
    "from": "UNKNOWN",
-   "text": "I can help you get him.",
+   "text": "I know where his men are. Want them?",
    "when": "the film, 3.4 s after M1_U00, dots before it"
   },
   "M1_U01": {

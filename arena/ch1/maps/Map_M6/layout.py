@@ -631,6 +631,8 @@ mark("VargoWalk2", 54, UP, -28.6, 45, -28)
 mark("VargoHome1", 54, UP, -37.6, 60, -44)
 mark("VargoHome2", 64.4, UP, -44.4, 66, -51)
 mark("SceneYou", 58.8, UP, -51, 66, -51)
+mark("VargoFloor", 56.4, UP, -51, 50, -51)  # beaten: he sits on the floor in front of his desk
+mark("EndVargoYou", 51.8, UP, -51, 58, -51)
 mark("RosaIn", 38.4, UP, -53, 62, -51)
 mark("RosaChair", 63.6, UP, -57.6, 66.2, -51)
 # the men who walk home, two for every bag: out of the big gate, over your head, into the pines

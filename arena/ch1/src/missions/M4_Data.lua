@@ -1,7 +1,7 @@
 -- M4 THE TRAP?: men, marks, uses, choices and numbers for the director. Words come out of M4_Words (made from the script), places out of Map_M4, Map_M4b, Map_Church (folders Marks, Areas, Uses).
 local W = require(script.Parent.M4_Words)
 
-W.lines.M4_ELENA_01.name = "FRIEND?" -- she has not said her name yet
+W.lines.M4_ELENA_01.name = "UNKNOWN" -- she has not said her name yet
 local hints = table.clone(W.hints)
 hints.bridge = W.hints.ride -- the bridge is a beat of its own: he comes back there
 

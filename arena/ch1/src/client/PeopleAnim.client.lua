@@ -85,13 +85,14 @@ local BLOCKS = { -- plain stand-ins: size, place, colour, material, shape
 	key = { { V3(0.05, 0.03, 0.26), ZERO, STEEL, M.Metal }, { V3(0.16, 0.03, 0.14), V3(0, 0, 0.16), STEEL, M.Metal } },
 	radio = { { V3(0.26, 0.62, 0.16), ZERO, DARK, M.SmoothPlastic }, { V3(0.05, 0.40, 0.05), V3(0.08, 0.48, 0), DARK, M.SmoothPlastic } },
 	coin = { { V3(0.03, 0.14, 0.14), ZERO, STEEL, M.Metal, nil, true } },
+	shell = { { V3(0.42, 0.16, 0.16), ZERO, Color3.fromRGB(226, 176, 62), M.Metal, nil, true }, { V3(0.04, 0.19, 0.19), V3(-0.2, 0, 0), Color3.fromRGB(200, 150, 48), M.Metal, nil, true } },
 	broom = { { V3(0.10, 4.30, 0.10), V3(0, -0.50, 0), WOOD, M.Wood }, { V3(1.20, 0.34, 0.24), V3(0, -2.80, 0), DARK, M.Fabric } },
 	sack = { { V3(0.95, 0.62, 1.90), ZERO, Color3.fromRGB(188, 180, 160), M.Fabric } },
 	shovel = { { V3(0.10, 3.60, 0.10), V3(0, -0.20, 0), WOOD, M.Wood }, { V3(0.80, 1.00, 0.10), V3(0, -2.40, 0), STEEL, M.Metal } },
 	umbrella = { { V3(0.07, 4.10, 0.07), V3(0, 1.60, 0), DARK, M.Metal }, { V3(3.4, 0.10, 3.4), V3(0, 3.50, 0), DARK, M.Fabric }, { V3(2.0, 0.24, 2.0), V3(0, 3.64, 0), DARK, M.Fabric } },
 }
 local GUNS = { pistol = "USP", lightpistol = "USP", rifle = "AKM", shotgun = "R870", uzi = "UZI" }
-local OWN = { VARGO = { pistol = "DEAGLE_GOLD" }, BODYGUARD = { pistol = "DEAGLE" } } -- whose pistol is another one
+local OWN = { VARGO = { pistol = "DEAGLE_GOLD" }, ROSA = { pistol = "DEAGLE_GOLD" }, BODYGUARD = { pistol = "DEAGLE" } } -- whose pistol is another one
 local KIND = { AKM = "rifle", R870 = "shotgun", UZI = "uzi", USP = "pistol", DEAGLE = "pistol", DEAGLE_GOLD = "pistol" } -- attribute Gun -> how he holds it
 
 local function quiet(p)
@@ -307,6 +308,49 @@ local function sling(r, J, dt) -- his own gun, while something else is in his ri
 		end
 	end
 	grip.C0 = goal
+end
+
+-- ===== a scene that was acted by a real person: attributes Clip = name of the recording in CutData2, ClipAt = when it began, ClipSpace = where he stands =====
+local recordings
+local function recorded(r, a, dt)
+	if not recordings then
+		local ok, D = pcall(function()
+			return require(RS.CutData2)
+		end)
+		recordings = {}
+		if ok then
+			local E = game:GetService("EncodingService")
+			recordings = require(RS.CutCore).actors(D.tracks, E:DecompressBuffer(E:Base64Decode(buffer.fromstring(D.data)), Enum.CompressionAlgorithm.Zstd))
+		end
+	end
+	local track = a.Clip and recordings[a.Clip] and recordings[a.Clip].actor
+	local c = r.clip
+	if not c then
+		if not track then
+			return
+		end
+		c = { w = a.ClipCut and 1 or 0, pose = table.create(6) }
+		r.clip = c
+	end
+	c.w = math.clamp(c.w + (track and dt or -dt) / 0.35, 0, 1)
+	if track then
+		c.track, c.space, c.at = track, a.ClipSpace, a.ClipAt or 0
+	end
+	if c.w <= 0 or not c.space then
+		r.clip = nil
+		return
+	end
+	local t = math.clamp(Clock.now() - c.at, c.track.first / 30, (c.track.first + #c.track.frames - 1.01) / 30)
+	if not require(RS.CutCore).pose(c.track, t, c.pose) then
+		return
+	end
+	local k = c.w * c.w * (3 - 2 * c.w)
+	local p, j = c.pose, r.j
+	local inv = p[1]:Inverse()
+	j.root.C0 = j.root.C0:Lerp(r.hrp.CFrame:Inverse() * c.space * p[1], k)
+	for i, n in { "neck", "rs", "ls", "rh", "lh" } do
+		j[n].C0 = j[n].C0:Lerp(inv * p[i + 1], k)
+	end
 end
 
 -- ===== one more person =====
@@ -874,6 +918,9 @@ local function step(r, dt, now)
 	else
 		j.root.C0, j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0 = root, J.neck, J.rs, J.ls, J.rh, J.lh
 	end
+	if a.Clip or r.clip then
+		recorded(r, a, dt)
+	end
 	-- what he holds
 	local name = J.thing
 	if name ~= r.heldName then
@@ -890,6 +937,9 @@ local function step(r, dt, now)
 		if r.grip.Parent then
 			if r.held ~= r.ownGun then -- his own one: sling, and SoldierAnim says whether it is seen
 				r.grip.C0 = s == 1 and J.grip or J.grip.Rotation + J.grip.Position * s
+				if r.clip and GUNS[name] then -- a recorded arm: the barrel goes on where the arm ends
+					r.grip.C0 = r.grip.C0:Lerp(CF(0, -1.02, -0.06) * CFrame.Angles(-math.pi / 2, 0, 0), math.min(1, r.clip.w * 1.5))
+				end
 				visible(r, J.seen ~= false)
 			end
 			magazine(r, J, moved * root)

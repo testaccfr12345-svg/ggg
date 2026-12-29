@@ -1660,7 +1660,7 @@ THING = {
 	rifle = { arm = "r", gun = "rifle", long = true }, shotgun = { arm = "r", gun = "shotgun", long = true }, uzi = { arm = "r", gun = "uzi", long = true },
 	box = { arm = "r", how = "box" }, bag = { arm = "r", how = "bag" },
 	knife = { arm = "r", fist = frame(V3(-0.10, -1.02, -0.34), V3(0, -0.55, -0.83), V3(-1, 0, 0)) },
-	laptop = { arm = "r", how = "under" }, book = { arm = "l", how = "open" }, paper = { arm = "l", how = "open" }, photo = { arm = "l", how = "open", tall = 0.27 }, sack = { arm = "r", how = "shoulder" }, shovel = { arm = "r", how = "spade" }, cup = { arm = "r", how = "up" }, key = { arm = "r", how = "up" }, radio = { arm = "r", how = "up", fist = frame(V3(-0.10, -1.06, -0.36), V3(0, -1, 0), V3(0, 0, -1)) }, coin = { arm = "r", how = "up" }, hat = { arm = "r", how = "brim" },
+	laptop = { arm = "r", how = "under" }, book = { arm = "l", how = "open" }, paper = { arm = "l", how = "open" }, photo = { arm = "l", how = "open", tall = 0.27 }, sack = { arm = "r", how = "shoulder" }, shovel = { arm = "r", how = "spade" }, cup = { arm = "r", how = "up" }, key = { arm = "r", how = "up" }, radio = { arm = "r", how = "up", fist = frame(V3(-0.10, -1.06, -0.36), V3(0, -1, 0), V3(0, 0, -1)) }, coin = { arm = "r", how = "up" }, shell = { arm = "r", how = "up" }, hat = { arm = "r", how = "brim" },
 	broom = { arm = "r", how = "pole" }, umbrella = { arm = "r", how = "roof" }, handset = { arm = "r", fist = frame(V3(-0.12, -1.10, -0.34), FRONT, DOWN) },
 }
 Life.THINGS = THING

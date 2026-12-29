@@ -436,9 +436,8 @@ local after = {
 	["M3_SPY_16"] = { { "act", "SPY", "let_cup_go", 3 } },
 	["M3_SPY_17"] = { { "look", "SPY", "you" }, { "act", "SPY", "nod", 0.8 } },
 	["M3_SPY_18"] = { { "act", "SPY", "show_hands", 1.4 } },
-	["M3_SPY_19"] = { { "act", "SPY", "touch_pocket", 1.6 } },
-	["M3_SPY_20"] = { { "look", "SPY", "you" } },
-	["M3_SPY_21"] = { { "order", "SPY", "pose", "stand" }, { "order", "SPY", "walk", "SpyDoor", 4 } },
+	["M3_SPY_22"] = { { "look", "SPY", "you" }, { "act", "SPY", "touch_pocket", 1.6 } },
+	["M3_SPY_23"] = { { "order", "SPY", "pose", "stand" }, { "order", "SPY", "walk", "SpyDoor", 4 } },
 }
 after[Scenes.at("redcap", "M3_YOU_09") - 1] = { { "look", "SPY", "you" } } -- your phone buzzes, he reads it upside down
 local GUN = Scenes.at("redcap", "gun")

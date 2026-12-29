@@ -397,6 +397,12 @@ sm("VISE", 4.7, -10.2, 8, -10.2)
 mark("COUNTER", (18.4, 0, -57.6), (-18, 0))  # H5: under the shutter, the street before him
 mark("BAG", (-21.5, 0, -2.6), (18, -60))  # H5: Sal's door behind him
 mark("NUT", (19.4, 0, -47.6), (12.2, -52.6))  # H6: out of the van
+mark("EndYou", (24.6, 0, -49.6), (24.6, -42))  # H6, the end: the van in front of him
+mark("EndRosa", (23.2, 0, -44.9), (24.4, -49.6))
+mark("EndElena0", (20.0, 0, -57.4), (24, -48))
+mark("EndElena1", (28.2, 0, -46.6), (25, -49.4))
+mark("EndElena2", (34.6, 0, -44.2), (34, -40))  # the back doors of the van
+mark("EndRosa2", (17.6, 0, -43.4), (16, -38))  # round the nose of the van
 sm("SAY", 0.6, 3.4, 4, -10)  # H6: at the shutter
 sm("AFTER", -0.6, -3.0, 4, -14)  # the shop stays open
 # where he stands for a hand

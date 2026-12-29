@@ -1,82 +1,29 @@
--- THE HIT, visit H6: the ride out of the black, the nut on the sign, what Elena has to say, the last picture. Then the end page, and the shop stays open (beat `after`).
+-- THE HIT, the end of the chapter: Elena sees the necklace, Rosa asks for the gold gun, and then she points it at him. She drove Vargo that night. She drives off with Elena, he runs after the van. Black, Chapter 2.
 local C = require(script.Parent.H_Common)
 
-local function open(G)
+local function ending(G)
+	local since, beat = G.since, G.beat
+	local function ok()
+		return G.since == since and G.beat == beat
+	end
 	C.open(G, 6, "h6_dawn")
-	C.flags(G, { "herThings", "lampHers", "stoolGiven", "phoneInVise", "viseShut", "ladder", "wrenchThere", "salLight", "salBlinds" })
-end
-local function nut(G)
-	open(G)
-	C.flags(G, { "wrenchTape", "cross", "van" })
-	G.play({ { "flag", "shutter", false }, { "flag", "nutOnSign", false }, { "checkpoint", "NUT" }, { "music", "PLACE" } })
-	C.scene(G, "h6_ride") -- no picture, only sound and words
-	G.play({ { "place", "NUT", cut = true } })
-	C.man(G, "ROSA", "VanSeat", "drive")
-	G.play({ { "fade", "in", 1.5 }, { "caption", "day_h6" } })
-	C.scene(G, "h6_sign", { hands = {
-		{ "wrench", obj = 18, before = function() G.play({ { "clear", "friends" }, { "vehicle", "Van", "van_out" } }) end, after = function() G.play({ { "flag", "wrenchTape", false }, { "sound", "tape_peel" } }) end },
-		{ "nut" },
-		{ "bolt", after = function() G.play({ { "flag", "nutOnSign" }, { "music", "SILENCE" } }) end },
-		{ "shutter", obj = 19, done = function() return G.flags.shutter end },
-	} })
-	G.play({ { "go", "H6_say" } })
-end
-local function say(G)
-	G.play({ { "checkpoint", "SAY" }, { "flag", "photo4OnBench" }, { "flag", "photo4Pinned", false }, { "flag", "newsHung", false }, { "flag", "newsElena", false }, { "music", "SILENCE" } })
-	C.man(G, "ELENA", "ElenaStool", "sit_chair")
-	C.scene(G, "h6_say", { hands = {
-		{ "shutterDown", obj = 19, after = function() G.play({ { "flag", "shutter", false } }) end },
-		{ "seat", after = function() G.play({ { "objective", false }, { "place", "SeatYou" }, { "peace", "on", pace = 0.01 } }) end },
-		{ "light", after = function() G.play({ { "flag", "lamp", false }, { "flag", "lampHers", false } }) end },
-	}, with = { H6_ELENA_06 = function() C.flags(G, { "newsTurned" }) end } })
-	G.play({ { "fade", "out", 0.2 }, { "flag", "lamp" }, { "flag", "lampHers" }, { "flag", "van", false }, { "clear", "friends" } })
-	G.play({ { "scene", "h6_curb", wait = true }, { "fade", "out", 0 }, { "caption", "chapter2" }, { "card", "chapter2" }, { "wait", 4 } })
-	G.play({ { "fact", "chapterDone" }, { "finish" } })
-end
-local function after(G)
-	open(G)
-	C.flags(G, { "dentedYours", "dentedHers", "photo5", "photo4OnBench" })
-	C.flags(G, { "shutter", "newsHung", "newsElena", "photo4Pinned" }, false)
-	local six = C.found("M6:photo6")
-	if six then
-		C.flags(G, { "photo6" })
+	C.flags(G, { "herThings", "lampHers", "lamp", "salLight", "van", "shutter" })
+	G.play({ { "peace", "on", pace = 0.01 }, { "rain", 0.35, seconds = 0 }, { "checkpoint", "END" }, { "place", "EndYou", cut = true }, { "music", "PLACE" }, { "caption", "day_h6" }, { "scene", "h6_end1", wait = true } })
+	if not ok() then
+		return
 	end
-	G.play({ { "checkpoint", "AFTER" }, { "place", "AFTER", cut = true }, { "peace", "on", pace = 9 }, { "music", "PLACE" }, { "objective", false }, { "fade", "in", 1.5 } })
-	-- everything that is left is free: each word waits on its own
-	local function free(id, flag, more)
-		G.play({ { "flag", "on_" .. id } })
-		task.spawn(function()
-			while G.beat == "after" and not G.my["u_" .. id] do
-				task.wait(0.2)
-			end
-			if G.beat == "after" then
-				G.play({ { "flag", "on_" .. id, false }, { "flag", flag } })
-				if more then
-					more()
-				end
-			end
-		end)
+	G.play({ { "choice", "give", wait = true } })
+	if not ok() then
+		return
 	end
-	G.play({ { "flag", "photo4OnBench" } })
-	local nails = 0
-	local all = six and C.photo1()
-	local function nail()
-		nails += 1
-		if nails == 3 and all then
-			free("write", "crooked", function() G.play({ { "scene", "h_crooked" } }) end)
-		end
+	G.play({ { "take", "Gold Desert Eagle" }, { "music", "SILENCE" }, { "scene", "h6_end2", wait = true } })
+	if not ok() then
+		return
 	end
-	free("nail4", "photo4", function() G.play({ { "flag", "photo4OnBench", false } }) nail() end)
-	free("nail5", "photo5", nail)
-	if six then
-		free("nail6", "photo6", nail)
-	end
-	free("wrenchWall", "wrenchHung", function() G.play({ { "flag", "wrenchThere", false }, { "flag", "pistolOnBench" }, { "flag", "gun_USP", false }, { "caption", "wrench" } }) end)
+	-- the van leaves with both of them, and he may run after it: it is faster
+	G.play({ { "spawn", "ROSA" }, { "spawn", "ELENA" }, { "wait", 0.1 }, { "order", "ROSA", "ride", "Van", { seat = "Driver", pose = "drive" } }, { "order", "ELENA", "ride", "Van", { seat = "Back", pose = "stand" } } })
+	G.play({ { "peace", "off" }, { "objective", 7 }, { "vehicle", "Van", "van_out" }, { "music", "PULSE" }, { "sound", "car_leave", "VanDoor" }, { "wait", 0.9 } })
+	G.run({ { "talk", "YOU", { "H6_YOU_08" } } })
+	G.play({ { "wait", 4.6 }, { "objective", false }, { "fade", "out", 0.15, wait = true }, { "peace", "on", pace = 0.01 }, { "clear", "friends" }, { "music", "SILENCE" }, { "wait", 1.8 }, { "card", "chapter2" }, { "wait", 4.5 }, { "fact", "chapterDone" }, { "finish" } })
 end
-local part = C.part(6, { place = "NUT", start = "H6_start", after = "H6", beats = {
-	H6_start = function(G)
-		G.play({ { "go", G.facts.chapterDone and "after" or "H6_nut" } })
-	end,
-	H6_nut = nut, H6_say = say, after = after,
-} })
-return part
+return C.part(6, { place = "EndYou", start = "H6_end", after = "H6", beats = { H6_end = ending } })

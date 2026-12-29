@@ -125,7 +125,7 @@ function P.hill()
 	if FACTS[KIND] and FACTS[KIND].bags == 0 then nap(3) if lives("M6_6") then wrong("somebody goes home without a bag") end else heard("M6_6_01", 40) heard("M6_6_02", 20) end
 	heard("M6_ROSA_03", 30)
 	if KIND ~= "wrong" then wait4(function() return usable("van") end, 10, "the photo") use("van") end -- wrong: he does not take it, she gives it to him
-	heard("M6_ROSA_01", 40) heard("M6_ELENA_01", 20)
+	heard("M6_ROSA_04", 40) heard("M6_ELENA_01", 20)
 	wait4(function() return flag("briefed") end, 20, "briefed")
 	if not map():GetAttribute("T_photo5") then wrong("no photo 5") end
 	use("rifle")
@@ -212,10 +212,8 @@ function P.study()
 	end
 	nap(10) wrong("he does not give up")
 end
-function P.friday()
-	use("hand", true) use("phone", true) nap(4)
-	wait4(function() return flag("nutOut") end, 60, "the chain") use("phone", true) nap(KIND == "quiet" and 5 or 1) use("hand")
-	wait4(function() return flag("rings") end, 150, "the phone") nap(5) use("phone") nap(90) wrong("no end")
+function P.friday() -- two choices, the bot always takes the first word
+	nap(100) wrong("no end")
 end
 local QUIET = { hill = P.hill, roof = P.roof, door = function() P.down() P.kitchen() end, switch = P.switch, marble = function(n) P.marble(n) end, cards = P.cards, lamps = P.lamps, study = P.study, friday = P.friday }
 local function with(t) local r = table.clone(QUIET) for k, v in t do r[k] = v end return r end
