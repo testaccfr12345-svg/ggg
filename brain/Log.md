@@ -1085,3 +1085,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 18:00: The Hit: 943 = tap fast to take the gun, kick him down, he gets up and attacks with his fists, shoot him. Cause of the old bug: with the knife in the hand he never pulled the gun, and after a failed grab never again. All wind sounds out. 944 = PHONE button (N on PC): contacts FRIEND?, MARCO, SAL and later ones; messages no longer stand on the screen, only NEW MESSAGE and a red number. UNKNOWN is called FRIEND? until Mission 4 (I took his word unlock for UNKNOWN). Code: Contacts.lua, Held.book. Nothing uploaded but the place file.
 - 2026-12-29: the 4 locked wood pictures are on account grovelgrave (Strew), not grovelgraves.
 - 2026-12-29: showcase: exact house wood rebuilt from the game's own public wood materials; refilming build, elephants, dusk.
+- 2026-12-29: showcase video v3 sent, waiting for feedback.
