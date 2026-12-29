@@ -369,19 +369,6 @@ for _, d in L.moving do
 	end
 end
 
--- the safe: the finished safe has its own door with dial and handle, that one swings. The grey plate of the plan hid it and stays only as a thing that is not seen
-for _, x in M.map:GetDescendants() do
-	if x.Name == "Door" and x:IsA("Model") and x:GetAttribute("Hinge") and x:FindFirstAncestor("SafeBig") then
-		x:SetAttribute("Flag", "safe")
-		x:SetAttribute("Seconds", 1.6)
-		for _, p in F.Moving.SafeDoor:GetDescendants() do
-			if p:IsA("BasePart") then
-				p.Transparency, p.CanCollide, p.CanQuery = 1, false, false
-			end
-		end
-	end
-end
-
 -- ===== guard cameras: Head turns, its lens looks along -Z
 for _, c in L.cameras do
 	local m = K.new("Model", F.Props, { Name = "Camera_" .. c.id })
@@ -440,25 +427,6 @@ do
 	for name, p in { SeatD = V(-1.62, 3.35, -3.6), SeatP = V(1.62, 3.35, -3.6), SeatBack = V(-2.3, 3.95, 1), StandBack = V(0, 2.36, 4) } do -- the surface of the seat
 		M:part(V(1.2, 0.1, 1.2), at * CF(p), { 40, 42, 46 }, "Fabric", van, { Name = name, CanCollide = false, CanQuery = false, Transparency = 1 })
 	end
-	van.WorldPivot = at
-	-- the finished van over the grey plan (as in Mission 2): meshes of the same name take the place of the grey ones, the grey walls stay, not seen
-	local v = K.prop("RosaVan", { solid = false })
-	v:PivotTo(at)
-	for _, p in van:GetChildren() do
-		if p:IsA("BasePart") then
-			p.Transparency = 1
-		end
-	end
-	for _, q in v:GetChildren() do
-		local old = van:FindFirstChild(q.Name)
-		if old and q.Name ~= "Body" then
-			old:Destroy()
-		elseif q.Name == "Body" then
-			q.Name = "Shell"
-		end
-		q.Parent = van
-	end
-	v:Destroy()
 	van.WorldPivot = at
 end
 
@@ -566,20 +534,6 @@ do
 	for x = -15, 15, 10 do -- the parapet towards the yard
 		put("Tn_ParapetLow", x, 18, -0.3, 180)
 	end
-	-- more life on the empty corners (all against walls, off the ways: the pipe -> skylight diagonal stays free)
-	put("Rf_WaterTank", 17, 18, -21, 0, 0.9)
-	put("Rf_PigeonLoft", -16, 18, -19.5, 0, 0.8)
-	put("Rf_VentTurbine", -2, 18, -22, 0)
-	put("Rf_GasBottle", 9, 18, -22.6, 0)
-	put("Sq_TreeOrange", -17, 0, 27.5, 40, 0.85)
-	put("Sq_PlanterTyre", -18.6, 0, 19, 0)
-	put("PalletStack", 11.5, 0, 29, 4, 0.8)
-	put("SackHeap", -9, 0, 29.4, 0, 0.8)
-	put("Sq_LampPost", 44.6, 0, 21, -90)
-	put("Sq_Scooter", 43.6, 0, 50, 8)
-	put("Sq_WashLineSheets", 33.5, 15, 47, 0, 1.6)
-	put("Cartons", 43.6, 0, 15, -80, 0.8)
-	put("Sq_PlantCans", 44.4, 0, 27, -90)
 end
 
 M:start(vec(L.start.at), vec(L.start.look))

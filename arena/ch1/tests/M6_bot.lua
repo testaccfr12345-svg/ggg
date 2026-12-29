@@ -240,7 +240,7 @@ local RUNS = {
 		door = function() go("CutTop", "CutLow", "Ditch", "UnderRoad", "GARDEN") nap(1) use("chain") go("NUEVO") heard("M6_YOU_01", 30) go("KITCHEN") end, -- walks through the call and past everybody
 		switch = function() go("KITCHEN") use("S1") use("cellar") nap(1) go("SWITCH") go("KITCHEN") go("SWITCH") use("switch") nap(25) wrong("still in the cellar") end,
 		marble = function() go("HALLM") nap(1) use("table") use("service") nap(1) go("DownServants") go("CARDS") nap(3) wrong("not upstairs") end, -- the back stairs at once
-		cards = function() go("FloorC4") go("RoomFar" and "FloorC2") go("M6_13") go("M6_12") for _, n in { "M6_13", "M6_12", "M6_11" } do fall(n) end go("S2") use("S2") go("M6_12") use("cards") nap(0.4) use("photo6") nap(0.5) go("FloorC5") use("longdoor") nap(1) go("LAMPS") nap(10) wrong("still at the door") end,
+		cards = function() go("FloorC4") go("RoomFar" and "FloorC2") go("M6_13") go("M6_12") for _, n in { "M6_13", "M6_12", "M6_11" } do fall(n) end go("FloorC2") use("S2") go("M6_12") use("cards") nap(0.4) use("photo6") nap(0.5) go("FloorC5") use("longdoor") nap(1) go("LAMPS") nap(10) wrong("still at the door") end,
 		lamps = function() go("LAMPS") nap(4) use("studydoor", true) fall("BODYGUARD", "shot") nap(0.5) use("studydoor", true) for _, i in { 4, 2, 3, 1 } do go("Lamp" .. i) use("lamp" .. i) end go("Lamp4") use("studydoor") nap(1) go("STUDY") nap(10) wrong("still in the long room") end,
 	}),
 }
