@@ -1164,3 +1164,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 08:20: Choices APPROVED, new rule: the RIGHT answer is YELLOW, the wrong one is black. A wrong answer has a consequence: he gets killed or something goes wrong. (To build with the new story: every choice needs a right and a wrong answer.)
 - 2026-12-30 08:25: Phone screen APPROVED.
 - 2026-12-30 08:30: Weapons screen APPROVED. He asked which button opens it: SWAP (the ring with the other weapon, left above the shoot button): tap = switch, hold = all guns; PC Q, controller Y. Idea offered: a tap on the gun at the top right opens it too. Waits.
+- 2026-12-30 08:35: "nobody would know hold": NO hold for the weapons. The gun at the top right gets a ring and is a button: tap = all guns, tap a gun = take it. The small swap ring stays: tap = other weapon. General rule: no hidden holds, everything must be seen.
