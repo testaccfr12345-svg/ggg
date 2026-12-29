@@ -1119,3 +1119,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Horizon: leaderboard must show 10 players, not 3. New picture sent (podium + places 4 to 10).
 - 2026-12-29: The Horizon: leaderboard podium + side list rejected. Sent 4 different ones (A to D), he picks.
 - 2026-12-30 01:05: ORDER: publish The Hit to his game "testing" (10782191196), NOT egg, from now on. Until the key allows it: he gives a prompt to his other Claude, which edits the API key (universe-places write for testing).
+- 2026-12-29: The Horizon: all 4 leaderboard options (A to D) rejected ("all horribme").
