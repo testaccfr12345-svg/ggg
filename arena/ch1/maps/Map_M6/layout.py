@@ -539,6 +539,7 @@ lamp("Room2", -51, 21.8, -30, IVORY, 1.1, 18, 0)
 lamp("Room3", -51, 21.8, -52, IVORY, 1.1, 18, 0)
 lamp("Room4", -51, 21.8, -64, IVORY, 1.1, 18, 0)
 lamp("Card1", -51.6, UP + 5.2, -29, PALE, 1.2, 13, 0, zone="battery")  # a small battery lamp on the desk with the cards: it burns on in the dark and shows where to go
+lamp("VargoKey", 61.6, UP + 6.6, -48.6, [255, 208, 160], 1.3, 9, zone="battery")  # on his face over the desk: the last talk is read in it
 lamp("Study1", 54, 22, -50, IVORY, 1.0, 22, 0)
 # the sky through the windows, always there, very soft: long pale shapes on the floor
 lamp("SkyHall", 38, 29, -15, MOON, 9, 60, 78, [-1, -.88, 0], zone="sky", kind="moon", shadow=1, lit=0)
@@ -629,7 +630,7 @@ mark("VargoWalk1", 60, UP, -28, 50, -28)
 mark("VargoWalk2", 54, UP, -28.6, 45, -28)
 mark("VargoHome1", 54, UP, -37.6, 60, -44)
 mark("VargoHome2", 64.4, UP, -44.4, 66, -51)
-mark("SceneYou", 57.6, UP, -51, 66, -51)
+mark("SceneYou", 58.8, UP, -51, 66, -51)
 mark("RosaIn", 38.4, UP, -53, 62, -51)
 mark("RosaChair", 63.6, UP, -57.6, 66.2, -51)
 # the men who walk home, two for every bag: out of the big gate, over your head, into the pines
