@@ -935,3 +935,9 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-29: Showcase video v3 SENT (30.1 s, horizon_showcase_final.mp4 in the scratchpad): real cursor, no chopping after the hammer, one-shot build, right house wood in build / elephants / dusk. Waiting for his feedback. Not posted anywhere.
 - Showcase v3 feedback (user, 2026-12-29): elephants max 2-3 (one standing, two walking together, not so close that they collide). Build: "u do NOT build like this in game": no one-shot house; real building (aim, blue preview, place), and skip to a DIFFERENT position every time a piece is placed. v3 file (40 MB) did not load for him: always send a light copy of about 15 MB.
 - Showcase v3 feedback 2 (user, 2026-12-29): the zombie part "looks really buggy", make a better one. Cause: in the recording tool a killed zombie falls, then pops back up standing (the engine ignores the last step of the ragdoll) and the next zombie climbs on it. Video only, the live game keeps bodies on the ground. Fix in the scene: keep the fallen body, friends only fight their own zombies.
+- NEW UI requests (user, 2026-12-29), PICTURES FIRST, he approves before anything is built:
+  1. Lobby leaderboard: most played, most donated and a few others.
+  2. Lobby daily tasks (like "catch this many fish"), 3 a day, all done = 1 free spin.
+  3. Hardcore mode when making a world.
+  4. Ingame day counter.
+  Also: go on with the whole showcase video (3 elephants, real building with a new position per piece, new zombie part).

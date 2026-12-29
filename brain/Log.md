@@ -1099,3 +1099,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 20:00: He wants a list of every UI we have, names only (buttons, talking text, notifications, objectives).
 - 2026-12-29 20:10: He is still collecting bugs with the BUG button: fix nothing until he says he is done.
 - 2026-12-29 21:00: He played it and the story made no sense to him. He wants to hear the story first, then upgrade it together.
+- 2026-12-29: he asked for 4 new UIs as pictures first: lobby leaderboard, 3 daily tasks -> free spin, hardcore world mode, ingame day counter. Video goes on.
