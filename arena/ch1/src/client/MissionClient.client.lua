@@ -501,7 +501,7 @@ function PHASE.loading(info)
 		end)
 	end
 	local begun = os.clock()
-	while session == mine and (not through and os.clock() - begun < 40 or not warm and os.clock() - begun < 12) do -- the limit of the Loader itself is 20 s
+	while session == mine and (not through and os.clock() - begun < 100 or not warm and os.clock() - begun < 40) do -- the limit of the Loader itself is 80 s
 		task.wait()
 	end
 	if session == mine then

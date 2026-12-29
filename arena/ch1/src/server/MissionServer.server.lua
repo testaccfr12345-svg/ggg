@@ -969,7 +969,7 @@ local function load(name, info, go) -- another map stands in the world before an
 			quit()
 			return
 		end
-		limit = os.clock() + 60
+		limit = os.clock() + 150 -- a slow phone downloads for more than a minute the first time
 		while loading == mine and not mine.ready and os.clock() < limit do
 			task.wait()
 		end

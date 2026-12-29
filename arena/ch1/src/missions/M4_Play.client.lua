@@ -285,8 +285,9 @@ function PLAYS.held(play)
 		local cam = Kit.eye()
 		local sway = V(math.sin(t * 0.9) * 0.012, math.sin(t * 1.3) * 0.016, 0)
 		local turn = math.rad(24) * math.sin(math.min(t, 2.6) / 2.6 * math.pi) -- he turns it in his hand: the thumbprint on the peak
-		local l = V(-0.5, -0.66 - 1.1 * (1 - up), -1.72) + sway
-		local r = V(0.56, -0.68 - 1.2 * (1 - up) + 0.05 * squeeze, -1.62 - 0.08 * squeeze) - sway
+		local low = 0.24 * math.clamp(t - 2.6, 0, 1) -- looked at: the hands sink, the dark in front of him is what matters now
+		local l = V(-0.5, -0.66 - low - 1.1 * (1 - up), -1.72) + sway
+		local r = V(0.56, -0.68 - low - 1.2 * (1 - up) + 0.05 * squeeze, -1.62 - 0.08 * squeeze) - sway
 		Arms.pose("talk", cam * Arms.block(r, r + V(0.42, -0.95, 1.15), 1, -18), cam * Arms.block(l, l + V(-0.45, -0.95, 1.1), 1, 18))
 		cap:PivotTo(cam * CF(l + V(0.14, 0.12, -0.16)) * ANG(math.rad(52), 0, 0) * ANG(0, math.rad(14) + turn, 0))
 		key:PivotTo(cam * CF(r + V(-0.06, 0.16, -0.1)) * ANG(math.rad(-50), math.rad(8), math.rad(10)))
@@ -353,7 +354,7 @@ function PLAYS.cab(play) -- her dome light: without it she is a shadow behind th
 	end)
 end
 local STAGE = { -- where his look is led in the last picture
-	[1] = V(0, 5.7, -5.2), [2] = V(1.75, 4.3, -4.9), [3] = V(1.7, 5.2, -5.6), [4] = V(-0.7, 5.15, -6.4),
+	[1] = V(0.55, 5.45, -6.3), [2] = V(1.75, 4.3, -4.9), [3] = V(1.7, 5.2, -5.6), [4] = V(-0.7, 5.15, -6.4),
 }
 function PLAYS.three(play)
 	local folder, cap = play:keep(Kit.thing("ElenaFolder")), play:keep(Kit.thing("MarcoCap", 0.8))

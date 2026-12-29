@@ -1,7 +1,7 @@
 -- THE HIT: plays a scene that is written as a list (ReplicatedStorage.Stage, client). People, camera, words, light, sound. All times come from the voices.
 --   Stage.play(id, o) -> "end" | "skip" | "stop" | "error"    yields. "intro" and "home" are the film LIGHT (Film)
 --   Stage.stop()            throws the scene away now, everything is as it was
---   Stage.warm(id)          loads what the scene needs, behind black or a loading picture
+--   Stage.warm(id)          loads what the scene needs, behind black or a loading picture. Stage.things(id) = the list of it, for a film
 --   Stage.length(id) -> seconds, list of { second, word, what }    the finished timetable, for the preview tool: film/tools/preview.py scene <id> out.mp4
 --   Stage.man(who) -> the copy of a person while a scene runs
 -- HOW TO WRITE A SCENE: src/missions/<ID>_Scenes.lua returns { [scene id] = scene }. Example with every word: src/missions/LAB_Scenes.lua. Guide with pictures: film/README.md
@@ -987,6 +987,9 @@ function Stage.warm(id)
 	if #list > 0 then
 		game:GetService("ContentProvider"):PreloadAsync(list)
 	end
+end
+function Stage.things(id) -- what a film that waits (Stage.warm) needs from the net: the Loader asks for it first
+	return (id == "intro" or id == "home") and require(here:WaitForChild("Film")).things() or {}
 end
 function Stage.length(id)
 	local scene = find(id)

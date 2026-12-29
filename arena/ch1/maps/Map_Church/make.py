@@ -357,7 +357,7 @@ for w in ((X0 - 1.4, X0 - 1.0, 4.6, 40, 0, Z1 + 1.2), (X1 + 1.0, X1 + 1.4, 4.6, 
 mark("CHURCH", 15.5, YARD, 28, SX, 0, "checkpoint: he got out of the van, the small lit door is straight in front of him")
 mark("YouPorch", SX, PORCH, 5.4, SX, -20, "under the roof, before the side door")
 mark("Enter", SX, 0, -3.4, SX, -60, "inside, end of the side aisle: lamp half way on the right, candles at the far end, the moonlit nave through the arches")
-mark("Row6", 18.3, 0, -29.4, HX, E, "shot 1, 2: he stops here behind her. Free line to her back, to the lamp and to the windows")
+mark("Row6", 16.6, 0, -35.6, HX, E, "shot 1, 2: he stops here behind her, between two columns. Free line to her back, to the lamp and to the windows")
 mark("Row4", 15.2, 0, ROW(4), HX, E, "shot 4: first move nearer")
 mark("Row3End", 11.4, 0, -41.3, HX, E, "shot 4, 5: end of her row, her face from the side")
 mark("CoinBox", 17.9, 0, BZ + 2.9, 17.9, -60, "at the box: his hand reaches the slot; her row is on his right")
@@ -416,6 +416,7 @@ for i, k in ((1, "W1"), (3, "W2"), (5, "W3")):
     lamp(k, "moon", [-18.8, b["a"][1] + 3, b["a"][2]], MOON, 1.6, 44, 78, "moon", aim=[round(-SUN[0], 3), -SUN[1], -SUN[2]])
 lamp("D1", "bulb", [SX, 8.0, 2.5], WARM, 3.4, 28, 0, "porch", shadow=2)
 lamp("G1", "bulb", [11.2, 6.2, 32.6], [214, 224, 232], 2.4, 30, 0, "porch")  # at the gate: the yard and the side of the van are seen, also through the open door behind Rosa
+lamp("D2", "bulb", [SX - .6, 6.4, -.9], WARM, 1.8, 14, 0, "porch")  # just inside the door: Rosa on the step has a face, not only an outline
 lamp("S1", "cobra", [20.5, YARD + 20.9, 49.8], [255, 212, 164], 12, 50, 100, "street", aim=[0, -1, -.25])
 L["zones"] = {"Street": ["S1", "D1", "G1", "K1"], "Porch": ["D1", "G1", "S1", "C2", "K1", "A1"], "Entry": ["K1", "C2", "W1", "N1", "W2", "D1", "A1", "K2", "W3", "C1"], "Nave": ["K1", "K2", "C2", "C1", "C3", "A1", "W2", "W3", "W1"]}
 L["zoneBoxes"] = [["Entry", -20, 20, -24, 1.2], ["Nave", -20, 20, -84, -24], ["Porch", P0, P1, 1.2, 8.2], ["Street", -60, 60, 1.2, 64]]

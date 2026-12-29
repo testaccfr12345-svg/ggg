@@ -21,6 +21,7 @@
 -- Ui.font(weight) -> Font
 --
 -- THINGS
+-- Ui.ready(seconds) -> boolean: yields until the small pictures (buttons, brush, menu) are here. They are asked for first of all, see Fetch
 -- Ui.icon(parent, name, px, color) -> ImageLabel. Ui.image(name, quiet) -> "rbxassetid://.." ("Run" = the asset Icon_Run or Ui_Run), "" if nobody has it (and a warning, unless quiet)
 -- Ui.strip(parent, kind) -> { gui, :fit(width, height), :fade(on, seconds), :fresh(), :side("left" | "right" | nil, hot), :light(part, seconds) }: the dark behind words
 --    "say" = what people say: a black strip with torn ends, like one stroke of a wide brush. :fresh() = the next line gets another stroke. side = he stands there and you do not see him: a small triangle, red if hot (a shout)
@@ -46,6 +47,7 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+local Fetch = require(script.Parent:WaitForChild("Fetch"))
 local UiFont = require(script.Parent:WaitForChild("UiFont"))
 local rgb = Color3.fromRGB
 
@@ -851,20 +853,34 @@ function Ui.image(name, quiet)
 	end
 	return id or ""
 end
-local toLoad, loading = {}, false
+local toLoad = {}
 local function warm(o) -- loads a picture before anybody sees it, also when it is still hidden
 	table.insert(toLoad, o)
-	if not loading then
-		loading = true
+	if #toLoad == 1 then
 		task.defer(function()
-			while #toLoad > 0 do
-				local list = toLoad
-				toLoad = {}
-				pcall(ContentProvider.PreloadAsync, ContentProvider, list)
-			end
-			loading = false
+			local list = toLoad
+			toLoad = {}
+			Fetch.job(list, 2)
 		end)
 	end
+end
+-- the small pictures come before everything else the game loads: the buttons, the brush behind the words, the menu. Together 1 MB. The papers, photos and locks are loaded with their mission
+local FIRST = { "^Icon_", "^Ui_Say", "^Menu_", "^Ui_Row", "^Ui_Aware", "^Ui_Glass" }
+local small
+function Ui.ready(seconds) -- yields until they are here, at most so long -> boolean
+	return Fetch.wait(small, seconds)
+end
+do
+	Ui.image("", true) -- reads the numbers
+	local list = {}
+	for _, kind in FIRST do
+		for name, id in ids do
+			if string.find(name, kind) then
+				table.insert(list, make("ImageLabel", nil, { Name = name, Image = id }))
+			end
+		end
+	end
+	small = Fetch.job(list, 1)
 end
 local function picture(o, name)
 	local e = ICONS[name]
@@ -1445,13 +1461,7 @@ task.spawn(function()
 			Position = UDim2.fromOffset(-3000, -3000), Size = UDim2.fromOffset(900, 100),
 		}))
 	end
-	local all = table.clone(list) -- and every stroke of the brush: nobody waits for the dark behind his first words
-	for _, names in { LOOK.brush.one, LOOK.brush.two } do
-		for _, name in names do
-			table.insert(all, Ui.image(name))
-		end
-	end
-	pcall(ContentProvider.PreloadAsync, ContentProvider, all)
+	pcall(ContentProvider.PreloadAsync, ContentProvider, list)
 	local was = 0
 	for _ = 1, 40 do -- 10 seconds: until then letters of a stand-in font may be on the screen. Every time their width changes everything fits itself again
 		local sum = 0

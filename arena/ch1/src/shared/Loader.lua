@@ -1,16 +1,17 @@
 -- THE HIT: the loading picture (client, ReplicatedStorage.Loader): black, the title, a thin red line. The picture and its times are the approved ones; only the title is another one for every mission.
 --   Loader.begin(o)      black and the title come at once, before anybody knows how long it takes (a card was tapped, the director loads a map). Does nothing when the picture is there already
---   Loader.run(o)        the line fills while everything loads that is seen first. Yields until the end of the picture (its black stays), never longer than 20 s
+--   Loader.run(o)        the line fills while everything loads that is seen first. Yields until the end of the picture (its black stays), never longer than 80 s
 --   Loader.away()        the world stands: the black goes, the player has his hands back at once
 --   Loader.up() -> boolean
 -- o = { title, line = one sentence under it, day, short = true: the quick ending (from the save, a new place in the middle of a part), map = name }
 -- While the picture is there it holds the token "menu": nobody walks, shoots or sees anything.
-local ContentProvider = game:GetService("ContentProvider")
+local MaterialService = game:GetService("MaterialService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Fetch = require(RS:WaitForChild("Fetch"))
 local Ui = require(RS:WaitForChild("Ui"))
 local Control = require(RS:WaitForChild("Control"))
 local Places = require(RS:WaitForChild("Places"))
@@ -24,6 +25,7 @@ local LOOK = {
 	line = { css = 24, x = 640, y = 452, color = "GREY" },
 	bar = { w = 300, h = 2, x = 640, y = 413, back = 0.93 },
 	glow = { { 8, 0.94 }, { 4, 0.88 } }, -- wider than the line by, how clear
+	count = { css = 13, x = 804, y = 414, after = 7, color = "GREY" }, -- a slow phone: how far it is, after so many seconds
 	tip = { w = 3, h = 6, color = Color3.fromRGB(255, 138, 106) }, halo = { 10, 0.85, Color3.fromRGB(255, 110, 70) },
 	-- times (s)
 	black = { 0.35, S.Quad, D.Out }, alone = 0.8, bar_in = { 0.25, S.Quint, D.Out },
@@ -33,15 +35,15 @@ local LOOK = {
 	away = { 0.45, S.Sine, D.InOut },
 	short = { close = { 0.2, S.Quint, D.In }, pause = 0, title_out = { 0.4, S.Sine, D.InOut }, rest = 0 },
 }
-local LIMIT = 20 -- s, then he plays with what is there
+local LIMIT = 80 -- s, then he plays with what is there. Only a slow phone on its first evening needs so long, everything stays on it
 local FILM, FILM_LIMIT = { M1 = "intro" }, 6 -- a part that begins with a film: its men and sets are made behind this picture
-local PACK, PACK_LIMIT = 12, 12 -- things in one call, s for all of them
+local NEAR, WHOLE = 110, 25 -- studs around the start that have to be there · s he waits for the rest of the map too, then it comes while he plays
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }
 local REST = { "look", "move", "act", "arms", "hud" }
 
 local Loader = {}
 local gui = Ui.gui("HitLoading", 13, "full")
-local black, canvas, title, line, bar, fill
+local black, canvas, title, line, bar, fill, count
 local token, number, on = nil, 0, false -- number: a new one with every picture, old threads stop
 local since = 0
 local texts -- fades of title and line
@@ -65,6 +67,8 @@ canvas = Ui.canvas(gui, "middle")
 canvas.Visible, canvas.ZIndex = false, 2
 title = Ui.text(canvas, { name = "Title", text = " ", css = LOOK.title.css, space = LOOK.title.space, caps = true, align = "center", fit = 1100 })
 line = Ui.text(canvas, { name = "Line", text = " ", css = LOOK.line.css, weight = "Regular", color = Ui.C[LOOK.line.color], align = "center" })
+count = Ui.text(canvas, { name = "Count", text = " ", css = LOOK.count.css, weight = "Medium", color = Ui.C[LOOK.count.color], align = "left" })
+count.gui.AnchorPoint, count.gui.Position = Vector2.new(0, 0.5), UDim2.fromOffset(LOOK.count.x, LOOK.count.y)
 for _, e in { { title, LOOK.title }, { line, LOOK.line } } do
 	e[1].gui.AnchorPoint, e[1].gui.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(e[2].x, e[2].y)
 end
@@ -139,7 +143,7 @@ function Loader.begin(o)
 	local mine = number
 	since = os.clock()
 	words(o or {})
-	bar.Visible = false
+	bar.Visible, count.gui.Visible = false, false
 	black.BackgroundTransparency, black.Visible, canvas.Visible = 1, true, true
 	TweenService:Create(black, info(LOOK.black), { BackgroundTransparency = 0 }):Play()
 	for _, t in { title, line } do
@@ -151,38 +155,87 @@ end
 
 -- ============================================================ what has to be there before he sees it
 local once = false -- the sounds of the whole game are here
-local function things(map)
-	local list, seen = {}, {}
-	local function add(o, id)
-		if id and id ~= "" and not seen[id] then
-			seen[id] = true
+local function pictures(o) -- the addresses this thing needs from the net
+	if o:IsA("MeshPart") then
+		return o.MeshId, o.TextureID
+	elseif o:IsA("SurfaceAppearance") then
+		local ok, id = pcall(function() -- not every engine lets a script read it
+			return o.ColorMap
+		end)
+		return ok and id or nil
+	elseif o:IsA("Decal") then -- also Texture
+		return o.Texture
+	elseif o:IsA("Sound") then
+		return o.SoundId
+	end
+	return nil
+end
+local function things(map, film) -- -> what has to be there, what may come while he plays. Both in the order he needs it
+	local must, later, seen = {}, {}, {}
+	local function add(list, o, ...)
+		local new = false
+		for _, id in { ... } do
+			if id ~= "" and not seen[id] then
+				seen[id], new = true, true
+			end
+		end
+		if new then
 			table.insert(list, o)
 		end
 	end
 	local function scan(top)
 		for _, o in top:GetDescendants() do
-			if o:IsA("MeshPart") then
-				add(o, o.MeshId)
-				add(o, o.TextureID)
-			elseif o:IsA("SurfaceAppearance") then
-				local ok, id = pcall(function() -- not every engine lets a script read it
-					return o.ColorMap
-				end)
-				add(o, ok and id)
-			elseif o:IsA("Decal") then -- also Texture
-				add(o, o.Texture)
-			elseif o:IsA("Sound") then
-				add(o, o.SoundId)
+			add(must, o, pictures(o))
+		end
+	end
+	for _, top in film and Late.has("Stage", "things") and Late.get("Stage").things(film) or {} do
+		scan(top)
+	end
+	for name, fn in { Voice = "warm", Mix = "list" } do -- the voices of this part every time, all short sounds the first time
+		local ok, more = pcall(function()
+			return not (name == "Mix" and once) and Late.has(name, fn) and Late.get(name)[fn](workspace:GetAttribute("Mission"))
+		end)
+		for _, s in ok and type(more) == "table" and more or {} do
+			if typeof(s) == "Instance" and s:IsA("Sound") then
+				add(must, s, s.SoundId)
 			end
 		end
 	end
-	if map then
-		scan(map)
-	end
-	for _, m in RS:GetChildren() do -- smoke, sparks, flames: else the first of them is empty. The list is made by build/26_fx.lua
-		for _, id in m.Name == "FxIds" and require(m) or {} do
-			id = type(id) == "number" and string.format("rbxassetid://%.0f", id) or id -- a whole address when everything lies inside the file
-			add(make("Decal", nil, { Texture = id }), id)
+	once = true
+	if map then -- what stands next to him first
+		local rows, from = {}, {}
+		local start, me = Places.mark("PlayerStart"), Players.LocalPlayer.Character
+		for _, at in { start and start.Position or false, me and me:GetPivot().Position or false } do
+			if at then
+				table.insert(from, at)
+			end
+		end
+		local function note(o, part, ...)
+			local far = #from > 0 and math.huge or 0
+			for _, at in from do
+				far = math.min(far, (part.Position - at).Magnitude - part.Size.Magnitude / 2)
+			end
+			table.insert(rows, { far = far, o = o, ids = { ... } })
+		end
+		for _, o in map:GetDescendants() do
+			local a, b = pictures(o)
+			local part = o:IsA("BasePart") and o or o:FindFirstAncestorWhichIsA("BasePart")
+			if a and part then
+				note(o, part, a, b)
+			end
+			local look = o:IsA("BasePart") and o.MaterialVariant or ""
+			if look ~= "" then -- the ground and the walls
+				local v = MaterialService:FindFirstChild(look, true)
+				if v then
+					note(v, part, "look " .. look)
+				end
+			end
+		end
+		table.sort(rows, function(x, y)
+			return x.far < y.far
+		end)
+		for _, r in rows do
+			add(r.far < NEAR and must or later, r.o, table.unpack(r.ids))
 		end
 	end
 	local people = RS:FindFirstChild("People")
@@ -192,18 +245,13 @@ local function things(map)
 			scan(model)
 		end
 	end
-	for name, fn in { Mix = "list", Voice = "warm" } do -- all short sounds the first time, the voices of this part every time
-		local ok, more = pcall(function()
-			return not (name == "Mix" and once) and Late.has(name, fn) and Late.get(name)[fn](workspace:GetAttribute("Mission"))
-		end)
-		for _, s in ok and type(more) == "table" and more or {} do
-			if typeof(s) == "Instance" and s:IsA("Sound") then
-				add(s, s.SoundId)
-			end
+	for _, m in RS:GetChildren() do -- smoke, sparks, flames: else the first of them is empty. The list is made by build/26_fx.lua
+		for _, id in m.Name == "FxIds" and require(m) or {} do
+			id = type(id) == "number" and string.format("rbxassetid://%.0f", id) or id -- a whole address when everything lies inside the file
+			add(must, make("Decal", nil, { Texture = id }), id)
 		end
 	end
-	once = true
-	return list
+	return must, later
 end
 local function spots(map) -- where he will look first: the engine only gets the last pictures of a surface when it has to draw it
 	local list = {}
@@ -221,6 +269,7 @@ local function spots(map) -- where he will look first: the engine only gets the 
 	end
 	return list
 end
+local rest -- the far things of this map, they come while he plays
 local function load(o, mine, tell) -- tell(0..1)
 	local stop = os.clock() + LIMIT
 	local function over()
@@ -258,20 +307,16 @@ local function load(o, mine, tell) -- tell(0..1)
 			Late.get("Stage").warm(film)
 		end, FILM_LIMIT)
 	end
-	local list = things(map)
-	local packs, done = math.max(1, math.ceil(#list / PACK)), 0
-	for i = 1, packs do
-		task.spawn(function()
-			local chunk = table.move(list, (i - 1) * PACK + 1, math.min(i * PACK, #list), 1, {})
-			if #chunk > 0 then
-				pcall(ContentProvider.PreloadAsync, ContentProvider, chunk)
-			end
-			done += 1
-		end)
+	Ui.ready(15)
+	local must, later = things(map, film)
+	if rest then
+		rest:stop()
 	end
-	local late = os.clock() + PACK_LIMIT
-	while done < packs and os.clock() < late and not over() do
-		tell(0.35 + 0.45 * done / packs)
+	local job = Fetch.job(must, 3)
+	rest = Fetch.job(later, 4)
+	local whole = os.clock() + WHOLE
+	while not over() and (job.done < job.all or rest.done < rest.all and os.clock() < whole) do
+		tell(0.35 + 0.45 * (job.done + rest.done) / (job.all + rest.all))
 		task.wait()
 	end
 	tell(0.8)
@@ -344,12 +389,19 @@ function Loader.run(o)
 	end
 	fill.Size, bar.Size, bar.Visible = UDim2.fromScale(0, 1), UDim2.fromOffset(LOOK.bar.w, LOOK.bar.h), true
 	barFade(0, 1, LOOK.bar_in)
-	local limit = os.clock() + LIMIT + 6
+	local limit, told = os.clock() + LIMIT + 6, nil
 	while number == mine and not (through and shown >= 1) and os.clock() < limit do
 		local dt = math.min(RunService.RenderStepped:Wait(), 1 / 20) -- after a long frame it goes on, it does not jump
 		shown = math.min(target, shown + dt / (o.short and LOOK.quick or LOOK.least))
 		fill.Size = UDim2.fromScale(shown, 1)
+		local p = math.floor(shown * 100)
+		if p ~= told and os.clock() - since > LOOK.count.after then
+			told = p
+			count:set(p .. " %")
+			count.gui.Visible = true
+		end
 	end
+	count.gui.Visible = false
 	if not nap(LOOK.full) then
 		return
 	end
@@ -386,7 +438,7 @@ function Loader.away()
 		token = nil
 		t:free()
 	end
-	canvas.Visible, bar.Visible = false, false
+	canvas.Visible, bar.Visible, count.gui.Visible = false, false, false
 	local tween = TweenService:Create(black, info(LOOK.away), { BackgroundTransparency = 1 })
 	tween:Play()
 	task.delay(LOOK.away[1], function()

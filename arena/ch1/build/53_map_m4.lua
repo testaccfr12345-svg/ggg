@@ -430,7 +430,7 @@ local function van(name, at, back)
 			floor = floor or p
 		end
 	end
-	M:part(V(1.4, 0.2, 1.4), at * CF(-1.6, 3.1, -4.6), { 40, 42, 44 }, "Fabric", m, ghost("SeatRosa"))
+	M:part(V(1.4, 0.2, 1.4), at * CF(-1.05, 3.1, -4.6), { 40, 42, 44 }, "Fabric", m, ghost("SeatRosa"))
 	M:part(V(1, 0.1, 1), at * CF(0, 2.3, 5.4) * CFrame.Angles(0, math.pi, 0), { 40, 42, 44 }, "Fabric", m, ghost("StandBack")) -- looks out of the open end
 	-- the pivot hangs on one hard part of the van: Drive moves only the parts, and a seat is asked for from the pivot
 	floor.PivotOffset = floor.CFrame:ToObjectSpace(if back then at * CFrame.Angles(0, math.pi, 0) else at)

@@ -130,7 +130,7 @@ Scenes.m4_church2 = church(3, 41, { stand = "Row6", elena = ELENA, longer = { [1
 	[39] = { { "lead", "ELENA", secs = 0.9, hold = 0.6 } },
 	M4_ELENA_18 = { { "look", "ELENA", { "Row3Side", 0, 1.4, -1.5 } }, { "step", "CoinBox", 2.4 }, { "lead", "CamSlotTo", secs = 1, hold = 1 } },
 } })
-Scenes.m4_church3 = church(43, 48, { stand = "CoinBox", elena = { at = "Row3Side", pose = "sit_stool", mood = "sad" }, rosa = { at = "SideDoor", pose = "stand_wide", mood = "calm" }, acts = {
+Scenes.m4_church3 = church(43, 48, { stand = "Folder", elena = { at = "Row3Side", pose = "sit_stool", mood = "sad" }, rosa = { at = "SideDoor", pose = "stand_wide", mood = "calm" }, acts = {
 	M4_YOU_10 = { { "look", "ELENA", "you" }, { "lead", "ELENA", secs = 0.8, hold = 1 } },
 	M4_ELENA_19 = { { "mood", "ELENA", "calm" } },
 	M4_ELENA_20 = { { "look", "ELENA", { "Row3Side", 0, 1.4, -1.5 } }, { "lead", "CamCoinsTo", secs = 0.7, hold = 0.6 }, { "lead", "ELENA", secs = 0.7, hold = 1, late = 1.6 } },

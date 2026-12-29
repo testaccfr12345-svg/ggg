@@ -2,10 +2,10 @@
 -- They lie one after the other in three files: HANDLING = everything the hands do, SHOTS = shots and echoes, LOUD = AKM and Desert Eagle, inside and outside (stereo, the room is in the recording)
 -- name = { asset id, volume, seconds from the start of the sound to the moment things touch, how much the speed may wobble, where it starts in the file, how long it is, speed (nothing = 1) }
 -- play(name, loud) · shot(name) · akm() eagle() m4() awm() · echo(name, loud) · before(name, at, rate) · at(parent, name, loud, near, far) · lands(part, name, ignore)
-local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
+local Fetch = require(game:GetService("ReplicatedStorage"):WaitForChild("Fetch"))
 local Fx = require(game:GetService("ReplicatedStorage"):WaitForChild("GunFx"))
 
 local GunSounds = {}
@@ -254,7 +254,7 @@ task.spawn(function() -- load all of them once, or the first reload is silent
 	for name in pairs(LIST) do
 		all[#all + 1] = hand(name)[1]
 	end
-	ContentProvider:PreloadAsync(all)
+	Fetch.job(all, 5) -- after the picture he looks at
 end)
 
 return GunSounds

@@ -43,7 +43,7 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 |CHURCH|15.5, -2.4, 28|16, 0|checkpoint: he got out of the van, the small lit door is straight in front of him|
 |YouPorch|16, -0.6, 5.4|16, -20|under the roof, before the side door|
 |Enter|16, 0, -3.4|16, -60|inside, end of the side aisle: lamp half way on the right, candles at the far end, the moonlit nave through the arches|
-|Row6|18.3, 0, -29.4|4.8, -42.1|shot 1, 2: he stops here behind her. Free line to her back, to the lamp and to the windows|
+|Row6|16.6, 0, -35.6|4.8, -42.1|shot 1, 2: he stops here behind her, between two columns. Free line to her back, to the lamp and to the windows|
 |Row4|15.2, 0, -37.4|4.8, -42.1|shot 4: first move nearer|
 |Row3End|11.4, 0, -41.3|4.8, -42.1|shot 4, 5: end of her row, her face from the side|
 |CoinBox|17.9, 0, -38|17.9, -60|at the box: his hand reaches the slot; her row is on his right|
@@ -99,6 +99,7 @@ Names out of story/script_m4.json: `CHURCH`, `Row3`, `SideDoor`.
 |W3|-18.8, 18.7, -62|moon|moon|44|no|
 |D1|16, 8, 2.5|bulb|porch|28|no|
 |G1|11.2, 6.2, 32.6|bulb|porch|30|no|
+|D2|15.4, 6.4, -0.9|bulb|porch|14|no|
 |S1|20.5, 18.5, 49.8|cobra|street|50|no|
 
 W1 to W3 are the moon in the windows, never switch them. 28 candles burn: places in Look.candles, for `Flames.candles`; until then small glowing flames of the map.

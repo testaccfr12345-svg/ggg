@@ -10,7 +10,7 @@ local GunFx = {}
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ContentProvider = game:GetService("ContentProvider")
+local Fetch = require(ReplicatedStorage:WaitForChild("Fetch"))
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local player = game:GetService("Players").LocalPlayer
@@ -917,9 +917,7 @@ task.spawn(function() -- load the pictures before the first shot
 			end
 		end
 	end
-	pcall(function()
-		ContentProvider:PreloadAsync(list)
-	end)
+	Fetch.job(list, 5)
 end)
 
 return GunFx
