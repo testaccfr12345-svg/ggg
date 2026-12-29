@@ -1170,3 +1170,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 09:00: Weapons: first big screen again + a clear way to open it: the swap ring is yellow with the words HOLD / all guns beside it (picture W2). The words go away after he has used it a few times. Sent, waits. Note screen (paper) not judged yet.
 - 2026-12-30 09:05: Weapons APPROVED: yellow swap ring with HOLD / all guns, tap = fist or gun, hold = the first big screen.
 - 2026-12-30 09:10: Note (paper) APPROVED.
+- 2026-12-30 09:20: Getting hit APPROVED. He wants HEALTH and running STAMINA on the screen. Picture L1: under the bullets, heart + white brush bar (red when low), running man + yellow bar (only while he runs or it fills up). Running has no stamina in the game yet, only the fist fight has one: to build with the UI. Waits.
