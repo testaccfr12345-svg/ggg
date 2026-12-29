@@ -1204,3 +1204,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: Thumbnail: LION instead of bear (his correction); caveman sits on top of the lion and pulls its jaws apart, human dominant and badass.
 
 - 2026-12-29 The Horizon: lion thumbnail v1 rejected ("horrible"), rebuild after the Samson engraving: upright, straight arms, looks at the lion, lion head clear.
+
+- 2026-12-29 The Horizon: lion thumbnail A (face-on) and B (rearing) sent for his pick; tests 4/6 and 3/6 taps, live 3/6 both times. Nothing uploaded.
