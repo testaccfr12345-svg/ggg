@@ -513,6 +513,16 @@ local function results() -- how this part went: the numbers of the end page, the
 	return { id = M.id, title = part.title, n = part.n, time = stats.time, falls = stats.falls, seen = seen, people = people, secrets = secrets, papers = { n, #papers }, before = before }
 end
 function ACT.finish()
+	-- owner, 29 Dec 2026: the chapter plays through, no page between two missions and none at its end. Only a test (Bot) still stops at the page and reads the numbers
+	if part.kind ~= "test" and not (workspace:GetAttribute("Bot") and workspace:GetAttribute("EndPage") ~= false) then
+		if Chapter.after(M.id) then
+			return ACT["next"]({ "next" })
+		end
+		turn += 1 -- the chapter is over: the menu. CONTINUE goes to the shop that stays open, a tap on Chapter 1 is a new game
+		leave()
+		task.defer(quit)
+		return
+	end
 	turn += 1
 	local info = results()
 	leave()
@@ -1653,7 +1663,7 @@ function HEAR.here() -- twice a second while the app is in front, in the phases 
 	end
 end
 local asked = false
-function HEAR.play(id, on) -- a card of the mission page or CONTINUE (on = true: from the last checkpoint). No id = where the chapter stands
+function HEAR.play(id, on, anew) -- the card of the chapter or CONTINUE (on = true: from the last checkpoint). No id = where the chapter stands. anew = the whole chapter from its first second
 	if workspace:GetAttribute("Phase") == "loading" or asked then
 		return
 	end
@@ -1666,6 +1676,12 @@ function HEAR.play(id, on) -- a card of the mission page or CONTINUE (on = true:
 	local book = Saves.data(P)
 	if not book then
 		return
+	end
+	if anew == true and workspace:GetAttribute("Phase") == "menu" then -- what he found and his best times stay
+		book.guns, book.facts, book.carry, book.point, book.part = {}, {}, nil, nil, Chapter.order[1]
+		Saves.changed(P, "guns", "facts", "carry", "point", "part")
+		table.clear(begun)
+		id = Chapter.order[1]
 	end
 	id = type(id) == "string" and id or book.part or Chapter.order[1]
 	if not on then

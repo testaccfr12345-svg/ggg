@@ -1,6 +1,6 @@
--- THE HIT: one small line at the top of the screen, only in files for tests (build.py --open): version, pictures a second, memory, what is still on its way and what did not come.
+-- THE HIT: one small line at the top of the screen, only in files for tests (build.py --tools): version, pictures a second, memory, what is still on its way and what did not come.
 -- One picture of the owner's phone then says what is wrong there. It goes when everything is here, and it stays when something is missing.
-if not workspace:GetAttribute("AllOpen") then
+if not workspace:GetAttribute("TestTools") then
 	return
 end
 local ContentProvider = game:GetService("ContentProvider")

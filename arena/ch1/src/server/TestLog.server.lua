@@ -1,5 +1,5 @@
--- THE HIT: only in files for tests (build.py --open): what went wrong on the server, for the REPORT button of his phone (TestReport.client)
-if not workspace:GetAttribute("AllOpen") then
+-- THE HIT: only in files for tests (build.py --tools): what went wrong on the server, for the REPORT button of his phone (TestReport.client)
+if not workspace:GetAttribute("TestTools") then
 	return
 end
 local HttpService = game:GetService("HttpService")
