@@ -137,6 +137,11 @@ end
 for _, name in ipairs({ "Mission", "Phase", "Beat", "Run", "MapReady" }) do
 	workspace:GetAttributeChangedSignal(name):Connect(later)
 end
+workspace.ChildAdded:Connect(function(x) -- the words above may be here before the map itself
+	if x.Name == workspace:GetAttribute("MapReady") then
+		later()
+	end
+end)
 Control.onChange(function(thing)
 	if thing == "camera" then
 		later()
