@@ -909,3 +909,18 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   1 black screen, eyes open, you wake up (shortened) / 2 punch a tree / 3 open the inventory, axe / 4 axe hits the tree / 5 hit some stone / 6 build a house / 7 house finished with a campfire, you see elephants walk up / 8 you are on a raft, a whale comes up next to you and goes back down / 9 back with friends, it is dark, you kill zombies with the spear / 10 black screen, "The Horizon", below it "out now!"
   - So the earlier plan (sunrise to night from outside cameras, text line "11 minutes") is OFF.
 - 2026-12-29 Showcase video rule (user): "use the literal same maps, same builds same tools no different shit. u have the rblx", and "make sure theres sounds too". So: film on the full live map file (not a cut copy), only the real building pieces, tools and animals, nothing swapped or invented, and the video must have sound (game sounds, no music). If Roblox refuses a file, tell the user instead of quietly swapping it.
+
+### Showcase video v1 sent (2026-12-29)
+- 31 s, 1080x1920, 60 fps, only game sounds, no music, no voice. His storyboard: eyes open, punch, inventory axe, chop, stone, build, campfire + elephants, raft + whale, friends at dusk, zombies with spears, black, "The Horizon / out now!". Waiting for his feedback, nothing posted.
+- Filmed on the newest live map file (far islands left out, too big for this machine). Friends = 2 test players. Elephants and whale move by themselves, only their start spot was picked.
+- Not the same as live: wood wall picture is locked on his friend's account (plank material instead), a few sounds are locked too.
+- Lesson: animals move differently at 30 and 60 fps, so test animal shots at the final fps. With 3 players the game clock is 3.6 s off for sound sync.
+
+### Showcase video v2, user feedback (2026-12-29)
+- Inventory: NO zoom in.
+- New start: punch 1x, skip, punch 1 more, open inventory, click craft on the axe fast, skip, show craft finished with its sound, chop wood 1x, open inventory again, craft the building hammer, get some more wood, then build.
+- Stone part REMOVED.
+- Elephants NOT close: seen from far away, moving.
+- Remove the bush inside the building.
+- End text: really in the centre, better, good readable size and position, better sound.
+- Video UI: film menus in the PC view (16:9) and CROP to vertical, never the squeezed phone layout. Show only the crafting side, NOT the inventory panel.
