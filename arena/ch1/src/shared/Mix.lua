@@ -184,7 +184,7 @@ local function players(file, flat) -- every file has its own players from the st
 	end
 	return p
 end
-local KITS = { "HitMoves", "HitThings", "HitClicks", "HitHands", "HitFar" }
+local KITS = { "HitMoves", "HitThings", "HitClicks" } -- the big ones come later, Loader and whoever plays them
 function Mix.warm(files)
 	local all = {}
 	for _, f in ipairs(files or KITS) do
@@ -214,7 +214,7 @@ function Mix.list()
 	for file in pairs(D.id) do
 		if url(file) and file ~= "HitFar" then -- the far things come by themselves, nobody has to wait for them
 			local s = Instance.new("Sound")
-			s.SoundId = url(file)
+			s.Name, s.SoundId = file, url(file)
 			table.insert(all, s)
 		end
 	end

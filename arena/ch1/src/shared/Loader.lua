@@ -1,6 +1,7 @@
 -- THE HIT: the loading picture (client, ReplicatedStorage.Loader): black, the title, a thin red line. The picture and its times are the approved ones; only the title is another one for every mission.
 --   Loader.begin(o)      black and the title come at once, before anybody knows how long it takes (a card was tapped, the director loads a map). Does nothing when the picture is there already
---   Loader.run(o)        the line fills while everything loads that is seen first. Yields until the end of the picture (its black stays), never longer than 80 s
+--   Loader.run(o)        the line fills while everything loads that is seen first. Yields until the end of the picture (its black stays), as long as something still arrives
+--   Loader.after(o)      after a film: waits for what stands around him, shows the picture only if that is not here yet
 --   Loader.away()        the world stands: the black goes, the player has his hands back at once
 --   Loader.up() -> boolean
 -- o = { title, line = one sentence under it, day, short = true: the quick ending (from the save, a new place in the middle of a part), map = name }
@@ -35,9 +36,12 @@ local LOOK = {
 	away = { 0.45, S.Sine, D.InOut },
 	short = { close = { 0.2, S.Quint, D.In }, pause = 0, title_out = { 0.4, S.Sine, D.InOut }, rest = 0 },
 }
-local LIMIT = 80 -- s, then he plays with what is there. Only a slow phone on its first evening needs so long, everything stays on it
+local LIMIT, STILL = 330, 45 -- s at most · nothing new has come for so long: then he plays with what is there. A phone on a bad line gets 100 KB a second (his does), and a film without heads is worse than waiting
 local FILM, FILM_LIMIT = { M1 = "intro" }, 6 -- a part that begins with a film: its men and sets are made behind this picture
-local NEAR, WHOLE = 110, 25 -- studs around the start that have to be there · s he waits for the rest of the map too, then it comes while he plays
+local BIG = { HitAir = true, HitPlaces = true, HitHands = true } -- beds and long files: they may come while he plays
+local BEHIND = { ShopBurnt = true, FilmRoom = true } -- sets of the second half of the film: they come while the first half runs
+local STREET = 55 -- studs around the start that the film shows
+local NEAR, WHOLE = 110, 12 -- studs around the start that have to be there · s he waits for the rest of the map too, then it comes while he plays
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }
 local REST = { "look", "move", "act", "arms", "hud" }
 
@@ -171,7 +175,7 @@ local function pictures(o) -- the addresses this thing needs from the net
 	return nil
 end
 local function things(map, film) -- -> what has to be there, what may come while he plays. Both in the order he needs it
-	local must, later, seen = {}, {}, {}
+	local must, soon, later, seen = {}, {}, {}, {} -- soon: before he walks himself
 	local function add(list, o, ...)
 		local new = false
 		for _, id in { ... } do
@@ -183,19 +187,33 @@ local function things(map, film) -- -> what has to be there, what may come while
 			table.insert(list, o)
 		end
 	end
-	local function scan(top)
+	local function scan(top, list)
 		for _, o in top:GetDescendants() do
-			add(must, o, pictures(o))
+			add(list or must, o, pictures(o))
 		end
 	end
-	for _, top in film and Late.has("Stage", "things") and Late.get("Stage").things(film) or {} do
-		scan(top)
-		for _, p in top:GetDescendants() do -- the walls of its rooms: they were plain for a moment and then jumped to brick
+	local function walls(top, list) -- the walls of its rooms: they were plain for a moment and then jumped to brick
+		for _, p in top:GetDescendants() do
 			local v = p:IsA("BasePart") and p.MaterialVariant ~= "" and MaterialService:FindFirstChild(p.MaterialVariant, true)
 			if v then
-				add(must, v, "look " .. p.MaterialVariant)
+				add(list, v, "look " .. p.MaterialVariant)
 			end
 		end
+	end
+	local second = {}
+	for _, top in film and Late.has("Stage", "things") and Late.get("Stage").things(film) or {} do
+		for _, x in top:GetChildren() do
+			if BEHIND[x.Name] then
+				table.insert(second, x)
+			else
+				scan(x)
+				walls(x, must)
+			end
+		end
+	end
+	for _, x in second do
+		scan(x, soon)
+		walls(x, soon)
 	end
 	for name, fn in { Voice = "warm", Mix = "list" } do -- the voices of this part every time, all short sounds the first time
 		local ok, more = pcall(function()
@@ -203,7 +221,7 @@ local function things(map, film) -- -> what has to be there, what may come while
 		end)
 		for _, s in ok and type(more) == "table" and more or {} do
 			if typeof(s) == "Instance" and s:IsA("Sound") then
-				add(must, s, s.SoundId)
+				add(BIG[s.Name] and later or film and string.find(s.Name, "^V_") and s.Name ~= "V_PEOPLE" and soon or must, s, s.SoundId) -- in the film only Marco and Vargo speak
 			end
 		end
 	end
@@ -241,23 +259,23 @@ local function things(map, film) -- -> what has to be there, what may come while
 			return x.far < y.far
 		end)
 		for _, r in rows do
-			add(r.far < NEAR and must or later, r.o, table.unpack(r.ids))
+			add(r.far < (film and STREET or NEAR) and must or r.far < NEAR and soon or later, r.o, table.unpack(r.ids))
 		end
 	end
 	local people = RS:FindFirstChild("People")
 	for who, man in people and Places.data().men or {} do
 		local model = type(man) == "table" and people:FindFirstChild(tostring(man.body or who)) or people:FindFirstChild(tostring(who))
 		if model then
-			scan(model)
+			scan(model, film and soon or must)
 		end
 	end
 	for _, m in RS:GetChildren() do -- smoke, sparks, flames: else the first of them is empty. The list is made by build/26_fx.lua
 		for _, id in m.Name == "FxIds" and require(m) or {} do
 			id = type(id) == "number" and string.format("rbxassetid://%.0f", id) or id -- a whole address when everything lies inside the file
-			add(must, make("Decal", nil, { Texture = id }), id)
+			add(film and soon or must, make("Decal", nil, { Texture = id }), id)
 		end
 	end
-	return must, later
+	return must, soon, later
 end
 local function spots(map) -- where he will look first: the engine only gets the last pictures of a surface when it has to draw it
 	local list = {}
@@ -275,11 +293,11 @@ local function spots(map) -- where he will look first: the engine only gets the 
 	end
 	return list
 end
-local rest -- the far things of this map, they come while he plays
+local rest, near -- the far things of this map, they come while he plays · what he needs before he walks himself (only after a film)
 local function load(o, mine, tell) -- tell(0..1)
 	local stop = os.clock() + LIMIT
 	local function over()
-		return number ~= mine or os.clock() > stop
+		return number ~= mine or os.clock() > stop or os.clock() - math.max(since, Fetch.news) > STILL
 	end
 	local map = Places.whole(o.map, LIMIT, function() -- it asks every frame
 		local m = Places.map()
@@ -314,19 +332,27 @@ local function load(o, mine, tell) -- tell(0..1)
 		end, FILM_LIMIT)
 	end
 	Ui.ready(15)
-	local must, later = things(map, film)
-	if rest then
-		rest:stop()
+	if token and token.alive then -- up into the empty sky: what the engine draws it also downloads, and that took the line away from the film
+		token.cam = function()
+			return CFrame.new(0, 9000, 0) * CFrame.Angles(math.rad(85), 0, 0), 30
+		end
 	end
-	local job = Fetch.job(must, 3)
-	rest = Fetch.job(later, 4)
+	local must, soon, later = things(map, film)
+	for _, j in { rest or false, near or false } do
+		if j then
+			j:stop()
+		end
+	end
+	local job = Fetch.job(must, 2)
+	near = Fetch.job(soon, 4)
+	rest = Fetch.job(later, 6)
 	local whole = os.clock() + WHOLE
-	while not over() and (job.done < job.all or rest.done < rest.all and os.clock() < whole) do
-		tell(0.35 + 0.45 * (job.done + rest.done) / (job.all + rest.all))
+	while not over() and (job.done < job.all or not film and rest.done < rest.all and os.clock() < whole) do
+		tell(0.35 + 0.45 * job.done / math.max(1, job.all))
 		task.wait()
 	end
 	tell(0.8)
-	if not o.short and token and token.alive then -- a look around while nobody sees it
+	if not o.short and not film and token and token.alive then -- a look around while nobody sees it
 		local views = spots(map)
 		local n = 0
 		token.cam = function()
@@ -361,6 +387,31 @@ local function load(o, mine, tell) -- tell(0..1)
 		token = Control.take("menu", REST, { tag = "loading", noStick = true })
 	end
 	tell(1)
+end
+
+function Loader.after(o) -- the film is over (or skipped): what stands around him has to be there before he walks. Shows the picture only when it is needed. Yields
+	local job = near
+	if not job or job.done >= job.all then
+		return
+	end
+	Loader.begin(o)
+	black.BackgroundTransparency = 0
+	bar.Visible, count.gui.Visible = true, true
+	barFade(0, 1, LOOK.bar_in)
+	fill.Size, bar.Size = UDim2.fromScale(0, 1), UDim2.fromOffset(LOOK.bar.w, LOOK.bar.h)
+	local mine, stop, was = number, os.clock() + LIMIT, -1
+	while number == mine and job.done < job.all and os.clock() < stop and os.clock() - Fetch.news < STILL do
+		local u = job.done / job.all
+		fill.Size = UDim2.fromScale(u, 1)
+		if math.floor(u * 100) ~= was then
+			was = math.floor(u * 100)
+			count:set(was .. " %")
+		end
+		task.wait()
+	end
+	if number == mine then
+		Loader.away()
+	end
 end
 
 function Loader.run(o)

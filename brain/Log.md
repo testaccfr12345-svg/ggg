@@ -1072,3 +1072,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Hit: he gave the link to his own Rustudio: check the game there frame by frame, fast. Film as video is good, in the game "horrible".
 - 2026-12-29: The Hit: cause of "horrible in the game": his slow line, the game was far too heavy. Hard diet for pictures, models, sounds. Flashlight: hand and light move together.
 - 2026-12-29: user finds video rendering too slow; told them the faster way = they record gameplay clips, Claude edits.
+- 2026-12-29 17:01: ‼️ Roblox removed one of our sounds (V_ROSA, the lighter second copy of Rosa's voice) right after the upload. The user is angry: the 362 light copies were sent up without asking him first. Upload stopped (cancelled). Her lines are harmless, reason unknown. The first copy was approved and stays in the game. RULE: NO upload of any kind, light copies too, without his yes for exactly that. Do not send V_ROSA again.

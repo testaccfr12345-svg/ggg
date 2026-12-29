@@ -5,7 +5,6 @@
 -- Film.stop()          ends the running film now, everything is cleaned up
 -- Stage.play("intro") does the same: whoever wants a scene only needs Stage
 local RS = game:GetService("ReplicatedStorage")
-local ContentProvider = game:GetService("ContentProvider")
 local Encoding = game:GetService("EncodingService")
 local here = script.Parent
 local Core = require(here:WaitForChild("CutCore"))
@@ -486,20 +485,12 @@ function Film.play(name, o)
 	if name == "intro" then -- the first part begins with empty hands
 		tool = false
 	end
-	task.spawn(function() -- mostly it is all here since the loading picture
-		pcall(ContentProvider.PreloadAsync, ContentProvider, run:list())
-		run.loaded = true
-	end)
-	local first, patience = true, os.clock() + (name == "intro" and 30 or 0)
+	local first = true -- everything it shows first is here already: Loader has waited for it, the rest comes behind it (Loader.after)
 	shell = Shell.open({
 		tag = name,
 		longest = 200,
 		skip = name ~= "home",
 		cam = function(dt)
-			if first and not run.loaded and not o.from and os.clock() < patience then -- the film begins black: a slow phone loads its pictures there
-				shell:frame(0, 1, 0)
-				return workspace.CurrentCamera.CFrame, 70
-			end
 			if not first then
 				T += dt
 			end
