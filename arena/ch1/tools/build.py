@@ -45,6 +45,9 @@ def scripts(dev=False, menu=True):
             if home:
                 parent = home[1].split(".")
             off = re.match(r"--@off ?(.*)", src)
+            if cls != "ModuleScript" and kind != "gui" or kind == "gui" and cls == "LocalScript":  # the base points first (src/shared/Pivots.lua). On the first line of code, so every line keeps its number
+                at = src.index("\n") + 1 if src.startswith("--!") else 0
+                src = src[:at] + 'require(game:GetService("ReplicatedStorage"):WaitForChild("Pivots")) ' + src[at:]
             out.append({"file": str(f.relative_to(CH1)), "parent": parent, "class": cls, "name": m[1], "source": src, "off": (off[1].strip() or "no reason given") if off else None})
     seen = {}
     for s in out:
@@ -235,6 +238,18 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
         report = json.loads(back[0])
         w.lua("game:GetService('ServerStorage').BuildKit:Destroy() _G.BUILD_DATA, _G.BUILD_PROPS = nil, nil")
         w.lua("for _, m in game:GetDescendants() do if m:IsA('Model') and not m:IsA('WorldRoot') and not m.PrimaryPart then m.WorldPivot = m:GetPivot() end end")
+        # real Roblox forgets these pivots and takes the middle of the model: they lie in the attribute Piv once more, src/shared/Pivots.lua sets them. PIVOT_TEST=1 makes a place that is as wrong as Roblox
+        _, back = w.lua("""local tags, n = game:GetService("CollectionService"), 0
+            for _, m in game:GetDescendants() do
+                if m:IsA("Model") and not m:IsA("WorldRoot") and not m.PrimaryPart and m:FindFirstChildWhichIsA("BasePart", true) then
+                    local p, b = m:GetPivot(), m:GetBoundingBox()
+                    if (p.Position - b.Position).Magnitude > 0.003 or p.LookVector.Z > -0.99999 or p.UpVector.Y < 0.99999 then
+                        m:SetAttribute("Piv", p) tags:AddTag(m, "Piv") n += 1
+                        if %s then m.WorldPivot = CFrame.new(b.Position) end
+                    end
+                end
+            end return n""" % ("true" if os.environ.get("PIVOT_TEST") else "false"))
+        print(f"  {back[0]} models keep their base point in Piv")
         # only the colour of things: their other three pictures were most of the download, a phone on a bad line saw white things without skin for minutes (29 Dec 2026). Guns in his hand keep all of them
         w.lua("""for _, s in game:GetDescendants() do
             if s:IsA("SurfaceAppearance") then
