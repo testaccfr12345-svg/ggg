@@ -71,7 +71,7 @@ end
 local P = {}
 function P.case()
 	if KIND == "nothing" then for _, id in { "rifle", "cable", "grab", "pull" } do push(id) end is("nothing happens", workspace:GetAttribute("Beat"), "case") till(function() return texts.M3_U02 end, 40, "help with the case") else nap(3) end
-	go(Vector3.new(-13, 40, 6)) rest() aim(Vector3.new(-12.5, 43.5, 1)) snap("case") use("posts") nap(1) go(T.root().Position + Vector3.new(0, 0, 3), 0.6) rest() nap(0.8) use("case") is("open", flag("case"), true) nap(0.5) use("glass") end
+	go(Vector3.new(-13, 40, 6)) rest() aim(Vector3.new(-12.5, 43.5, 1)) snap("case") use("posts") nap(1) go(T.root().Position + Vector3.new(0, 0, 3), 0.6) rest() nap(0.8) use("putdown") nap(0.8) use("case") is("open", flag("case"), true) nap(0.5) use("glass") end
 function P.three()
 	local g = player.PlayerGui.ScopeGlass.Glass till(function() return g.Visible end, 5, "the glass") nap(0.5)
 	if KIND == "nothing" then return end -- 20 s: led to the hotel. The other two: help, then led there
@@ -90,6 +90,10 @@ local function shot(who, on) -- on = waits for the ring
 function P.bell()
 	if not flag("rifle") then nap(1) use("rifle") end
 	till(scoped, 8, "the rifle at his eye") nap(1.2) snap("tower")
+	do local t = player.Backpack:FindFirstChild("AWM") or player.Character:FindFirstChild("AWM") local had = t and t:GetAttribute("Left")
+		for _, p in { Vector3.new(0, 0, -80), Vector3.new(21, 55, -131) } do aim(p, 0.6) nap(0.3) local l = workspace.CurrentCamera.CFrame.LookVector is("FIRE is dead at " .. tostring(p) .. " look " .. tostring(l), player:GetAttribute("NoFire"), true) hud("FireDown") nap(0.1) hud("FireUp") nap(1.5) end
+		is("rounds after square and tower", t and t:GetAttribute("Left"), had) end
+	for _, who in { "M3_1", "M3_2", "M3_3" } do aim(head(who), 0.4) nap(0.2) is("FIRE at " .. who, player:GetAttribute("NoFire"), nil) end
 	if KIND == "loud" then nap(4.2) shot("M3_2") nap(1) is("heard", flag("bellMiss"), true) snap("fight") nap(3) out("health in the open", ask:InvokeServer("health")) hud("AimPressed") T.crouch(true) nap(3) out("health behind the wall", ask:InvokeServer("health")) nap(30) return end
 	if KIND == "nothing" then till(function() return flag("bellMiss") end, 80, "the thirteenth stroke") is("help", texts.M3_U06, true) nap(4) end
 	till(function() return ring() < 300 end, 8, "the first ring") nap(0.95) snap("ring") tell("breath")

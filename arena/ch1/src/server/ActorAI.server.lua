@@ -957,11 +957,15 @@ function ORDER.escape(me, where, more)
 		return along(me.hrp.Position - UP * 3, mine, mine) - s
 	end
 	local keep, top = o.near or 24, o.speed or 20 -- you run 20: at this distance he is as fast as you
+	local function close() -- you are at his heels: 0 from 24 studs on, 1 from 14 down
+		return math.clamp((24 - gap()) / 10, 0, 1)
+	end
 	local function pace(plank)
 		local g = gap()
 		local v = math.clamp(top + (keep - g) * 0.4, top * 0.6, top * 1.35)
+		v += math.max(0, top * 1.7 - v) * close() -- fear: more the nearer you are
 		if plank then -- carefully, but not with you right behind him
-			v = math.clamp(8 + (keep - g) * 0.7, 8, 17)
+			v = math.clamp(8 + (keep - g) * 0.7, 8, 17) + 11 * close()
 		end
 		return v * (now() < slow and 0.4 or 1)
 	end
@@ -987,19 +991,19 @@ function ORDER.escape(me, where, more)
 			if not b then
 				break
 			end
-			if a.wait and gap() > WAITS then -- you are far behind: he looks back and gets his breath
+			if a.wait and gap() > WAITS + 12 then -- you are far behind: he looks back and gets his breath
 				step(me, a.at, { speed = 5, shy = false })
 				look(me, "you")
 				local y = Senses.you()
 				turnTo(me, y and y.at or list[math.max(1, i - 1)].at, true)
 				act(me, "look_back", 2)
-				while gap() > WAITS * 0.95 do -- you come: from standing to running takes him a second
+				while gap() > WAITS + 7 do -- you come: from standing to running takes him a second
 					pause(me, 0.2)
 				end
 				look(me, false)
 				turnTo(me, b.at, true)
 			end
-			if a.stop and gap() > FAR then -- he has something to do there (phones), as long as you let him
+			if a.stop and gap() > FAR + 14 then -- he has something to do there (phones), as long as you let him
 				step(me, a.at, { speed = 5, shy = false })
 				turnTo(me, a.at + a.cf.LookVector * 20, true)
 				set(me, "Hold", a.hold or "none")
@@ -1009,14 +1013,14 @@ function ORDER.escape(me, where, more)
 					act(me, a.act, a.stop)
 				end
 				local over = now() + a.stop
-				while now() < over and gap() > SAFE do
+				while now() < over and gap() > SAFE + 14 do
 					pause(me, 0.1)
 				end
 				pose(me, "stand")
 				set(me, "Hold", "none")
 				turnTo(me, b.at, true)
 			end
-			if a.stumble and gap() > 14 then
+			if a.stumble and gap() > 30 then
 				slow = now() + 0.9
 				act(me, "stumble", 1)
 			end
@@ -1026,11 +1030,12 @@ function ORDER.escape(me, where, more)
 				local c = list[i + 2]
 				local turn = c and ((b.at - a.at) * FLAT).Unit:Dot(((c.at - b.at) * FLAT).Unit) or 1
 				local rope = b.by == "balance"
-				local halt = not c or rope and gap() > keep or not rope and b.by ~= "run" and turn < 0.7 or b.wait and gap() > WAITS or b.stop and gap() > FAR
+				local halt = not c or rope and gap() > keep or not rope and b.by ~= "run" and turn < 0.7 and close() < 0.5 or b.wait and gap() > WAITS + 12 or b.stop and gap() > FAR + 14
 				local out = gap() < 14 and (rope and 12 or 24 * math.clamp(0.3 + 0.7 * turn, 0.62, 1)) or rope and 8 or 24 * math.clamp(0.3 + 0.7 * turn, 0.3, 1) -- a player loses nothing in a corner: with him at his heels he risks more
+				out += math.max(0, (rope and 20 or 31) - out) * close()
 				local plank = a.by == "balance"
 				local low = math.min(a.at.Y, b.at.Y) - 4
-				local o2 = { path = plank and { me.hrp.Position - UP * 3, b.at } or legs[i] and table.clone(legs[i]), through = not halt, slack = halt and c and 0.35 or nil, tight = plank, quick = true, speed = top, shy = false }
+				local o2 = { path = plank and { me.hrp.Position - UP * 3, b.at } or legs[i] and table.clone(legs[i]), through = not halt, slack = halt and c and 0.35 or nil, tight = plank, quick = true, speed = top, shy = false, keen = close }
 				o2.pace = function(_, rest)
 					if me.hrp.Position.Y - 3 < low then -- he slipped off: the story goes on at the next mark
 						local done = o2.done
@@ -1055,12 +1060,12 @@ function ORDER.escape(me, where, more)
 				if a.by == "slide" then -- by one hand along the cable
 					pose(me, "hang")
 					await(me, function(done)
-						me.walk:line(b.at, 22, done)
+						me.walk:line(b.at, 22 + 18 * close(), done)
 					end)
 					pose(me, "stand")
 					act(me, "land", 0.35)
 				else
-					local how = a.by == "vault" and { speed = 14, rise = math.max(0.7, (a.high or 3) - 1.6) } or a.by == "drop" and { speed = 9, rise = 0.25 } or { speed = math.max(17, me.walk.speed), rise = 1.1 }
+					local how = a.by == "vault" and { speed = 14 + 14 * close(), rise = math.max(0.7, (a.high or 3) - 1.6) } or a.by == "drop" and { speed = 9 + 14 * close(), rise = 0.25 } or { speed = math.max(17 + 11 * close(), me.walk.speed), rise = 1.1 }
 					await(me, function(done)
 						local T = me.walk:leap(b.at, how, done)
 						act(me, a.by == "vault" and "vault" or "jump", T)

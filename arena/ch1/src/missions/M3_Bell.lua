@@ -128,6 +128,30 @@ function Bell.start()
 		end
 	end, Enum.RenderPriority.Camera.Value + 3)
 
+	-- ----- only the three lookout roofs can be shot at: on the church tower and on the square FIRE is dead
+	local function atRoof()
+		local eye = camera.CFrame
+		local yaw, pitch = Kit.angles(eye.LookVector)
+		for _, name in ipairs({ "FAR1", "FAR2", "FAR3" }) do
+			for _, b in ipairs(Places.boxes()[name] or {}) do
+				local d = b.cf.Position - eye.Position
+				local far = Vector3.new(d.X, 0, d.Z).Magnitude
+				local floor = b.cf.Position.Y - b.half.Y - eye.Position.Y
+				local y = Kit.angles(d)
+				if math.abs(Kit.off(y, yaw)) < math.deg(math.atan2(math.max(b.half.X, b.half.Z) + 3, far)) and pitch > math.deg(math.atan2(floor - 2, far)) and pitch < math.deg(math.atan2(floor + 14, far)) then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	play:step(function()
+		player:SetAttribute("NoFire", not atRoof() or nil) -- from the hip, too
+	end, Enum.RenderPriority.Camera.Value + 4)
+	play:keep(function()
+		player:SetAttribute("NoFire", nil)
+	end)
+
 	-- ----- the rifle
 	local pack = player:FindFirstChild("Backpack")
 	local tool = pack and pack:FindFirstChild("AWM") or player.Character and player.Character:FindFirstChild("AWM")
@@ -172,7 +196,7 @@ function Bell.start()
 		end
 		local function shoot()
 			local t = Kit.now()
-			if Scope.active() ~= "awm" or t < ready or t < strokes[1] - B.window then -- before the first stroke the bolt is still open: nobody spoils it by touching FIRE too early
+			if Scope.active() ~= "awm" or player:GetAttribute("NoFire") or t < ready or t < strokes[1] - B.window then -- before the first stroke the bolt is still open: nobody spoils it by touching FIRE too early
 				return
 			end
 			ready = t + BOLT
