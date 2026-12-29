@@ -152,6 +152,12 @@ end
 -- ===== short sounds =====
 local Ids = RS:FindFirstChild("SoundIds") -- numbers of the files, made by the build out of assets/ids.json
 Ids = Ids and require(Ids) or {}
+for name, piece in table.clone(D.pack) do -- the sounds of 30 Dec 2026 (audio/recipes/el.py) go before the old ones. A file that is not up yet: the old one stays
+	local own = string.match(name, "^el_(.+)")
+	if own and (Ids[piece.file] or D.id[piece.file] or 0) ~= 0 then
+		D.pack[own] = piece
+	end
+end
 local function url(file) -- address of a file, nil = not there: silent
 	local id = Ids[file] or D.id[file]
 	if not id or id == 0 or id == "" then

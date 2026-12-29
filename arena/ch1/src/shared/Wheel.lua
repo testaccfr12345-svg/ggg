@@ -254,7 +254,7 @@ local function choose(i) -- a place, or nil = back in the middle
 	end
 	mark.Visible = at ~= nil
 	if at then
-		Ui.tick(0.5)
+		Ui.sound("ui_tick")
 		Ui.sweep(mark, 0.16)
 	end
 	show(at and chosen or now)
@@ -311,7 +311,7 @@ local function open()
 		p.Position = UDim2.fromOffset(put(i, 0.72))
 		game:GetService("TweenService"):Create(p, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(put(i, 1)) }):Play()
 	end
-	Ui.sound("open")
+	Ui.sound("ui_ring")
 	Ui.show(dim, LOOK.show)
 end
 Ui.changed:Connect(place)

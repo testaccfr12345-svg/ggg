@@ -14,6 +14,9 @@ Numbers of the files: `assets/ids.json`, the build puts them into `ReplicatedSto
 | `HitAir` | 389.6 | 5596 | 17 | rain, storm, town, harbour, square and rooms, read from the disk while it plays, stereo |
 | `HitPlaces` | 403.82 | 3249 | 53 | small machines and water at their places, low beds of machines and wind, read from the disk while it plays, mono |
 | `HitFar` | 333.1 | 2421 | 54 | thunder, dogs, trains, bells, cars, a van, alarms, read from the disk while it plays, mono |
+| `HitNewA` | 56.67 | 365 | 42 | made with ElevenLabs: hands, feet, locks, the screen, stays in the memory, mono |
+| `HitNewB` | 29.95 | 248 | 18 | made with ElevenLabs: levers, crates, what falls and breaks, stays in the memory, mono |
+| `HitNewC` | 50.49 | 320 | 12 | made with ElevenLabs: doors, shutters, the power, a dog, read from the disk while it plays, mono |
 | `HitSteps` | 76.8 | 421 | 12 | footsteps, uploaded on 22 December: `step_concrete` tile wood metal gravel water grass dirt sand snow carpet gear, 8 takes each |
 
 ## HitMoves
@@ -349,3 +352,90 @@ Numbers of the files: `assets/ids.json`, the build puts them into `ReplicatedSto
 | `car_horn` | a car honks (the same piece as `horn`) | 181.1 / 1.7 | -14.7 | -3 | -17 | 22 / 260 |
 | `van_door_slam` | a door of the van slams (the same piece as `van_door`) | 244.25 / 0.66 · 245.25 / 0.69 | -17.3 | -3.2 | -16 | 12 / 120 |
 | `tyres_brake` | the van brakes hard (the same piece as `tyres`) | 172.8 / 2 · 175.1 / 1.6 | -19.9 | -3.5 | -19 | 20 / 200 |
+
+## HitNewA
+
+| name | what it is, take by take | takes: start / length | loud | peak | at the ear | near / far |
+|---|---|---|---|---|---|---|
+| `el_ui_ring` | the ring of the weapons comes: a belt of leather (ElevenLabs) | 0 / 0.47 · 0.65 / 0.69 | -21.4 | -3.8 | -33 |  |
+| `el_ui_tick` | a weapon of the ring is under the finger: a small tick (ElevenLabs) | 1.5 / 0.13 · 1.8 / 0.14 | -21.3 | -3.2 | -36 |  |
+| `el_ui_goal` | a new thing to do is written down (ElevenLabs) | 2.1 / 0.63 · 2.9 / 0.91 | -18.4 | -3.2 | -33 |  |
+| `el_pencil_line` | a thing to do is crossed out (ElevenLabs) | 4 / 0.55 · 4.7 / 0.41 | -17.1 | -3.1 | -31 |  |
+| `el_ui_saved` | saved: a small book is shut (ElevenLabs) | 5.3 / 0.12 · 5.6 / 0.12 | -22.8 to -21.7 | -3.4 | -34 |  |
+| `el_ui_brush` | a stroke of a dry brush (ElevenLabs) | 5.9 / 0.39 · 6.45 / 0.4 | -16.8 | -4.1 | -35 |  |
+| `el_phone_sent` | a message goes off (ElevenLabs) | 7 / 0.27 · 7.45 / 0.27 | -20.5 | -3 | -31 | 4 / 16 |
+| `el_heart` | his heart when he is nearly down: one double beat (ElevenLabs) | 7.9 / 0.66 · 8.75 / 1.11 | -14.6 | -3.1 | -27 |  |
+| `el_take_thing` | a small thing is taken from the ground (ElevenLabs) | 10.05 / 0.77 · 11 / 0.78 | -18.2 | -3.4 | -26 | 5 / 25 |
+| `el_take_keys` | a bunch of keys is taken from the ground (ElevenLabs) | 11.95 / 0.43 · 12.55 / 0.46 | -21.8 | -3.6 | -23 | 6 / 30 |
+| `el_take_gun` | a pistol is taken from the ground (ElevenLabs) | 13.2 / 0.66 · 14.05 / 0.68 | -14.6 | -2.6 | -22 | 6 / 30 |
+| `el_take_bag` | a full bag goes up on the shoulder (ElevenLabs) | 14.9 / 1.18 · 16.25 / 1.16 | -18.3 | -3.4 | -23 | 6 / 30 |
+| `el_bag_drop` | a full bag falls on the ground (ElevenLabs) | 17.6 / 0.38 · 18.15 / 0.31 | -18.2 | -3.2 | -18 | 8 / 50 |
+| `el_land_soft` | he lands on both feet (ElevenLabs) | 18.65 / 0.31 · 19.15 / 0.3 | -20.9 | -3.2 | -24 | 5 / 30 |
+| `el_land_hard` | he lands from high up (ElevenLabs) | 19.6 / 0.3 · 20.05 / 0.29 | -20.5 | -3 | -17 | 6 / 45 |
+| `el_crouch` | he goes down on his knees: cloth (ElevenLabs) | 20.5 / 0.6 · 21.25 / 0.6 | -17.9 | -3.7 | -35 | 4 / 14 |
+| `el_jump_off` | he pushes himself off (ElevenLabs) | 22.05 / 0.47 · 22.7 / 0.51 | -14.6 | -2.9 | -29 | 5 / 22 |
+| `el_paper_take` | a sheet is pulled out of an envelope (ElevenLabs) | 23.4 / 1 · 24.6 / 1 | -21.3 | -2.4 | -28 | 5 / 22 |
+| `el_envelope_down` | an envelope falls on a desk (ElevenLabs) | 25.8 / 0.19 · 26.15 / 0.18 | -21.4 | -3.4 | -26 | 6 / 30 |
+| `el_phone_put` | a phone is laid on wood (ElevenLabs) | 26.5 / 0.31 · 27 / 0.3 | -20.9 | -4 | -25 | 6 / 30 |
+| `el_phone_up` | a phone comes out of a pocket (ElevenLabs) | 27.45 / 0.71 · 28.35 / 0.57 | -17.1 | -3.2 | -31 | 4 / 16 |
+| `el_phone_down` | a phone goes back into a pocket (ElevenLabs) | 29.1 / 0.71 · 30 / 0.71 | -15.9 | -3.3 | -32 | 4 / 16 |
+| `el_necklace` | a thin chain is torn off (ElevenLabs) | 30.9 / 0.98 · 32.05 / 1.05 | -21.4 | -3.8 | -24 | 5 / 25 |
+| `el_necklace_hang` | a thin chain hangs out of a hand (ElevenLabs) | 33.25 / 0.54 · 33.95 / 0.48 | -16.6 to -15.9 | -2.9 | -33 | 4 / 18 |
+| `el_door_handle` | a door handle goes down (ElevenLabs) | 34.6 / 0.39 · 35.15 / 0.39 | -19.3 | -3.5 | -24 | 6 / 35 |
+| `el_door_push` | a hand pushes a heavy door (ElevenLabs) | 35.7 / 0.58 · 36.45 / 0.59 | -15 | -3 | -23 | 7 / 40 |
+| `el_lock_turn` | a key turns in the lock of a door (ElevenLabs) | 37.2 / 0.55 · 37.95 / 0.55 | -21.5 | -3.2 | -23 | 6 / 35 |
+| `el_lock_key` | a key goes into a padlock (ElevenLabs) | 38.7 / 0.42 · 39.3 / 0.45 | -21.4 | -3.3 | -26 | 5 / 25 |
+| `el_switch_click` | a light switch (ElevenLabs) | 39.95 / 0.19 · 40.3 / 0.18 | -21.8 | -3.1 | -24 | 6 / 30 |
+| `el_cord_click` | the cord of a lamp is pulled (ElevenLabs) | 40.65 / 0.45 · 41.3 / 0.44 | -22.1 | -3 | -24 | 6 / 30 |
+| `el_shop_cord` | the cord of the work lamp is pulled (ElevenLabs) | 41.9 / 0.45 · 42.55 / 0.44 | -22.1 | -3.5 | -24 | 6 / 30 |
+| `el_charge_set` | the charge snaps on steel (ElevenLabs) | 43.15 / 0.27 · 43.6 / 0.24 | -17.3 | -3.2 | -18 | 8 / 60 |
+| `el_charge_dial` | the dial of the charge (ElevenLabs) | 44 / 1.35 · 45.5 / 0.52 | -22.2 | -3 | -28 | 5 / 25 |
+| `el_charge_armed` | the charge is ready: it beeps (ElevenLabs) | 46.2 / 0.9 · 47.3 / 0.18 | -9.1 | -2.8 | -25 | 7 / 50 |
+| `el_coin_drop` | a coin falls into a box (ElevenLabs) | 47.65 / 0.36 · 48.2 / 0.57 | -20.4 | -3.5 | -22 | 6 / 40 |
+| `el_coin_slide` | a coin is pushed over wood (ElevenLabs) | 48.95 / 0.81 · 49.95 / 0.81 | -20.8 | -3.4 | -29 | 5 / 25 |
+| `el_radio_tap` | a finger taps twice on a radio (ElevenLabs) | 50.95 / 0.11 · 51.25 / 0.13 | -19.7 | -3.1 | -25 | 5 / 30 |
+| `el_visor_drop` | a visor falls shut (ElevenLabs) | 51.55 / 0.23 · 51.95 / 0.22 | -21.5 | -3.5 | -21 | 7 / 45 |
+| `el_fence_cut` | a wire of the fence is cut (ElevenLabs) | 52.35 / 0.29 · 52.8 / 0.36 | -17.5 | -2.7 | -18 | 8 / 60 |
+| `el_shell_fall` | an empty shell falls and rolls (ElevenLabs) | 53.35 / 0.7 · 54.25 / 0.73 | -16.9 | -3.2 | -26 | 5 / 30 |
+| `el_bullet_near` | a bullet passes close by (ElevenLabs) | 55.15 / 0.34 · 55.65 / 0.33 | -18.3 | -2.8 | -18 |  |
+| `el_lock_springs` | a padlock springs open (ElevenLabs) | 56.15 / 0.11 · 56.45 / 0.12 | -21.9 | -3.1 | -22 | 6 / 35 |
+
+## HitNewB
+
+| name | what it is, take by take | takes: start / length | loud | peak | at the ear | near / far |
+|---|---|---|---|---|---|---|
+| `el_switch_big` | a big switch is thrown (ElevenLabs) | 0 / 0.54 · 0.7 / 0.55 | -13.8 | -3.6 | -15 | 12 / 120 |
+| `el_lever` | a lever (ElevenLabs) | 1.4 / 0.54 · 2.1 / 0.55 | -13.8 | -3.6 | -18 | 9 / 80 |
+| `el_lever_heavy` | a heavy lever: it does not want to, then it does (ElevenLabs) | 2.8 / 1.01 · 4 / 1.05 | -15.2 | -3.5 | -17 | 9 / 90 |
+| `el_safe_bolt` | the bolts of a safe slide back (ElevenLabs) | 5.2 / 0.49 · 5.85 / 0.56 | -18.4 | -3 | -17 | 8 / 60 |
+| `el_door_scrape` | something heavy scrapes over stone (ElevenLabs) | 6.6 / 0.96 · 7.75 / 0.94 | -15.3 | -3 | -20 | 8 / 60 |
+| `el_dust_fall` | small stones and dust come down (ElevenLabs) | 8.85 / 1.49 · 10.5 / 0.88 | -20.3 | -3.1 | -27 | 7 / 45 |
+| `el_window_open` | a wooden window is pushed up (ElevenLabs) | 11.55 / 0.82 · 12.55 / 0.76 | -16.9 | -2.8 | -20 | 8 / 60 |
+| `el_wood_drop` | a board falls (ElevenLabs) | 13.5 / 0.32 · 14 / 0.16 | -16.6 | -3.6 | -16 | 9 / 80 |
+| `el_chain_fall` | a heavy chain falls (ElevenLabs) | 14.35 / 0.37 · 14.9 / 0.58 | -13.5 | -3.3 | -16 | 9 / 80 |
+| `el_rope_creak` | a rope takes a weight (ElevenLabs) | 15.65 / 0.57 · 16.4 / 0.54 | -21.3 | -2.8 | -25 | 10 / 90 |
+| `el_cart_stop` | the tool cart stands (ElevenLabs) | 17.1 / 0.52 · 17.8 / 0.99 | -17.3 | -3 | -21 | 8 / 50 |
+| `el_stool_push` | a stool falls over (ElevenLabs) | 18.95 / 0.6 · 19.75 / 0.7 | -16.9 | -3 | -17 | 9 / 70 |
+| `el_car_ram` | a car rams the van (ElevenLabs) | 20.65 / 0.41 · 21.25 / 0.37 | -16.6 | -3.3 | -10 | 20 / 220 |
+| `el_van_hit` | a bullet hits the van (ElevenLabs) | 21.8 / 0.43 · 22.4 / 0.46 | -18.3 | -3.1 | -14 | 14 / 140 |
+| `el_prop_wire` | a wire fence shakes (ElevenLabs) | 23.05 / 1.1 · 24.3 / 1.15 | -14.4 | -3.3 | -22 | 8 / 60 |
+| `el_crate_open` | the lid of a crate gives (ElevenLabs) | 25.6 / 0.53 · 26.3 / 0.53 | -15.3 | -3.2 | -17 | 9 / 80 |
+| `el_locker_open` | a steel locker opens (ElevenLabs) | 27 / 0.55 · 27.7 / 0.65 | -13.6 | -3.2 | -18 | 9 / 70 |
+| `el_lamp_flicker` | an old lamp comes on (ElevenLabs) | 28.55 / 0.21 · 28.95 / 0.9 | -19.4 | -2.9 | -24 | 9 / 60 |
+
+## HitNewC
+
+| name | what it is, take by take | takes: start / length | loud | peak | at the ear | near / far |
+|---|---|---|---|---|---|---|
+| `el_door_steel` | a steel door opens (ElevenLabs) | 0 / 2.45 · 2.75 / 2.4 | -14.7 | -3.2 | -19 | 10 / 90 |
+| `el_door_steel_shut` | a steel door falls shut (ElevenLabs) | 5.5 / 1.55 · 7.4 / 1.29 | -15 | -3.6 | -15 | 12 / 120 |
+| `el_door_open` | a wooden door opens (ElevenLabs) | 9 / 2 · 11.35 / 2 | -17.4 | -2.6 | -23 | 8 / 55 |
+| `el_door_shut` | a wooden door shuts (ElevenLabs) | 13.7 / 0.7 · 14.7 / 0.78 | -18.4 | -3 | -18 | 9 / 70 |
+| `el_shutter_up` | a roll shutter goes up by hand (ElevenLabs) | 15.8 / 3.95 · 20.05 / 2.78 | -15.3 | -2.7 | -16 | 12 / 120 |
+| `el_shutter_down` | a roll shutter comes down (ElevenLabs) | 23.15 / 3.45 · 26.9 / 3.12 | -14.1 | -3.3 | -16 | 12 / 120 |
+| `el_gate_open` | a wire gate swings open (ElevenLabs) | 30.35 / 1.01 · 31.7 / 0.6 | -20.7 | -2.9 | -20 | 9 / 80 |
+| `el_dog_growl` | a big dog growls behind a door (ElevenLabs) | 32.65 / 0.76 · 33.75 / 1.15 | -13.9 | -2.9 | -22 | 9 / 70 |
+| `el_dog_bark` | a big dog barks behind a door (ElevenLabs) | 35.2 / 0.32 · 35.85 / 0.8 | -12.1 | -2.9 | -17 | 14 / 140 |
+| `el_generator_start` | a generator starts (ElevenLabs) | 36.95 / 3.97 · 41.25 / 0.93 | -16.4 | -2.8 | -17 | 14 / 140 |
+| `el_power_out` | all the power goes out (ElevenLabs) | 42.5 / 3.37 · 46.2 / 1.49 | -17.1 | -3.7 | -14 | 25 / 260 |
+| `el_power_on` | the power comes back, lamp after lamp (ElevenLabs) | 48 / 0.93 · 49.25 / 1.14 | -15.7 | -3.3 | -15 | 25 / 260 |

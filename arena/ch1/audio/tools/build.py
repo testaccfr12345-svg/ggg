@@ -28,6 +28,9 @@ FILES = {  # file: (what it is, short = kept in memory, quality of the ogg at mo
     "HitAir": dict(short=False, what="rain, storm, town, harbour, square and rooms"),
     "HitPlaces": dict(short=False, what="small machines and water at their places, low beds of machines and wind"),
     "HitFar": dict(short=False, what="thunder, dogs, trains, bells, cars, a van, alarms"),
+    "HitNewA": dict(short=True, what="made with ElevenLabs: hands, feet, locks, the screen"),
+    "HitNewB": dict(short=True, what="made with ElevenLabs: levers, crates, what falls and breaks"),
+    "HitNewC": dict(short=False, what="made with ElevenLabs: doors, shutters, the power, a dog"),
 }
 SMALL = 380_000  # bytes, a little under the line
 LONGEST = 415.0  # seconds, Roblox takes 420
@@ -35,7 +38,7 @@ EDGE, GAP, GAP_LONG = 0.25, 0.15, 0.30  # loop: so much of itself in front and b
 PEAK = -3.0
 CACHE = kit.WORK / "pieces"
 PACKS = kit.AUDIO / "packs"
-RECIPES = ["moves", "things", "hands", "work", "air", "places", "deep", "far", "film", "names"]
+RECIPES = ["moves", "things", "hands", "work", "air", "places", "deep", "far", "film", "names", "el"]
 
 
 def load():

@@ -129,11 +129,17 @@ here.Event:Connect(function(from, strength) -- a fist: the blow itself throws th
 	end
 end)
 
+local beatAt = 0
 RunService:BindToRenderStep("HurtFlash", Enum.RenderPriority.Camera.Value + 3, function(dt)
 	local now, camera = os.clock(), workspace.CurrentCamera
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local health = hum and hum.Health or 100
 	local low = health > 0 and math.clamp((LOW - health) / LOW, 0, 1) or 0
+	-- his heart: the closer to the end, the faster
+	if low > 0.25 and now >= beatAt then
+		beatAt = now + 1.25 - 0.45 * low
+		Sound.play("heart", nil, 0.5 + 0.7 * low)
+	end
 	-- edges and colour
 	flash = math.max(0, flash - dt * 1.7)
 	local red = math.max(flash * 0.62, low * (0.42 + 0.16 * math.sin(now * 6.5)))

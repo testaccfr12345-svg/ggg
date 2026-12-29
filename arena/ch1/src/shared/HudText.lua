@@ -957,6 +957,7 @@ task.defer(function()
 		end
 		stroke.Visible = false
 		place()
+		sound("ui_goal")
 		grow.Scale = 0.6
 		Ui.show(x, 0.25)
 		TweenService:Create(grow, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()

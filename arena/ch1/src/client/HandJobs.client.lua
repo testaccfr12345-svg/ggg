@@ -85,7 +85,7 @@ local JOB = {
 	},
 	-- ===== held ones: the finger stays down, the hands work, at the end it gives =====
 	unlock = { -- the left hand lifts the lock from below, the right one brings the key: in, a try back, round, it springs
-		held = true, hold = 0.34, after = 0.50, thing = "key", sound = { "hand_metal", 0.45 },
+		held = true, hold = 0.34, after = 0.50, thing = "key", sound = { "hand_metal", 0.35 }, noises = { { 0.04, "lock_key", 0.9 }, { 0.9, "lock_springs", 0.8 } },
 		R = { on = N({ 0, 0 }, { 0.34, 1 }), off = N({ 0, ZERO }, { 0.16, V3(0.30, -0.10, 0.22) }, { 0.34, V3(0.17, -0.02, 0.20) }), turn = N({ 0, 0 }, { 0.34, -10 }) },
 		L = { on = N({ 0, 0 }, { 0.27, 1 }), off = N({ 0, ZERO }, { 0.14, V3(-0.30, -0.24, 0.10) }, { 0.27, V3(-0.24, -0.22, 0.03) }) },
 		work = function(q, _, r, l)
@@ -122,7 +122,7 @@ local JOB = {
 		look = N({ 0, ZERO }, { 0.32, V3(-1.6, 0, 0) }),
 	},
 	hold = { -- a big lever or a valve: right hand over, left hand under, it sticks, then all his weight takes it down
-		held = true, hold = 0.34, after = 0.50, sound = { "hand_metal", 0.6 },
+		held = true, hold = 0.34, after = 0.50, sound = { "hand_metal", 0.5 }, noises = { { 0.30, "lever_heavy", 0.7 } },
 		R = { on = N({ 0, 0 }, { 0.30, 1 }), off = N({ 0, ZERO }, { 0.15, V3(0.24, 0.20, 0.10) }, { 0.30, V3(0.15, 0.09, 0) }), turn = N({ 0, 0 }, { 0.30, -14 }) },
 		L = { on = N({ 0, 0 }, { 0.34, 1 }), off = N({ 0, ZERO }, { 0.18, V3(-0.26, 0.02, 0.10) }, { 0.34, V3(-0.17, -0.09, 0) }) },
 		work = function(q, t, r, l)
@@ -135,7 +135,7 @@ local JOB = {
 		end,
 	},
 	plant = { -- the charge: the right hand brings it up and presses it on, the left one keeps it there, then the dial, a last push
-		held = true, hold = 0.44, after = 0.50, thing = "charge", brings = 0.44, stays = true, sound = { "hand_metal", 0.5 },
+		held = true, hold = 0.44, after = 0.50, thing = "charge", brings = 0.44, stays = true, sound = { "charge_set", 0.9 }, noises = { { 0.38, "charge_dial", 0.9 }, { 0.95, "charge_armed", 0.8 } },
 		R = { on = N({ 0, 0 }, { 0.12, 0 }, { 0.44, 1 }), off = N({ 0, ZERO }, { 0.12, V3(0.10, -0.80, 0.20) }, { 0.32, V3(0.26, -0.02, 0.22) }, { 0.44, V3(0.28, -0.04, 0.02) }) },
 		L = { on = N({ 0, 0 }, { 0.22, 0 }, { 0.50, 1 }), off = N({ 0, ZERO }, { 0.22, V3(-0.08, -0.4, 0.1) }, { 0.50, V3(-0.40, -0.10, 0.05) }) },
 		work = function(q, _, r, l) -- pressed on, then three clicks of the dial, then the left one lets go
@@ -372,7 +372,7 @@ local function frame(dt)
 	if not K.held then
 		if before < K.touch and t >= K.touch then -- the picture of the contact is exactly the contact
 			t, j.t = K.touch, K.touch
-			sound(K.sound[1], K.sound[2], spot)
+			sound(j.noise or K.sound[1], j.noise and 0.9 or K.sound[2], spot)
 			arrive(j)
 			if J ~= j then -- (a paper took over the hands)
 				return
@@ -419,6 +419,12 @@ local function frame(dt)
 			onL, l.off, l.turn = K.L and at(K.L.on, t) or 0, K.L and at(K.L.off, t) or ZERO, 0
 			look = K.look and at(K.look, t) or ZERO
 			if t >= K.hold then
+				local was, q = (before - K.hold) / (T - K.hold), (t - K.hold) / (T - K.hold)
+				for _, n in K.noises or {} do
+					if was < n[1] and q >= n[1] then
+						sound(n[2], n[3], spot)
+					end
+				end
 				look = K.work(clamp((t - K.hold) / (T - K.hold), 0, 1), t, r, l)
 			end
 			if K.rises then -- the thing comes up with the hands
@@ -537,6 +543,18 @@ local function hooks(id, word)
 				end
 			end
 			local j = begin(job, at_, { done = done })
+			if j and job == "take" then -- what he takes is what one hears
+				local what = string.lower(id .. " " .. tostring(u and u.label or ""))
+				for _, n in { { "key", "take_keys" }, { "drop", "take_gun" }, { "pistol", "take_gun" }, { "gun", "take_gun" }, { "rifle", "take_gun" }, { "phone", "phone_up" }, { "envelope", "paper_take" }, { "note", "paper_take" }, { "sheet", "paper_take" } } do
+					if string.find(what, n[1], 1, true) then
+						j.noise = n[2]
+						break
+					end
+				end
+				j.noise = j.noise or (word == "TAKE" or word == "PICK UP") and "take_thing" or nil
+			elseif j and job == "bag" then
+				j.noise = "take_bag"
+			end
 			if j then
 				j.lies = job == "knife" and at_.CFrame or nil
 			else

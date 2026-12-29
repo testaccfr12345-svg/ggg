@@ -104,10 +104,12 @@ def credits(book):
         for n, s in b["sounds"].items():
             for take in s["used"]:
                 for i, a, z in take:
+                    if str(i).startswith("el_"):  # made with ElevenLabs, no page to name
+                        continue
                     use.setdefault(str(i), {}).setdefault(n, set()).add((round(a, 1), round(z, 1)))
     o = ["# Sounds: where every one comes from", "",
          "Every sound of the game is cut out of a real recording that its author gave away under **Creative Commons 0 1.0** (public domain, https://creativecommons.org/publicdomain/zero/1.0/): free for a game that earns money, no name has to be shown. The licence was read on the page of every single recording on the day in the table. Nothing is generated, nothing has a voice with words in it, nothing is an instrument.",
-         "Numbers under 690000 only (older than mid 2023), so nothing comes out of a sound generator. Exact seconds of every cut: `pieces.json`.", "",
+         "Numbers under 690000 only (older than mid 2023), so nothing among them comes out of a sound generator. Exact seconds of every cut: `pieces.json`.", "",
          f"{len(use)} recordings by {len({src[i]['author'] for i in use if i in src})} people of freesound.org:", "", "| recording | title | by | licence, read on | used in |", "|---|---|---|---|---|"]
     lost = []
     for i in sorted(use, key=int):
@@ -119,6 +121,8 @@ def credits(book):
         o.append(f"| [{i}]({d['page']}) | {t} | {d['author'].replace('_', ' ') if False else d['author']} | [CC0 1.0]({d['licence_url']}), {d['read']} | {', '.join('`' + n + '`' for n in sorted(use[i]))} |")
     if lost:
         raise SystemExit("recordings without a page in sources.json: " + ", ".join(lost))
+    if any(n.startswith("el_") for b in book.values() for n in b["sounds"]):
+        o += ["", "The files `HitNewA`, `HitNewB` and `HitNewC` were made with ElevenLabs sound effects on the account of the owner of the game (30 Dec 2026)."]
     more = AUDIO / "credits_more.md"
     if more.exists():
         o += ["", more.read_text().rstrip()]
