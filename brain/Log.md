@@ -1237,3 +1237,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 (night): The Hit: his YES: "publish along with all pics and images but dont make them public". The 29 UI pictures are uploaded (private, his account, numbers in assets/ids.json), VERSION 9 published to testing (universe 10782191196). He gives the game the permission himself: he wants every id + the universe id in ONE block. The 58 new voices are NOT uploaded (he only said pictures). The 353 light copies stay unused.
 
 - 2026-12-29 User allowed the 72-skill pack: checked, 5 useful ones installed.
+
+- 2026-12-29 The Horizon: 5 more skill packs downloaded, 6 skills installed. 12 new thumbnail ideas sent as text, my pick = calm on the raft with the beach full of zombies. Waiting for his pick.
