@@ -1202,7 +1202,9 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 15:00: story PAYBACK built into all missions and visits; key scenes (opening, Vargo beaten, Rosa's betrayal) play real motion capture. Not published yet: voices to him first, then his Rustudio.
 - 2026-12-29: Thumbnail: he passed on beard world + zombie fight. New idea from him: caveman pulls a bear's jaws apart with both hands (Samson style), must look professional, not AI, test players 14-21.
 - 2026-12-29: Thumbnail: LION instead of bear (his correction); caveman sits on top of the lion and pulls its jaws apart, human dominant and badass.
+- 2026-12-30 18:30: NEW ORDER: 1 approved UI into the game first and perfect (open/close, click sounds, animations), 2 pistol in ONE hand on top of the block fist like our viewmodel (no tilted head), 3 items in hands better, 4 armpit z-fighting, 5 people move too much and heads clip into bodies: more realistic, 6 better fist viewmodel, shown less. Few tokens.
 
 - 2026-12-29 The Horizon: lion thumbnail v1 rejected ("horrible"), rebuild after the Samson engraving: upright, straight arms, looks at the lion, lion head clear.
 
 - 2026-12-29 The Horizon: lion thumbnail A (face-on) and B (rearing) sent for his pick; tests 4/6 and 3/6 taps, live 3/6 both times. Nothing uploaded.
+- 2026-12-30 18:45: People: hands and other parts clip into bodies too, must not happen. NO BLINKING of the eyes, only the mouth moves when somebody talks.

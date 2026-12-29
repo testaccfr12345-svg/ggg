@@ -123,7 +123,7 @@ local MAKE = {
 		M6_VARGO_22 = { lead({ "VargoChair", 4, 3.2, 0 }, 1, 0.8), { "lead", FACE, secs = 0.8, hold = 1, late = 2 } },
 	})) end,
 	-- FOR MARCO: your gun comes up, black, one shot. Nothing is shown
-	vargo_right = function() return scene(scene(eyes(), { bare(), chain(false), { "clip", "VARGO", "VDOWN", now = true }, { "slide", "VargoHat", { "VargoFloor", 2.6, 0.5, -0.8 }, 0 } }), { myGun(), lead(FACE, 0.5, 1), { "wait", 1.5 }, { "black", 1, 0.03 }, shot(), { "wait", 2.4 } }) end,
+	vargo_right = function() return scene(scene(eyes(), { bare(), chain(false), { "clip", "VARGO", "VTAKEN", now = true, from = 13.5 }, { "slide", "VargoHat", { "VargoFloor", 2.6, 0.5, -0.8 }, 0 } }), { myGun(), lead(FACE, 0.5, 1), { "wait", 1.5 }, { "black", 1, 0.03 }, shot(), { "wait", 2.4 } }) end,
 	-- TAKE THE MONEY: you look at the desk, he does not
 	vargo_wrong = function() return scene(scene(eyes(), { bare(), chain(false), { "clip", "VARGO", "VGUN", now = true }, { "slide", "VargoHat", { "VargoFloor", 2.6, 0.5, -0.8 }, 0 } }), { lead({ "VargoChair", 4, 3.2, 0 }, 0.5, 0.6), { "hold", "VARGO", "pistol", late = 0.6 }, { "mood", "VARGO", "cold" }, { "lead", FACE, secs = 0.25, hold = 1, late = 0.9 }, { "wait", 1.75 }, { "black", 1, 0.03 }, shot(), { "wait", 1.4 } }) end,
 }
