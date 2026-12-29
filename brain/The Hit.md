@@ -510,3 +510,4 @@ For ALL guns in The Hit:
 - 2026-12-30 07:10: Grab the gun screen APPROVED. He wants a NEW talking UI "and shit too" (choices, phone call, thoughts). First idea: gold face + name + one serif line on the black brush, so it is clear who talks (his bug: who is even talking to who).
 - 2026-12-30 07:20: Talking UI: good, but smaller (face 40, name 17, line 15).
 - 2026-12-30 07:25: Talking UI: the face is not gold. Now black and white like the main menu picture (name stays yellow).
+- 2026-12-30 07:30: Talking UI: the yellow name does not match the black and white face. Now the name is white too, the line a little darker.
