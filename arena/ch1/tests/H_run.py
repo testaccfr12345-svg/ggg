@@ -8,7 +8,7 @@ sys.path[:0] = [str(HERE.parent / "tools"), str(HERE)]
 import core, play
 VISITS = [f"H{i}" for i in range(1, 7)]
 ALL = VISITS + [v + ":wrong" for v in VISITS] + ["H5:bags1", "H5:bags3", "H5:saidOne", "H1:memoRan"]
-FACTS = {"bags1": "bags = 1", "bags3": "bags = 3", "saidOne": "saidOne = true, bags = 2", "memoRan": "memoRan = true"}
+FACTS = {"bags1": "bags=1", "bags3": "bags=3", "saidOne": "saidOne=true bags=2", "memoRan": "memoRan=true"}
 OTHERS = ("BugReport", "Ui.image: nobody has the picture", "Map_M", "there is no part", "Player died; respawning", "Attempt to connect failed: Passed value is not a function")
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("runs", nargs="*"); p.add_argument("--place"); p.add_argument("--log", action="store_true"); p.add_argument("--shots"); p.add_argument("--secs", type=float, default=330); p.add_argument("--out")
@@ -22,17 +22,7 @@ lost = 0
 for r in a.runs or ALL:
     visit, _, kind = r.partition(":")
     facts = FACTS.get(kind, "")
-    server = f"""workspace:SetAttribute("Visit", "{visit}") workspace:SetAttribute("Run_", "{kind or "right"}")
-task.spawn(function()
-	local Players = game:GetService("Players")
-	local plr = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
-	local Saves = require(game:GetService("ServerScriptService").Saves)
-	while not Saves.data(plr) do task.wait(0.1) end
-	local book = Saves.data(plr)
-	for _, id in {{ "M1", "M2", "M3", "M4", "M5", "M6" }} do if tonumber(string.sub(id, 2)) <= tonumber(string.sub("{visit}", 2)) then book.done[id] = true end end
-	for k, v in pairs({{ {facts} }}) do book.facts[k] = v end
-	workspace:SetAttribute("BotReady", true)
-end)"""
+    server = f"""workspace:SetAttribute("Visit", "{visit}") workspace:SetAttribute("Run_", "{kind or "right"}") workspace:SetAttribute("TestFacts", "{facts}") workspace:SetAttribute("BotReady", true)"""
     t = time.time()
     x = play.run(place, secs=a.secs, quick=not a.shots, shots=[float(v) for v in a.shots.split(",")] if a.shots else None, look="light", lead=1.2 if a.shots else 0.5, fps=30, limit=1500,
                  out=a.out or str(place.parent / r.replace(":", "_")), server=[server + "@0.3"], client=[f"{HERE / 'H_bot.lua'}@1"])

@@ -64,4 +64,8 @@ local function bag(G)
 		G.play({ { "next" } })
 	end
 end
-return C.part(5, { place = "NAMES", start = "H5_names", beats = { H5_names = names, H5_vise = vise, H5_counter = counter, H5_bag = bag } })
+local part = C.part(5, { place = "NAMES", start = "H5_names", beats = { H5_names = names, H5_vise = vise, H5_counter = counter, H5_bag = bag } })
+part.on["use:drawer"] = { function(G)
+	G.play({ { "flag", "drawerOpen" }, { "flag", "on_drawer", false }, { "sound", "prop_wood" } })
+end }
+return part
