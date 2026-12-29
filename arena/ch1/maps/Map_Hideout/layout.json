@@ -488,7 +488,7 @@
   {"id": "gun_KNIFE", "at": [10.45, 4.5, -67.45], "words": {"Verb": "HANG", "VerbOn": "TAKE", "Flag": "gun_KNIFE", "Toggle": true, "Need": "own_KNIFE", "Reach": 6}},
   {"id": "gun_DEAGLE", "at": [10.45, 4.5, -69.05], "words": {"Verb": "HANG", "VerbOn": "TAKE", "Flag": "gun_DEAGLE", "Toggle": true, "Need": "own_DEAGLE", "Reach": 6}},
   {"id": "gun_DEAGLEGOLD", "at": [10.45, 4.5, -70.55], "words": {"Verb": "HANG", "VerbOn": "TAKE", "Flag": "gun_DEAGLEGOLD", "Toggle": true, "Need": "own_DEAGLEGOLD", "Reach": 6}},
-  {"id": "gun_USP", "at": [10.45, 5.45, -73.75], "words": {"Verb": "HANG", "VerbOn": "TAKE", "Flag": "gun_USP", "Toggle": true, "Need": "own_USP", "Reach": 6}},
+  {"id": "gun_USP", "at": [10.45, 5.45, -73.75], "words": {"Verb": "HANG", "VerbOn": "TAKE", "Flag": "gun_USP", "Toggle": true, "Need": "own_USP,!on_wrenchWall", "Reach": 6}},
   {"id": "photo1", "at": [15.35, 5.4, -85.8], "words": {"Verb": "TAKE", "Label": "PHOTO", "Photo": true, "Need": "photo1", "Again": true, "Always": true, "Reach": 5}},
   {"id": "photo2", "at": [16.7, 5.4, -85.8], "words": {"Verb": "TAKE", "Label": "PHOTO", "Photo": true, "Need": "photo2", "Again": true, "Always": true, "Reach": 5}},
   {"id": "photo3", "at": [18.15, 5.4, -85.8], "words": {"Verb": "TAKE", "Label": "PHOTO", "Photo": true, "Need": "photo3", "Again": true, "Always": true, "Reach": 5}},

@@ -484,7 +484,7 @@ USES = {  # id: place, words of src/client/Props.client.lua
     "shutter": (S(0, 1.6, -0.75), {"Verb": "LIFT", "Hold": 1.2, "Flag": "shutter", "Reach": 7}),
     "backdoor": (S(7.2, 3.5, -25.8), {"Verb": "OPEN", "VerbOn": "CLOSE", "Flag": "backdoor", "Toggle": True, "Reach": 6.5}),
     "lamp": (S(-3.4, 5.4, -5.2), {"Verb": "LIGHT", "VerbOn": "LIGHT OFF", "Flag": "lamp", "Toggle": True, "Reach": 6.5}),
-    **{"gun_" + g: (S(-7.6, 5.45 + y, -8.2 + a), {"Verb": "HANG", "VerbOn": "TAKE", "Flag": "gun_" + g, "Toggle": True, "Need": "own_" + g, "Reach": 6}) for g, (a, y, l) in GUNS.items()},
+    **{"gun_" + g: (S(-7.6, 5.45 + y, -8.2 + a), {"Verb": "HANG", "VerbOn": "TAKE", "Flag": "gun_" + g, "Toggle": True, "Need": "own_" + g + (",!on_wrenchWall" if g == "USP" else ""), "Reach": 6}) for g, (a, y, l) in GUNS.items()},
     **{"photo%d" % (i + 1): (S(x, 5.4, -25.8), {"Verb": "TAKE", "Label": "PHOTO", "Photo": True, "Need": "photo%d" % (i + 1), "Again": True, "Always": True, "Reach": 5}) for i, x in enumerate(PX)},
     "phone": (S(7.1, 3.35, -12.0), {"Verb": "READ", "Label": "PHONE", "Again": True}),
     "tito": (S(7.75, 3.35, -10.9), {"Verb": "READ", "Label": "TITO'S PHONE", "Again": True}),
