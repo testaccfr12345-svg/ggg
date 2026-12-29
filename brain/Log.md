@@ -1114,3 +1114,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: User wants his Roblox game "testing" (universe 10782191196, place 113721783039761) published and public for everyone, nothing else changed. He said: ask questions first, simple and short. IDs belong together (checked), owner and details are hidden from me. Asked him: which account owns it, publish it as it is now or a new file, access key. Nothing done yet.
 - 2026-12-29: "testing" is on his OWN account (7192261501) and is PRIVATE (checked, read only). He only wants private -> public. Do NOT touch The Horizon for this. ROBLOX_API_KEY has no right to change it (only assets + publishing places in egg). He asked if Rustudio can do it.
 - 2026-12-29: The Horizon: leaderboard must show 10 players, not 3. New picture sent (podium + places 4 to 10).
+- 2026-12-29: The Horizon: leaderboard podium + side list rejected. Sent 4 different ones (A to D), he picks.
