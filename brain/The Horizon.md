@@ -923,3 +923,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Elephants NOT close: seen from far away, moving.
 - Remove the bush inside the building.
 - End text: really in the centre, better, good readable size and position, better sound.
+- Video UI: film menus in the PC view (16:9) and CROP to vertical, never the squeezed phone layout. Show only the crafting side, NOT the inventory panel.
