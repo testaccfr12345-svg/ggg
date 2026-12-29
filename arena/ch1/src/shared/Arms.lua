@@ -36,13 +36,18 @@ Arms.rest = {
 	R = rest(Vector3.new(0.6, -0.62, -1.5), Vector3.new(0.42, -0.95, 1.15), -18),
 	L = rest(Vector3.new(-0.56, -0.56, -1.62), Vector3.new(-0.45, -0.95, 1.1), 18),
 }
--- the block from the end of the hand to the back end
+-- the block from the end of the hand to the back end. Both points AS THE EYE SEES THEM (then eye * block): its roll comes from the x axis. With points of the world the arms spun around themselves
+-- like the blades of a helicopter as soon as he turned (owner, 29 Dec 2026). Points of the world: Arms.world
 function Arms.block(hand, back, scale, roll)
 	local dir = back - hand
 	dir = dir.Magnitude > 0.01 and dir.Unit or -Vector3.yAxis
 	local right = Vector3.xAxis - dir * dir.X
 	right = right.Magnitude > 0.05 and right.Unit or Vector3.zAxis
 	return CFrame.fromMatrix(hand + dir * HALF * (scale or 1), right, dir) * CFrame.Angles(0, math.rad(roll or 0), 0)
+end
+
+function Arms.world(eye, hand, back, scale, roll)
+	return eye * Arms.block(eye:PointToObjectSpace(hand), eye:PointToObjectSpace(back), scale, roll)
 end
 
 local NONE = {}

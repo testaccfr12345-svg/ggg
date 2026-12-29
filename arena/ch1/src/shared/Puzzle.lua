@@ -321,7 +321,7 @@ function hack.hold(r, dt) -- where the phone is in this frame, and his hands on 
 	end
 	local mirror = V3(-1, 1, 1)
 	local R, Left = P * (L.hand * K), P * (L.hand * mirror * K)
-	Arms.pose("puzzle", Arms.block(R, R + eye:VectorToWorldSpace(L.arm), K, -L.roll), Arms.block(Left, Left + eye:VectorToWorldSpace(L.arm * mirror), K, L.roll), HOLD)
+	Arms.pose("puzzle", Arms.world(eye, R, R + eye:VectorToWorldSpace(L.arm), K, -L.roll), Arms.world(eye, Left, Left + eye:VectorToWorldSpace(L.arm * mirror), K, L.roll), HOLD)
 	return u
 end
 function hack.away(r) -- out of the world

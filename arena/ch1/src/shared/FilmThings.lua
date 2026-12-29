@@ -505,7 +505,7 @@ local function own(self, cam, aim, o) -- his own arm with the torch, exactly lik
 	o = o or {}
 	local H = cam * (o.hand or V(0.6, -0.62, -1.5))
 	local back = cam:VectorToWorldSpace(V(0.42, -0.95, 1.15))
-	self.arms = { right = self.space * Arms.block(H, H + back, 1, -18), shade = o.shade }
+	self.arms = { right = self.space * Arms.world(cam, H, H + back, 1, -18), shade = o.shade }
 	local grip = H + cam:VectorToWorldSpace(V(-0.01, 0.2, 0.06))
 	local turn = self.lookTurn
 	local dir = (aim - grip).Unit
@@ -770,7 +770,7 @@ function SHOT.S28(self, t, _, _, cam)
 	self:put("PhoneNear", P)
 	message(self, t)
 	local E0 = P * V(-0.42 + grip * 0.4, 0.08, -0.22)
-	self.arms = { left = self.space * Arms.block(E0, E0 + cam:VectorToWorldSpace(V(-0.55, -1, 0.75)), 1, 18) }
+	self.arms = { left = self.space * Arms.world(cam, E0, E0 + cam:VectorToWorldSpace(V(-0.55, -1, 0.75)), 1, 18) }
 	self.seen.phone = cam * V(0, 0.1, -0.9)
 end
 function SHOT.S29(self, t, _, men)
@@ -801,7 +801,7 @@ function SHOT.S30(self, _, _, men, cam)
 		self:put("PhoneNear", P)
 		message(self, 9, self.words and self.words.later)
 		local E0 = P * V(-0.42, -0.45, -0.22)
-		self.arms = { left = self.space * Arms.block(E0, E0 + cam:VectorToWorldSpace(V(-0.55, -1, 0.75)), 1, 18) }
+		self.arms = { left = self.space * Arms.world(cam, E0, E0 + cam:VectorToWorldSpace(V(-0.55, -1, 0.75)), 1, 18) }
 		self.seen.phone = cam * V(-0.42, 0, -1.05)
 	end
 end

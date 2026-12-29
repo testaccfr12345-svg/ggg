@@ -804,6 +804,9 @@ local function showNow(a, over)
 		while not arrived[id] and not over() and Hub.now() < limit do
 			task.wait()
 		end
+		if not arrived[id] and not over() then -- the client never said that it is through: he stood there and nothing went on
+			warn("MISSION stuck: waited " .. (WAIT[name] or 20) .. " s for " .. id .. " in " .. tostring(M and M.id) .. "/" .. tostring(beat))
+		end
 		if film then
 			safe("scene", false)
 			hidden("scene", false)
@@ -1680,7 +1683,7 @@ HEAR["next"] = function() -- NEXT on the end screen
 		end
 	end
 end
-function HEAR.over(from) -- START OVER in the pause: this mission from its first second
+function HEAR.startover(from) -- START OVER in the pause: this mission from its first second
 	local id = M and M.id
 	if id and from == run and not loading then
 		quit()
