@@ -77,7 +77,7 @@ return {
 		sticker = { again = true },
 		switch = { again = true },
 		cord1 = { again = true }, cord2 = { again = true }, cord3 = { again = true },
-		shift = { at = { 34.6, 8.4, -33 }, verb = "READ", label = "NIGHT SHIFT", paper = "shift", reach = 6 },
+		shift = { at = { 26, 8.4, -44.3 }, verb = "READ", label = "NIGHT SHIFT", paper = "shift", reach = 6 },
 		boots = { paper = "boots" },
 		list = { paper = "list", label = "CRATE LIST" },
 		receiver = { keep = true, hold = 34 },
