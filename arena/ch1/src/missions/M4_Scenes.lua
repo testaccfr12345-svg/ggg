@@ -112,7 +112,7 @@ Scenes.m4_church2 = church(3, 41, { stand = "Row6", elena = ELENA, longer = { [1
 	M4_YOU_03 = { { "lead", "ELENA", secs = 0.5, hold = 1 } },
 	M4_ELENA_04 = { { "act", "ELENA", "nod", 0.8 }, { "mood", "ELENA", "sad" } },
 	[14] = { { "look", "ELENA", false }, { "walk", "ELENA", { "ElenaStep", "Row3Side" }, "fast" }, { "lead", "ELENA", secs = 0.8, hold = 2 }, { "pose", "ELENA", "sit_stool", seat = "Row3Side", late = 3 } },
-	M4_ELENA_05 = { { "step", "Row4", 2 }, { "look", "ELENA", "CamBoxTo" }, { "lead", "ELENA", secs = 0.8, hold = 1 } },
+	M4_ELENA_05 = { { "step", "Row3End", 2.4 }, { "look", "ELENA", "CamBoxTo" }, { "lead", "ELENA", secs = 0.8, hold = 1 } },
 	M4_ELENA_06 = { { "mood", "ELENA", "calm", late = 2.4 } },
 	M4_ELENA_07 = { { "mood", "ELENA", "sad" }, { "act", "ELENA", "nod", 0.9, late = 0.9 } },
 	M4_ELENA_08 = { { "look", "ELENA", "you", late = 0.5 } },
@@ -135,6 +135,6 @@ Scenes.m4_church3 = church(43, 48, { stand = "Folder", elena = { at = "Row3Side"
 	M4_ELENA_19 = { { "mood", "ELENA", "calm" } },
 	M4_ELENA_20 = { { "look", "ELENA", { "Row3Side", 0, 1.4, -1.5 } }, { "lead", "CamCoinsTo", secs = 0.7, hold = 0.6 }, { "lead", "ELENA", secs = 0.7, hold = 1, late = 1.6 } },
 	[46] = { tell("rosa"), { "lead", "CamDoorTo", secs = 0.8, hold = 1.6 }, { "look", "ROSA", "ELENA" } },
-	[48] = { { "step", "Folder", 1.6 }, { "put", "ELENA", "ElenaStand", late = 0.05 }, { "pose", "ELENA", "stand" }, { "look", "ELENA", "you" }, { "act", "ELENA", "hand_over", 1.2, late = 0.2 }, { "lead", "ELENA", secs = 0.6, hold = 0.9 } },
+	[48] = { { "step", "Folder", 1.6 }, { "put", "ELENA", "ElenaStand", late = 0.05 }, { "pose", "ELENA", "stand" }, { "look", "ELENA", "you" }, { "hold", "ELENA", "book" }, { "act", "ELENA", "hand_over", 1.2, late = 0.2 }, { "lead", "ELENA", secs = 0.6, hold = 0.9 } },
 }, longer = { [48] = 1.9 } })
 return Scenes

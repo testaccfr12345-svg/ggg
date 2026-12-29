@@ -434,3 +434,4 @@ For ALL guns in The Hit:
   - CAUSE 2 (most likely, not proven): his phone was still downloading. Mission 1 wants about 150 MB on the first start and all of it was asked for at once. FIX: `src/shared/Fetch.lua` = a queue (buttons + brush + menu first, then film, voices, near things, far things), the loading picture waits up to 80 s and shows a small % after 7 s, the film waits too.
   - Test files (`--open`) have a small line at the top (TestLine.client.lua): version, fps, memory, what is on its way, what is MISSING. It goes away when everything is here.
   - Rights: all files are "Restricted" on his account; Roblox's own page says his own games may always use them (egg has the same owner), and the meshes did show in his clip.
+- 2026-12-29 10:01 UTC: PUBLISHED to egg: **version 937** (true mesh sizes, download queue, longer loading picture, test line). Waits for his next clip. Next: lighter pictures for phones.

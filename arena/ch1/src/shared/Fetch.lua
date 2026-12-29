@@ -8,6 +8,7 @@ local ContentProvider = game:GetService("ContentProvider")
 
 local WORKERS, PACK = 8, 4 -- so many calls at the same time, so many things in one call
 local AGAIN = 6 -- s, then what did not come is asked for one more time
+local SLOW = 30 -- s for one call, then the next one begins and this one goes on beside it: one thing that hangs must not hold up the rest
 
 local Fetch = {}
 local Job = {}
@@ -24,15 +25,23 @@ local function heard(id, status)
 	end
 end
 local function load(list)
-	local wrong = false
-	local ok, err = pcall(ContentProvider.PreloadAsync, ContentProvider, list, function(id, status)
-		heard(id, status)
-		wrong = wrong or state[id] ~= true
+	local wrong, through = false, false
+	task.spawn(function()
+		local ok, err = pcall(ContentProvider.PreloadAsync, ContentProvider, list, function(id, status)
+			heard(id, status)
+			wrong = wrong or state[id] ~= true
+		end)
+		if not ok then
+			wrong = true
+			warn("Fetch: " .. tostring(err))
+		end
+		through = true
 	end)
-	if not ok then
-		warn("Fetch: " .. tostring(err))
+	local stop = os.clock() + SLOW
+	while not through and os.clock() < stop do
+		task.wait()
 	end
-	return ok and not wrong
+	return not wrong
 end
 local function take() -- the next pack: the lowest rank, in it the oldest job
 	local best

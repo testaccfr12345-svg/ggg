@@ -1053,3 +1053,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Hit: user wants it published into egg (his test game), without a lobby for now. He wants to see progress as videos and pictures, often.
 - 2026-12-29 09:26: The Hit: Chapter 1 published to egg, version 936.
 - 2026-12-29 10:00: The Hit: his iPhone clip of egg v936: giant shapes, no icons, no sound. Cause of the shapes found and fixed (true mesh sizes), downloads get an order. Next version follows.
+- 2026-12-29 10:01: The Hit: egg version 937 published (giant shapes fixed, things load in order).

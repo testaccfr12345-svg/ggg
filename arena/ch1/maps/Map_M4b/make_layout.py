@@ -74,7 +74,7 @@ D = dict(
     marks=dict(
         PlayerStart=[0, FLOOR, 4.6, 0, 40], VAN=[0, FLOOR, 4.6, 0, 40], Gunner=[0, FLOOR, 6.0, 0, 40], BRIDGE=[0, FLOOR, 5.6, 0, 40], GunnerDeep=[0, FLOOR, 2.0, 0, 40],
         Strap=[0.7, FLOOR, 5.4, 0, 40], VanIn=[0, FLOOR, 7.6, 0, -10], VanMiddle=[0, FLOOR, 0.6, 0, 40],
-        SeatDriver=[-1.62, 3.35, -3.6, -1.62, -40], SeatPassenger=[1.62, 3.35, -3.6, 1.62, -40], SeatMiddle=[0, 3.35, -3.6, 0, -40],
+        SeatDriver=[-1.62, 3.35, -3.6, -1.62, -40], SeatPassenger=[1.62, 3.35, -3.6, 1.62, -40], SeatMiddle=[-0.3, 3.35, -3.05, -0.3, -40],
         VanDriver=[-1.62, 3.35, -3.6, -1.62, -40], SitFloor=[2.1, FLOOR, 0.6, -5, 3.0], RoadCar1=[-6.5, 0, 58, 0, 0], RoadCar2=[60, 0, 48, 0, 48], RoadBlack=[0, 0, 87, 0, 0],
         BenchL=[-2.3, 3.95, 1.4, 5, 1.4], BenchL2=[-2.3, 3.95, 5.2, 5, 12], BenchR=[2.3, 3.95, 5.0, -5, 5.0], BenchR2=[2.3, 3.95, 3.6, -5, 3.6],
         LaneNearL=[-6.5, 0, 35, 0, 0], LaneNearR=[6.5, 0, 35, 0, 0], LaneMidL=[-6.5, 0, 62, 0, 0], LaneMidR=[6.5, 0, 62, 0, 0], LaneFar=[0, 0, 87, 0, 0], RamAt=[0, 0, 17.3, 0, 0], FallBack1=[-13, 0, 120, 0, 0], FallBack2=[13, 0, 130, 0, 0], BlackStops=[3, 0, 90, 20, 95],
