@@ -1722,7 +1722,7 @@ local PLACE = { -- where it is (chest space). arm = the block, h = end of the ha
 		return CF(h + V3(0, 0.1, -0.1)) * b.R:Inverse() * CFrame.Angles(rad(-4), b.face, 0)
 	end,
 }
-local NEARER = { pistol = ZERO, uzi = V3(-0.46, 0.03, 0.10), rifle = V3(-0.18, 0, 0.04), shotgun = V3(-0.18, 0, 0.04) }
+local NEARER = { pistol = ZERO, uzi = ZERO, rifle = ZERO, shotgun = ZERO }
 local Guns -- the holds of the men with guns, loaded with the first gun somebody holds
 local function guns()
 	if not Guns then
