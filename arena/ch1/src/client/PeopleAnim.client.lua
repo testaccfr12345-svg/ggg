@@ -794,7 +794,7 @@ local function step(r, dt, now)
 		end
 		local model = r.car
 		if model then
-			ride = model:GetPivot()
+			ride = Drive.pivot(model) or model:GetPivot()
 			if r.carSeat ~= a.Seat then
 				r.carSeat, r.carRel = a.Seat, Drive.seat(model, a.Seat)
 				local wheel = model:FindFirstChild("SteeringWheel", true) or model:FindFirstChild("Wheel_Steer", true)
