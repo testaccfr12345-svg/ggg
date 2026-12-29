@@ -71,7 +71,7 @@ local LOOK = {
 	tick = { h = 2, over = 5, clear = 0.05, words = 0.5, draw = 0.35, hold = 0.35, off = 0.25 }, -- line through what is done: over = longer than the words on both sides
 	toast = { right = 14, top = 92, css = 15, weight = "SemiBold", space = 1, stay = 1.6, least = 0.7 },
 	count = { right = 14, top = 92, css = 13, weight = "SemiBold", space = 1, stroke = { 22, 2.5 }, gap = 4, line = 4, clear = 0.7, most = 6, stay = 3 },
-	mark = { w = 10, h = 8, css = 12, weight = "SemiBold", up = 1.2, edge = 64, right = { 70, 140 }, metre = 0.3, near = 6, show = 0.2, hide = 0.3 }, -- up = studs over a head, metre = metres in a stud, near = metres
+	mark = { w = 22, h = 18, css = 15, weight = "SemiBold", up = 1.2, edge = 64, right = { 70, 140 }, metre = 0.3, near = 1, gone = 7, show = 0.2, hide = 0.3 }, -- up = studs over a head, metre = metres in a stud, near = metres
 	timer = { top = 12, css = 30, weight = "Bold", cell = 17, colon = 9, line = 1, clear = 0.65, gap = 1, red = 30, run = 0.9, label = { css = 12, weight = "SemiBold", space = 2 } },
 	boss = { top = 14, css = 17, weight = "SemiBold", space = 4, w = 300, h = 2.5, under = 4, gap = 12, loss = 0.5, below = 66, parts = { VARGO = 3 } },
 	wave = { css = 17, weight = "SemiBold", space = 3, stay = 2.6 },
@@ -91,7 +91,7 @@ local KIND = { -- rank, least = seconds it stays before something of a higher ra
 }
 local AIR = { say = 0.5, other = 0.15 } -- seconds of nothing after speech before something else comes, and between two other things
 local SLOW = 0 -- so fast runs the time of what he has to do while somebody talks
-local STAY = { goal = 6, recall = 4, caption = 3.5, film = 3.2, hint = 4.5 }
+local STAY = { goal = 10, recall = 6, caption = 3.5, film = 3.2, hint = 4.5 }
 local LETTERS = 17 -- nobody reads faster than so many letters a second
 local FAR = { calm = 48, shout = 120 } -- studs: from there on his words are not shown
 local BURST = 5 -- seconds without a message: the next one buzzes again
@@ -1345,7 +1345,11 @@ local function newMark()
 	x.metres.gui.AnchorPoint = Vector2.new(0.5, 0)
 	return x
 end
+local WAY = "@way" -- the next place of the mission (attribute WayAt of the world, the director says it)
 local function spot(name) -- a head, a place, a thing: asked again and again, it may move
+	if name == WAY then
+		return workspace:GetAttribute("WayAt")
+	end
 	local man = Places.man(name)
 	local head = man and man:FindFirstChild("Head")
 	if head then
@@ -1395,6 +1399,11 @@ function T.mark(name, seconds)
 	x.on = nil
 	on(x, true, LOOK.mark.show)
 end
+local function way()
+	T.mark(WAY, workspace:GetAttribute("WayAt") and math.huge or false)
+end
+workspace:GetAttributeChangedSignal("WayAt"):Connect(way)
+task.defer(way)
 local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 	local look = LOOK.mark
 	if t >= x.ask then
@@ -1426,6 +1435,9 @@ local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 		end
 	end
 	x.root.Position = UDim2.fromOffset(round(cx + sx), round(cy + sy))
+	if x.goal == WAY then -- he stands there: the word of the thing itself says the rest
+		x.root.Visible = (p - cam.Position).Magnitude > look.gone
+	end
 	if x.sign.Rotation ~= turn then
 		x.sign.Rotation = turn
 	end
@@ -1996,6 +2008,15 @@ RunService:BindToRenderStep("HudText", Enum.RenderPriority.Camera.Value + 6, fun
 		figures(clock, left)
 	end
 	local cam, W, H, f
+	if workspace:GetAttribute("WayAt") then -- a new part or a fall has wiped it away
+		local there = false
+		for _, x in marks do
+			there = there or x.goal == WAY
+		end
+		if not there then
+			way()
+		end
+	end
 	for _, x in marks do
 		if x.goal then
 			if t >= x.till then

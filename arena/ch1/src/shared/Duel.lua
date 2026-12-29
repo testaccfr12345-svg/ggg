@@ -19,6 +19,8 @@ local Clip = require(RS:WaitForChild("FightClip"))
 local Grabbed = require(RS:WaitForChild("Grabbed"))
 local Control = require(RS:WaitForChild("Control"))
 local GunHit = require(RS:WaitForChild("GunHit"))
+local GunFx = require(RS:WaitForChild("GunFx"))
+local Bruise = require(RS:WaitForChild("Bruise"))
 local MoveSounds = require(RS:WaitForChild("MoveSounds"))
 
 local V3, CF, FLAT, UP = Vector3.new, CFrame.new, Vector3.new(1, 0, 1), Vector3.yAxis
@@ -120,6 +122,9 @@ local function spray() -- two emitters for everybody: water off his face, damp a
 	}), mist = make({
 		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = grey, Lifetime = NumberRange.new(0.16, 0.30), Speed = NumberRange.new(1, 3.5), SpreadAngle = Vector2.new(70, 70), Drag = 7, Rotation = NumberRange.new(0, 360),
 		Size = seq(0, 0.22, 1, 0.75), Transparency = seq(0, 0.72, 0.4, 0.86, 1, 1),
+	}), red = make({ -- a few red drops, gone at once
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(120, 10, 12)), Lifetime = NumberRange.new(0.18, 0.34), Speed = NumberRange.new(3, 8), SpreadAngle = Vector2.new(55, 55),
+		Size = seq(0, 0.16, 1, 0.05), Transparency = seq(0, 0.05, 0.7, 0.3, 1, 1), Acceleration = Vector3.new(0, -24, 0),
 	}) }
 end
 local function wet() -- rain on him, or only sweat
@@ -568,6 +573,12 @@ local function clean(F, name, P, dir, point, factor)
 	F.body:take(kind, dir, 1)
 	if head then
 		F.body:shut(0.1)
+		Bruise.hit(F.model, name, name == "heavy" or factor > 1.3)
+		if GunFx.BLOOD then
+			fx = fx or spray()
+			fx.at.WorldPosition = point
+			fx.red:Emit(name == "jab" and 3 or 7)
+		end
 	end
 	if name == "heavy" or name == "shove" then
 		thrown(F, dir, T.way, 0.2)

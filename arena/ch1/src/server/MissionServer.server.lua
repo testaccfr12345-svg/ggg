@@ -62,6 +62,7 @@ local snaps, back = {}, nil -- every checkpoint of this part by its name, back =
 local replay = false -- he plays a part again that lies behind him: the story stands where it stood, only results and finds count
 local hunting = {} -- groups that look for him
 local event, enterBeat, quit, keepStats
+local went = {} -- every event of this beat so far: the mark of the way asks for it
 
 local serial, told = 0, nil -- the last phase, in case the client was not there yet when it came
 local function phase(p, info)
@@ -891,6 +892,7 @@ function enterBeat(id, s) -- s = the checkpoint after a fall
 	G.flags, G.fell, G.since, G.again, G.beat, G.scene, G.facts, G.counts, G.chose = flags, fell, Hub.now(), s ~= nil, id, false, facts, counts, chose
 	table.clear(G.my)
 	table.clear(timers)
+	table.clear(went)
 	table.clear(inside) -- who already stands in a box when the beat starts has to be seen again
 	idle, recalled = 0, 0
 	for name in pairs(B.on or {}) do
@@ -908,6 +910,7 @@ function event(name) -- did anybody want it, will he want it again
 		return false, false
 	end
 	idle, recalled = 0, 0
+	went[name] = true
 	local B = M.beats[beat]
 	local mine, all = B.on and B.on[name], M.on and M.on[name]
 	local took, again = false, false
@@ -1423,6 +1426,99 @@ RunService.Heartbeat:Connect(function(dt)
 		local n = show.objective[1][2]
 		local target = recalled > 1 and (D.targets and D.targets[n]) and (type(D.targets[n]) == "string" and D.targets[n] or "Target" .. n) or nil
 		tellShow({ "recall", target })
+	end
+end)
+
+-- ===== the way: the attribute WayAt of the world = where he has to go next, nil = nowhere (Missions.Way says it, HudText draws it) =====
+local Way = require(RS.Missions:WaitForChild("Way"))
+local function may(need) -- the same rule as in Props
+	for word in string.gmatch(tostring(need or ""), "[^,]+") do
+		local no, name = string.match(word, "^(!?)(.+)$")
+		local has = flags[name] and flags[name] ~= 0 or G.has(name)
+		if (no == "!") == (has and true or false) then
+			return false
+		end
+	end
+	return true
+end
+local function middle(list, from) -- the nearest of these boxes
+	local best, far
+	for _, b in ipairs(list or {}) do
+		local at = b.cf.Position
+		local d = (at - from).Magnitude
+		if not far or d < far then
+			best, far = at, d
+		end
+	end
+	return best
+end
+local function target(word) -- -> done, place or nil
+	local plain, off = string.match(word, "^([^!]+)!?(.*)$")
+	local kind, name = string.match(plain, "^(%a+):(.+)$")
+	if went[plain] or off ~= "" and flags[off] then
+		return true
+	elseif kind == "enter" then
+		return inside[name] == true, middle(boxes[name], G.pos)
+	elseif kind == "use" then
+		local u = uses[name] or Places.uses()[name]
+		if used[name] then
+			return true
+		end
+		return false, u and may(u.need) and u.at or nil
+	elseif kind == "down" or kind == "man" then
+		if kind == "down" and fell[name] then
+			return true
+		end
+		local man = Places.man(name)
+		return false, man and man:GetPivot().Position + Vector3.new(0, 1.5, 0) or nil
+	end
+	local cf = Places.mark(name)
+	return false, cf and cf.Position + Vector3.new(0, 3, 0) or nil
+end
+local function nextPlace()
+	local steps = Way[M.id] and Way[M.id][beat]
+	if not steps then
+		if string.match(M.id, "^H%d") then -- the shop: the thing that waits for his hand
+			for id, u in pairs(Places.uses()) do
+				if flags["on_" .. id] and not used[id] then
+					return u.at
+				end
+			end
+		end
+		return nil
+	end
+	for _, step in ipairs(steps) do
+		local best, far, open = nil, nil, false
+		for word in string.gmatch(step, "[^|]+") do
+			local through, at = target(word)
+			open = open or not through
+			local d = not through and at and (at - G.pos).Magnitude
+			if d and (not far or d < far) then
+				best, far = at, d
+			end
+		end
+		if open then
+			return best
+		end
+	end
+	return nil
+end
+task.spawn(function()
+	while true do
+		task.wait(0.3)
+		local at = nil
+		if M and beat and workspace:GetAttribute("Phase") == "play" and not G.scene and G.pos then
+			local ok, got = pcall(nextPlace)
+			if ok then
+				at = got
+			elseif not once.way then
+				once.way = true
+				warn("MISSION way: " .. tostring(got))
+			end
+		end
+		if workspace:GetAttribute("WayAt") ~= at then
+			workspace:SetAttribute("WayAt", at)
+		end
 	end
 end)
 
