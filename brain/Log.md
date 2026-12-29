@@ -1208,4 +1208,8 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 
 - 2026-12-29 The Horizon: lion thumbnail A (face-on) and B (rearing) sent for his pick; tests 4/6 and 3/6 taps, live 3/6 both times. Nothing uploaded.
 - 2026-12-30 18:45: People: hands and other parts clip into bodies too, must not happen. NO BLINKING of the eyes, only the mouth moves when somebody talks.
+
+- 2026-12-29 The Horizon: lion A and B rejected, hands are not on the mouth. He must sit in front of the open mouth, one hand per jaw.
+
+- 2026-12-29 The Horizon: lion thumbnail v4 (faces us, a hand on each jaw) sent; AI test 4/6 taps vs live 1/6. Asked: fingers or real block hands. Nothing uploaded. User wants many test players of all ages but few tokens.
 - 2026-12-30 20:30: NEW UI IS BUILT INTO THE GAME (code, all pages, open/close motion, clicks, health, breath while running, signs over heads). Tested in my engine, 0 errors. Not visible in Roblox before the 29 pictures (assets/files/Ui_P_*.png) are uploaded: needs his yes.
