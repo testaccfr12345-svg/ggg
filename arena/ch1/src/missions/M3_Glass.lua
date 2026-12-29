@@ -56,12 +56,7 @@ function Glass.start(beat)
 		end
 	end)
 	local led, left, near = nil, 0, nil
-	print("BOT DBGG start", beat, Scope.active())
-	local dbg = 0
-	play:keep(function() print("BOT DBGG stop", beat, debug.traceback()) end)
 	play:step(function(dt)
-		dbg += dt
-		if dbg > 2 then dbg = 0 print("BOT DBGG", beat, Scope.active(), play.off, require(RS.Control).still()) end
 		if Scope.active() == nil then -- something more important took it (a fall, a scene): the beat goes on, so it comes back
 			play.off = (play.off or 0) + dt
 			if play.off > 0.5 then

@@ -260,7 +260,7 @@ local caps = {
 				hub().order(who, "calm")
 			end
 		end,
-		{ "peace", "on", pace = 12 }, { "safe", "on" }, function(G) -- the rifle goes down: one blink, then he stands where the wall is low and the whole square lies below him
+		{ "peace", "off" }, function(G) -- (no "peace" and no "safe" here: they hold his "act", the binoculars need it and hold it themselves) the rifle goes down: one blink, then he stands where the wall is low and the whole square lies below him
 			if not G.near("BELL", 4) then
 				G.play({ { "blink", 0.45 }, { "wait", 0.15 }, { "place", "BELL", cut = true } })
 			end
