@@ -112,17 +112,23 @@ local AIM = hold(V3(0.84, 0.55, -0.92), CFrame.identity, GR, GL, JR, JL, 0) -- s
 -- Gun down: his arms are thick blocks, a rifle in the middle of the hand went straight through the right one. So it lies in FRONT of that arm: the hand has it at the front inner edge, the stock runs over the front of the sleeve,
 -- the wood sits in the left hand, and both arms come down from their shoulders with the elbows at the ribs. (Worked out for the real rifle: at most 0.02 of it in an arm.)
 local HR, HL = V3(-0.643, -0.251, -0.098), V3(-0.336, 0.039, -1.445)
-local LOW = hold(V3(0.693, -0.624, -0.454), deg(-27.5, 79.9, 19.2), HR, HL, V3(1.31, 0.55, -0.06), V3(-1.48, 0.55, -0.09), 3) -- low ready: across the body, muzzle down to his left
-local PORT = hold(V3(0.769, -0.638, -0.787), deg(-10.8, 84.0, 22.2), V3(-0.615, -0.331, -0.026), V3(-0.287, -0.012, -1.420), V3(1.46, 0.66, -0.07), V3(-1.49, 0.74, 0.03), 24) -- running: tight across the chest, about level
-local CARRY = hold(V3(0.830, -0.783, -0.630), deg(-16.0, 82.9, 20.9), V3(-0.636, -0.286, -0.037), V3(-0.325, 0.023, -1.472), V3(1.46, 0.62, -0.03), V3(-1.41, 0.55, -0.09), 26) -- walking bent low: the same, under his chest
+-- Gun down = the same grip as aiming, both arms and the gun turned down around the shoulders ("low ready", as real guards do it). Across the chest, as it was, block arms went into the chest or came off the shoulders
+local function down(h, pitch, lean, by, left)
+	local gun = CF(JR) * CFrame.Angles(rad(-pitch), 0, 0) * CF(-JR) * h.gun + (by or ZERO)
+	local arm = gun * h.hr - h.er -- the fist goes a bit past the grip, else the other end of the block stands out over the shoulder
+	return { gun = gun, hr = h.hr + gun:VectorToObjectSpace(arm.Unit * clamp(1.62 - arm.Magnitude, 0, 0.42)), hl = h.hl + (left or ZERO), er = h.er, el = h.el, lean = rad(lean) }
+end
+local LOW = down(AIM, 47, 3, V3(0.20, -0.18, -0.17), V3(-0.12, 0, 0.34)) -- the arms hang a little longer, the left hand at the magazine
+local PORT = down(AIM, 34, 24, V3(0, 0, 0.06)) -- running: muzzle at the ground in front of him
+local CARRY = down(AIM, 26, 26) -- walking bent low
 local KNEEL = hold(V3(0.84, 0.65, -0.92), CFrame.identity, GR, GL, JR, JL, 0) -- aiming from the knee, a little higher: over the edge
-local HIDE = hold(V3(0.796, -0.624, -0.853), deg(-2.2, 88.7, 5.3), V3(-0.491, -0.499, 0.014), V3(-0.076, -0.006, -1.549), V3(1.53, 0.74, -0.05), V3(-1.41, 0.81, -0.02), 10) -- behind cover: across the chest and close to him, muzzle under the edge
+local HIDE = down(AIM, -52, 10, V3(0.04, -0.20, 0.16)) -- behind cover: muzzle up, close to him
 local WORKLOW = { gun = CF(0.804, -0.013, -1.266) * deg(18, 86, 0), hr = V3(-0.362, -0.537, 0.249), hl = WORK.hl, er = WORK.er, el = WORK.el, lean = 0 } -- reloading behind cover: the barrel lower, under the edge
 local HALF -- stock in the shoulder, muzzle at the ground in front of him, eyes over the sights
 do
 	local butt = AIM.gun * V3(0, 0.1, 1.25)
 	HALF = { gun = CF(butt + V3(0, -0.17, -0.20)) * CFrame.Angles(rad(-20), 0, 0) * CF(-butt) * AIM.gun, hr = GR, hl = GL, er = JR, el = JL, lean = 0 }
-	for _, h in ipairs({ AIM, KNEEL, HALF }) do
+	for _, h in ipairs({ AIM, KNEEL, HALF, LOW, PORT, CARRY, HIDE }) do
 		h.hr += V3(0, -0.08, 0) -- the arm lies under the stock, not in it. The rifle stays where it is
 	end
 end
@@ -153,8 +159,9 @@ local function one(x, y, z, lean, up) -- up = barrel higher than the arm, degree
 	return hold(hand, CFrame.lookAt(ZERO, hand - JR) * CFrame.Angles(rad(up or 0), 0, 0), PG, PL, JR, JL, lean or 0)
 end
 local UG, UL = V3(0.10, -0.34, 0.20), V3(-0.12, -0.38, -0.46) -- Uzi: at the grip, under the front of the body. The thick hands stay low, or nobody sees the gun from the front
+local UZI = hold(V3(0.66, 0.50, -0.92), CFrame.identity, UG, UL, JR, JL, 0)
 local KITS = {
-	rifle = { LOW = LOW, HALF = HALF, PORT = PORT, AIM = AIM, CARRY = CARRY, KNEEL = KNEEL, HIDE = HIDE, WORK = WORK, WORKLOW = WORKLOW, tip = MUZZLE, round = true, left = LEFT, right = RIGHT, aslant = ASLANT, onward = ONWARD, aside = ASIDE, cheek = 1, jump = 0.055, back = 0.10,
+	rifle = { LOW = LOW, HALF = HALF, PORT = PORT, AIM = AIM, CARRY = CARRY, KNEEL = KNEEL, HIDE = HIDE, WORK = WORK, WORKLOW = WORKLOW, tip = MUZZLE, left = LEFT, right = RIGHT, aslant = ASLANT, onward = ONWARD, aside = ASIDE, cheek = 1, jump = 0.055, back = 0.10,
 		stock = { { 0.38, -0.55 }, { 0.38, -0.20 }, { 0.38, 0.10 }, { 0.26, 0.45 }, { 0.26, 0.75 }, { 0.26, 1.05 }, { 0.26, 1.24 } } }, -- middle line (y, z)
 	pistol = {
 		one = true,
@@ -171,13 +178,13 @@ local KITS = {
 		tip = Moves.GUNS.USP.tip, left = rad(50), right = rad(62), aslant = rad(-10), onward = rad(-6), aside = rad(-6), cheek = 0, jump = 0.16, back = 0.12, scenes = { "breath", "listen", "shoulder", "sights", "under" },
 	},
 	uzi = {
-		LOW = low(-34, 44, 10, V3(0.62, -0.56, -0.86), UL, 3),
+		LOW = down(UZI, 42, 3, V3(0.38, -0.24, -0.22), V3(-0.26, 0, 0.26)),
 		HALF = hold(V3(0.66, 0.20, -0.86), deg(-20, 2, 0), UG, UL, JR, JL, 0),
-		PORT = low(-14, 56, 14, V3(0.74, -0.44, -0.84), UL, 24),
-		AIM = hold(V3(0.66, 0.50, -0.92), CFrame.identity, UG, UL, JR, JL, 0),
-		CARRY = low(-16, 52, 12, V3(0.76, -0.52, -0.80), UL, 26),
+		PORT = down(UZI, 30, 24, V3(0.26, -0.14, -0.16), V3(-0.18, 0, 0.18)),
+		AIM = UZI,
+		CARRY = down(UZI, 24, 26, V3(0.26, -0.12, -0.16), V3(-0.18, 0, 0.18)),
 		KNEEL = hold(V3(0.66, 0.62, -0.92), CFrame.identity, UG, UL, JR, JL, 0),
-		HIDE = low(24, 46, 8, V3(0.72, -0.34, -0.90), UL, 10),
+		HIDE = down(UZI, -48, 10),
 		WORK = hold(V3(0.64, 0.02, -0.98), deg(22, 34, 12), UG, UL, JR, JL, 0),
 		WORKLOW = hold(V3(0.64, -0.06, -0.98), deg(18, 34, 12), UG, UL, JR, JL, 0),
 		STRIKE = hold(V3(1.18, 1.18, -0.70), deg(52, 6, 0), UG, UL, JR, JL, 0),

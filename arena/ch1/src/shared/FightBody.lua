@@ -15,6 +15,7 @@ local Keys = require(RS:WaitForChild("FistKeys"))
 local Rules = require(RS:WaitForChild("FightRules"))
 local Motion = require(RS:WaitForChild("GunMotion"))
 local Fall = require(RS:WaitForChild("SoldierFall"))
+local Fit = require(RS:WaitForChild("BodyFit"))
 local Steps = require(RS:WaitForChild("Steps"))
 
 local V3, CF, ZERO, FLAT = Vector3.new, CFrame.new, Vector3.zero, Vector3.new(1, 0, 1)
@@ -525,10 +526,18 @@ function Body:write()
 	j.torso.C0 = self.hrp.CFrame:Inverse() * w.torso * c1.torso
 	j.head.C0, j.ra.C0, j.la.C0, j.rl.C0, j.ll.C0 = inv * w.head * c1.head, inv * w.ra * c1.ra, inv * w.la * c1.la, inv * w.rl * c1.rl, inv * w.ll * c1.ll
 end
-function Body:put(base, nums) -- shows these 29 numbers from this place on the ground
+function Body:put(base, nums, exact) -- shows these 29 numbers from this place on the ground. exact = a hand is at something: nothing gives way
 	local o, w, size = Clip.blocks(nums, self.out), self.w, self.size
 	for k in pairs(BLOCKS) do
 		w[k] = base * (size == 1 and o[k] or CF(o[k].Position * size) * o[k].Rotation)
+	end
+	if not exact then -- no arm in the chest, no chin in the collar
+		local now = os.clock()
+		local inv, mem = w.torso:Inverse(), self.fits or {}
+		self.fits = mem
+		local h, r, l = Fit.fit(inv * w.head, inv * w.ra, inv * w.la, size, mem, min(now - (mem.at or now), 0.1))
+		mem.at = now
+		w.head, w.ra, w.la = w.torso * h, w.torso * r, w.torso * l
 	end
 	local b = self.back
 	if b then

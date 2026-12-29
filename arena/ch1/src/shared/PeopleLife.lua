@@ -1654,28 +1654,28 @@ end
 local DOWN, UP, FRONT, RIGHT = V3(0, -1, 0), V3(0, 1, 0), V3(0, 0, -1), V3(1, 0, 0)
 -- arm = the arm it belongs to, fist = how it lies in a hand that hangs (space of the arm block, the hand is its end at y = -1), how = its usual place, gun = kit of SoldierLife, long = needs both hands
 THING = {
-	phone = { arm = "r", fist = frame(V3(-0.12, -1.10, -0.34), FRONT, DOWN) },
+	phone = { arm = "r", fist = frame(V3(-0.10, -0.97, -0.50), FRONT, DOWN) },
 	light = { arm = "l", how = "beam" },
 	pistol = { arm = "r", gun = "pistol" }, lightpistol = { arm = "r", gun = "pistol" },
 	rifle = { arm = "r", gun = "rifle", long = true }, shotgun = { arm = "r", gun = "shotgun", long = true }, uzi = { arm = "r", gun = "uzi", long = true },
 	box = { arm = "r", how = "box" }, bag = { arm = "r", how = "bag" },
 	knife = { arm = "r", fist = frame(V3(-0.10, -1.02, -0.34), V3(0, -0.55, -0.83), V3(-1, 0, 0)) },
 	laptop = { arm = "r", how = "under" }, book = { arm = "l", how = "open" }, paper = { arm = "l", how = "open" }, photo = { arm = "l", how = "open", tall = 0.27 }, sack = { arm = "r", how = "shoulder" }, shovel = { arm = "r", how = "spade" }, cup = { arm = "r", how = "up" }, key = { arm = "r", how = "up" }, radio = { arm = "r", how = "up", fist = frame(V3(-0.10, -1.06, -0.36), V3(0, -1, 0), V3(0, 0, -1)) }, coin = { arm = "r", how = "up" }, shell = { arm = "r", how = "up" }, hat = { arm = "r", how = "brim" },
-	broom = { arm = "r", how = "pole" }, umbrella = { arm = "r", how = "roof" }, handset = { arm = "r", fist = frame(V3(-0.12, -1.10, -0.34), FRONT, DOWN) },
+	broom = { arm = "r", how = "pole" }, umbrella = { arm = "r", how = "roof" }, handset = { arm = "r", fist = frame(V3(-0.10, -0.97, -0.50), FRONT, DOWN) },
 }
 Life.THINGS = THING
 local PLACE = { -- where it is (chest space). arm = the block, h = end of the hand, d = where the forearm points
 	read = function(self, b, h, d) -- in front of his eyes, the fingers hold its lower end
 		local eye = self.J.neck * V3(0, 0.15, -0.45) - h
 		local top = (d + V3(0, 0.55, 0)).Unit
-		return frame(h + d * 0.02 + top * 0.27 + (eye - top * eye:Dot(top)).Unit * 0.12, eye - top * eye:Dot(top), top)
+		return frame(h + d * 0.04 + top * 0.36 + (eye - top * eye:Dot(top)).Unit * 0.12, eye - top * eye:Dot(top), top)
 	end,
 	ear = function(self)
 		return self.J.neck * frame(V3(0.655, 0.06, -0.20), V3(-1, 0, 0.1), V3(0, 0.94, 0.34))
 	end,
 	box = function(self, b, h) -- on his forearms, against his belly
 		local l = self.J.ls * DOWN
-		return CF((h + l) * 0.5 + V3(0, 0.62, -0.12))
+		return CF((h + l) * 0.5 + V3(0, 0.50, 0.02))
 	end,
 	table = function(self, b, h) -- the same box while it still stands on something: his hands take it lower
 		local l = self.J.ls * DOWN
@@ -1722,7 +1722,7 @@ local PLACE = { -- where it is (chest space). arm = the block, h = end of the ha
 		return CF(h + V3(0, 0.1, -0.1)) * b.R:Inverse() * CFrame.Angles(rad(-4), b.face, 0)
 	end,
 }
-local NEARER = { pistol = ZERO, uzi = V3(-0.46, 0.03, 0.10), rifle = V3(-0.18, 0, 0.04), shotgun = V3(-0.18, 0, 0.04) }
+local NEARER = { pistol = ZERO, uzi = ZERO, rifle = ZERO, shotgun = ZERO }
 local Guns -- the holds of the men with guns, loaded with the first gun somebody holds
 local function guns()
 	if not Guns then
@@ -2237,7 +2237,7 @@ pose("hands_head", "stand", { upper = true, carries = true, tor = { 1, 0, 0 }, r
 -- ----- with something in the hand
 pose("on_phone", "stand", { upper = true, carries = true, head = { -4, 4, -11 }, tor = { -1.5, 0, 1.5 }, r = EAR, T = 0.55, prop = "ear", thing = "phone" })
 pose("read_phone", "stand", { upper = true, carries = true, eyes = "work", eyesP = -0.55, head = { 0, 0, 0 }, tor = { -4, 0, 0 }, r = at("c", 0.62, -0.10, -1.18, 0.55, -0.25, 0.9), T = 0.5, prop = "read", thing = "phone" })
-pose("carry_box", "stand", { thing = "box", upper = true, carries = true, tor = { 5, 0, 0 }, r = at("c", 0.98, -0.74, -1.12, 0.42, 0.72, 0.62), l = at("c", -0.98, -0.74, -1.12, -0.42, 0.72, 0.62), T = 0.4 })
+pose("carry_box", "stand", { thing = "box", upper = true, carries = true, tor = { 5, 0, 0 }, r = at("c", 1.14, -0.62, -1.18, 0.20, 0.72, 0.66), l = at("c", -1.14, -0.62, -1.18, -0.20, 0.72, 0.66), T = 0.4 })
 pose("carry_bag", "stand", { thing = "bag", upper = true, carries = true, tor = { 0, 0, 3.5 }, load = -0.4, r = at("c", 1.62, -1.08, -0.06, 0.02, 1, 0.05) }) -- heavy: he leans away from it
 pose("carry_things", "stand", { upper = true, carries = true, r = at("c", 0.70, -0.42, -1.00, 0.62, 0.45, 0.8) }) -- a cup, keys: in front of the belly
 pose("read", "stand", { upper = true, carries = true, eyes = "work", eyesP = -0.50, tor = { -3, 0, 0 }, l = at("c", -0.52, -0.32, -1.12, -0.60, 0.25, 0.85), thing = "book" }) -- a book, a paper: in the left hand, the right one is free

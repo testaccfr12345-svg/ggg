@@ -632,7 +632,7 @@ RunService.Heartbeat:Connect(function(dt)
 	see("Swap", ring and glass or open and fight and short ~= nil)
 	if short then
 		face("Swap", icon, "HOLD")
-		buttons.Swap:hint(os.clock() < learn)
+		buttons.Swap:hint(os.clock() < learn and has.FistFight ~= true)
 	end
 	if word then
 		face("Fire", MINE[word], word)
