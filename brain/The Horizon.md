@@ -960,3 +960,18 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Tech: move `workspace.LobbyCamera` on the client = the lobby camera follows; players need their saved character look (AvatarLook) on the server for the top 3.
 - 2026-12-29 LEADERBOARD CAMPFIRE: he said YES to the direction ("yeeah"). His changes: places 4 and below get their round avatar icon, and a thin divider line between number 10 and "You". Done in the picture (same file), sent. Next: his final yes, then build; Daily could follow the same no-box style (asked, not answered).
 - 2026-12-29 After the campfire leaderboard with icons + line he said "alr now show all the othe rones u made" (moved on, no more changes asked). Sent again in 1 picture: Daily, Hardcore, Lobby menu, Day counter A/B. Waiting for yes/no on each.
+### Thumbnail is back (2026-12-29)
+- He wants "the best highest ctr thumbnail", NOT from Roblox slop thumbnails: study famous good games (RDR2 only an example, not only that style).
+- Studied 18 famous covers (RDR2, Cyberpunk, The Last of Us, Sea of Thieves, XCOM 2, Valheim, Grounded, Rust, Zomboid...): one huge subject, nearly one flat colour, very little else; the most memorable ones hide a second picture (Sea of Thieves: ship inside a skull; XCOM 2: alien made of skulls).
+- Default to avoid: caveman with a spear in front of a sun on red (= RDR2 copy).
+- IDEAS SENT AS TEXT (he picks, then I build with real game models): 1 half caveman / half zombie face, 2 base that is a skull from far away, 3 ring of firelight with zombies at the edge from above, 4 lion behind you while you fish, 5 zombie shadows on your hut wall, 6 pirate ship lanterns in the fog, 7 four friends on a log as black shapes, 8 cave hand print with the game inside, 9 caveman from behind on plain yellow, 10 same beach day 1 / day 100. My pick: 1.
+- 2026-12-29 On the 10 thumbnail ideas he said "idc bro go study it. take some time and study and make good shi": he does NOT want to pick; I choose, study deeper, build it well, test with fake under-18 players, then show the finished picture. (Taking time is OK for this job.)
+
+### Thumbnail: night in his beard (2026-12-29)
+- Idea I chose: huge real caveman face on ONE flat colour; his hair is the night sky with a moon, inside the beard stands the real hut with the campfire and zombies walking to it. (Learned from famous covers: one giant subject, one colour, a second picture hidden inside.)
+- Everything is from the game: AvatarLook head (all "Caveman" options), wood hut, campfire, zombies, rendered in the real engine. Mine: sky, moon, hills, light, colours.
+- Sources in `the-horizon/design/thumb_beard/` (head.luau + run11.sh = head and mask, n_pz.* = zombies and hut cut-outs, v3.py = puts it together). Pictures in scratchpad `th2/v3b.png` (orange), `v3a.png` (yellow).
+- Blind test round 14 running (6 fake players). Not sent as final, nothing uploaded.
+- Test round 14 (6 fake players, small AI test, not CTR): clean version (`v3b/v3a`) = tapped by 1 of 6 in orange and 1 of 6 in yellow (same 16 year old, first tap both times) plus 1 third tap; 0 "cheap"; 2 "never" (orange). Live one 2 of 6. All said: smart, not AI, but zombies too tiny, "nothing happens".
+- Test round 15: two big orange zombies behind him (`v6a`) = 1 of 6 (first tap), live one 1 of 6. "Goofy, steal attention". DROPPED. Everybody asked for the scene in the beard to be much bigger.
+- Now `th2/v9.png` (v9.py, K=1.25): zoomed in, one big real zombie (type 2, the stitched green one, no open brain) grabbing towards the hut by the fire, shoulders in shadow. Round 16 running.

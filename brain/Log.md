@@ -1182,6 +1182,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 10:30: Death screen (YOU FELL) APPROVED.
 - 2026-12-30 10:45: Pause: NO head icon, all text buttons in one straight line at the left, same size and colour, LAST CHECKPOINT is now CHECKPOINT. Rule: text buttons are never crooked or shifted. Main menu lined up the same way.
 - 2026-12-30 10:55: Pause: CHECKPOINT and START OVER are out, only RESUME, SETTINGS, QUIT (I read it so, told him). NEW: one confirmation window for everything (question, small line, YES and NO that look the same). Picture C1 sent, waits.
+- 2026-12-29: The Horizon: thumbnail job is back. Famous covers studied, 10 ideas sent as text, he picks one.
 - 2026-12-30 11:00: Pause (RESUME, SETTINGS, QUIT) and the confirmation window APPROVED.
 - 2026-12-30 11:05: Settings APPROVED. Only credits is left.
 - 2026-12-30 11:15: Support window drawn (18b): 25, 100, 500 Robux, same window as the confirmation. FACT: in the game now nothing happens on a tap, the 3 developer products do not exist yet (ProductId 0 in Menus.lua). He has to make them in "testing" and give the numbers. Waits for his yes to credits + support.
@@ -1195,3 +1196,6 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 12:30: He is right: things looked fine in MY engine and broken in Roblox. RULE: my engine only for building and logic. Before he gets a new version, the look is checked in HIS Rustudio with the real Roblox files (ask him to open it), and a scene counts as done only when it was seen there or in Roblox. Say honestly where it was tested.
 - 2026-12-30 12:40: Story answers: (1) new voices: make them, HE HEARS THEM FIRST, upload only after his yes. (2) Marco's shop between the missions: VERY SHORT (about 30 s: Elena or Rosa says what is next and why, then go). (3) End: Rosa leaves him there, he runs after the van, gone, black screen, Chapter 2. His Rustudio is open for checking.
 - 2026-12-30 13:20: ‼️ ANIMATIONS ARE THE MOST IMPORTANT PART of the story: study how people really move, never robotic. = every new movement of the film comes from REAL MOTION CAPTURE (film/lab), not from hand made poses. And: do not waste many tokens (work alone, no agent teams).
+- 2026-12-29: The Horizon: thumbnail: he lets me choose the idea; study more, take time, make it good.
+- 2026-12-29: The Horizon: thumbnail idea chosen and built: night world inside the caveman's hair and beard; in the fake player test.
+- 2026-12-29: The Horizon: thumbnail beard idea: big zombies behind him dropped, zoomed in on a big attack inside the beard (v9), last test running.
