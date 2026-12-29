@@ -1200,3 +1200,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Horizon: thumbnail idea chosen and built: night world inside the caveman's hair and beard; in the fake player test.
 - 2026-12-29: The Horizon: thumbnail beard idea: big zombies behind him dropped, zoomed in on a big attack inside the beard (v9), last test running.
 - 2026-12-29: Thumbnail: he passed on beard world + zombie fight. New idea from him: caveman pulls a bear's jaws apart with both hands (Samson style), must look professional, not AI, test players 14-21.
+- 2026-12-29: Thumbnail: LION instead of bear (his correction); caveman sits on top of the lion and pulls its jaws apart, human dominant and badass.
