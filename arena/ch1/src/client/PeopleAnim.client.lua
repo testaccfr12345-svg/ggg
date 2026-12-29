@@ -91,6 +91,7 @@ local BLOCKS = { -- plain stand-ins: size, place, colour, material, shape
 	shovel = { { V3(0.10, 3.60, 0.10), V3(0, -0.20, 0), WOOD, M.Wood }, { V3(0.80, 1.00, 0.10), V3(0, -2.40, 0), STEEL, M.Metal } },
 	umbrella = { { V3(0.07, 4.10, 0.07), V3(0, 1.60, 0), DARK, M.Metal }, { V3(3.4, 0.10, 3.4), V3(0, 3.50, 0), DARK, M.Fabric }, { V3(2.0, 0.24, 2.0), V3(0, 3.64, 0), DARK, M.Fabric } },
 }
+local LONG = { rifle = true, shotgun = true, uzi = true } -- both hands at it
 local GUNS = { pistol = "USP", lightpistol = "USP", rifle = "AKM", shotgun = "R870", uzi = "UZI" }
 local OWN = { VARGO = { pistol = "DEAGLE_GOLD" }, ROSA = { pistol = "DEAGLE_GOLD" }, BODYGUARD = { pistol = "DEAGLE" } } -- whose pistol is another one
 local KIND = { AKM = "rifle", R870 = "shotgun", UZI = "uzi", USP = "pistol", DEAGLE = "pistol", DEAGLE_GOLD = "pistol" } -- attribute Gun -> how he holds it
@@ -936,7 +937,7 @@ local function step(r, dt, now)
 				mem[n] = j[n].C0
 			end
 		end
-		j.neck.C0, j.rs.C0, j.ls.C0 = Fit.fit(j.neck.C0, j.rs.C0, j.ls.C0, s)
+		j.neck.C0, j.rs.C0, j.ls.C0 = Fit.fit(j.neck.C0, j.rs.C0, j.ls.C0, s, mem, dt, LONG[J.thing or ""])
 	end
 	-- what he holds
 	local name = J.thing
@@ -955,7 +956,7 @@ local function step(r, dt, now)
 			if r.held ~= r.ownGun then -- his own one: sling, and SoldierAnim says whether it is seen
 				r.grip.C0 = s == 1 and J.grip or J.grip.Rotation + J.grip.Position * s
 				if r.clip and GUNS[name] then -- a recorded arm: the barrel goes on where the arm ends
-					r.grip.C0 = r.grip.C0:Lerp(CF(0, -1.02, -0.06) * CFrame.Angles(-math.pi / 2, 0, 0), math.min(1, r.clip.w * 1.5))
+					r.grip.C0 = r.grip.C0:Lerp((GUNS[name] == "USP" and CF(0, -0.73, -0.36) or CF(0, -1.02, -0.06)) * CFrame.Angles(-math.pi / 2, 0, 0), math.min(1, r.clip.w * 1.5))
 				end
 				visible(r, J.seen ~= false)
 			end
