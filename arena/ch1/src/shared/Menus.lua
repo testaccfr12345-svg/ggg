@@ -650,7 +650,7 @@ function build.Credits(p)
 	local back = button(left, { name = "Back", x = LOOK.left, y = 80, w = LOOK.back.credits, h = LOOK.back.h, word = "CREDITS", back = true })
 	under(back)
 	text(mid, "MadeBy", 640, 239, { text = "MADE BY", css = 18, weight = "SemiBold", color = C.RED, space = 6, align = "center" })
-	text(mid, "Name", 640, 260, { text = "GROVELGRAVES", css = 54, space = 3, align = "center" })
+	text(mid, "Name", 640, 260, { text = "CROWCRUMB", css = 54, space = 3, align = "center" })
 	text(mid, "Thanks", 640, 378, { text = "THANKS FOR PLAYING", css = 20, weight = "Medium", color = C.GREY, space = 6, align = "center" })
 	local support = button(mid, { name = "Support", x = 510, y = 433, w = 260, h = 64, word = "SUPPORT", red = true, center = true, css = 30 })
 	-- the little window
