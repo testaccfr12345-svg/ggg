@@ -1205,3 +1205,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 18:30: NEW ORDER: 1 approved UI into the game first and perfect (open/close, click sounds, animations), 2 pistol in ONE hand on top of the block fist like our viewmodel (no tilted head), 3 items in hands better, 4 armpit z-fighting, 5 people move too much and heads clip into bodies: more realistic, 6 better fist viewmodel, shown less. Few tokens.
 
 - 2026-12-29 The Horizon: lion thumbnail v1 rejected ("horrible"), rebuild after the Samson engraving: upright, straight arms, looks at the lion, lion head clear.
+- 2026-12-30 18:45: People: hands and other parts clip into bodies too, must not happen. NO BLINKING of the eyes, only the mouth moves when somebody talks.

@@ -564,6 +564,7 @@ For ALL guns in The Hit:
 3. Items in hands: better place and position, better animations.
 4. BUG: armpit of people glitches (z-fighting where arm and body meet).
 5. BUG: people move so much that it looks glitched. Movements much more realistic: study real people. Heads must never clip into the body when they look down.
+5b. Hands and items must not clip into bodies either. NO eye blinking, only the mouth moves when talking.
 6. New FIST viewmodel: less cartoony, and not always and not so much in the picture.
 Free to download and search anything. Do not waste tokens.
 State before this: story PAYBACK is in "testing" version 8, opening, Vargo and the ending were seen in HIS Rustudio with real files, 0 errors. Voices sent, no answer yet, not uploaded.
