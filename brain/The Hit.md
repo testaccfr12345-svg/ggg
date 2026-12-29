@@ -540,3 +540,4 @@ For ALL guns in The Hit:
 - 2026-12-30 11:05: Settings APPROVED. Only credits is left.
 - 2026-12-30 11:15: Support window drawn (18b): 25, 100, 500 Robux, same window as the confirmation. FACT: in the game now nothing happens on a tap, the 3 developer products do not exist yet (ProductId 0 in Menus.lua). He has to make them in "testing" and give the numbers. Waits for his yes to credits + support.
 - 2026-12-30 11:25: Credits: MADE BY CROWCRUMB (not GROVELGRAVES), changed in the game code too. Credits and support window APPROVED = all 17 screens are through. Extra screens that were still missing: sneaking (? fills gold over his head = he hears something, ! red = he sees you). Sent, waits.
+- 2026-12-30 11:35: Sneaking marks APPROVED (a bit higher over the head, the ! drawn new: stem and dot lean the same way). Boss bar for Vargo sent (F1): name at the top, 3 red strokes, waits.
