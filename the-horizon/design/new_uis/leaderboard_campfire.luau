@@ -27,11 +27,14 @@ local R,M=Enum.TextXAlignment.Right,Enum.TextXAlignment.Center
 local x=60 for i,s in ipairs({"Most played","Most donated","Most days","Zombies killed","Fish caught"}) do local z=36 local l=tx(s,z,x,44,300,nil,i==1 and A or T,i==1 and 0 or .4) x=x+l.TextBounds.X+38 end
 tx("New winners every month. 3 days left.",24,60,88,500,nil,T,.4)
 local rest={{"Brambleroot",268},{"saltyraft",240},{"Junia",197},{"oldspear",181},{"Tavi",164},{"driftwood",152},{"Marlo",139}}
-for i,e in ipairs(rest) do local y=162+(i-1)*50 tx(tostring(i+3),36,60,y,50,nil,T,.45) tx(e[1],36,124,y,230) tx(e[2].." hours",32,300,y+2,150,R,A) end
-tx("214",36,60,540,60,nil,T,.45) tx("You",36,124,540,200) tx("38 hours",32,300,542,150,R,A)
+local ids={1000001,1000002,1000010,1000020,1000030,1000040,1000003}
+local function face(id,y) local v=mk("ImageLabel",{Image="rbxthumb://type=AvatarHeadShot&id="..id.."&w=150&h=150",Size=UDim2.fromOffset(42,42),Position=UDim2.fromOffset(112,y-3),BackgroundColor3=Color3.new(),BackgroundTransparency=.6,BorderSizePixel=0},st) mk("UICorner",{CornerRadius=UDim.new(1,0)},v) end
+for i,e in ipairs(rest) do local y=150+(i-1)*51 tx(tostring(i+3),36,60,y,50,nil,T,.45) face(ids[i],y) tx(e[1],36,170,y,230) tx(e[2].." hours",32,350,y+2,150,R,A) end
+mk("Frame",{Position=UDim2.fromOffset(60,518),Size=UDim2.fromOffset(440,2),BackgroundColor3=T,BackgroundTransparency=.7,BorderSizePixel=0},st)
+tx("214",36,60,540,60,nil,T,.45) face(Pl.UserId>0 and Pl.UserId or 1,540) tx("You",36,170,540,200) tx("38 hours",32,350,542,150,R,A)
 local b=mk("Frame",{Position=UDim2.fromOffset(56,618),Size=UDim2.fromOffset(224,52),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=.93,BorderSizePixel=0},st) mk("UICorner",{CornerRadius=UDim.new(0,12)},b) mk("UIStroke",{Color=T,Transparency=.86,Thickness=1},b)
 mk("ImageLabel",{Image="rbxassetid://111560708284255",Size=UDim2.fromOffset(24,24),Position=UDim2.fromOffset(16,14),BackgroundTransparency=1,ImageColor3=T},b) mk("TextLabel",{Font=Enum.Font.PatrickHand,Text="Back",TextSize=32,TextColor3=T,Position=UDim2.fromOffset(52,0),Size=UDim2.new(1,-52,1,0),BackgroundTransparency=1,TextXAlignment=Enum.TextXAlignment.Left},b)
-task.wait(1) local c=workspace.CurrentCamera local k=c.ViewportSize.Y/720
-for i,h in ipairs(heads) do local v=c:WorldToViewportPoint(h.Position+Vector3.new(0,1.15,0)) local X,Y=v.X/k-(c.ViewportSize.X/k-1280)/2,v.Y/k local rank=({2,1,3})[i] local z=rank==1 and 50 or 40
- tx(top[i][1],z,X-120,Y-z-34,240,M,rank==1 and A or T) tx(top[i][2].." hours",28,X-120,Y-34,240,M,T,.15) tx(tostring(rank),rank==1 and 66 or 50,X-60,Y-z-34-(rank==1 and 60 or 46),120,M,rank==1 and A or T) print("PR head",i,X,Y) end
+local tags={} for i in ipairs(heads) do local rank=({2,1,3})[i] tags[i]={tx(top[i][1],rank==1 and 50 or 40,0,0,240,M,rank==1 and A or T),tx(top[i][2].." hours",28,0,0,240,M,T,.15),tx(tostring(rank),rank==1 and 66 or 50,0,0,240,M,rank==1 and A or T)} end
+RS:BindToRenderStep("LBtags",Enum.RenderPriority.Last.Value+1,function() local c=workspace.CurrentCamera for i,h in ipairs(heads) do local v=c:WorldToViewportPoint(h.Position+Vector3.new(0,1.15,0)) local k=c.ViewportSize.Y/720 local X,Y=v.X/k-(c.ViewportSize.X/k-1280)/2,v.Y/k local t=tags[i] local z=t[1].TextSize
+ t[1].Position=UDim2.fromOffset(X-120,Y-z-34) t[2].Position=UDim2.fromOffset(X-120,Y-34) t[3].Position=UDim2.fromOffset(X-120,Y-z-34-(z==50 and 60 or 46)) end end)
 print("PR done")
