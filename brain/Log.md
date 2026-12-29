@@ -1083,3 +1083,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 17:40: The Hit: he does not like the wind: remove it. He does not like UNLOCK showing on the screen. NEW: a PHONE button: tap it, the phone opens, he sees his contacts and can open them (messages).
 - 2026-12-29: showcase: exact wood texture required, asked him to open 4 locked pictures.
 - 2026-12-29: the 4 locked wood pictures are on account grovelgrave (Strew), not grovelgraves.
+- 2026-12-29: showcase: exact house wood rebuilt from the game's own public wood materials; refilming build, elephants, dusk.
