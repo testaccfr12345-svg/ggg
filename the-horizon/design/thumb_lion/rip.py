@@ -10,7 +10,7 @@ def auto(v,ue,le):
     th=math.atan2(ue.z-le.z,ue.x-le.x)*v.get('tk',.8); v['pose']['Torso']=(v['ln_'],0,-math.degrees(th)); F0=frame((0,0,0),v['mt'],v['pose']['Torso']); mid=(F0@Vector(MN.JOINT['Left Arm'])+F0@Vector(MN.JOINT['Right Arm']))/2
     p=(ue+le)/2+Vector((-math.sin(th)*v['rs'],v['bk'],math.cos(th)*v['rs']))-mid; v['x'],v['yy'],v['z']=p.x,p.y,p.z+2; print('auto tilt',round(math.degrees(th)),[round(q,2) for q in p])
 auto(v,ue,le)
-part_mane(o,[(jw,le+(le-jw)*.25,v['pm'])]); posed((v['x'],v['yy'],v['z']-2),v['mt'],v['pose'],{'Left Arm':ue+Vector(v['up']),'Right Arm':le+Vector(v['lo'])}); nk=Vector((ue.x,ue.y,ue.z))
+part_mane(o,[(jw,le+(le-jw)*.25,v['pm'])]); posed((v['x'],v['yy'],v['z']-2),v['mt'],v['pose'],{'Left Arm':ue+Vector(v['up']),'Right Arm':le+Vector(v['lo'])},face=ST.get('face')); fingers(**ST['fg']) if 'fg' in ST else None; nk=Vector((ue.x,ue.y,ue.z))
 bpy.context.view_layer.update(); RZ=Matrix.Rotation(math.radians(v['ang']-90),4,'Z')
 N_o=[q for q in bpy.data.objects if q not in B4]; Mw={q:q.matrix_world.copy() for q in N_o if q.parent is None}
 for q,M in Mw.items(): q.matrix_world=RZ@M

@@ -1216,3 +1216,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 
 - 2026-12-29 Rule from user: if I know something is still weak, keep fixing, do not stop and report. Lion thumbnail goes on.
 - 2026-12-30 (evening): The Hit: ELENA gets a new look: a "baddie" (stylish, pretty, sharp). ROSA only changed a little. He wants to see them. My first Elena (green jacket, caramel front hair, gold hoops) is NOT good enough: "make it better, go study online good fits but not ass". Story asked again and confirmed: Elena is with you (first as UNKNOWN), Rosa betrays you.
+
+- 2026-12-29 The Horizon thumbnail: new idea from user = caveman without tools stares calmly while a bear roars in his face. Lion version parked.
