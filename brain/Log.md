@@ -1179,3 +1179,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 10:20: Stamina bar: slightly smaller, NO icon, in the middle over the health bar.
 - 2026-12-30 10:25: Health and stamina APPROVED.
 - 2026-12-30 10:30: Death screen (YOU FELL) APPROVED.
+- 2026-12-30 10:45: Pause: NO head icon, all text buttons in one straight line at the left, same size and colour, LAST CHECKPOINT is now CHECKPOINT. Rule: text buttons are never crooked or shifted. Main menu lined up the same way.
