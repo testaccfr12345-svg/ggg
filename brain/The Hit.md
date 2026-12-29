@@ -533,3 +533,4 @@ For ALL guns in The Hit:
 - 2026-12-30 10:15: Bar ends straighter (only a tiny wiggle). Stamina = a real bar like health, a bit thinner and shorter, with SLANTED ends, running man beside it, over the health; still only while he runs. Picture L1 sent, waits.
 - 2026-12-30 10:20: Stamina bar: slightly smaller, NO icon, in the middle over the health bar.
 - 2026-12-30 10:25: Health and stamina APPROVED.
+- 2026-12-30 10:30: Death screen (YOU FELL) APPROVED.
