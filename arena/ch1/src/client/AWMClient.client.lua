@@ -32,7 +32,6 @@ local R = Rifle.new({
 	kick = KICK, climb = CLIMB,
 	draw = { pos = V3(0.12, -0.86, 0.24), rot = deg(-38, 13, -22), cfg = { y = { 0.00, 1.65, 0.78 }, x = { 0.02, 1.60, 0.86 }, z = { 0.03, 1.60, 0.82 }, pitch = { 0.06, 1.70, 0.62 }, yaw = { 0.06, 1.55, 0.74 }, roll = { 0.10, 1.50, 0.64 } } }, drawTime = 0.62, downTime = 0.28,
 	wall = { pivot = PIVOT, front = V3(0.20, -0.20, -3.26), pos = V3(0.10, -0.62, 1.25), rot = deg(60, 16, -22), level = V3(0.02, -0.14, 1.70), workPos = V3(0.08, -0.12, 0.70), workRot = deg(26, 46, -10) },
-	sink = { pivot = PIVOT, pos = V3(-0.02, -0.18, 0.06), rot = deg(-21, 11, 8) },
 	far = function() return up and up.p > 0.9 and 700 or nil end,
 	parts = {
 		Bolt = function(v) return round(v, -0.0775, 0.0409) end,

@@ -289,7 +289,7 @@ local function act() -- may he fight, take, change right now
 	return Control.free("act")
 end
 local function phone()
-	if Held.up() == "phone" or act() and not Held.up() then
+	if Held.up() == "phone" or Control.reach() and not Held.up() then
 		Contacts.toggle()
 	end
 end
@@ -487,7 +487,7 @@ UIS.InputBegan:Connect(function(input, typed)
 		return
 	elseif k == K.E then
 		useDown()
-	elseif k == K.N or k == K.DPadDown and act() then
+	elseif k == K.N or k == K.DPadDown and Control.reach() then
 		phone()
 	elseif k == K.ButtonX then
 		if Held.up() or Use.shown() then
@@ -627,7 +627,7 @@ RunService.Heartbeat:Connect(function(dt)
 	see("Use", glass and not ring and paper, not glass or ring)
 	see("Shove", open and fight and has.FistFight == true and not id)
 	see("Pause", open)
-	see("Phone", open and fight and not paper and has.FistFight ~= true)
+	see("Phone", open and Control.reach() and not paper and has.FistFight ~= true)
 	local icon, short = Wheel.next()
 	see("Swap", ring and glass or open and fight and short ~= nil)
 	if short then

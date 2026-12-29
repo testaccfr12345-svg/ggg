@@ -3,7 +3,7 @@
 -- local R = Rifle.new(D)   D = { gun (key of GunConfig, name of the Tool), view (viewmodel), fx, title, pace (seconds between two shots), spread, spreadMove, spreadAir, calm (degrees, degrees a second),
 --      hold = the gun in the picture, pivot = point it turns around, kickAt = point it kicks around (gun space), port = where shells come out,
 --      left, right = { hand = V3 in gun space, shoulder = V3 in view space }, low = left hand out of the picture, far = function() -> how far he looks for people nobody shoots,
---      life, kick, knock, draw = { pos, rot, cfg }, drawTime, downTime, wall, sink, climb = { Hz, damping } of the head after a shot,
+--      life, kick, knock, draw = { pos, rot, cfg }, drawTime, downTime, wall, climb = { Hz, damping } of the head after a shot,
 --      parts = { [joint] = function(v) -> CFrame }  v = 0 at rest .. 1 }
 -- ACT  one piece of work of the hands: { from, to, pos, rot (gun: view axes, degrees), head, L, R (hands in gun space, nothing = at their place), touchL, touchR (1 = rides on the gun,
 --      0 = belongs to the body), help (weight on the left hand), eL, eR (how far the shoulder goes along), rollL, rollR (turn of the forearm, degrees),
@@ -175,7 +175,7 @@ function Rifle.new(D)
 	-- ===== springs =====
 	local life = Motion.life(D.life)
 	local kick, knock, head = Motion.kick(D.kick), Motion.kick(D.knock or { posHz = 6.0, posZ = 0.42, rotHz = 5.4, rotZ = 0.42 }), Motion.head()
-	local wall, sink = Motion.wall(D.wall), Motion.sink(D.sink)
+	local wall = Motion.wall(D.wall)
 	local draw = Motion.draw(D.draw.pos, D.draw.rot, D.draw.cfg)
 	local gunP, gunR, elbowL, elbowR = Motion.vec(), Motion.vec(), Motion.vec(), Motion.vec()
 	local rollL, rollR = Motion.num(), Motion.num()
@@ -263,7 +263,7 @@ function Rifle.new(D)
 			v.p, v.v = ZERO, ZERO
 		end
 		rollL.p, rollL.v, rollR.p, rollR.v = 0, 0, 0, 0
-		for _, x in ipairs({ kick, knock, wall, sink, life, handL, handR, magB }) do
+		for _, x in ipairs({ kick, knock, wall, life, handL, handR, magB }) do
 			x:reset()
 		end
 		draw:hide()
@@ -310,7 +310,7 @@ function Rifle.new(D)
 		local view = Motion.eye(camera) * S.shake:Inverse()
 		camera.CFrame *= S.shake:Inverse()
 		local calm = camera.CFrame
-		local low, sunk = sink:step(dt, Kit.spare(D.far and D.far()) and not R.busy())
+		local sunk = Kit.spare(D.far and D.far()) and 1 or 0 -- somebody nobody shoots at: only the cross goes, the gun stays up (user, 2026-12-29)
 		S.sunk = sunk
 		S.bloom = math.max(0, S.bloom - D.calm * dt)
 		o.think(now, dt, S.equipped and not S.holsterAt and Kit.may() and sunk < 0.3 and not R.drawing())
@@ -389,7 +389,7 @@ function Rifle.new(D)
 		local raise = o.lean and o.lean(dt) or IDENT
 		local away, near = wall:step(dt, view, ch, now - S.lastShot < 0.45, R.busy())
 		S.near = near
-		local base = Motion.around(PIVOT, dp, dr) * away * low * raise * CFrame.new(gunP.p) * HOLD * Motion.euler(gunR.p * RAD)
+		local base = Motion.around(PIVOT, dp, dr) * away * raise * CFrame.new(gunP.p) * HOLD * Motion.euler(gunR.p * RAD)
 		local kp, kr = kick:step(dt)
 		local np, nr = knock:step(dt)
 		local gun = Motion.around(PIVOT, lp + bob, lr) * base * Motion.around(D.kickAt, kp + np, kr + nr)

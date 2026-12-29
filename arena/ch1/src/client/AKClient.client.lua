@@ -226,7 +226,6 @@ local kick = Motion.kick({ posHz = 5.2, posZ = 0.75, rotHz = 5.6, rotZ = 0.30, a
 local knock = Motion.kick({ posHz = 6.0, posZ = 0.42, rotHz = 5.4, rotZ = 0.42 })
 local head = Motion.head() -- the camera leans with the work and feels the knocks
 local wall = Motion.wall({ pivot = PIVOT, front = V3(0.24, -0.37, -2.23), pos = V3(0.12, -0.50, 0.72), rot = deg(56, 14, -22), level = V3(0.02, -0.12, 1.05), workPos = V3(0.08, -0.08, 0.38), workRot = deg(21, 44, -10) })
-local sink = Motion.sink({ pivot = PIVOT, pos = V3(-0.02, -0.20, 0.06), rot = deg(-27, 13, 9) }) -- somebody stands there who is not to be shot
 local gunP, gunR, elbowP = Motion.vec(), Motion.vec(), Motion.vec()
 local clip = Motion.clip() -- first draw
 local handover, magover = Motion.blend(3.6), Motion.blend(4.5)
@@ -521,7 +520,7 @@ Kit.step("AKView", function(dt)
 	local view = Motion.eye(camera) * S.shake:Inverse()
 	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	local calm = camera.CFrame
-	local low, sunk = sink:step(dt, Kit.spare() and not S.reloading)
+	local sunk = Kit.spare() and 1 or 0 -- somebody nobody shoots at: only the cross goes, the gun stays up (user, 2026-12-29)
 	local may = Kit.may() and sunk < 0.3
 	S.bloom = math.max(0, S.bloom - CFG.SpreadRecover * dt)
 	if may and (S.firing or S.tap) and S.equipped and not drawing() and not S.reloading and S.ammo > 0 and now + dt / 2 - S.lastShot >= 60 / CFG.RPM and now - S.lastBurst > 0.075 then -- the picture nearest to the beat
@@ -604,7 +603,7 @@ Kit.step("AKView", function(dt)
 	TUNE.gunRot = ref.Rotation -- the tuner of the test build: lets it edit reload keys in screen axes
 	local away, near = wall:step(dt, cam, ch, now - S.lastShot < 0.45, S.reloading)
 	S.near = near
-	local base = Motion.around(PIVOT, dp, dr) * away * low * ref
+	local base = Motion.around(PIVOT, dp, dr) * away * ref
 	local kp, kr = kick:step(dt)
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(PIVOT, lp + bob, lr) * base * GC0_INV * Motion.around(PIVOT, kp + np, kr + nr) * GC0
@@ -656,7 +655,6 @@ local function restPose() -- everything back in place while nobody can see it
 	gunP.p, gunP.v, gunR.p, gunR.v, elbowP.p, elbowP.v = ZERO, ZERO, ZERO, ZERO, ZERO, ZERO
 	kick:reset()
 	wall:reset()
-	sink:reset()
 	knock:reset()
 	life:reset()
 	handover:reset()

@@ -56,7 +56,7 @@ local function press(id, limit, quiet) -- looks at it, waits for its word, press
 		wrong("the word of", id, "does not stand there, but", tostring(now), "at", tostring(T.root().Position)) out("DIAG held", tostring(shared.Held.up())) for _, m in workspace.Enemies:GetChildren() do if not m:GetAttribute("Dead") and not m:GetAttribute("Killed") then out("DIAG man", m.Name, tostring(m:GetAttribute("Who")), tostring(m:GetAttribute("State"))) end end remote:FireServer("use", id) end return false end
 	out("PRESS", id, word) snap("use_" .. id)
 	local hud = player.PlayerGui.HitHUD
-	hud.UsePressed:Fire() nap((tonumber(hold) or 0) + 0.15) hud.UseReleased:Fire() nap(0.3)
+	hud.UsePressed:Fire() nap((tonumber(hold) or 0) > 0 and hold + 0.8 or 0.15) hud.UseReleased:Fire() nap(0.3)
 	return true
 end
 
