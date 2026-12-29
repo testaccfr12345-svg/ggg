@@ -138,7 +138,7 @@ def kit(w, table, props=None, flags="{}"):
           "_G.BUILD_PROPS = " + quote(json.dumps(models.for_kit(props))) + f" _G.BUILD_FLAGS = {flags}")
 
 
-def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=False):
+def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=False, opened=False):
     t0 = time.time()
     table = Table().d
     lost = assets.missing()
@@ -159,7 +159,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
     keys, lines, times = {}, [], []
     with core.Window(base, who="build " + Path(out).name, wait=wait, seat="build") as w:
         t1 = time.time()
-        kit(w, table, props, f"{{ dev = {str(dev).lower()}, map = {quote(only) if only else 'nil'} }}")
+        kit(w, table, props, f"{{ dev = {str(dev).lower()}, opened = {str(opened).lower()}, map = {quote(only) if only else 'nil'} }}")
         more = []
         for s in steps:
             t = time.time()
@@ -287,11 +287,12 @@ def main():
     p.add_argument("--map")
     p.add_argument("--phone", action="store_true")
     p.add_argument("--fresh", action="store_true")
+    p.add_argument("--open", action="store_true", help="for the owner's tests: every mission can be picked from the start. Never for the published game")
     p.add_argument("--wait", type=int, default=1200, help="seconds to wait for a free engine")
     a = p.parse_args()
     if not a.out.endswith((".rbxl", ".rbxlx")):
         raise Trouble("OUT has to end with .rbxl")
-    return 1 if build(a.out, a.dev, a.map, a.fresh, wait=a.wait, phone=a.phone) else 0
+    return 1 if build(a.out, a.dev, a.map, a.fresh, wait=a.wait, phone=a.phone, opened=a.open) else 0
 
 
 if __name__ == "__main__":
