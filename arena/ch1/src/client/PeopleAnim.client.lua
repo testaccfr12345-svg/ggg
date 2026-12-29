@@ -310,6 +310,8 @@ local function sling(r, J, dt) -- his own gun, while something else is in his ri
 	grip.C0 = goal
 end
 
+local Fit = require(RS:WaitForChild("BodyFit"))
+local WEIGHT = { "neck", "rs", "ls" }
 -- ===== a scene that was acted by a real person: attributes Clip = name of the recording in CutData2, ClipAt = when it began, ClipSpace = where he stands =====
 local recordings
 local function recorded(r, a, dt)
@@ -918,8 +920,23 @@ local function step(r, dt, now)
 	else
 		j.root.C0, j.neck.C0, j.rs.C0, j.ls.C0, j.rh.C0, j.lh.C0 = root, J.neck, J.rs, J.ls, J.rh, J.lh
 	end
-	if a.Clip or r.clip then
-		recorded(r, a, dt)
+	do -- weight, and nobody goes through himself
+		local fast = a.Act and 11 or 7
+		local mem = r.weight or {}
+		r.weight = mem
+		if r.new then
+			table.clear(mem)
+		end
+		for _, n in WEIGHT do
+			j[n].C0 = Fit.calm(mem, n, j[n].C0, dt, fast)
+		end
+		if a.Clip or r.clip then
+			recorded(r, a, dt)
+			for _, n in WEIGHT do
+				mem[n] = j[n].C0
+			end
+		end
+		j.neck.C0, j.rs.C0, j.ls.C0 = Fit.fit(j.neck.C0, j.rs.C0, j.ls.C0, s)
 	end
 	-- what he holds
 	local name = J.thing

@@ -41,6 +41,7 @@ for _, s in Shots do
 		OLD[s.id] = s
 	end
 end
+local Fit = require(here:WaitForChild("BodyFit"))
 local BLOCKS = { "Torso", "Head", "Right Arm", "Left Arm", "Right Leg", "Left Leg" }
 
 -- ===== the acting, unpacked once
@@ -410,6 +411,7 @@ function Run:frame(T, dt, still)
 		end
 		if track and Core.pose(track, second, m.pose) then
 			men[who] = m.pose
+			Fit.world(m.pose)
 			if shot.id == "S29" then -- the recorded arms turn over in three pictures: softer
 				local was, k = self.softArms, 1 - math.exp(-dt * 13)
 				if was and t > 0.05 then

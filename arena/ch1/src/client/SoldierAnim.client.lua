@@ -10,6 +10,7 @@ local Moves = require(RS:WaitForChild("SoldierMoves"))
 local Fx = require(RS:WaitForChild("GunFx"))
 local Sounds = require(RS:WaitForChild("GunSounds"))
 local Life = require(RS:WaitForChild("SoldierLife"))
+local Fit = require(RS:WaitForChild("BodyFit"))
 local Fall = require(RS:WaitForChild("SoldierFall"))
 local GunHit = require(RS:WaitForChild("GunHit"))
 local Steps = require(RS:WaitForChild("Steps"))
@@ -784,6 +785,13 @@ local function stepAlive(r, dt, parts) -- parts: he is worked out in every so ma
 	end
 	b = r.back
 	local j = r.j
+	do -- weight, and nobody goes through himself. The gun goes with the right arm
+		local mem = r.weight or {}
+		r.weight = mem
+		local fast = J.hurry and 14 or 9
+		local neck, rs, ls = Fit.calm(mem, "neck", J.neck, dt, fast), Fit.calm(mem, "rs", J.rs, dt, fast), Fit.calm(mem, "ls", J.ls, dt, fast)
+		J.neck, J.rs, J.ls = Fit.fit(neck, rs, ls, r.s or 1)
+	end
 	if b then
 		for n, jt in pairs(j) do
 			jt.C0 = b[n]:Lerp(J[n], k)
