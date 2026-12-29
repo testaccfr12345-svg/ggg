@@ -113,7 +113,7 @@ function Face.set(model, eyes, mouth)
 end
 function Face.blink(model)
 	local f = all[model]
-	if f and f.auto and not f.shut then
+	if false and f and f.auto and not f.shut then
 		f.next = 0
 	end
 end
@@ -185,7 +185,7 @@ function step()
 				f.want, f.rest = mood[1], mood[2]
 				if now >= f.next then
 					f.next = now + mood[3] + (mood[4] - mood[3]) * math.random() ^ 1.4
-					if f.eyes.shut then
+					if false then -- the owner: nobody blinks, only the mouth moves when he talks
 						f.shut = now + SHUT * mood[5]
 						show(f, "eyes", "shut")
 						if math.random() < 0.12 then -- now and then twice

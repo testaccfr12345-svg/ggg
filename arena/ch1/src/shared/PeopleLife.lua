@@ -276,12 +276,12 @@ end
 -- ===== moods: how much of everything
 -- air = breaths a second, deep = studs, chin = he carries his head so (up), stoop = chest (back), look = how long he looks at one thing, stir = how often he shifts his weight, talk = gestures: how often, how big
 local MOOD = {
-	calm = { air = 0.23, deep = 0.012, chin = -0.03, stoop = -0.01, look = 1, stir = 1, often = 1, big = 0.9 },
-	tired = { air = 0.21, deep = 0.017, chin = -0.17, stoop = -0.09, look = 1.5, stir = 1.2, often = 0.55, big = 0.65 },
-	afraid = { air = 0.42, deep = 0.016, chin = -0.02, stoop = -0.05, look = 0.45, stir = 0.6, often = 0.9, big = 0.6 },
-	angry = { air = 0.33, deep = 0.016, chin = -0.07, stoop = -0.07, look = 1.2, stir = 0.7, often = 1.6, big = 1.1 },
-	cold = { air = 0.19, deep = 0.009, chin = 0.02, stoop = 0.01, look = 2.2, stir = 2.4, often = 0.4, big = 0.7 },
-	sad = { air = 0.19, deep = 0.018, chin = -0.24, stoop = -0.10, look = 1.6, stir = 1.5, often = 0.45, big = 0.55 },
+	calm = { air = 0.23, deep = 0.012, chin = -0.03, stoop = -0.01, look = 1, stir = 1.35, often = 0.60, big = 0.65 },
+	tired = { air = 0.21, deep = 0.017, chin = -0.17, stoop = -0.09, look = 1.5, stir = 1.62, often = 0.33, big = 0.47 },
+	afraid = { air = 0.42, deep = 0.016, chin = -0.02, stoop = -0.05, look = 0.45, stir = 0.81, often = 0.54, big = 0.43 },
+	angry = { air = 0.33, deep = 0.016, chin = -0.07, stoop = -0.07, look = 1.2, stir = 0.94, often = 0.96, big = 0.79 },
+	cold = { air = 0.19, deep = 0.009, chin = 0.02, stoop = 0.01, look = 2.2, stir = 3.24, often = 0.24, big = 0.50 },
+	sad = { air = 0.19, deep = 0.018, chin = -0.24, stoop = -0.10, look = 1.6, stir = 2.03, often = 0.27, big = 0.40 },
 }
 
 -- ===== a new person =====

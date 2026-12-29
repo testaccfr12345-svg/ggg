@@ -80,7 +80,7 @@ P.shots = {
 	}, things = function(kit, set, _, T, men)
 		room(kit, set, T)
 		gun(kit, set, men.vargo)
-	end, face = { { 0, "vargo", "narrow", "hard" }, { 0.5, "vargo", "shut", "hard" }, { 0.62, "vargo", "open", "hard" } }, hit = { { 1.5, "gun:eagle", 1 }, { 2.35, "tink", 0.35 }, { 2.62, "tink", 0.22 }, { 2.78, "tink", 0.14 } }, dark = { 0, 1.7, 0 } },
+	end, face = { { 0, "vargo", "narrow", "hard" }, { 0.5, "vargo", "narrow", "hard" }, { 0.62, "vargo", "open", "hard" } }, hit = { { 1.5, "gun:eagle", 1 }, { 2.35, "tink", 0.35 }, { 2.62, "tink", 0.22 }, { 2.78, "tink", 0.14 } }, dark = { 0, 1.7, 0 } },
 	{ id = "SHELL", place = "day", len = 2.7, hand = 0.06, as = "S12", T = 52, borrow = { marco = { "LIES", 0 } }, keys = {
 		{ 0, V(-0.35, 0.42, -0.95), V(0.9, 0.16, -3.0), 27 },
 		{ 2.7, V(-0.3, 0.42, -1.05), V(1.0, 0.16, -3.0), 25 },
@@ -167,7 +167,7 @@ P.shots = {
 	{ id = "WHO", place = "dusk", len = 3.4, hand = 0.35, as = "NIGHT", T = 70, keys = {
 		{ 0, V(2.9, 1.75, -7.7), V(3.35, 2.95, -4.3), 38 },
 		{ 3.4, V(2.9, 1.8, -7.3), V(3.2, 3.15, -4.2), 34 },
-	}, things = night, say = { { 1.9, "M1_YOU_13", "you" } }, face = { { 0, "you", "worry", "rest" }, { 0.6, "you", "shut", "hard" }, { 1.8, "you", "worry", "rest" }, { 3.0, "you", "narrow", "hard" } }, hit = { { 0.5, "breath_out", 0.35 }, { 1.6, "breath_out", 0.25 } } },
+	}, things = night, say = { { 1.9, "M1_YOU_13", "you" } }, face = { { 0, "you", "worry", "rest" }, { 0.6, "you", "worry", "hard" }, { 1.8, "you", "worry", "rest" }, { 3.0, "you", "narrow", "hard" } }, hit = { { 0.5, "breath_out", 0.35 }, { 1.6, "breath_out", 0.25 } } },
 	{ id = "GOLD", place = "dusk", len = 3.6, hand = 0.15, as = "NIGHT", T = 70, keys = {
 		{ 0, V(-1.1, 1.0, -3.9), V(0.6, 0.35, -2.5), 34 },
 		{ 1.2, V(-1.1, 1.1, -3.8), V(0.6, 0.5, -2.5), 34 },
