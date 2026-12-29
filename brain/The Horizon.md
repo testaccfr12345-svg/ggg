@@ -942,3 +942,11 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   4. Ingame day counter.
   Also: go on with the whole showcase video (3 elephants, real building with a new position per piece, new zombie part).
 - RULE (user, 2026-12-29, angry): for any UI work ALWAYS grab the LATEST game file first and design on REAL screenshots of the current UI. Never start from or show old design pictures (`the-horizon/design/lobby_final*.png`, `newworld_creative_options.png` are OUTDATED).
+
+## 4 new UIs: pictures sent 2026-12-29, waiting for his yes
+- Made on the newest lobby/map file (real screenshots). Source: `the-horizon/design/new_uis/` (ui1 = menu + leaderboard + daily, ui2 = hardcore, day_counter).
+- Menu: Customize becomes half, Daily next to it with 1/3 badge, Leaderboard full width under Achievements.
+- Leaderboard tabs: Most played, Most donated, Longest alive, Zombies killed, Fish caught. Own place always at the bottom.
+- Daily: 3 tasks, each lights a third of the DNA, all 3 = free spin.
+- Hardcore: third Mode card, die = world gone (my assumption, asked him about friends).
+- Day counter: "Day 13" rises behind a wavy line each morning + small one always: A under temperature or B next to the time.
