@@ -1070,3 +1070,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: showcase video v2 feedback: no inventory zoom, two punches, craft axe then building hammer, no stone, elephants far away, no bush in the house, end text centred with better sound.
 - 2026-12-29: videos: menus filmed as PC view then cropped to vertical; do not show the inventory panel, only crafting. User wants it fast.
 - 2026-12-29: user finds video rendering too slow; told them the faster way = they record gameplay clips, Claude edits.
+- 2026-12-29: showcase video v2 sent; user wants things much faster (send a quick version first, sharp one after).
