@@ -1156,3 +1156,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 07:20: Talking UI: good, but smaller (face 40, name 17, line 15).
 - 2026-12-30 07:25: Talking UI: the face is not gold. Now black and white like the main menu picture (name stays yellow).
 - 2026-12-30 07:30: Talking UI: the yellow name does not match the black and white face. Now the name is white too, the line a little darker.
+- 2026-12-30 07:35: Talking UI: back to the SMALLER GOLD one (gold face, yellow name).
