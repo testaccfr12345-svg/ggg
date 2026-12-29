@@ -286,7 +286,7 @@ end
 local SKY = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
 local PANE = Color3.fromRGB(34, 40, 46)
 local function daylight(self, on)
-	if self.bright == on or not self.map then
+	if (self.bright or false) == on or not self.map then -- never lit yet = nothing to undo (a film that was only warmed)
 		return
 	end
 	self.bright = on

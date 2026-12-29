@@ -20,7 +20,7 @@
 -- T.toast(words)                    small, on the right: +24
 -- T.choice(list, o) -> number       yields. Two or three short answers. No answer for 12 s = 1. o.none = seconds: he may say nothing, a thin line runs out, then 0. "..." as the last one = the same, it is picked by itself after 8 s.
 --     Thrown away by clear() it never comes back
--- T.keys(list, seconds)             help line { { "E", "OPEN" }, .. }: key and word. false = away
+-- T.keys(list, seconds)             help line { { "E", "OPEN" }, .. }: key and word. touch = other words for a finger, touch = false = not for a finger. false = away
 -- NUMBERS AND SIGNS
 -- T.mark(name, seconds)             red mark on a man (WHO), a mark or a thing of the map. seconds = false: away
 -- T.timer(seconds, label)           counts down by Clock.now(), false = away. Another number while it runs: the figures run there, he sees it
@@ -1394,9 +1394,10 @@ local keys = hold(function()
 		for i, it in x.items do
 			it.key.root.Visible, it.word.gui.Visible = false, false
 			local e = x.list and x.list[i]
-			if e then
+			local touch = Ui.touch()
+			if e and not (touch and e.touch == false) then
 				local key = Ui.device() == "pad" and e.pad or e[1]
-				local touch = Ui.touch()
+				it.word:set(touch and e.touch or e[2] or "")
 				high = math.max(high, it.word.height)
 				if not touch and key then
 					local w, n = it.key.set(key)
@@ -1443,6 +1444,14 @@ function T.keys(list, seconds)
 			x.items[i] = it
 		end
 		it.word:set(e[2] or "")
+	end
+	local any = not Ui.touch() -- a finger does not need the names of buttons he sees
+	for _, e in list do
+		any = any or e.touch ~= false
+	end
+	if not any then
+		on(x, false)
+		return
 	end
 	x.put()
 	x.till = Clock.now() + (seconds or look.stay)
