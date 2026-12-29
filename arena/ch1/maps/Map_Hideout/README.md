@@ -168,7 +168,7 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`gun_KNIFE`|HANG|10.4, 4.5, -67.5|VerbOn TAKE · Flag gun_KNIFE · Toggle True · Need own_KNIFE · Reach 6|
 |`gun_DEAGLE`|HANG|10.4, 4.5, -69|VerbOn TAKE · Flag gun_DEAGLE · Toggle True · Need own_DEAGLE · Reach 6|
 |`gun_DEAGLEGOLD`|HANG|10.4, 4.5, -70.5|VerbOn TAKE · Flag gun_DEAGLEGOLD · Toggle True · Need own_DEAGLEGOLD · Reach 6|
-|`gun_USP`|HANG|10.4, 5.5, -73.8|VerbOn TAKE · Flag gun_USP · Toggle True · Need own_USP · Reach 6|
+|`gun_USP`|HANG|10.4, 5.5, -73.8|VerbOn TAKE · Flag gun_USP · Toggle True · Need own_USP,!on_wrenchWall · Reach 6|
 |`photo1`|TAKE PHOTO|15.3, 5.4, -85.8|Photo True · Need photo1 · Again True · Always True · Reach 5|
 |`photo2`|TAKE PHOTO|16.7, 5.4, -85.8|Photo True · Need photo2 · Again True · Always True · Reach 5|
 |`photo3`|TAKE PHOTO|18.1, 5.4, -85.8|Photo True · Need photo3 · Again True · Always True · Reach 5|
@@ -240,7 +240,7 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`cartIn`|Cart (slide), CartBody (solid)|
 |`case`|Case (show)|
 |`crooked`|Crooked (show)|
-|`cross`|edge Curb (goes away)|
+|`cross`|SignGlow (show), edge Curb (goes away)|
 |`dentedHers`|CanDentedHers (show)|
 |`dentedYours`|CanDentedYours (show)|
 |`drawerOpen`|Drawer (slide)|

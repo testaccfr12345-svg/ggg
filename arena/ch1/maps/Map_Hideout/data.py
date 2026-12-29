@@ -236,13 +236,9 @@ add("PinDoor", at=Bd(0.12, -1.02, 0.2), attr={"Kind": "show", "Flag": "pinDoor"}
 add("PinRoof", at=Bd(0.52, -0.72, 0.2), attr={"Kind": "show", "Flag": "pinRoof"}, parts=[("s", 0.13, 0.13, 0.13, 0, 0, 0, 0, 0, 0, (216, 69, 42), "SmoothPlastic", "")])
 NINE = S(11.93, 5.6, -18.5)
 add("PictureBoards", at=NINE, yaw=-90, folder="Things", parts=[("b", 5.5, 1.1, 0.07, 0, y, 0.035, 0, 0, 0, OLDWOOD, "Wood", "HitWood") for y in (-1.2, 0, 1.2)])
-for _r in range(4):  # row by row while he holds the button: flags pictures1 .. pictures4
+for _r in range(4):  # row by row while he holds the button: flags pictures1 .. pictures4. Real prints: one picture Hd_Prints, five by four, every part shows its own field (last value of the part)
     add("Pictures%d" % (_r + 1), at=NINE, yaw=-90, attr={"Kind": "show", "Flag": "pictures%d" % (_r + 1)}, parts=[
-        ("b", 0.86, 0.62, 0.015, -2.1 + c * 1.05, 1.2 - _r * 0.8, 0.09, 0, 0, (c * 7 + _r * 5) % 5 - 2, (64 + (c * 5 + _r * 3) % 4 * 9, 66 + (c * 5 + _r * 3) % 4 * 8, 72 + (c * 5 + _r * 3) % 4 * 6), "SmoothPlastic", "") for c in range(5) if (_r, c) != (3, 4)])
-    # on every print: a back, head and shoulders (yours, seen from behind). Without it the prints were plain grey squares
-    add("PictureBacks%d" % (_r + 1), at=NINE, yaw=-90, attr={"Kind": "show", "Flag": "pictures%d" % (_r + 1)}, parts=[
-        ("b", w, h, 0.006, -2.1 + c * 1.05 + (c * 3 + _r) % 3 * 0.1 - 0.1, 1.2 - _r * 0.8 + dy, 0.102, 0, 0, 0, col, "SmoothPlastic", "")
-        for c in range(5) if (_r, c) != (3, 4) for w, h, dy, col in ((0.34, 0.24, -0.18, (24, 25, 29)), (0.17, 0.17, 0.035, (24, 25, 29)), (0.1, 0.06, -0.075, (150, 120, 102)))])
+        ("b", 0.86, 0.62, 0.015, -2.1 + c * 1.05, 1.2 - _r * 0.8, 0.09, 0, 0, (c * 7 + _r * 5) % 5 - 2, (228, 224, 212), "SmoothPlastic", "", 0, ["Hd_Prints", 5, 4, c, _r]) for c in range(5) if (_r, c) != (3, 4)])
 add("Notebook", at=(NINE[0] - 0.14, NINE[1], NINE[2]), yaw=-90, attr={"Kind": "show", "Flag": "notebookPinned"}, parts=[("b", 0.6, 0.78, 0.05, -0.3, 0, 0, 0, 0, 0, PAPER, "SmoothPlastic", ""), ("b", 0.6, 0.78, 0.05, 0.3, 0, 0, 0, 0, 0, PAPER, "SmoothPlastic", ""), ("b", 1.24, 0.82, 0.02, 0, 0, -0.03, 0, 0, 0, DARK, "SmoothPlastic", "")])
 add("HandLamp", model="Hd_TroubleLight", at=S(8.5, 8.6, -11.6), yaw=90, folder="Things")
 add("ToolBox", model="Hd_ToolBox", at=S(7.9, 0.76, -16.4), yaw=80, folder="Things")

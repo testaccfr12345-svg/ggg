@@ -175,6 +175,10 @@ local function parts(m, at, list)
 		if q[1] ~= "b" then
 			p.Shape = if q[1] == "c" then Enum.PartType.Cylinder else Enum.PartType.Ball
 		end
+		local pic = q[15] -- { picture, columns, rows, column, row }: one field of a picture on the side that looks away from the wall
+		if pic then
+			K.new("Texture", p, { Name = "Print", Face = Enum.NormalId.Back, Texture = K.url(pic[1]), StudsPerTileU = q[2] * pic[2], StudsPerTileV = q[3] * pic[3], OffsetStudsU = q[2] * pic[4], OffsetStudsV = q[3] * pic[5] })
+		end
 	end
 end
 local function solid(m, at, list)
