@@ -1235,3 +1235,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 The Horizon: blind test 20 players = tie (7 vs 7). Spear-throw version made, first pose rejected, new one from real javelin study sent. Rule: always study real life first.
 - 2026-12-30 (night): The Hit: he does not want a file to open himself: "just put it in rustudio in a new place so i test". His phone app can only open files that lie on the phone or places on Roblox, so the way is: upload the 29 UI pictures (asked for his yes), publish, open it for him.
 - 2026-12-30 (night): The Hit: his YES: "publish along with all pics and images but dont make them public". The 29 UI pictures are uploaded (private, his account, numbers in assets/ids.json), VERSION 9 published to testing (universe 10782191196). He gives the game the permission himself: he wants every id + the universe id in ONE block. The 58 new voices are NOT uploaded (he only said pictures). The 353 light copies stay unused.
+
+- 2026-12-29 User allowed the 72-skill pack: checked, 5 useful ones installed.
