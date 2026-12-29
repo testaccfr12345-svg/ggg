@@ -190,6 +190,12 @@ local function things(map, film) -- -> what has to be there, what may come while
 	end
 	for _, top in film and Late.has("Stage", "things") and Late.get("Stage").things(film) or {} do
 		scan(top)
+		for _, p in top:GetDescendants() do -- the walls of its rooms: they were plain for a moment and then jumped to brick
+			local v = p:IsA("BasePart") and p.MaterialVariant ~= "" and MaterialService:FindFirstChild(p.MaterialVariant, true)
+			if v then
+				add(must, v, "look " .. p.MaterialVariant)
+			end
+		end
 	end
 	for name, fn in { Voice = "warm", Mix = "list" } do -- the voices of this part every time, all short sounds the first time
 		local ok, more = pcall(function()

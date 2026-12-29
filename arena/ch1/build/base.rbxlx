@@ -6,7 +6,7 @@
 			<token name="SignalBehavior">1</token>
 			<token name="AvatarUnificationMode">1</token>
 			<token name="MeshPartHeadsAndAccessories">0</token>
-			<float name="FallenPartsDestroyHeight">-500</float>
+			<float name="FallenPartsDestroyHeight">-50000</float>
 		</Properties>
 	</Item>
 	<Item class="Lighting" referent="L">
