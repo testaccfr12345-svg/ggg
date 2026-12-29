@@ -297,7 +297,7 @@ function Lamp:gone()
 		x:Destroy()
 	end
 end
--- the watch of the bodyguard: it glows green for the 0.8 s before he strikes. A part called Dial in his model, else a small one at his left wrist
+-- the watch of the bodyguard: it glows green for the 0.8 s before he strikes (range 16: he stands behind you, the green has to lie on your hands). A part called Dial in his model, else a small one at his left wrist
 local GREEN = Color3.fromRGB(96, 255, 140)
 local function watch(r, on)
 	local w = r.watch
@@ -314,7 +314,7 @@ local function watch(r, on)
 		local glow = Instance.new("ImageLabel")
 		glow.Size, glow.BackgroundTransparency, glow.Image, glow.ImageColor3, glow.Parent = UDim2.fromScale(1, 1), 1, Ids.Glow or "", GREEN, board
 		local light = Instance.new("PointLight")
-		light.Range, light.Brightness, light.Color, light.Shadows, light.Enabled, light.Parent = 7, 1.6, GREEN, false, false, dial
+		light.Range, light.Brightness, light.Color, light.Shadows, light.Enabled, light.Parent = 16, 3, GREEN, false, false, dial
 		board.Parent = dial
 		w = { dial = dial, board = board, light = light, mat = dial.Material, color = dial.Color, clear = dial.Transparency }
 		r.watch = w

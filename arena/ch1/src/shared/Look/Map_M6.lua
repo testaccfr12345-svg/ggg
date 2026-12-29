@@ -63,6 +63,19 @@ return {
 	first = "Hill",
 	lamps = {
 		{
+			id = "VanCab",
+			pos = { 14.5, 36.5, 167.2 },
+			color = { 255, 214, 165 },
+			brightness = 1.1,
+			range = 9,
+			angle = 0,
+			aim = false,
+			zone = "road",
+			kind = "bulb",
+			shadow = 0,
+			flicker = "no",
+		},
+		{
 			id = "L1",
 			pos = { -15.5, 18.4, -55.1 },
 			color = { 255, 236, 204 },

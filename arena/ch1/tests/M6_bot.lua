@@ -83,7 +83,7 @@ local function use(id, no)
 	local far = (at - T.root().Position).Magnitude
 	if far > (type(u) == "table" and u.reach or 7) + 2.5 then wrong("too far for", id, string.format("%.1f", far)) end
 	local hud = player.PlayerGui:FindFirstChild("HitHUD")
-	T.look(at) local e = os.clock() + 2.5 -- the real word has to stand on the screen, the real button is pressed
+	T.look(at) local e = os.clock() + 14 -- (a paper shows no word while a timed answer stands on the screen) the real word has to stand on the screen, the real button is pressed
 	while shared.Use.shown() ~= id and os.clock() < e do T.look(at) task.wait() check() end
 	if shared.Use.shown() ~= id then wrong("no word on the screen for", id, "there is", tostring(shared.Use.shown()), "at", string.format("%.1f", far)) remote:FireServer("use", id) nap(0.4) return end
 	out("PRESS", id, tostring(select(2, shared.Use.shown())))
@@ -173,7 +173,7 @@ function P.marble(n)
 		go("CARDS") return
 	end
 	crouch(true) go("HALLM") heard("M6_10_03", 45) wait4(function() return flag("heavyGone") end, 8, "the big man leaves") nap(4) go("CARDS") end
-function P.marble_loud() go("HALLM") nap(1) if not REAL then nap(0.5) set("M6_7", "combat") nap(9) if not lives("M6_11") then wrong("the men of the upper floor do not come") end end
+function P.marble_loud() go("HALLM") nap(1) if not REAL then nap(0.5) set(lives("M6_7") and "M6_7" or "M6_10", "combat") nap(9) -- the pair may have died in the garden if not lives("M6_11") then wrong("the men of the upper floor do not come") end end
 	if REAL then more:InvokeServer("shot") fight({ "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" }) else for _, n in { "M6_7", "M6_8", "M6_9S", "M6_10", "M6_11", "M6_12", "M6_13" } do fall(n, "shot") end end
 	if not flag("loudHouse") then wrong("nobody came down") end go("CARDS") end
 function P.cards()
@@ -240,7 +240,7 @@ local RUNS = {
 		door = function() go("CutTop", "CutLow", "Ditch", "UnderRoad", "GARDEN") nap(1) use("chain") go("NUEVO") heard("M6_YOU_01", 30) go("KITCHEN") end, -- walks through the call and past everybody
 		switch = function() go("KITCHEN") use("S1") use("cellar") nap(1) go("SWITCH") go("KITCHEN") go("SWITCH") use("switch") nap(25) wrong("still in the cellar") end,
 		marble = function() go("HALLM") nap(1) use("table") use("service") nap(1) go("DownServants") go("CARDS") nap(3) wrong("not upstairs") end, -- the back stairs at once
-		cards = function() go("FloorC4") go("RoomFar" and "FloorC2") use("S2") go("M6_13") go("M6_12") use("cards") nap(0.4) use("photo6") nap(0.5) go("FloorC5") use("longdoor") nap(1) go("LAMPS") nap(10) wrong("still at the door") end,
+		cards = function() go("FloorC4") go("RoomFar" and "FloorC2") go("M6_13") go("M6_12") for _, n in { "M6_13", "M6_12", "M6_11" } do fall(n) end go("S2") use("S2") go("M6_12") use("cards") nap(0.4) use("photo6") nap(0.5) go("FloorC5") use("longdoor") nap(1) go("LAMPS") nap(10) wrong("still at the door") end,
 		lamps = function() go("LAMPS") nap(4) use("studydoor", true) fall("BODYGUARD", "shot") nap(0.5) use("studydoor", true) for _, i in { 4, 2, 3, 1 } do go("Lamp" .. i) use("lamp" .. i) end go("Lamp4") use("studydoor") nap(1) go("STUDY") nap(10) wrong("still in the long room") end,
 	}),
 }

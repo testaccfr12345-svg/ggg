@@ -373,6 +373,19 @@ local function marble(G)
 	if not seq(G, "m6_marble", { from = "after:M6_7_02", who = "M6_10", calm = true, with = { M6_10_01 = { { "act", "M6_10", "press_radio", 1.5 } }, M6_10_02 = { { "act", "M6_10", "press_radio", 1.5 } } } }) or not calm() then
 		return
 	end
+	G.run({ function() -- the two who walk round the table (chat_button): once, it stops as soon as one of them notices something
+		G.wait(15)
+		if calm() and not G.flags.chatButton and G.alive("M6_7") > 0 and G.alive("M6_8") > 0 then
+			G.play({ { "flag", "chatButton" } })
+			for _, id in ipairs({ "B_SOLDIER_C_76", "B_SOLDIER_B_76", "B_SOLDIER_C_77", "B_SOLDIER_B_77", "B_SOLDIER_C_78" }) do
+				if not calm() or hunted() then
+					return
+				end
+				G.play({ { "talk", "M6_8", { id }, cast = { SOLDIER_C = "M6_8", SOLDIER_B = "M6_7" } } })
+				G.wait(id == "B_SOLDIER_C_77" and 1.4 or 0.3)
+			end
+		end
+	end })
 	G.play({ { "flag", "heavyGone" }, { "flag", "boltOpen" }, { "order", "M6_10", "walk", "KITCHEN", 3.6 }, { "wait", 20 } })
 	if calm() then
 		G.run({ { "order", "M6_10", "guard", "M6_10" } })

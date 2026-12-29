@@ -117,6 +117,7 @@ for x, z, s in ((-42, 162, 1.2), (-52, 150, 1), (-40, 140, .8), (-60, 170, 1.3),
     y = HILL if z >= 158 or z >= 150 and x > 0 else max(0, (z - 108) / (50 if x < 0 else 42) * HILL) - .5
     prop("PineTree", x, z, x * 17 % 360, 1.6, 24 * s, 1.6, y=round(y, 2), col="bark", scale=s, crown=True, solid=False)
 prop("RosaVan", 14.5, 170, 0, 6.4, 7.7, 17.6, y=HILL, col="van", seats=dict(SeatD=[-1.62, 3.35, -3.6], SeatP=[1.62, 3.35, -3.6]))
+lamp("VanCab", 14.5, HILL + 6.5, 167.2, [255, 214, 165], 1.1, 9, zone="road", kind="bulb")  # the roof lamp of the van: she has to be seen
 box("Track", 8, 110, HILL, HILL + .06, 158, 178, "mud", solid=False)  # how the van came
 prop("It_RifleCase", 9.4, 175.4, 72, 4.4, .6, 1.8, y=HILL, col="case", solid=False)
 

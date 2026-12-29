@@ -369,6 +369,19 @@ for _, d in L.moving do
 	end
 end
 
+-- the safe: the finished safe has its own door with dial and handle, that one swings. The grey plate of the plan hid it and stays only as a thing that is not seen
+for _, x in M.map:GetDescendants() do
+	if x.Name == "Door" and x:IsA("Model") and x:GetAttribute("Hinge") and x:FindFirstAncestor("SafeBig") then
+		x:SetAttribute("Flag", "safe")
+		x:SetAttribute("Seconds", 1.6)
+		for _, p in F.Moving.SafeDoor:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Transparency, p.CanCollide, p.CanQuery = 1, false, false
+			end
+		end
+	end
+end
+
 -- ===== guard cameras: Head turns, its lens looks along -Z
 for _, c in L.cameras do
 	local m = K.new("Model", F.Props, { Name = "Camera_" .. c.id })
@@ -427,6 +440,25 @@ do
 	for name, p in { SeatD = V(-1.62, 3.35, -3.6), SeatP = V(1.62, 3.35, -3.6), SeatBack = V(-2.3, 3.95, 1), StandBack = V(0, 2.36, 4) } do -- the surface of the seat
 		M:part(V(1.2, 0.1, 1.2), at * CF(p), { 40, 42, 46 }, "Fabric", van, { Name = name, CanCollide = false, CanQuery = false, Transparency = 1 })
 	end
+	van.WorldPivot = at
+	-- the finished van over the grey plan (as in Mission 2): meshes of the same name take the place of the grey ones, the grey walls stay, not seen
+	local v = K.prop("RosaVan", { solid = false })
+	v:PivotTo(at)
+	for _, p in van:GetChildren() do
+		if p:IsA("BasePart") then
+			p.Transparency = 1
+		end
+	end
+	for _, q in v:GetChildren() do
+		local old = van:FindFirstChild(q.Name)
+		if old and q.Name ~= "Body" then
+			old:Destroy()
+		elseif q.Name == "Body" then
+			q.Name = "Shell"
+		end
+		q.Parent = van
+	end
+	v:Destroy()
 	van.WorldPivot = at
 end
 
