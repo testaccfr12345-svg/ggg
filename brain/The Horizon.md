@@ -904,3 +904,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - New idea sent as text (about 20 s, voice real hamza): "In this Roblox game, you have 11 minutes until it gets dark" -> beach, trees, axe, house, zombies, horde, pirates, "It's called The Horizon". Waits for his yes, nothing built.
 - 2026-12-29 New videos: NO VOICE. He wants a video that just SHOWCASES the game. (The "11 minutes" voice script is off.)
   - Idea sent as text (about 18 s, no voice, no music, only game sounds that make the beat; one day from sunrise to night): lion chase, beach, tree, house, animals, raft + whale, sunset fire, zombies, pirate ship, black, icon + name. Waits for his yes, nothing built.
+- 2026-12-29 Showcase video: he does NOT like the lion part, removed. The rest stays (beach first with the text line). BUILD IS ON.

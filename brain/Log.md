@@ -1057,3 +1057,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 10:01: The Hit: egg version 937 published (giant shapes fixed, things load in order).
 - 2026-12-29: Horizon videos: no voice, just showcase the game; "one day, sunrise to night" idea sent.
 - 2026-12-29 10:12: The Hit: he wants a guide to the next place, easier fist fights, the pistol from the kid the right way round, sound. Refused files = only named in scripts.
+- 2026-12-29: Horizon showcase video: lion part removed, building it now.
