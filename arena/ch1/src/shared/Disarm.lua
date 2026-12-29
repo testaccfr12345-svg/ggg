@@ -479,7 +479,7 @@ local function struggle(dt)
 		B:down(dt)
 	else
 		B:step(dt, real.Position) -- (only the clock of the blend)
-		B:put(base, n)
+		B:put(base, n, true)
 	end
 	-- ===== what one hears, and what follows =====
 	once("slap", K.grab, function()
@@ -642,7 +642,7 @@ local function draws(dt, eye)
 	B:feet(dt, 0)
 	n[4] += 0.02 * sin(os.clock() * 5) -- he breathes hard
 	B:step(dt, eye)
-	B:put(B:base(), n)
+	B:put(B:base(), n, true)
 	local out = S.phase ~= "draw" or t >= D.out
 	place(S.gun, B.w.ra * CF(0, -(B.size - 1), 0) * IN_HAND, out)
 	if S.phase == "draw" then

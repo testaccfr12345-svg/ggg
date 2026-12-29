@@ -11,6 +11,7 @@ local Control = require(script.Parent:WaitForChild("Control"))
 local Arms = {}
 Arms.SIZE = Vector3.new(0.348, 2.157, 0.361)
 Arms.SKIN = Color3.fromRGB(234, 184, 146)
+local SLEEVE = Color3.fromRGB(62, 65, 73)
 local HALF = Arms.SIZE.Y / 2
 
 local folder = Instance.new("Folder")
@@ -22,7 +23,23 @@ local function block(name)
 	local m = Instance.new("SpecialMesh")
 	m.MeshType, m.MeshId = Enum.MeshType.FileMesh, "rbxasset://fonts/leftarm.mesh"
 	m.Parent = p
-	return { part = p, mesh = m, shade = 1 }
+	-- his hoodie with the sleeves pushed up (people/YOU), and the fingers of the fist as three fine lines (user, 2026-12-30: "that one seems cartoony"). Middle and size seen from the middle of the arm
+	local S, more = Arms.SIZE, {}
+	local function add(kind, size, at, color, material)
+		local q = Instance.new("Part")
+		q.Name, q.Size, q.Color, q.Material = kind, size, color, material or Enum.Material.SmoothPlastic
+		q.Anchored, q.CanCollide, q.CanQuery, q.CanTouch, q.CastShadow = true, false, false, false, false
+		q.TopSurface, q.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		q.Parent = p
+		table.insert(more, { part = q, size = size, at = at, color = color })
+	end
+	add("Sleeve", Vector3.new(S.X * 1.13, S.Y * 0.40, S.Z * 1.13), Vector3.new(0, S.Y * 0.32, 0), SLEEVE, Enum.Material.Fabric)
+	add("Fold", Vector3.new(S.X * 1.20, 0.085, S.Z * 1.20), Vector3.new(0, S.Y * 0.135, 0), SLEEVE:Lerp(Color3.new(), 0.18), Enum.Material.Fabric)
+	add("Fold", Vector3.new(S.X * 1.17, 0.060, S.Z * 1.17), Vector3.new(0, S.Y * 0.180, 0), SLEEVE:Lerp(Color3.new(), 0.30), Enum.Material.Fabric)
+	for i = -1, 1 do
+		add("Finger", Vector3.new(0.009, 0.160, S.Z * 1.012), Vector3.new(i * S.X * 0.25, -S.Y / 2 + 0.079, 0), Arms.SKIN:Lerp(Color3.fromRGB(70, 36, 24), 0.62))
+	end
+	return { part = p, mesh = m, shade = 1, more = more }
 end
 local R, L, X = block("AKM_RightArm"), block("AKM_LeftArm"), block("AKM_ExtraArm")
 
@@ -61,6 +78,19 @@ local function put(b, cf, thick, long, shade)
 	if b.shade ~= shade then
 		b.shade = shade
 		b.part.Color = Arms.SKIN:Lerp(Color3.new(), 1 - shade)
+		for _, q in b.more do
+			q.part.Color = q.color:Lerp(Color3.new(), 1 - shade)
+		end
+	end
+	local far = (long or Arms.SIZE.Y * thick) / Arms.SIZE.Y
+	for _, q in b.more do
+		local a, z = q.at, q.size
+		local y = a.Y * far -- a longer arm: the sleeve goes on, hand and folds keep their size
+		if q.part.Name == "Finger" then
+			y = -Arms.SIZE.Y * far / 2 + (a.Y + Arms.SIZE.Y / 2) * thick
+		end
+		q.part.Size = Vector3.new(z.X * thick, q.part.Name == "Sleeve" and z.Y * far or z.Y * thick, z.Z * thick)
+		q.part.CFrame = cf * CFrame.new(a.X * thick, y, a.Z * thick)
 	end
 	b.mesh.Scale = Vector3.new(Arms.SIZE.X * thick, (long or Arms.SIZE.Y * thick) / 2, Arms.SIZE.Z * thick) -- the mesh is two studs long at 1
 	if b.part.Parent ~= folder then

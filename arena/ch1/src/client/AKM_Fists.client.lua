@@ -38,7 +38,7 @@ R.lift, L.lift = V3(0.06, 0.12, -0.14), V3(-0.04, 0.14, -0.16) -- somebody can b
 local HANDS = { R, L }
 local LOWER_T, LAG = 0.19, 0.035
 
-local S = { bob = 0, bobA = 0, crouch = 0, hideAt = nil, shown = false, ready = Motion.num(), near = 1, wall = 1, block = 0, low = 0, gassed = 0, clock = 0, chain = 0, breath = -9, presses = {}, knocks = {}, shakes = {}, quiet = 0, dark = 0 }
+local S = { away = 1, calm = 1, bob = 0, bobA = 0, crouch = 0, hideAt = nil, shown = false, ready = Motion.num(), near = 1, wall = 1, block = 0, low = 0, gassed = 0, clock = 0, chain = 0, breath = -9, presses = {}, knocks = {}, shakes = {}, quiet = 0, dark = 0 }
 local function raise(t)
 	S.hideAt = nil
 	if not S.shown then -- they are out of the picture: a fresh start from below, whatever the clock did in between
@@ -742,6 +742,17 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 		hold(h, "block", S.block)
 		hold(h, "blockLow", S.low)
 	end
+	-- the hands are only in the picture when there is something for them: a fight, a blow, somebody in reach. Else they hang below it (user, 2026-12-30: "i dont want it showing too much and always")
+	if busy or p or S.load or S.blockHeld or S.parry or S.word or lift > 0.02 then
+		S.needed = now
+	end
+	local need = now - (S.needed or -9) < 1.4
+	S.away += ((need and 0 or 1) - S.away) * (1 - exp(-(need and (p or S.load or S.blockHeld) and 26 or need and 11 or 5) * dt))
+	if S.away > 0.985 and not need then
+		S.away = 1
+	end
+	S.calm += (((p or S.load or S.block > 0.3 or S.parry) and 0 or 1) - S.calm) * (1 - exp(-16 * dt)) -- between two blows they lie lower and farther away
+	local under = V3(0, -0.13, -0.10) * S.calm + V3(0, -0.95, 0.20) * S.away
 	local kR, kL = 1, 1
 	local busyHand = 0
 	local onHim, hitter = 0, nil -- how much the fist belongs to the place it hits, and which one
@@ -835,7 +846,7 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 		end
 		h.lastP, h.lastD, h.lastR = h.np, h.nd, h.nr
 		local hx = h.x
-		local off = q + step * alive + d + V3(0, -0.06 * S.crouch, 0) + h.lift * lift + V3(hx * throw * 0.5 + side * -0.25, -throw * 0.55, throw * 0.5)
+		local off = q + step * alive + d + V3(0, -0.06 * S.crouch, 0) + h.lift * lift + V3(hx * throw * 0.5 + side * -0.25, -throw * 0.55, throw * 0.5) + under
 		if S.gassed > 0.01 then -- he pants: the shoulders go up and down
 			off += V3(0, 0.05 * S.gassed * sin(now * 10.1 + i), 0)
 		end
@@ -853,7 +864,7 @@ RunService:BindToRenderStep("AKM_Fists", Enum.RenderPriority.Camera.Value + 3, f
 		result[i] = base * arm
 		Arms.rest[h.name] = { fist, fist + dir * Arms.SIZE.Y, h.nr }
 	end
-	if mine and not (S.hideAt and now - S.hideAt > LOWER_T + LAG) then
+	if mine and not (S.hideAt and now - S.hideAt > LOWER_T + LAG) and S.away < 1 then
 		Arms.pose("play", result[1], result[2], out)
 	end
 	-- it lands: now, with everything where one sees it
