@@ -1227,3 +1227,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 (evening): The Hit: "js revert back the old one and go continue": ELENA and ROSA are the OLD ones again (clothes, hair, face). No new women's looks any more unless he asks. Go on with the open work (arm poses, pistol, animations, fists, UI checks).
 
 - 2026-12-29 The Horizon: bear thumbnail angle A picked; turned him right, more distance, mouth less open, teeth added. Sent, waiting for approval.
+
+- 2026-12-29 The Horizon: bear thumbnail now charging, caveman looks up at it. Sent, waiting for approval.
