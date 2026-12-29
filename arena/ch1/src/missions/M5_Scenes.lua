@@ -10,7 +10,7 @@ Scenes.m5_switch = {
 	},
 	after = { tool = "Desert Eagle" },
 	-- 1. close and low: the lever, a very big hand comes in from the right
-	{ "shot", { "BIGMAN", 2.7, 3.7, -3 }, { "BIGMAN", 0.1, 4.2, -1.9 }, lens = 46, hand = 0.05, move = { { "BIGMAN", 2.4, 3.8, -2.9 }, { "BIGMAN", 0.1, 4.1, -1.9 }, secs = 1.8 } },
+	{ "shot", { "BIGMAN", 3.1, 3.2, -1.2 }, { "BIGMAN", 0.2, 4.4, -1.9 }, lens = 44, hand = 0.05, move = { { "BIGMAN", 2.7, 3.3, -1.2 }, { "BIGMAN", 0.2, 4.2, -1.9 }, secs = 1.8 } },
 	{ "act", "BIGMAN", "take", 0.8, late = 0.35 },
 	{ "flag", "dark_house", true, late = 0.75 },
 	{ "flag", "press", false, late = 0.8 },
