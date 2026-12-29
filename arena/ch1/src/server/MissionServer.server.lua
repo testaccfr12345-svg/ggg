@@ -1635,6 +1635,15 @@ function HEAR.event(name)
 		end
 	end
 end
+local TAKES = { AKM = { "AKM", 18, 30 }, UZI = { "Mini Uzi", 22, 32 }, R870 = { "Remington 870", 4, 8 }, USP = { "USP Compact", 8, 12 }, DEAGLE = { "Desert Eagle", 5, 7 } }
+function HEAR.gun(m) -- he takes the gun of somebody who is down
+	local gun = typeof(m) == "Instance" and m:IsA("Model") and m:IsDescendantOf(workspace) and TAKES[m:GetAttribute("Gun") or ""]
+	local root, at = P.Character and P.Character.PrimaryPart, gun and m:GetPivot().Position
+	if gun and not m:GetAttribute("GunTaken") and root and (root.Position - at).Magnitude < 24 and (m:GetAttribute("Dead") or m:GetAttribute("Disarmed")) and not Loadout.find(P, gun[1]) then
+		m:SetAttribute("GunTaken", true)
+		ACT.give({ "give", gun[1], mag = gun[2], reserve = gun[3] })
+	end
+end
 function HEAR.ammo(t)
 	if type(t) ~= "table" then
 		return

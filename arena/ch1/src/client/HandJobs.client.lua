@@ -402,6 +402,9 @@ local function frame(dt)
 			end
 		else
 			if before < K.hold and t >= K.hold then
+				if j.id then
+					Use.reached(j.id)
+				end
 				sound(K.sound[1], K.sound[2], spot)
 			end
 			gone = 1 - smooth(t / 0.16)
@@ -486,7 +489,13 @@ local function hooks(id, word)
 			local w = VERB[select(2, Use.shown()) or word] or pair
 			local job = w[2]
 			if job == "cut" or job and JOB[job] and JOB[job].held then
-				begin(job, (spotOf(id)), { seconds = T })
+				local K = JOB[job]
+				local j = begin(job, (spotOf(id)), { seconds = K and T + K.hold or T })
+				if j and K then
+					j.id = id
+				else
+					Use.reached(id)
+				end
 			end
 		end,
 		cancel = function()

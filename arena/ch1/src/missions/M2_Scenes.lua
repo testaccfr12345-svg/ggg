@@ -169,49 +169,26 @@ local function hands()
 	rig.cut = true
 	local at = rig.home + V(SPEED * 3.5, 0, 0)
 	local Arms = require(RS:WaitForChild("Arms"))
-	local rng = Random.new(7)
-	local skin = Arms.SKIN:Lerp(rgb(176, 176, 178), 0.55)
+	local skin = Arms.SKIN
 	local bits = {} -- { part, place in the van }: all of it rides along
 	local function add(size, cf, color, material)
 		local p = part(size, at * cf, color, material)
 		table.insert(bits, { p, cf })
 		return p
 	end
-	local function salt(cf, size, n) -- grains on the upper face and the near face of a block
-		for _ = 1, n do
-			local s = rng:NextNumber(0.018, 0.045)
-			local u, w = rng:NextNumber(-0.48, 0.48) * size.X, rng:NextNumber(-0.48, 0.48) * size.Z
-			add(V(s, s * 0.7, s), cf * CF(u, size.Y / 2, w) * ANG(rng:NextNumber(0, 3), rng:NextNumber(0, 3), 0), rgb(228, 231, 236), Enum.Material.Sand)
-		end
-	end
 	-- the edge: the top of the loose door leaf, bare steel and old paint
 	add(V(3.6, 0.22, 0.2), CF(0, 4.55, 7.9), rgb(120, 124, 128), Enum.Material.Metal)
 	add(V(3.6, 0.9, 0.12), CF(0, 4.0, 7.9), rgb(196, 196, 190), Enum.Material.Metal)
-	for _ = 1, 70 do
-		local s = rng:NextNumber(0.015, 0.04)
-		add(V(s, s * 0.6, s), CF(rng:NextNumber(-1.7, 1.7), 4.665, rng:NextNumber(7.82, 7.98)), rgb(222, 226, 232), Enum.Material.Sand)
-	end
 	for _, side in { -1, 1 } do
 		local x = 0.56 * side
-		-- the back of the hand lies over the edge, four fingers go down on the far side, the thumb stays on his side
-		local palm, psize = CF(x, 4.75, 7.72) * ANG(rad(14), rad(5 * side), 0), V(0.42, 0.15, 0.4)
-		add(psize, palm, skin)
-		salt(palm, psize, 26)
-		for i = 0, 3 do
-			local fx = x + (i - 1.5) * 0.105
-			local long = (i == 1 or i == 2) and 0.02 or 0
-			local top = CF(fx, 4.745, 7.96 + long) * ANG(rad(-22), 0, 0)
-			local fsize = V(0.088, 0.1, 0.22)
-			add(fsize, top, skin)
-			add(V(0.086, 0.27 + long, 0.095), CF(fx, 4.57, 8.085 + long) * ANG(rad(6), 0, 0), skin)
-			salt(top, fsize, 5)
-		end
-		add(V(0.13, 0.12, 0.3), CF(x - 0.24 * side, 4.66, 7.74) * ANG(rad(-12), rad(-24 * side), 0), skin)
-		local wrist, elbow = V(x + 0.03 * side, 4.68, 7.54), V(x + 0.5 * side, 3.8, 6.2)
-		local way = CFrame.lookAt(elbow, wrist)
-		local long = (wrist - elbow).Magnitude
-		add(V(0.3, 0.2, 0.3), way * CF(0, 0, -long + 0.1), skin)
-		add(V(0.42, 0.36, long - 0.2), way * CF(0, 0, -(long - 0.2) / 2), rgb(46, 46, 52), Enum.Material.Fabric)
+		-- his arms are the blocks everybody has (user: "remove it use our blocky hands"): they come from below and lie on the edge
+		local fist, elbow = V(x, 4.86, 8.02), V(x + 0.42 * side, 3.92, 6.35)
+		local way = CFrame.lookAt(elbow, fist)
+		local long = (fist - elbow).Magnitude
+		local wide = Arms.SIZE.X * 1.05
+		add(V(wide, wide, long), way * CF(0, 0, -long / 2), skin)
+		add(V(wide * 1.13, wide * 1.13, long * 0.45), way * CF(0, 0, -long * 0.2), rgb(62, 65, 73), Enum.Material.Fabric)
+		add(V(wide * 1.2, wide * 1.2, 0.09), way * CF(0, 0, -long * 0.44), rgb(50, 53, 60), Enum.Material.Fabric)
 	end
 	local lamp = add(V(0.1, 0.1, 0.1), CF(-0.6, 6.2, 7.2), rgb(0, 0, 0))
 	lamp.Transparency = 1
@@ -251,14 +228,7 @@ local function boom()
 	end)
 end
 
--- ===== 4. from behind the two seats: salt on the windscreen, the wipers, her eyes in the mirror
-local function snow(where, size, rate, speed) -- salt that comes down
-	local p = part(size, where, rgb(0, 0, 0))
-	p.Transparency = 1
-	local e = new("ParticleEmitter", p, { Rate = rate, Lifetime = NumberRange.new(2.5, 4), Speed = NumberRange.new(speed, speed * 1.6), EmissionDirection = Enum.NormalId.Bottom, SpreadAngle = Vector2.new(9, 9),
-		Size = NumberSequence.new(0.09), Color = ColorSequence.new(rgb(230, 234, 242)), LightInfluence = 0.35, Transparency = NumberSequence.new(0.1) })
-	e:Emit(math.floor(rate * 2))
-end
+-- ===== 4. from behind the two seats: the wipers, her face in the mirror
 local function cab()
 	rig.cut3 = true
 	if rig.blast then
@@ -280,7 +250,6 @@ local function cab()
 	local head = part(V(0.2, 0.2, 0.2), base * CF(0, 3, -12), rgb(0, 0, 0))
 	head.Transparency = 1
 	new("PointLight", head, { Color = rgb(255, 228, 190), Brightness = 1.6, Range = 26 })
-	snow(base * CF(0, 12, -13), V(16, 0.2, 9), 90, 4)
 	-- the windscreen: u 0 = its lower edge, 1 = the upper one
 	local low, high = V(0, 5.12, -6.98), V(0, 7.42, -5.76)
 	local up = (high - low).Unit
@@ -353,28 +322,36 @@ local function cab()
 	local mirror = base * CF(-0.2, 6.92, -5.45) * ANG(0, rad(8), 0)
 	part(V(1.66, 0.6, 0.1), mirror * CF(0, 0, -0.04), rgb(12, 12, 14))
 	part(V(0.07, 0.45, 0.07), mirror * CF(0, 0.45, -0.08), rgb(12, 12, 14))
-	part(V(1.54, 0.48, 0.02), mirror * CF(0, 0, 0.02), rgb(150, 112, 96))
-	part(V(1.54, 0.1, 0.03), mirror * CF(0, 0.2, 0.03), rgb(44, 30, 24)) -- her hair
-	local eyes = {}
-	for _, x in { -0.34, 0.34 } do
-		part(V(0.3, 0.13, 0.015), mirror * CF(x, -0.02, 0.035), rgb(222, 218, 212))
-		part(V(0.34, 0.045, 0.02), mirror * CF(x, 0.1, 0.045) * ANG(0, 0, rad(x * 14)), rgb(40, 26, 20))
-		part(V(0.33, 0.04, 0.02), mirror * CF(x, 0.055, 0.047), rgb(96, 62, 52))
-		local iris = part(V(0.11, 0.11, 0.02), mirror * CF(x, -0.02, 0.05), rgb(36, 22, 14))
-		local glint = part(V(0.028, 0.028, 0.01), mirror * CF(x + 0.025, 0.005, 0.065), rgb(235, 238, 245), Enum.Material.Neon)
-		table.insert(eyes, { x = x, iris = iris, glint = glint })
+	local glass = part(V(1.54, 0.48, 0.02), mirror * CF(0, 0, 0.02), rgb(16, 18, 24)) -- her real face (user: "make it reflex the avatar of whoever this is")
+	local man = RS:FindFirstChild("People") and RS.People:FindFirstChild("ROSA")
+	local face = man and man:FindFirstChild("Head")
+	if face then
+		local gui = new("SurfaceGui", glass, { Face = Enum.NormalId.Back, LightInfluence = 0, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(770, 240) })
+		local view = new("ViewportFrame", gui, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(16, 18, 24), BorderSizePixel = 0, Ambient = rgb(96, 100, 116), LightColor = rgb(206, 200, 196), LightDirection = V(-0.4, -0.5, 1), ImageColor3 = rgb(205, 208, 220) })
+		local world = new("WorldModel", view, {})
+		for _, p in man:GetDescendants() do
+			if p:IsA("BasePart") and p.Transparency < 1 and (p.Position - face.Position).Magnitude < 2.6 then
+				local c = p:Clone()
+				for _, x in c:GetDescendants() do
+					if x:IsA("JointInstance") or x:IsA("WeldConstraint") then
+						x:Destroy()
+					end
+				end
+				c.Anchored, c.CFrame = true, face.CFrame:ToObjectSpace(p.CFrame)
+				c.Parent = world
+			end
+		end
+		local lens = new("Camera", view, { FieldOfView = 15, CFrame = CFrame.lookAt(V(0.9, 0.35, -5.4), V(0, 0.1, 0)) })
+		view.CurrentCamera = lens
+		step(function(t) -- first on the road, then she looks into the mirror
+			local u = math.clamp((t - 2.2) / 0.7, 0, 1)
+			u = u * u * (3 - 2 * u)
+			lens.CFrame = CFrame.lookAt(V(1.5 - 1.5 * u, 0.35 - 0.2 * u, -5.4), V(0, 0.1, 0))
+		end)
 	end
 	local fill = part(V(0.1, 0.1, 0.1), base * CF(0.6, 7.3, -3.6), rgb(0, 0, 0))
 	fill.Transparency = 1
 	new("PointLight", fill, { Color = rgb(150, 170, 210), Brightness = 0.7, Range = 8 })
-	step(function(t)
-		local u = math.clamp((t - 2.4) / 0.35, 0, 1)
-		for _, e in eyes do
-			local x, y = e.x + 0.07 * u, -0.02 - 0.03 * u
-			e.iris.CFrame = mirror * CF(x, y, 0.05)
-			e.glint.CFrame = mirror * CF(x + 0.025, y + 0.025, 0.065)
-		end
-	end)
 	-- she herself, from behind, in the left seat
 	local people = RS:FindFirstChild("People")
 	local rosa = people and people:FindFirstChild("ROSA")
@@ -425,25 +402,6 @@ local function crossing()
 	local moon = part(V(0.2, 0.2, 0.2), c * CF(-8, 17, 16), rgb(0, 0, 0))
 	moon.Transparency = 1
 	new("PointLight", moon, { Color = rgb(184, 202, 240), Brightness = 6, Range = 44 })
-	snow(c * CF(0, 22, 4), V(60, 0.2, 40), 110, 3)
-	-- the salt on the roof, and how it goes
-	local rng = Random.new(5)
-	local heaps = {}
-	for i = 1, 46 do
-		local x, z = rng:NextNumber(-10, 5), rng:NextNumber(4.2, 8.2)
-		local p = part(V(rng:NextNumber(0.8, 1.9), rng:NextNumber(0.14, 0.3), rng:NextNumber(0.7, 1.6)), c * CF(x, 8.4, z), rgb(226, 230, 238), Enum.Material.Sand)
-		heaps[i] = { p = p, x = x, y = 8.4, z = z, go = i % 3 == 0 and rng:NextNumber(0.4, 3.2) or 99 }
-	end
-	step(function(t)
-		for _, h in heaps do
-			local u = t - h.go
-			if u > 0 then
-				local slide = math.min(u * u * 3, 8.8 - h.z) -- to the edge on this side, then down
-				local fall = math.max(0, u - math.sqrt(math.max(0, 8.8 - h.z) / 3))
-				h.p.CFrame = c * CF(h.x, math.max(0.1, h.y - 25 * fall * fall), h.z + slide + fall * 2) * ANG(fall * 3, 0, 0)
-			end
-		end
-	end)
 end
 
 -- ===== 6. from a black window over the diner: him from behind, both hands under the shutter, white boots, white steps from the curb

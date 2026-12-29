@@ -35,6 +35,9 @@ def r3(v): return [round(float(x), 3) for x in v]
 def box(n, x0, x1, y0, y1, z0, z1, look, to="Ground", solid=True, **o):
     """a box you see. solid = False: only to look at. o: a = attributes, tr = transparency, group = collision group, cast = shadow"""
     assert x1 > x0 and y1 > y0 and z1 > z0, (n, x0, x1, y0, y1, z0, z1)
+    if look == "wire" and y1 - y0 > .5:
+        for q in mesh_of(x0, x1, y0, y1, z0, z1): box(n + "Wire", *q, "steel", to, solid=False, cast=False)
+        o["tr"] = 1
     L["blocks"].append({"n": n, "b": r3((x0, x1, y0, y1, z0, z1)), "look": look, "in": to, "solid": solid, **o})
 
 
@@ -84,6 +87,21 @@ def cf(x, y, z, yaw=0., pitch=0., roll=0.):
     return [round(float(v), 5) for v in (x, y, z, *R[0], *R[1], *R[2])]
 
 
+def mesh_of(x0, x1, y0, y1, z0, z1, gap=.62, lines=2.1):
+    """welded wire: thin upright bars and a few lines across, seen instead of a see-through plate (user, 2026-12-29: "fix this transparent wall")"""
+    along = "x" if x1 - x0 > z1 - z0 else "z"
+    a0, a1 = (x0, x1) if along == "x" else (z0, z1)
+    c = (z0 + z1) / 2 if along == "x" else (x0 + x1) / 2
+    out, n, m = [], max(2, round((a1 - a0) / gap) + 1), max(2, round((y1 - y0) / lines) + 1)
+    for i in range(n):
+        q = a0 + .03 + (a1 - a0 - .06) * i / (n - 1)
+        out.append((q - .03, q + .03, y0, y1, c - .03, c + .03) if along == "x" else (c - .03, c + .03, y0, y1, q - .03, q + .03))
+    for i in range(m):
+        q = y0 + .04 + (y1 - y0 - .08) * i / (m - 1)
+        out.append((a0, a1, q - .04, q + .04, c - .045, c + .045) if along == "x" else (c - .045, c + .045, q - .04, q + .04, a0, a1))
+    return out
+
+
 def part(n, size, at, look, to="Buildings", solid=False, **o):
     """a turned part. at = cf(...)"""
     L["parts"].append({"n": n, "s": r3(size), "cf": at, "look": look, "in": to, "solid": solid, **o})
@@ -121,6 +139,7 @@ def lamp(id, kind, x, y, z, color, bright, rng, angle, aim, zone, lit=None, flic
 def thing(n, kind=None, pivot=None, to="Moving", parts=(), **a):
     """something that moves with a flag. parts = (name, box, look, options)"""
     if kind: a["Kind"] = kind
+    parts = [q for p in parts for q in ([(p[0], p[1], p[2], dict(p[3] if len(p) > 3 else {}, tr=1))] + [("Bar", b, "steel", dict(p[3] if len(p) > 3 else {}, tr=0, solid=False)) for b in mesh_of(*p[1])] if p[2] == "wire" else [p])]
     L["things"].append({"n": n, "in": to, "a": a, "pivot": pivot, "parts": [{"n": p[0], "b": r3(p[1]), "look": p[2], **(p[3] if len(p) > 3 else {})} for p in parts]})
 
 
@@ -317,7 +336,7 @@ leaf("RampDoor", "rampdoor", (S_DOOR[0], F, 45.5), S_DOOR[0], S_DOOR[1], F, S_DO
 leaf("LockerDoorW", "lockerW", (21, F, -38), 20.85, 21.15, F, 11.5, -38, -33.5, 100); leaf("LockerDoorS", "lockerS", (28, F, -29), 23.5, 28, F, 11.5, -29.15, -28.85, 96)
 leaf("OfficeDoor", "office", (OX + .15, G, -31.6), OX, OX + .3, G, 25.5, -35.9, -31.6, -96); leaf("NephewDoor", "nephew", (OX + .15, G, -43.9), OX, OX + .3, G + .55, 25.2, -43.9, -39.8, -94, "plaster"); leaf("NephewStairs", "nephewout", (11.9, G, -36.2), 11.9, 16.2, G, 25.5, -36.35, -36.05, 96)
 leaf("CageDoor1", "cage", (11.48, G, CAGE1[0]), 11.4, 11.56, G, 25.1, *CAGE1, 96, "wire", Sound="gate_creak"); leaf("CageDoor2", "cage", (11.48, G, CAGE2[1]), 11.4, 11.56, G, 25.1, *CAGE2, -96, "wire", Sound="gate_creak")
-leaf("FarDoor", "cage", (-15.9, F, -36.2), -15.98, -15.82, F, 11.4, -36.2, -31.6, -96, "wire", Sound="gate_creak"); noway(-16, -11.1, 11.4, 18, -36.4, -31.4)
+leaf("FarDoor", "cage", (-15.9, F, -36.2), -15.98, -15.82, F, 11.4, -36.2, -31.6, -96, "wire", Sound="gate_creak"); noway(-16.1, -15.7, 11.4, 18, -36.4, -31.4)
 leaf("SmallDoor", "smalldoor", (N_SMALL[0], F, -45.5), N_SMALL[0], N_SMALL[1], F, 11.5, -45.65, -45.35, -96)      # after a loud hall the two from the truck come in here. You do not get out by it before the gate is open
 thing("SmallDoorStop", None, [-27, F, -45], parts=[("Stop", (N_SMALL[0], N_SMALL[1], F, 14, -45.3, -44.9), "dark", {"tr": 1, "group": "PlayerWall"})], Flag="gate", On="open")
 thing("QuayGate", "shutter", [0, F, -45.5], parts=[("Slat", (N_GATE[0], N_GATE[1], F + .9 + i * .5, F + .9 + i * .5 + .48, -45.6, -45.4), "steel") for i in range(18)], Flag="gate", Open=9.1, Top=14.2, Seconds=3.2, Sound="shutter_up")

@@ -63,10 +63,15 @@ end
 for _, h in D.heaps do -- road salt: a dome to look at, two blocks nobody climbs on
 	local p = M:part(V(h.r * 2, h.h, h.r * 2), CF(h.at[1], h.at[2], h.at[3]), D.looks.saltheap[3], D.looks.saltheap[1], F.Ground, { Name = h.n, CanCollide = false, CanQuery = false, CastShadow = true })
 	K.new("SpecialMesh", p, { MeshType = Enum.MeshType.Sphere, Scale = V(1, 2, 1) })
-	for _, yaw in { 0, 45 } do
-		local s = M:part(V(h.r * 1.42, h.h * 0.94, h.r * 1.42), CF(h.at[1], h.h * 0.47, h.at[3]) * CFrame.Angles(0, math.rad(yaw), 0), D.looks.saltheap[3], D.looks.saltheap[1], F.Ground, { Name = h.n, Transparency = 1 })
-		s:SetAttribute("Surface", true)
+	for i = 1, 6 do -- what stops feet and bullets follows the dome in six steps. (One block as wide as the heap stopped shots over it: "i shoot his head but it counted as ground")
+		local y0, y1 = h.h * (i - 1) / 6, h.h * i / 6
+		local r = h.r * math.sqrt(1 - ((y0 + y1) / 2 / h.h) ^ 2)
+		for _, yaw in { 0, 45 } do
+			local s = M:part(V(r * 1.46, y1 - y0, r * 1.46), CF(h.at[1], (y0 + y1) / 2, h.at[3]) * CFrame.Angles(0, math.rad(yaw), 0), D.looks.saltheap[3], D.looks.saltheap[1], F.Ground, { Name = h.n, Transparency = 1 })
+			s:SetAttribute("Surface", true)
+		end
 	end
+	M:wall(h.at[1] - h.r * 0.71, h.at[1] + h.r * 0.71, 0, h.h * 0.94, h.at[3] - h.r * 0.71, h.at[3] + h.r * 0.71) -- only for him: nobody climbs on it
 end
 for _, w in D.walls do
 	M:wall(table.unpack(w))
@@ -705,7 +710,7 @@ for _, x in { -41, 41 } do
 	end
 end
 for x = -34, 34, 4 do
-	bx(x - 0.15, x + 0.15, 4, 29.6, 46, 46.25, { 82, 92, 94 }, "CorrodedMetal")
+	bx(x - 0.15, x + 0.15, if x == -10 then 12.2 else 4, 29.6, 46, 46.25, { 82, 92, 94 }, "CorrodedMetal") -- not over the door of the ramp
 	bx(x - 0.15, x + 0.15, 14.5, 29.6, -46.25, -46, { 82, 92, 94 }, "CorrodedMetal")
 end
 for _, z in { 46.4, -46.4 } do
