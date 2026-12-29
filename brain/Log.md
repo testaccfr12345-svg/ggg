@@ -1171,3 +1171,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 09:05: Weapons APPROVED: yellow swap ring with HOLD / all guns, tap = fist or gun, hold = the first big screen.
 - 2026-12-30 09:10: Note (paper) APPROVED.
 - 2026-12-30 09:20: Getting hit APPROVED. He wants HEALTH and running STAMINA on the screen. Picture L1: under the bullets, heart + white brush bar (red when low), running man + yellow bar (only while he runs or it fills up). Running has no stamina in the game yet, only the fist fight has one: to build with the UI. Waits.
+- 2026-12-30 09:30: Health and stamina: not top right, but BOTTOM MIDDLE, side by side; the talking strip stands just above them. Picture L1 sent, waits.
