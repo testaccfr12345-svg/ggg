@@ -160,7 +160,7 @@ TIMES = {
     "h4_monday": {**DAY, "Brightness": 1.2, "Ambient": [94, 100, 108], "OutdoorAmbient": [126, 133, 143], "AtmoHaze": 2.2}, "h4_tuesday": {**DAY, "ClockTime": 12},
     "h4_wednesday": NIGHT, "h4_night": NIGHT, "h4_thursday": NIGHT, "h5_afternoon": {**DAY, "ClockTime": 15, "Brightness": 1.1, "Ambient": [92, 97, 106], "OutdoorAmbient": [122, 129, 139], "AtmoHaze": 2.4},
     "h5_dusk": {**DAY, "ClockTime": 17.9, "Brightness": 0.35, "Ambient": [52, 58, 74], "OutdoorAmbient": [72, 82, 106], "ShiftTop": [204, 210, 240], "AtmoColor": [92, 102, 128], "AtmoDecay": [58, 64, 84]},
-    "h6_dawn": {**NIGHT, "Ambient": [84, 94, 116], "OutdoorAmbient": [108, 124, 154], "AtmoColor": [70, 82, 104]}, "after": {**DAY, "ClockTime": 8.2, "Brightness": 2.0, "Ambient": [96, 100, 112], "OutdoorAmbient": [128, 134, 148]},
+    "h6_dawn": {**NIGHT, "Ambient": [58, 66, 84], "OutdoorAmbient": [76, 88, 112], "AtmoColor": [70, 82, 104]}, "after": {**DAY, "ClockTime": 8.2, "Brightness": 2.0, "Ambient": [96, 100, 112], "OutdoorAmbient": [128, 134, 148]},
 }
 
 

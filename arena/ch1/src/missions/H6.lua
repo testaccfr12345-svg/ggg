@@ -28,13 +28,7 @@ local function say(G)
 		{ "shutterDown", obj = 19, after = function() G.play({ { "flag", "shutter", false } }) end },
 		{ "seat", after = function() G.play({ { "objective", false }, { "place", "SeatYou" }, { "peace", "on", pace = 0.01 } }) end },
 		{ "light", after = function() G.play({ { "flag", "lamp", false }, { "flag", "lampHers", false } }) end },
-	}, with = { -- her body says it with her (the acts of the script)
-		H6_ELENA_02 = function() G.play({ { "order", "ELENA", "look", "free" }, { "order", "ELENA", "act", "put_down" } }) end,
-		H6_ELENA_03 = function() G.play({ { "order", "ELENA", "act", "shake_head" }, { "wait", 0.8 } }) end,
-		H6_ELENA_04 = function() G.play({ { "order", "ELENA", "look", "you" }, { "wait", 0.6 } }) end,
-		H6_ELENA_05 = function() G.play({ { "order", "ELENA", "act", "point" } }) end,
-		H6_ELENA_06 = function() C.flags(G, { "newsTurned" }) end,
-	} })
+	}, with = { H6_ELENA_06 = function() C.flags(G, { "newsTurned" }) end } })
 	G.play({ { "fade", "out", 0.2 }, { "flag", "lamp" }, { "flag", "lampHers" }, { "flag", "van", false }, { "clear", "friends" } })
 	G.play({ { "scene", "h6_curb", wait = true }, { "fade", "out", 0 }, { "caption", "chapter2" }, { "card", "chapter2" }, { "wait", 4 } })
 	G.play({ { "fact", "chapterDone" }, { "finish" } })

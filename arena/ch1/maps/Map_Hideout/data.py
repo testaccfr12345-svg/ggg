@@ -316,6 +316,8 @@ add("Van", model="RosaVan", at=(26, -0.6, -39.6), yaw=90, attr={"Kind": "car", "
 add("VanBack", model="RosaVan", at=(18.6, -0.27, -41.6), yaw=180, pitch=-2.95, attr={"Kind": "show", "Flag": "vanBack"}, stand="van")  # Tuesday of H4: its back to the shutter
 add("StreetCamera", model="StreetCamera", at=(9.5, 13, -0.02), yaw=180, attr={"Kind": "camera", "Id": "streetcam"})
 add("CamLight", at=(9.5, 13.12, -1.28), attr={"Kind": "dark", "Flag": "camOff", "Delay": 0}, parts=[("b", 0.13, 0.13, 0.1, 0, 0, 0, 0, 0, 0, (255, 40, 28), "Neon", "")])
+# the light on the sign while he works up there before dawn: without it the nut and the bolt were a black shape on black
+add("SignGlow", at=(12.9, 11.4, -50.9), attr={"Kind": "show", "Flag": "cross"}, glow=((255, 214, 160), 1.6, 8), parts=[("b", 0.01, 0.01, 0.01, 0, 0, 0, 0, 0, 0, (24, 25, 29), "SmoothPlastic", "")])
 add("SpyPhone", at=(-14.5, 13.3, 0.12), yaw=180, attr={"Kind": "show", "Flag": "spyPhone"}, glow=((206, 224, 255), 1.1, 9), parts=[("b", 0.42, 0.72, 0.06, 0, 0, 0, 0, 12, 4, (214, 228, 255), "Neon", "")])
 # --- Sal
 add("SalDoor", model="DoorGlass", at=(-23.58, 0, 0.9), hinge={"flag": "salDoor", "sound": "door_bell"}, stand="door")
