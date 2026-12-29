@@ -1221,3 +1221,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 
 - 2026-12-29 The Horizon: bear stare-down thumbnail sent for approval. AI test 6/6 taps vs live 2/6. Nothing uploaded.
 - 2026-12-30 (evening): The Hit: he HATES the old women's face (solid black eyes, tiny mouth): "PLE change that face i fucking hate it". New women's face: eyes with white, colour and light, long lashes, softer brows, full lips. Elena try 2: black leather coat with fur edge and cuffs, gold chains with the ring, hoops, long dark hair, green eyes. Rosa: bob hair, same new kind of face, darker brown jacket. Picture sent, waits for his yes. NOT in Roblox (needs an upload of both people: his yes).
+
+- 2026-12-29 The Horizon: bear close-up rejected. Wanted: both fully visible, camera much further, calm face. Drafts A/B/C sent.
