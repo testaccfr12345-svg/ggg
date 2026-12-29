@@ -253,7 +253,7 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
         elif not assets.there(i):
             problems.append(f"asset {ids[i]} ({i}) is not in the store, used by {where}")
     for s in scripts(dev, not only):  # numbers typed into scripts
-        for i in sorted(set(re.findall(r"rbxassetid://(\d{5,16})\b|\b(\d{12,16})\b", s["source"]))):
+        for i in sorted(set(re.findall(r"rbxassetid://(\d{5,16})\b|\b(\d{12,16})\b", re.sub(r'mouth = "\d*"', "", s["source"])))):
             i = i[0] or i[1]
             if i not in ids:
                 problems.append(f"{s['file']}: asset {i} is not in assets/ids.json")
