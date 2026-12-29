@@ -32,6 +32,7 @@ local shown -- the objective that is on
 local scenes = 0 -- a scene is running
 local seat, quiet -- functions that end the ride, the peace
 local waking -- he still lies in the dark: words that need his body wait here until he has it back
+local Contacts = require(game:GetService("ReplicatedStorage"):WaitForChild("Contacts"))
 local threads, kept = {}, {} -- sender -> what he has written so far. kept: as it was at the checkpoint, nothing stands there twice after a fall
 local reading, paused = false, false -- a paper or phone is up, a menu lies over the game
 
@@ -111,17 +112,22 @@ function SHOW.text(a, o) -- a new burst or a new beat ends the old one: what was
 		if session ~= mine then
 			return
 		end
-		local other = m.who ~= "YOU" and m.who or o.to or "UNKNOWN"
+		local other = m.who ~= "YOU" and m.who or o.to or "FRIEND?"
 		threads[other] = threads[other] or {}
 		if o.hand then
 			if Held.up() ~= "phone" then
 				Held.phone(table.clone(threads[other]), { who = other, now = o.now })
 			end
 			Held.add(m.who, m.text)
-		else
-			HudText.text(a[i])
+			table.insert(threads[other], { m.who, m.text })
+		else -- it lies in his phone, nothing comes onto the screen
+			table.insert(threads[other], { m.who, m.text })
+			HudText.remember(m.who, m.text)
+			Contacts.bind(threads)
+			if m.who ~= "YOU" then
+				Contacts.news(other)
+			end
 		end
-		table.insert(threads[other], { m.who, m.text })
 		last = m
 	end
 	if o.wait and last then
@@ -524,6 +530,7 @@ function PHASE.play(info)
 	if info.again then -- after a fall, or from the save
 		safely("clean", clean)
 		threads = copied(kept)
+		Contacts.bind(threads)
 	end
 	safely("HudText.use", HudText.use, Places.data())
 	watch()

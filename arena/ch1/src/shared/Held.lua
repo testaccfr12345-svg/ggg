@@ -1,6 +1,8 @@
 -- THE HIT: real things in his left hand with something to read: phone, paper, photo (ReplicatedStorage.Held, client). No windows: the thing comes up from below, his arm holds it, he may look around.
 -- Held.phone(thread, o)       his phone. thread = list of { from, words, clock, picture }, or nil. "YOU" = he wrote it
 --     o = { who = name on top, now = true: it is up already (the film ends with it) or the clock on it ("22:46"), answer = { a, b } he can send one of them, id = name for Away, cracked = true: Tito's phone, stay = true: only AWAY ends it }
+-- Held.book(b)                his phone with his contacts (Contacts): b = { list() -> { { who, last, new } }, thread(who), seen(who) }. A finger on a name opens the talk, on the top of the glass goes back. Keys: 1 to 5, Q
+-- Held.reads() -> who he reads right now · Held.fresh() something in it is new
 -- Held.add(from, words, o)    a message comes in (three dots before it), or he writes one, letter by letter. o = { picture = name, clock }. After the last one the phone goes down by itself.
 --     Nothing in his hand: the words stand on the screen like every message
 -- Held.paper(id)              data.papers[id] = { title, kind = "note" | "list" | "book" | "photo", lines, font, below = words under it, page = lines on one page, other_hand = { numbers of the lines somebody else wrote }, sheet = look }
@@ -16,6 +18,7 @@
 -- It goes down by itself: he is hit, somebody hunts him, he walks on with a paper before his eyes.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local RS = script.Parent
 local Arms = require(RS:WaitForChild("Arms"))
@@ -47,6 +50,7 @@ local LOOK = {
 		size = 38, name = 34, small = 28, corner = 24, wide = 306, edge = 18, pad = { 20, 10 }, gap = 12, top = 160, low = 26, other = 26, field = 84,
 		light = 1.15, glow = { rgb(196, 206, 232), 0.5, 5 },
 	},
+	contact = { high = 106, most = 5 }, -- one line of his contacts, px of the glass
 	turn = 0.42, -- a photo goes round
 	dim = 0.35, -- how much the light of the place counts on a paper: it stays readable in the dark
 	-- papers: size in studs, canvas in px, where the words may stand { left, top, right, bottom }, letters from .. to, font and ink when the data says nothing
@@ -225,6 +229,40 @@ function Screen:step(t) -- the dots take turns
 		end
 	end
 end
+function Screen:contacts(rows, keys) -- the names under each other. nil = away
+	for _, r in self.rows or NONE do
+		r:Destroy()
+	end
+	self.rows = nil
+	self.back.Visible = false
+	if not rows then
+		return
+	end
+	self:set(nil)
+	self:who("CONTACTS")
+	self.rows = {}
+	local look, one = LOOK.screen, LOOK.contact
+	self.inner.Position = UDim2.fromOffset(0, 0)
+	self.scrolled = 0
+	for i, r in rows do
+		if i > one.most then
+			break
+		end
+		local f = make("Frame", self.inner, { Name = "Contact" .. i, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, (i - 1) * one.high), Size = UDim2.new(1, 0, 0, one.high) })
+		local face = make("Frame", f, { Name = "Face", Position = UDim2.fromOffset(18, 20), Size = UDim2.fromOffset(58, 58), BackgroundColor3 = r.new > 0 and look.mine or look.his, BorderSizePixel = 0 })
+		make("UICorner", face, { CornerRadius = UDim.new(1, 0) })
+		label(face, "Letter", keys and tostring(i) or string.sub(r.who, 1, 1), 32, "Bold", look.text, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center })
+		label(f, "Name", r.who, 38, "Bold", look.text, { Position = UDim2.fromOffset(92, 12), Size = UDim2.fromOffset(200, 42) })
+		label(f, "Last", r.last, 30, "Medium", r.new > 0 and look.text or look.grey, { Position = UDim2.fromOffset(92, 54), Size = UDim2.fromOffset(252, 36), TextTruncate = Enum.TextTruncate.AtEnd })
+		if r.new > 0 then
+			local n = make("Frame", f, { Name = "New", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 16), Size = UDim2.fromOffset(34, 34), BackgroundColor3 = look.mine, BorderSizePixel = 0 })
+			make("UICorner", n, { CornerRadius = UDim.new(1, 0) })
+			label(n, "Count", tostring(r.new), 24, "Bold", look.text, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center })
+		end
+		make("Frame", f, { Name = "Line", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 92, 1, 0), Size = UDim2.new(1, -92, 0, 2), BackgroundColor3 = look.line, BorderSizePixel = 0 })
+		table.insert(self.rows, f)
+	end
+end
 function Screen:set(thread)
 	for _, m in self.list do
 		m.box:Destroy()
@@ -246,6 +284,7 @@ function Held.screen(gui, o)
 		self.signal[i] = make("Frame", self.root, { Name = "Bar" .. i, BackgroundColor3 = look.text, BorderSizePixel = 0, Size = UDim2.fromOffset(6, 6 + i * 4), AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromOffset(292 + i * 9, 44) })
 	end
 	self.title = label(self.root, "Who", o.who or "", look.name, "Bold", look.text, { Position = UDim2.fromOffset(20, 80), Size = UDim2.fromOffset(320, 44), TextXAlignment = Enum.TextXAlignment.Center })
+	self.back = label(self.root, "Back", "<", 44, "Bold", look.text, { Position = UDim2.fromOffset(20, 76), Size = UDim2.fromOffset(44, 50), Visible = false })
 	make("Frame", self.root, { Name = "Line", Position = UDim2.fromOffset(0, 140), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = look.line, BorderSizePixel = 0 })
 	self.window = make("Frame", self.root, { Name = "Window", BackgroundTransparency = 1, ClipsDescendants = true, Position = UDim2.fromOffset(0, look.top), Size = UDim2.new(1, 0, 0, LOOK.high - look.top - look.low) })
 	self.inner = make("Frame", self.window, { Name = "List", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
@@ -316,7 +355,7 @@ local function phoneOf(cracked) -- Body out of the build, the glass is a part of
 	g.Brightness = s.light
 	local lamp = make("SurfaceLight", glass, { Name = "Glow", Face = Enum.NormalId.Back, Color = cracked and s.warm or s.glow[1], Brightness = s.glow[2], Range = s.glow[3], Angle = 130, Shadows = false })
 	local t = thing(parts)
-	t.lamp = lamp
+	t.lamp, t.glass = lamp, glass
 	t.screen = Held.screen(g, NONE)
 	if cracked then
 		t.screen.root.BackgroundColor3 = s.ground:Lerp(s.warm, 0.05)
@@ -527,7 +566,11 @@ local function help(n) -- keys and pad: on the glass the button USE says it
 	if Ui.touch() then
 		HudText.keys(false)
 	else
-		HudText.keys({ { "E", Held.word(), pad = "ButtonX" } }, 1e6)
+		local list = { { "E", Held.word(), pad = "ButtonX" } }
+		if n and n.book then
+			table.insert(list, 1, n.with and { "Q", "BACK", pad = "ButtonB" } or { "1", "OPEN", pad = "ButtonA" })
+		end
+		HudText.keys(list, 1e6)
 	end
 end
 local function raise(n, already)
@@ -682,9 +725,6 @@ local function work(n, t, dt) -- one after the other: dots, the message, his own
 	table.remove(n.jobs, 1)
 	s:add(job.from, job.words, { picture = job.picture })
 	sound(job.from == "YOU" and "phone_sent" or "phone_buzz")
-	if job.words ~= "" then
-		HudText.tell(job.words, job.from, 1.2 + letters(job.words) / 14)
-	end
 	n.rest = math.max(AFTER.least, AFTER.plus + letters(job.words) / 14)
 	n.idle = 0
 	if job.answer then
@@ -782,6 +822,10 @@ function Held.phone(thread, o)
 	end
 	if now and now.kind == "phone" and not now.falls then -- it is up: another talk on the same glass
 		local n = now
+		if n.book then
+			n.book, n.with = nil, nil
+			n.thing.screen:contacts(nil)
+		end
 		n.id = o.id or n.id
 		n.thing.screen:who(o.who or n.thing.screen.name or "")
 		n.thing.screen:set(thread)
@@ -793,6 +837,7 @@ function Held.phone(thread, o)
 	end
 	local t = phoneOf(o.cracked)
 	local s = t.screen
+	s:contacts(nil)
 	s:who(o.who or "")
 	s:clock(clock or clockNow())
 	s:type(nil)
@@ -824,6 +869,104 @@ function Held.add(from, words, o)
 		HudText.tell(words, from, 1.2 + letters(words) / 14)
 	end
 end
+-- ===== his contacts
+local function leaf(n, who) -- who = nil: the list
+	local s = n.thing.screen
+	n.with = who
+	if who then
+		s:contacts(nil)
+		s:who(who)
+		s:set(n.book.thread(who))
+		s.back.Visible = true
+		n.book.seen(who)
+	else
+		n.rows = n.book.list()
+		s:contacts(n.rows, not Ui.touch())
+	end
+	if now == n then
+		help(n)
+	end
+end
+function Held.book(b)
+	if now or pending then
+		return
+	end
+	local t = phoneOf()
+	local s = t.screen
+	s:clock(clockNow())
+	s:type(nil)
+	s:dots(false)
+	local n = { kind = "phone", id = "contacts", thing = t, jobs = {}, stay = true, idle = 0, rest = 1, book = b }
+	leaf(n, nil)
+	if not raise(n) then
+		n.book = nil
+	end
+end
+function Held.reads()
+	return now and not now.falls and now.with or nil
+end
+function Held.fresh()
+	if now and now.book and not now.falls then
+		leaf(now, now.with)
+	end
+end
+local function choose(i) -- 0 = back
+	local n = now
+	if not (n and n.book and not n.falls) or n.way.p < 0.7 then
+		return
+	elseif i == 0 then
+		if n.with then
+			sound("phone_key")
+			leaf(n, nil)
+		end
+	elseif not n.with and n.rows[i] and i <= LOOK.contact.most then
+		sound("phone_key")
+		leaf(n, n.rows[i].who)
+	end
+end
+local NUMBER = { [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4, [Enum.KeyCode.Five] = 5, [Enum.KeyCode.Q] = 0, [Enum.KeyCode.ButtonB] = 0 }
+local presses = {} -- [finger] = where it came down
+local function touched(x, y) -- a finger on the glass: where on it
+	local n = now
+	local glass = n and n.book and not n.falls and n.thing.glass
+	if not glass then
+		return
+	end
+	local ray = workspace.CurrentCamera:ScreenPointToRay(x, y)
+	local from, way = glass.CFrame:PointToObjectSpace(ray.Origin), glass.CFrame:VectorToObjectSpace(ray.Direction)
+	if math.abs(way.Z) < 1e-4 then
+		return
+	end
+	local p = from + way * ((glass.Size.Z / 2 - from.Z) / way.Z)
+	local px, py = (p.X / glass.Size.X + 0.5) * LOOK.canvas, (0.5 - p.Y / glass.Size.Y) * LOOK.high
+	if px < -20 or px > LOOK.canvas + 20 or py < 0 or py > LOOK.high then
+		return
+	elseif n.with then
+		if py < LOOK.screen.top then
+			choose(0)
+		end
+	elseif py >= LOOK.screen.top then
+		choose(math.floor((py - LOOK.screen.top) / LOOK.contact.high) + 1)
+	end
+end
+UserInputService.InputBegan:Connect(function(input, typed)
+	if NUMBER[input.KeyCode] and not typed then
+		choose(NUMBER[input.KeyCode])
+	elseif input.KeyCode == Enum.KeyCode.ButtonA and now and now.book and not now.with then -- pad: the newest one
+		choose(1)
+	elseif input.UserInputType == Enum.UserInputType.Touch and now and now.book then
+		presses[input] = input.Position
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	local p = presses[input]
+	if p then
+		presses[input] = nil
+		if (input.Position - p).Magnitude < 14 then -- else he turned his view
+			touched(p.X, p.Y)
+		end
+	end
+end)
 function Held.rename(name)
 	for _, t in phones do
 		t.screen:who(name)

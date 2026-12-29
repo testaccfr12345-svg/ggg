@@ -27,8 +27,8 @@ return {
 	hints = { yard = { "Use the door." }, room = { "The key is on the table.", "Lift with the key." }, back = { "Stay low.", "Move when they reload." }, ride = { "Get into the van." }, church = { "Talk to him." } },
 	captions = { key = { title = "KEY", line = "It fits the shutter." } },
 	phone = {
-		T1 = { who = "UNKNOWN", text = "Somebody waits in the yard." }, T2 = { who = "UNKNOWN", text = "He knows the way." }, T3 = { who = "UNKNOWN", text = "Be quick." },
-		T4 = { who = "YOU", text = "got it" }, T5 = { who = "UNKNOWN", text = "Then go." },
+		T1 = { who = "FRIEND?", text = "Somebody waits in the yard." }, T2 = { who = "FRIEND?", text = "He knows the way." }, T3 = { who = "FRIEND?", text = "Be quick." },
+		T4 = { who = "YOU", text = "got it" }, T5 = { who = "FRIEND?", text = "Then go." },
 	},
 	papers = { S1 = { title = "THE NOTE", font = "PatrickHand", lines = { "The van leaves at ten.", "Do not wait." } } },
 	lines = {

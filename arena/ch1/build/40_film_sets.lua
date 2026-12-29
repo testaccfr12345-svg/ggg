@@ -299,7 +299,7 @@ local BOLD = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWei
 K.new("Frame", gui, { Name = "Back", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 15, 19), BorderSizePixel = 0, ZIndex = 0 })
 word("Clock", "22:41", BOLD, 30, 24, 16, 120, 36, { 230, 232, 238 }, "Left")
 word("Bars", "4G", SANS, 24, 236, 16, 100, 36, { 150, 154, 164 }, "Right")
-word("Who", "UNKNOWN", BOLD, 34, 20, 78, 320, 44, { 236, 236, 240 })
+word("Who", "FRIEND?", BOLD, 34, 20, 78, 320, 44, { 236, 236, 240 })
 K.new("Frame", gui, { Name = "Line", Position = UDim2.fromOffset(0, 140), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = Color3.fromRGB(46, 48, 56), BorderSizePixel = 0 })
 local function bubble(name, text, y, h)
 	local f = K.new("Frame", gui, { Name = name, Position = UDim2.fromOffset(18, y), Size = UDim2.fromOffset(300, h), BackgroundColor3 = Color3.fromRGB(52, 55, 64), BorderSizePixel = 0, Visible = false })
