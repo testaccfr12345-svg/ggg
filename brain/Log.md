@@ -1217,3 +1217,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 Rule from user: if I know something is still weak, keep fixing, do not stop and report. Lion thumbnail goes on.
 
 - 2026-12-29 The Horizon thumbnail: new idea from user = caveman without tools stares calmly while a bear roars in his face. Lion version parked.
+
+- 2026-12-29 The Horizon: bear stare-down thumbnail sent for approval. AI test 6/6 taps vs live 2/6. Nothing uploaded.
