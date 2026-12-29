@@ -489,3 +489,4 @@ For ALL guns in The Hit:
 - 2026-12-30 04:20: Whole new UI sent with his picks, 17 screens one by one (new: use and hold button, YOU FELL, settings, credits; mission done is out). Source arena/ch1/ui/paint/ui.html. Waits: yes to all or what to change, then yes for the upload of about 25 UI pictures.
 - 2026-12-30 04:30: "one by one" means: ONE picture per message, he says yes or what to change, then the next one. Never all in one go. UI review started with 1 of 17 (main menu).
 - 2026-12-30 04:35: UI 1 of 17 main menu APPROVED.
+- 2026-12-30 04:45: Main menu again: CONTINUE and CHAPTERS are confusing, he wants only PLAY, SETTINGS, CREDITS (PLAY opens the chapters page, a tap on Chapter 1 goes on where he stopped). The black paint behind the button a bit to the left.
