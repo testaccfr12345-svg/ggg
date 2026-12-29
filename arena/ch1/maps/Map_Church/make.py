@@ -418,7 +418,7 @@ lamp("D1", "bulb", [SX, 8.0, 2.5], WARM, 3.4, 28, 0, "porch", shadow=2)
 lamp("G1", "bulb", [11.2, 6.2, 32.6], [214, 224, 232], 2.4, 30, 0, "porch")  # at the gate: the yard and the side of the van are seen, also through the open door behind Rosa
 lamp("D2", "bulb", [SX - .6, 6.4, -.9], WARM, 1.8, 14, 0, "porch")  # just inside the door: Rosa on the step has a face, not only an outline
 lamp("S1", "cobra", [20.5, YARD + 20.9, 49.8], [255, 212, 164], 12, 50, 100, "street", aim=[0, -1, -.25])
-L["zones"] = {"Street": ["S1", "D1", "G1", "K1"], "Porch": ["D1", "G1", "S1", "C2", "K1", "A1"], "Entry": ["K1", "C2", "W1", "N1", "W2", "D1", "A1", "K2", "W3", "C1"], "Nave": ["K1", "K2", "C2", "C1", "C3", "A1", "W2", "W3", "W1"]}
+L["zones"] = {"Street": ["S1", "D1", "D2", "G1", "K1"], "Porch": ["D1", "D2", "G1", "S1", "C2", "K1", "A1"], "Entry": ["K1", "C2", "W1", "N1", "W2", "D1", "D2", "A1", "K2", "W3", "C1"], "Nave": ["K1", "K2", "C2", "C1", "C3", "A1", "W2", "W3", "W1"]}
 L["zoneBoxes"] = [["Entry", -20, 20, -24, 1.2], ["Nave", -20, 20, -84, -24], ["Porch", P0, P1, 1.2, 8.2], ["Street", -60, 60, 1.2, 64]]
 L["start"] = [15.5, YARD + .1, 28, SX, 2]
 C = lambda *c: {"rgb": c}
