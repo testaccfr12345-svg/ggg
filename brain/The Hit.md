@@ -520,3 +520,4 @@ For ALL guns in The Hit:
 - 2026-12-30 08:25: Phone screen APPROVED.
 - 2026-12-30 08:30: Weapons screen APPROVED. He asked which button opens it: SWAP (the ring with the other weapon, left above the shoot button): tap = switch, hold = all guns; PC Q, controller Y. Idea offered: a tap on the gun at the top right opens it too. Waits.
 - 2026-12-30 08:35: "nobody would know hold": NO hold for the weapons. The gun at the top right gets a ring and is a button: tap = all guns, tap a gun = take it. The small swap ring stays: tap = other weapon. General rule: no hidden holds, everything must be seen.
+- 2026-12-30 08:45: CHANGED: gun wheel like the quick chat wheel of PUBG Mobile. The swap button: TAP = fist <-> gun, HOLD and SLIDE = the guns stand in a wheel around the thumb, let go on one = in the hand, let go in the middle = nothing. No ring button at the top right. The first time a short hint shows it. Picture W1 sent, waits.
