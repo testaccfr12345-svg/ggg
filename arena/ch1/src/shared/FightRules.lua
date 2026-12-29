@@ -27,7 +27,7 @@ Rules.PUNCH = {
 	shove = { damage = 2, poise = 25, cost = 12, best = 3.05, step = 1.2, reach = 3.9, stun = 0.50, zone = "Torso" },
 }
 Rules.STOP = { jab = 0.018, cross = 0.036, hookL = 0.055, hookR = 0.055, bodyL = 0.045, bodyR = 0.045, heavy = 0.095, shove = 0.045 } -- so much time a clean one costs both of you: it breaks off and runs on again softly
-Rules.FACTOR = { talk = 1.5, behind = 2, counter = 1.4, sloppy = 0.55, sloppyStun = 0.4, gassed = 0.6, guard = 0.12, guardHeavy = 0.5, guardPoise = 0.35, armed = 2 } -- armed = your fists on a man with a gun (SoldierAI): five or six clean ones and he is out
+Rules.FACTOR = { talk = 1.5, behind = 2, counter = 1.5, sloppy = 0.9, sloppyStun = 0.8, gassed = 0.8, guard = 0.4, guardHeavy = 0.8, guardPoise = 0.5, armed = 3 } -- armed = your fists on a man with a gun (SoldierAI): three or four clean ones and he is out
 -- the finger goes down: the fist draws back (first 0.055 to 0.08 s of the keys). It lets go before `hold`: the punch flies. Still down at `load`: the right hand loads up, from `hold` on it is a heavy one
 Rules.CHAIN = { bounce = 0.18, buffer = 0.30, reset = 0.75, breath = 0.38, load = 0.12, hold = 0.20, loadMax = 0.80, mashTime = 0.90, mash = 4, sloppyCost = 1.3 }
 Rules.AIM = { angle = 28, hookAngle = 35, x = 1.0, down = 0.9, up = 1.1, side = 0.60, back = 0.50 } -- side / back = how far the stick has to lean for a hook / a jab in retreat
@@ -49,7 +49,7 @@ Rules.HURT = {
 -- ===== how you save yourself =====
 Rules.DEFENCE = {
 	raise = 0.07, -- the guard counts from here on
-	parry = { pc = 0.20, pad = 0.20, touch = 0.23 }, parryAgain = 0.50, open = 0.80, counter = 0.80,
+	parry = { pc = 0.26, pad = 0.26, touch = 0.36 }, parryAgain = 0.50, open = 0.80, counter = 0.80,
 	slip = { side = 1.15, down = 0.36, step = 0.9, out = 0.15, hold = 0.15, back = 0.27, from = 0.04, to = 0.36, view = 0.25, roll = 5.5, together = 0.12, again = 0.15 }, -- step = the body, view = the head on top of it. together = guard and stick this close to each other
 	duck = 0.75, -- the eye is this far from the place he aimed at: he hits nothing
 }
@@ -82,26 +82,26 @@ Rules.ATTACK = {
 -- in over the last 0.12 s: you see his shoulder and his face behind it. home = after the contact the piece runs so much faster for homeFor seconds, never in the last 0.12 s before his next blow
 Rules.CONTACT = { side = 0.55, home = 2.2, homeFor = 0.09, face = 2.20, guard = 2.35, belly = 2.10, faceDown = 0.2, bellyDown = 1.5, miss = 0.75, near = 1.1, correct = 2.6 }
 
--- ===== the men =====
+-- ===== the men =====   (29 Dec 2026, the owner on his phone: "make it easier with fists, it took me so long": lives halved, softer blows, open guards. About eight clean blows for Beto)
 -- the attribute Man of the model says which line. life = what your fists take off him (his Humanoid keeps its own 100 for bullets and blades). hard = damage, tell = length of his tells, poise = balance, circle = studs per second to the side.
 -- sloppy = what wild hammering is worth against him (else FACTOR.sloppy). moods = { from this share of life down, mood }. falls = he goes down once at this share. ends = share at which the fists are over: how = "out" (he is out) or "pistol". first = what he starts with, 1.2 s after the fight began
 Rules.MAN = {
-	brawler = { life = 155, hard = 0.76, tell = 1, poise = 100, moods = { { 1, "cold" }, { 0.62, "angry" }, { 0.38, "scared" } }, falls = 0.62, ends = 0.22, how = "out", circle = 2.4, teaches = true, first = { "jab", "haymaker" } }, -- Beto. teaches = the first big blows of the player's life come with a warning (FIRST)
-	bull = { life = 85, hard = 1.5, sloppy = 0.5, tell = 1.15, poise = 135, moods = { { 1, "cold" }, { 0.55, "angry" } }, ends = 0, how = "out", circle = 1.7, stance = 1.2, first = { "power" } }, -- the loader
-	giant = { life = 160, hard = 1, tell = 1.25, poise = 180, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.45, ends = 0, how = "out", circle = 1.5, stance = 1.15, first = { "power", "haymaker" } }, -- BIGMAN: slow, one sees everything coming, and it hurts
-	helper = { life = 120, hard = 0.9, tell = 1.05, poise = 85, moods = { { 1, "nervous" }, { 0.6, "angry" } }, ends = 0.1, how = "out", circle = 2.6, first = { "one_two" } }, -- anybody: half a minute at most
-	guard = { life = 148, hard = 1, tell = 0.95, poise = 120, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.5, ends = 0.1, how = "out", circle = 2.2, stance = 1.1, first = { "one_two", "power" } }, -- a bodyguard: calm, quick, heavy
-	rookie = { life = 290, hard = 1, tell = 1, poise = 100, moods = { { 1, "nervous" }, { 0.88, "angry" } }, ends = 0.66, plain = 0.48, how = "pistol", circle = 2.8, first = { "haymaker" } }, -- Nuevo
+	brawler = { life = 72, hard = 0.5, tell = 1.15, poise = 80, moods = { { 1, "cold" }, { 0.62, "angry" }, { 0.38, "scared" } }, falls = 0.62, ends = 0.22, how = "out", circle = 2.4, teaches = true, first = { "jab", "haymaker" } }, -- Beto. teaches = the first big blows of the player's life come with a warning (FIRST)
+	bull = { life = 55, hard = 0.95, tell = 1.15, poise = 135, moods = { { 1, "cold" }, { 0.55, "angry" } }, ends = 0, how = "out", circle = 1.7, stance = 1.2, first = { "power" } }, -- the loader
+	giant = { life = 95, hard = 0.75, tell = 1.35, poise = 140, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.45, ends = 0, how = "out", circle = 1.5, stance = 1.15, first = { "power", "haymaker" } }, -- BIGMAN: slow, one sees everything coming, and it hurts
+	helper = { life = 55, hard = 0.6, tell = 1.15, poise = 85, moods = { { 1, "nervous" }, { 0.6, "angry" } }, ends = 0.1, how = "out", circle = 2.6, first = { "one_two" } }, -- anybody: half a minute at most
+	guard = { life = 75, hard = 0.7, tell = 1.05, poise = 120, moods = { { 1, "cold" }, { 0.5, "angry" } }, falls = 0.5, ends = 0.1, how = "out", circle = 2.2, stance = 1.1, first = { "one_two", "power" } }, -- a bodyguard: calm, quick, heavy
+	rookie = { life = 135, hard = 0.6, tell = 1.15, poise = 100, moods = { { 1, "nervous" }, { 0.88, "angry" } }, ends = 0.66, plain = 0.48, how = "pistol", circle = 2.8, first = { "haymaker" } }, -- Nuevo
 }
 -- he does not dance: he takes a few steps (go), stands and looks at you (stand), then the next few, sometimes the other way round (turnBack). lost = seconds without seeing you
 Rules.WALK = { start = 1.2, go = { 0.45, 1.0 }, stand = { 0.35, 0.9 }, turnBack = 0.35, chase = 12.5, chaseFrom = 10, lost = 6 }
 -- gap = pause between his attacks, ring = where he circles, guard = how often his hands are open / high / low, likes = weights
 Rules.IDLE = { piece = "guard_long", from = 0.45, to = 4.65, calm = 3.30, right = Vector3.new(0.98, 1.26, -0.85), left = Vector3.new(-1.02, 1.36, -1.45) } -- his guard: he stands like at `calm`, a small part of the whole clip moves him, there and back. pace = how fast
 Rules.MOOD = {
-	cold = { style = "cold", pace = 0.8, gap = { 0.75, 1.5 }, ring = 5.6, guard = { 0.45, 0.40, 0.15 }, damage = 1, likes = { jab = 4, one_two = 4, power = 2, swing3 = 1, body3 = 1, haymaker = 1, shove = 1 } },
-	nervous = { style = "tight", pace = 1.15, gap = { 0.8, 1.6 }, ring = 6.2, guard = { 0.25, 0.60, 0.15 }, damage = 1, likes = { jab = 4, one_two = 3, three = 3, shove = 2, power = 1, lunge = 1 } },
-	angry = { style = "angry", pace = 1.15, gap = { 0.40, 0.95 }, ring = 4.8, guard = { 0.65, 0.25, 0.10 }, damage = 1.15, likes = { jab = 1, one_two = 3, swing3 = 4, haymaker = 4, lunge = 3, power = 2, uppercut = 1, body3 = 1, shove = 1 } },
-	scared = { style = "scared", pace = 1.25, gap = { 1.0, 1.9 }, ring = 7.0, guard = { 0.10, 0.75, 0.15 }, damage = 0.9, likes = { three = 5, jab = 3, shove = 3, lunge = 1 } },
+	cold = { style = "cold", pace = 0.8, gap = { 1.0, 1.9 }, ring = 5.2, guard = { 0.70, 0.20, 0.10 }, damage = 1, likes = { jab = 4, one_two = 4, power = 2, swing3 = 1, body3 = 1, haymaker = 1, shove = 1 } },
+	nervous = { style = "tight", pace = 1.15, gap = { 1.0, 2.0 }, ring = 5.4, guard = { 0.65, 0.25, 0.10 }, damage = 1, likes = { jab = 4, one_two = 3, three = 3, shove = 2, power = 1, lunge = 1 } },
+	angry = { style = "angry", pace = 1.15, gap = { 0.70, 1.4 }, ring = 4.8, guard = { 0.75, 0.15, 0.10 }, damage = 1.15, likes = { jab = 1, one_two = 3, swing3 = 4, haymaker = 4, lunge = 3, power = 2, uppercut = 1, body3 = 1, shove = 1 } },
+	scared = { style = "scared", pace = 1.25, gap = { 1.2, 2.2 }, ring = 5.6, guard = { 0.55, 0.30, 0.15 }, damage = 0.9, likes = { three = 5, jab = 3, shove = 3, lunge = 1 } },
 }
 Rules.READ = { sameSide = 2, more = 3 } -- you slip to the same side so often: wide ones get so much more weight
 Rules.TWO = { apart = 40, back = 1.2, wait = 0.5, damage = 0.8, seen = 50, behind = 1.4 } -- nobody strikes from outside of `seen` degrees of my view before he was there so long (behind). A second man: degrees between them (he stays at the edge of the picture), how much farther he stands, how long the first has to be down before he comes
@@ -110,9 +110,9 @@ Rules.TURTLE = { after = 0.9, likes = { shove = 6, body3 = 4, haymaker = 2, jab 
 Rules.LOW = { after = 1.0, likes = { shove = 5, body3 = 4, uppercut = 3 } } -- you stay crouched
 -- does his guard catch it? [his hands] = { head, body }
 -- decide = he makes up his mind so long after your punch has started, hands = how much higher or lower his hands are (studs)
-Rules.GUARD = { decide = 0.06, hands = { open = 0, high = 0.35, low = -0.45 }, open = { 0.35, 0.25 }, high = { 0.90, 0.10 }, low = { 0.20, 0.85 }, winding = 0.15, lastOfChain = 0.75, away = 0.88, change = { 0.5, 1.1 }, answer = 0.55, answerWild = 0.95, answerFast = 0.85, heavySeen = 0.55 }
-Rules.WILD = { clean = 2, cover = 1.2, answers = { "power", "uppercut", "one_two", "swing3" } } -- wild hammering (CHAIN.mash): after so many clean ones he covers his head and answers at once
-Rules.BREAK = { clean = 3, cleanStunned = 4, within = 2.2, away = { 1.1, 2.1 }, afterOwn = 0.40, afterOwnAway = { 0.6, 1.3 }, gap = 6.8, speed = 5 }
+Rules.GUARD = { decide = 0.06, hands = { open = 0, high = 0.35, low = -0.45 }, open = { 0.35, 0.25 }, high = { 0.90, 0.10 }, low = { 0.20, 0.85 }, winding = 0.1, lastOfChain = 0.4, away = 0.5, change = { 0.5, 1.1 }, answer = 0.55, answerWild = 0.95, answerFast = 0.85, heavySeen = 0.55 }
+Rules.WILD = { clean = 5, cover = 1.2, answers = { "power", "uppercut", "one_two", "swing3" } } -- wild hammering (CHAIN.mash): after so many clean ones he covers his head and answers at once
+Rules.BREAK = { clean = 6, cleanStunned = 7, within = 2.2, away = { 1.1, 2.1 }, afterOwn = 0.40, afterOwnAway = { 0.6, 1.3 }, gap = 6.8, speed = 5 }
 Rules.BALANCE = { back = 16, wait = 1.0, stagger = 1.15, parried = 35 } -- poise per second, how long he stumbles at 0
 Rules.DOWN = { rest = { 0.5, 0.9 }, upSpeed = 1.55, blend = 0.35 }
 
