@@ -1215,3 +1215,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 20:30: NEW UI IS BUILT INTO THE GAME (code, all pages, open/close motion, clicks, health, breath while running, signs over heads). Tested in my engine, 0 errors. Not visible in Roblox before the 29 pictures (assets/files/Ui_P_*.png) are uploaded: needs his yes.
 
 - 2026-12-29 Rule from user: if I know something is still weak, keep fixing, do not stop and report. Lion thumbnail goes on.
+
+- 2026-12-29 The Horizon thumbnail: new idea from user = caveman without tools stares calmly while a bear roars in his face. Lion version parked.
