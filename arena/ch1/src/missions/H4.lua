@@ -18,7 +18,7 @@ local function doors(G)
 	C.man(G, "ROSA", "VanBackSeat", "drive")
 	C.man(G, "SAL", "SalCurb")
 	G.play({ { "fade", "in", 1.2 }, { "caption", "day_h4b" } })
-	C.scene(G, "h4_doors", { hands = { { "greaseL", obj = 12 }, { "greaseR" } }, with = { H4_ROSA_01 = function() G.play({ { "walk", "SAL", "SalDoorIn" } }) end } })
+	C.scene(G, "h4_doors", { hands = { { "greaseL", obj = 12 }, { "greaseR" } }, with = { H4_ROSA_01 = function() G.play({ { "flag", "salDoor" }, { "walk", "SAL", "SalDoorIn" } }) end } })
 	G.play({ { "fact", "doorsDone" }, { "objective", false }, { "fade", "out", 0.5 }, { "wait", 1.5 }, { "clear", "friends" }, { "go", "H4_front" } })
 end
 local function front(G)
