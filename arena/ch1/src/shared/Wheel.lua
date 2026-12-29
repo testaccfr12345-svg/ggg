@@ -18,11 +18,12 @@ local Ui = require(RS:WaitForChild("Ui"))
 
 -- ============================================================ THE LOOK: all numbers, only here (px = points on an iPhone 11)
 local LOOK = {
-	radius = 118, picture = { 74, 34 }, up = 10, -- from the middle to the middle of a gun, how big it is, how much higher than the middle of the picture all of it stands (the words of people begin under it)
-	dark = 0.35, -- how much darker the world gets
-	clear = 0.45, -- a gun he does not point at
-	mark = { 44, 3, 10 }, -- the red line under the one he points at: wide, high, under the picture
-	word = { 18, 1 }, rounds = 14, gap = 2, -- css, space; the two stand in the middle
+	wide = 262, high = 146, -- from the middle to the middle of a gun: beside it, over it
+	picture = { 86, 56 }, up = 4,
+	dark = 0.55, -- how much darker the world gets
+	clear = 0.12, -- a gun he does not point at
+	dab = { 168, 122 }, -- the yellow paint under the one he points at
+	word = 40, rounds = 20, gap = 0,
 	show = 0.12, hide = 0.10,
 }
 local HOLD = 0.22 -- s until a tap is a hold
@@ -33,14 +34,14 @@ local STICK = 0.5
 
 -- the places, 1 = top, clockwise. Name of the tool, icon and word of the button, name and picture on the ring
 local PLACES = {
-	{ { "", "Fist", "FISTS", "FISTS", "Fist", { 86, 106, 340, 332 } }, { "Knife", "Knife", "KNIFE", "KNIFE", "Row_Knife" } }, -- the fist is a picture of a button: only its drawn part
-	{ { "USP Compact", "Gun_USP", "USP", "USP COMPACT", "Row_USP" } },
-	{ { "USP Compact SD", "Gun_USPSD", "USP SD", "USP COMPACT SD", "Row_USPSD" } },
-	{ { "Mini Uzi", "Gun_Uzi", "UZI", "MINI UZI", "Row_Uzi" } },
-	{ { "Remington 870", "Gun_R870", "870", "REMINGTON 870", "Row_R870" } },
-	{ { "AKM", "Gun_AKM", "AKM", "AKM", "Row_AKM" }, { "M4A1", "Gun_M4A1", "M4A1", "M4A1", "Row_M4A1" } },
-	{ { "AWM", "Gun_AWM", "AWM", "AWM", "Row_AWM" } },
-	{ { "Desert Eagle", "Gun_Deagle", "DEAGLE", "DESERT EAGLE", "Row_Deagle" }, { "Gold Desert Eagle", "Gun_Deagle", "GOLD", "GOLD DESERT EAGLE", "Row_Deagle" } },
+	{ { "", "Fist", "FISTS", "FISTS", "Fist", { 86, 106, 340, 332 } }, { "Knife", "Knife", "KNIFE", "KNIFE", "Knife" } }, -- the fist is a picture of a button: only its drawn part
+	{ { "USP Compact", "Gun_USP", "USP", "USP COMPACT", "Gun_USP" } },
+	{ { "USP Compact SD", "Gun_USPSD", "USP SD", "USP COMPACT SD", "Gun_USPSD" } },
+	{ { "Mini Uzi", "Gun_Uzi", "UZI", "MINI UZI", "Gun_Uzi" } },
+	{ { "Remington 870", "Gun_R870", "870", "REMINGTON 870", "Gun_R870" } },
+	{ { "AKM", "Gun_AKM", "AKM", "AKM", "Gun_AKM" }, { "M4A1", "Gun_M4A1", "M4A1", "M4A1", "Gun_M4A1" } },
+	{ { "AWM", "Gun_AWM", "AWM", "AWM", "Gun_AWM" } },
+	{ { "Desert Eagle", "Gun_Deagle", "DEAGLE", "DESERT EAGLE", "Gun_Deagle" }, { "Gold Desert Eagle", "Gun_Deagle", "GOLD", "GOLDEN DEAGLE", "Gun_Deagle" } },
 }
 local Wheel = {}
 local info, order = {}, {}
@@ -194,30 +195,27 @@ local function build()
 	for i in PLACES do
 		pictures[i] = make("ImageLabel", box, { Name = "Place" .. i, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, ImageColor3 = Ui.C.WHITE })
 	end
-	mark = make("Frame", box, { Name = "Mark", AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = Ui.C.RED, BorderSizePixel = 0 })
-	title = Ui.text(box, { name = "Name", text = " ", css = LOOK.word[1], space = LOOK.word[2], weight = "SemiBold", caps = true, align = "center", shadow = true })
-	rounds = Ui.text(box, { name = "Rounds", text = " ", css = LOOK.rounds, weight = "SemiBold", color = Ui.C.FROM, align = "center", shadow = true })
+	mark = Ui.paint(box, "DabGold", 0, 0, 0, 0, { Name = "Mark", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 0 })
+	title = Ui.text(box, { name = "Name", text = " ", css = LOOK.word, caps = true, align = "center", shadow = true })
+	rounds = Ui.text(box, { name = "Rounds", text = " ", css = LOOK.rounds, weight = "Regular", color = Ui.C.LABEL, align = "center", shadow = true })
 	title.gui.AnchorPoint, rounds.gui.AnchorPoint = Vector2.new(0.5, 1), Vector2.new(0.5, 0)
 end
-local function put(i, r) -- the middle of place i
+local function put(i, open_) -- the middle of place i
 	local a = math.rad(-90 + (i - 1) * 45)
-	return math.floor(math.cos(a) * r + 0.5), math.floor(math.sin(a) * r + 0.5)
+	return math.floor(math.cos(a) * Ui.px(LOOK.wide) * open_ + 0.5), math.floor(math.sin(a) * Ui.px(LOOK.high) * open_ + 0.5)
 end
 local function place()
 	if not token then
 		return
 	end
-	local _, h = Ui.screen()
-	local r = math.min(Ui.px(LOOK.radius), h / 2 - Ui.px(LOOK.picture[2]))
 	box.Position = UDim2.new(0.5, 0, 0.5, -Ui.px(LOOK.up))
 	local w, high = Ui.px(LOOK.picture[1]), Ui.px(LOOK.picture[2])
 	for i, p in pictures do
-		p.Position, p.Size = UDim2.fromOffset(put(i, r)), UDim2.fromOffset(w, high)
+		p.Position, p.Size = UDim2.fromOffset(put(i, 1)), UDim2.fromOffset(w, high)
 	end
-	mark.Size = UDim2.fromOffset(Ui.px(LOOK.mark[1]), Ui.px(LOOK.mark[2]))
+	mark.Size = UDim2.fromOffset(Ui.px(LOOK.dab[1]), Ui.px(LOOK.dab[2]))
 	if at then
-		local x, y = put(at, r)
-		mark.Position = UDim2.fromOffset(x, y + math.floor(high / 2) + Ui.px(LOOK.mark[3] - 6))
+		mark.Position = UDim2.fromOffset(put(at, 1))
 	end
 	title.gui.Position, rounds.gui.Position = UDim2.fromOffset(0, Ui.px(LOOK.gap)), UDim2.fromOffset(0, Ui.px(LOOK.gap))
 end
@@ -248,11 +246,16 @@ local function choose(i) -- a place, or nil = back in the middle
 	chosen = name or chosen
 	for n, p in pictures do
 		p.ImageTransparency = n == at and 0 or p:GetAttribute("Clear") or LOOK.clear
+		p.ImageColor3 = n == at and Ui.C.INK or Ui.C.W
 	end
 	if name then
 		draw(pictures[i], name)
 	end
 	mark.Visible = at ~= nil
+	if at then
+		Ui.tick(0.5)
+		Ui.sweep(mark, 0.16)
+	end
 	show(at and chosen or now)
 	place()
 end
@@ -295,6 +298,12 @@ local function open()
 	mark.Visible = false
 	show(now)
 	place()
+	for i, p in pictures do -- they fly out from the middle to their places
+		p.ImageColor3 = Ui.C.W
+		p.Position = UDim2.fromOffset(put(i, 0.72))
+		game:GetService("TweenService"):Create(p, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(put(i, 1)) }):Play()
+	end
+	Ui.sound("open")
 	Ui.show(dim, LOOK.show)
 end
 Ui.changed:Connect(place)

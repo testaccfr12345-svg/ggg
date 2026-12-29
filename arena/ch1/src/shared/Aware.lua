@@ -20,8 +20,6 @@ local LOOK = {
 	from = 0.05, -- nothing under this
 	short = 16, long = 64, thick = 2, -- the stroke at 0 and at 1
 	color = Color3.fromRGB(255, 252, 246), light = { 0.55, 1 }, -- how bright at 0 and at 1
-	glass = { high = 9, tail = 26, over = 2, dark = 0.74, picture = 104 }, -- the dark behind it: its soft ends, how far the full dark goes over the stroke, how solid, one end in the picture (4 px a point)
-	weak = { 0.06, 0.5, 0.2 }, -- he only had a feeling: at 0.06 half as strong, from 0.2 on all of it
 	most = 3, beside = 14, -- so many at once, two within so many degrees are one
 	rise = 14, wait = 1.0, fall = 0.5, -- how fast it follows (1/s), how long it waits, how much of 1 it loses in a second
 	red = 0.5, go = 0.18, -- how long it is red when it is full, fade
@@ -35,41 +33,62 @@ local lines = {} -- the frames on the screen
 local gui = Ui.gui("Aware", LOOK.order, "full") -- its middle is the middle of the picture, notch or not
 gui.Enabled = false
 
+local SIGN = { size = 58, up = 1.25, edge = 0.12, rise = 0.5 } -- css, studs over his head, part of the screen that counts as its edge
 local function lineOf(i)
 	local l = lines[i]
 	if not l then
-		local rim = Instance.new("ImageLabel")
-		rim.Name, rim.BackgroundTransparency, rim.Image, rim.ImageColor3, rim.AnchorPoint, rim.Visible = "Line" .. i, 1, Ui.image("AwareGlass"), Ui.C.BLACK, Vector2.new(0.5, 0.5), false
-		rim.ScaleType, rim.SliceCenter = Enum.ScaleType.Slice, Rect.new(LOOK.glass.picture, 0, LOOK.glass.picture + 16, 36)
-		local light = Instance.new("Frame")
-		light.Name, light.BorderSizePixel, light.AnchorPoint, light.Position, light.Parent = "Light", 0, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), rim
-		rim.Parent = gui
-		l = { rim = rim, light = light, seen = 0 }
+		local rim = Instance.new("Frame") -- over his head: a painted ? that fills with yellow, then a red !
+		rim.Name, rim.BackgroundTransparency, rim.AnchorPoint, rim.Visible, rim.Parent = "Sign" .. i, 1, Vector2.new(0.5, 1), false, gui
+		local push = Instance.new("UIScale")
+		push.Parent = rim
+		local white = Ui.text(rim, { text = "?", css = SIGN.size, color = Ui.C.W, shadow = true, name = "White" })
+		local clip = Instance.new("Frame")
+		clip.Name, clip.BackgroundTransparency, clip.ClipsDescendants, clip.AnchorPoint, clip.Position, clip.ZIndex, clip.Parent = "Clip", 1, true, Vector2.new(0, 1), UDim2.fromScale(0, 1), 2, rim
+		local gold = Ui.text(clip, { text = "?", css = SIGN.size, color = Ui.C.GOLD, name = "Gold" })
+		local red = Ui.text(rim, { text = "!", css = SIGN.size * 1.16, color = Ui.C.RED, shadow = true, name = "Red" })
+		red.gui.AnchorPoint, red.gui.Position, red.gui.ZIndex = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 1), 3
+		local side = Ui.paint(gui, "Stroke", 0, 0, 0, 0, { Name = "Side" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Visible = false }) -- he stands where he does not look: a stroke on that side
+		l = { rim = rim, push = push, white = white, clip = clip, gold = gold, red = red, side = side }
 		lines[i] = l
 	end
 	return l
 end
-local function draw(l, angle, level, seen, red) -- angle in degrees, 0 = ahead, + = to the right
+local function hide(l)
+	l.rim.Visible, l.side.Visible, l.hot = false, false, false
+end
+local function draw(l, w, seen, red)
 	seen = math.clamp(seen, 0, 1)
 	if seen <= 0.01 then
-		l.rim.Visible = false
+		hide(l)
 		return
 	end
-	local k = Ui.k()
-	local _, h = Ui.screen()
-	local r, a = h * LOOK.round, math.rad(angle)
-	local u, G, W = math.clamp(level, 0, 1), LOOK.glass, LOOK.weak
-	local long = (LOOK.short + (LOOK.long - LOOK.short) * u) * k
-	seen *= math.clamp(W[2] + (1 - W[2]) * (level - W[1]) / (W[3] - W[1]), W[2], 1)
-	l.rim.SliceScale = G.tail * k / G.picture
-	l.rim.Size = UDim2.fromOffset(long + 2 * (G.over + G.tail) * k, G.high * k)
-	l.light.Size = UDim2.fromOffset(long, LOOK.thick * k)
-	l.rim.Position = UDim2.new(0.5, math.sin(a) * r, 0.5, -math.cos(a) * r)
-	l.rim.Rotation = angle
-	l.rim.ImageTransparency = 1 - G.dark * seen
-	l.light.BackgroundTransparency = 1 - (red and 1 or LOOK.light[1] + (LOOK.light[2] - LOOK.light[1]) * u) * seen
-	l.light.BackgroundColor3 = red and Ui.C.RED or LOOK.color
-	l.rim.Visible = true
+	local cam = workspace.CurrentCamera
+	local W, H = Ui.screen()
+	local p, on = cam:WorldToViewportPoint(w.at + Vector3.new(0, SIGN.up, 0))
+	local e = H * SIGN.edge
+	on = on and p.X > e and p.X < W - e and p.Y > e * 0.6 and p.Y < H - e * 0.5
+	l.rim.Visible, l.side.Visible = on, not on
+	if on then
+		local far = math.clamp(16 / math.max(p.Z, 1), 0.5, 1) -- far men have a smaller one
+		local a, b = l.white.width, l.white.height
+		l.rim.Size, l.rim.Position = UDim2.fromOffset(a, b), UDim2.fromOffset(p.X, p.Y)
+		l.clip.Size = UDim2.new(1, 0, math.clamp(w.level, 0, 1) * 0.72 + 0.14, 0)
+		l.gold.gui.AnchorPoint, l.gold.gui.Position = Vector2.new(0, 1), UDim2.fromScale(0, 1)
+		l.white.gui.Visible, l.clip.Visible, l.red.gui.Visible = not red, not red, red
+		if red and not l.hot then -- it jumps out
+			l.pop = 0
+		end
+		l.hot = red
+		l.pop = math.min(1, (l.pop or 1) + 0.09)
+		local u = l.pop
+		l.push.Scale = far * (red and 1 + math.sin(math.min(1, u) * math.pi) * SIGN.rise or 0.7 + 0.3 * seen) * (red and math.max(seen, 0.3) or 1)
+	else
+		local r, a, k = H * LOOK.round, math.rad(w.angle), Ui.k()
+		l.side.Size = UDim2.fromOffset((LOOK.short + (LOOK.long - LOOK.short) * math.clamp(w.level, 0, 1)) * 1.5 * k, 15 * k)
+		l.side.Position, l.side.Rotation = UDim2.new(0.5, math.sin(a) * r, 0.5, -math.cos(a) * r), w.angle
+		l.side.ImageColor3 = red and Ui.C.RED or Ui.C.W:Lerp(Ui.C.GOLD, math.clamp(w.level * 1.6, 0, 1))
+		l.side.ImageTransparency = 1 - seen
+	end
 end
 
 -- ===== who can see him =====
@@ -168,11 +187,11 @@ local function step(dt)
 		end
 		if not twin then
 			n += 1
-			draw(lineOf(n), w.angle, w.level, w.seen, w.red > 0 or w.done)
+			draw(lineOf(n), w, w.seen, w.red > 0 or w.done)
 		end
 	end
 	for i = n + 1, #lines do
-		lines[i].rim.Visible = false
+		hide(lines[i])
 	end
 end
 
@@ -200,7 +219,7 @@ function A.enable(want)
 			w.level, w.wait, w.red, w.seen, w.done = 0, 0, 0, 0, w.raw >= 1
 		end
 		for _, l in lines do
-			l.rim.Visible = false
+			hide(l)
 		end
 	end
 end

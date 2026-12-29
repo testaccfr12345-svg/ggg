@@ -149,11 +149,11 @@ W.phone = {
 	["M1_N6"] = { who = "TITO", text = "2 min", stay = 2.6, gap = 1.5, when = "Nuevo's phone on the ground, READ" },
 }
 W.objectives = {
-	[1] = "CROSS THE STREET",
-	[2] = "FIND THE KEY",
-	[3] = "TAKE HIS GUN",
-	[4] = "GET THE KEY FROM TITO",
-	[5] = "OPEN THE SHOP",
+	[1] = "THE SHOP|Cross the street.|x",
+	[2] = "THE KEY|One of his men has it.|keys",
+	[3] = "HIS GUN|Take it from him.|usp",
+	[4] = "TITO|Take the key from him.|tito",
+	[5] = "THE SHOP|Open it.|keys",
 }
 W.captions = {
 	["card"] = { title = "FIRST STEP", line = "They hung a new lock on Marco's door." },

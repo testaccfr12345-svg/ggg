@@ -64,10 +64,10 @@ W.phone = {
 	["M6_V01"] = { who = "VARGO", text = "that was the third door", stay = 2.84, gap = 1.88, when = "cards: the moment you open your third door upstairs (the door from the stairs is the first, so it is the second door of the office at the latest); on Tito's phone, the screen lights up your face until you put it away" },
 }
 W.objectives = {
-	[1] = "CLEAR THE ROOF",
-	[2] = "GET INTO THE HOUSE",
-	[3] = "LIGHTS OFF",
-	[4] = "FIND VARGO",
+	[1] = "THE ROOF|Clear it.|AWM",
+	[2] = "VARGO'S HOUSE|Get inside.|vargo",
+	[3] = "THE LIGHTS|Turn them off.|x",
+	[4] = "VARGO|Find him.|vargo",
 }
 W.captions = {
 	["card"] = { title = "VARGO", line = "Every window on the hill is lit." },

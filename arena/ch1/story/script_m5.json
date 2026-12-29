@@ -1830,10 +1830,10 @@
  ],
  "texts": {},
  "objectives": {
-  "1": "GET IN",
-  "2": "FIND THE GREY BOX",
-  "3": "OPEN THE SAFE",
-  "4": "CARRY THREE BAGS"
+  "1": "HIS MONEY|Get into the house.|MoneyBag",
+  "2": "THE GREY BOX|Find it.|x",
+  "3": "HIS SAFE|Open it.|MoneyBag",
+  "4": "HIS MONEY|Carry three bags to Rosa.|MoneyBag"
  },
  "captions": {
   "card": {

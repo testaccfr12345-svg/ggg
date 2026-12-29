@@ -557,11 +557,11 @@
   }
  },
  "objectives": {
-  "1": "CHECK THE PHONE",
-  "2": "TALK TO ELENA",
-  "5": "GO TO THE VAN",
-  "6": "GO OUTSIDE",
-  "7": "GET ELENA"
+  "1": "YOUR PHONE|A message came.|Phone",
+  "2": "ELENA|Talk to her.|ELENA",
+  "5": "ROSA'S VAN|Get in.|van",
+  "6": "OUTSIDE|Lift the shutter.|x",
+  "7": "ELENA|Get her back.|ELENA"
  },
  "captions": {
   "card_h1": {
