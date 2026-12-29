@@ -22,6 +22,8 @@ end
 function C.photo1()
 	return C.found("M1:photo1") or C.found("M1:S5")
 end
+local MARK = { cart = "CartPush", cot = "CotYou", van = "VanDoor", calendar = "Calendar", order = "BoardYou", news = "BoardYou", gun_USP = "WrenchWall", pictures = "PicturesYou", clock = "ClockYou",
+	canDoor = "BackDoorYou", greaseL = "HingeL", greaseR = "HingeR", salDoor = "SalDoorOut", wrench = "LadderFoot", seat = "SeatYou", nail3 = "PhotoWall", case = "CotYou" }
 local function live(G)
 	local since, beat = G.since, G.beat
 	return function()
@@ -101,9 +103,8 @@ function C.hand(G, id, o)
 	if o.obj then
 		G.play({ { "objective", o.obj } })
 	end
-	local u = C.places().uses()[id]
-	if u and o.mark ~= false then
-		G.play({ { "mark", u.at } })
+	if MARK[id] then
+		G.play({ { "mark", MARK[id] } })
 	end
 	local hint = G.time + 45
 	while ok() and not done() do
@@ -116,12 +117,15 @@ function C.hand(G, id, o)
 		end
 	end
 	if ok() then
-		G.play({ { "flag", "on_" .. id, false }, { "mark", false } })
+		G.play({ { "flag", "on_" .. id, false } })
 	end
 	return ok()
 end
 local function near(G, mark) -- farther than 14 studs away the next line waits for him
 	local ok, at = live(G), C.places().mark(mark)
+	if at and ((G.pos - at.Position) * Vector3.new(1, 0, 1)).Magnitude > 14 then
+		G.play({ { "mark", mark } })
+	end
 	while ok() and at and ((G.pos - at.Position) * Vector3.new(1, 0, 1)).Magnitude > 14 do
 		if not G.wait(0.2) then
 			return
