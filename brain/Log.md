@@ -1073,3 +1073,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Hit: cause of "horrible in the game": his slow line, the game was far too heavy. Hard diet for pictures, models, sounds. Flashlight: hand and light move together.
 - 2026-12-29: user finds video rendering too slow; told them the faster way = they record gameplay clips, Claude edits.
 - 2026-12-29: showcase video v2 sent; user wants things much faster (send a quick version first, sharp one after).
+- 2026-12-29: sent the helper UI (Uncle Stone) as a zip, newest live version.
