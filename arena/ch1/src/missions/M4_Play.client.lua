@@ -354,7 +354,7 @@ function PLAYS.cab(play) -- her dome light: without it she is a shadow behind th
 	end)
 end
 local STAGE = { -- where his look is led in the last picture
-	[1] = V(0.55, 5.45, -6.3), [2] = V(1.75, 4.3, -4.9), [3] = V(1.7, 5.2, -5.6), [4] = V(-0.7, 5.15, -6.4),
+	[1] = V(1.15, 5.45, -6.3), [2] = V(1.75, 4.3, -4.9), [3] = V(1.7, 5.2, -5.6), [4] = V(-0.7, 5.15, -6.4),
 }
 function PLAYS.three(play)
 	local folder, cap = play:keep(Kit.thing("ElenaFolder")), play:keep(Kit.thing("MarcoCap", 0.8))
