@@ -1119,6 +1119,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Horizon: leaderboard must show 10 players, not 3. New picture sent (podium + places 4 to 10).
 - 2026-12-29: The Horizon: leaderboard podium + side list rejected. Sent 4 different ones (A to D), he picks.
 - 2026-12-30 01:05: ORDER: publish The Hit to his game "testing" (10782191196), NOT egg, from now on. Until the key allows it: he gives a prompt to his other Claude, which edits the API key (universe-places write for testing).
+- 2026-12-29: The Horizon: all 4 leaderboard options (A to D) rejected ("all horribme").
 - 2026-12-30 01:20: The key now allows "testing" (his other Claude added it). PUBLISHED: The Hit Chapter 1 = version 6 of testing (place 113721783039761), HTTP 200. The game is private. Sounds and pictures there not checked on a phone yet.
 - 2026-12-30 01:50: Simple question = answer yes or no AT ONCE, one line, no long testing first (he was angry: "js tell me if it works or not"). PC works: menu, mouse, W, key hints tested. He wants to see the new UI pictures again.
 - 2026-12-30 02:10: He rejects ALL 5 objective styles (sentence at the bottom, painted arrow, gold stroke, tape, on the target): "none of those do better shi". Wants pictures one by one, not on sheets. New ones are being made.
