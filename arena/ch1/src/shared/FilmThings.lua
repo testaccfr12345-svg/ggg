@@ -505,15 +505,22 @@ local function wrench(self, jaw, to)
 end
 local function own(self, cam, aim, o) -- his own arm with the torch, exactly like in the game. aim = where the light goes
 	o = o or {}
-	local H = cam * (o.hand or V(0.6, -0.62, -1.5))
-	local back = cam:VectorToWorldSpace(V(0.42, -0.95, 1.15))
-	self.arms = { right = self.space * Arms.world(cam, H, H + back, 1, -18), shade = o.shade }
-	local grip = H + cam:VectorToWorldSpace(V(-0.01, 0.2, 0.06))
-	local turn = self.lookTurn
-	local dir = (aim - grip).Unit
-	if turn then -- the player may move the light a little
-		dir = (CFrame.lookAt(Vector3.zero, dir) * turn).LookVector
+	local home, turn = o.hand or V(0.6, -0.62, -1.5), self.lookTurn
+	local H, grip, dir
+	local at = home
+	for _ = 1, 2 do -- the light goes there because his hand goes there (owner, 29 Dec 2026: "if u move the hand the light should move with it, not the light without the hand")
+		H = cam * at
+		grip = H + cam:VectorToWorldSpace(V(-0.01, 0.2, 0.06))
+		dir = (aim - grip).Unit
+		if turn then -- the player may move the light a little
+			dir = (CFrame.lookAt(Vector3.zero, dir) * turn).LookVector
+		end
+		local seen = cam:VectorToObjectSpace(dir)
+		at = home + V(math.clamp(seen.X, -0.6, 0.6) * 0.95, math.clamp(seen.Y, -0.6, 0.6) * 0.7, 0)
 	end
+	local seen = cam:VectorToObjectSpace(dir)
+	local back = cam:VectorToWorldSpace(CFrame.Angles(seen.Y * 0.5, -seen.X * 0.8, 0) * V(0.42, -0.95, 1.15)) -- and his arm turns with it
+	self.arms = { right = self.space * Arms.world(cam, H, H + back, 1, -18), shade = o.shade }
 	local cf = CFrame.lookAt(grip, grip + dir)
 	self:put("Torch", cf)
 	self.seen.torch = o.off and nil or { at = cf * V(0, 0, -0.36), to = cf * V(0, 0, -10) }
