@@ -590,13 +590,16 @@ function T.line(id, mark)
 end
 
 -- ===== everything else that is read, one after the other
+local function held() -- he holds a phone or a paper before his eyes
+	return Late.has("Held", "up") and Late.get("Held").up()
+end
 local function allowed(kind)
+	local up = held() -- he reads already: only what comes in on that phone
 	if KIND[kind].scene then
-		return true
+		return not (up and kind == "caption") -- it would lie over the first lines of his paper: it comes when he puts it away
 	elseif not Control.free("hud") then
 		return false
 	end
-	local up = Late.has("Held", "up") and Late.get("Held").up() -- he reads already: only what comes in on that phone
 	return not up or up == "phone" and kind == "text"
 end
 local function insert(item) -- the same thing twice is once
@@ -627,7 +630,7 @@ function cut() -- somebody more important wants the place: what he could not rea
 	local seen, whole = t - n.from, n.till - n.from
 	finish(LOOK.fade.cut)
 	restAt = t + 0.08
-	if KIND[n.kind].keep and n.item.words and seen < whole * 0.6 and not n.item.again then -- (a goal that only goes away has no new words)
+	if (KIND[n.kind].keep or n.kind == "caption" and held()) and n.item.words and seen < whole * 0.6 and not n.item.again then -- (a goal that only goes away has no new words)
 		n.item.again, n.item.asked = true, t
 		table.insert(queue, 1, n.item)
 	end
@@ -687,7 +690,9 @@ local function read(t)
 	end
 	for i = #queue, 1, -1 do -- waited too long
 		local item = queue[i]
-		if not KIND[item.kind].keep and t - item.asked > KIND[item.kind].wait then
+		if item.kind == "caption" and held() then
+			item.asked = t -- what a thing is waits until he has read
+		elseif not KIND[item.kind].keep and t - item.asked > KIND[item.kind].wait then
 			table.remove(queue, i)
 		end
 	end

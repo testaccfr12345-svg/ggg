@@ -419,7 +419,7 @@ return {
 					for id in pairs(G.secrets or {}) do
 						n += id ~= "WO" and 1 or 0
 					end
-					local list = { { "wait", 1.6 }, { "music", "SILENCE" }, { "caption", "phone" }, { "text", "V1", "V2", G.flags.memoRan and "V3b" or "V3", hand = true, wait = true }, -- Tito's phone in your pocket
+					local list = { { "wait", 1.6 }, { "music", "SILENCE" }, { "caption", "phone" }, { "wait", 3 }, { "text", "V1", "V2", G.flags.memoRan and "V3b" or "V3", hand = true, wait = true }, -- Tito's phone in your pocket
 						{ "wait", 1.2 }, { "blink", 1.4 }, { "wait", 0.5 }, { "music", "DOOR" }, { "scene", "home", wait = true }, { "wait", 0.3 }, { "finish" } } -- dark, then the street again: you stand in his door
 					if n == 5 then
 						table.insert(list, 1, { "text", "U23", hand = true, wait = true })
