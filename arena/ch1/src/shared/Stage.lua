@@ -23,7 +23,7 @@
 --   WORDS  { "line", id, over = .3, wait = false, radio = true }   the list goes on when it is said. over = the next word comes so much earlier
 --   PEOPLE { "act", WHO, name, secs, look = place, hold = thing } · { "pose", WHO, name, seat = "Mark" } · { "look", WHO, place or false } · { "turn", WHO, place } · { "walk", WHO, "Mark" or { marks }, gait or speed }
 --          { "hold", WHO, thing or "none" } · { "mood", WHO, name } · { "put", WHO, "Mark" } · { "face", WHO, eyes, mouth } · { "leave", WHO }
---          { "clip", WHO, "BETRAY", now = true }   he plays a recording of a real person (film/lab/payback.py), false = ends it
+--          { "clip", WHO, "BETRAY", now = true, from = 0 }   he plays a recording of a real person (film/lab/payback.py), false = ends it
 --   THINGS { "flag", name, value }   doors, shutters, lamps of the map that follow a flag. Only seen here, afterwards it is as the server has it · { "slide", "Thing", place or CFrame, secs, ease } · { "lamp", name, brightness, secs }
 --   WORLD  { "wait", secs } · { "black", 0 to 1, secs } · { "sound", name, place, loud } · { "rain", 0 to 1, secs } · { "thunder", 1 to 3 } · { "caption", id } · { "shake", degrees, secs } · { "run", function(scene) end }
 --   every word may have late = seconds (it starts so much later, the list does not wait for that) and wait = true or false (does the list wait until it is over). line, wait and black wait by themselves, the others do not
@@ -531,7 +531,7 @@ function DO.clip(run, w) -- { "clip", WHO, "BETRAY" } a recording of a real pers
 	local a = run.cast[w[2]]
 	if a then
 		a.model:SetAttribute("ClipSpace", CFrame.new(a.feet.Position) * a.feet.Rotation)
-		a.model:SetAttribute("ClipAt", Clock.now())
+		a.model:SetAttribute("ClipAt", Clock.now() - (w.from or 0))
 		a.model:SetAttribute("ClipCut", w.now or nil)
 		a.model:SetAttribute("Clip", w[3] or nil)
 	end

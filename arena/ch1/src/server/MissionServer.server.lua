@@ -41,7 +41,10 @@ task.spawn(function() -- the story: from the first evening on Vargo wears Marco'
 			w:Destroy()
 		end
 	end
-	local at = from.CFrame:ToObjectSpace(chain.CFrame) * CFrame.new(0, 0, -0.03) -- over his waistcoat
+	local long = 1.45 -- longer on him: the nut hangs under his own gold medal, over the waistcoat
+	local size = chain.Size
+	new.Size = Vector3.new(size.X * 1.12, size.Y * long, size.Z * 1.5)
+	local at = from.CFrame:ToObjectSpace(chain.CFrame) * CFrame.new(0, -size.Y * (long - 1) / 2, -0.06)
 	new.CFrame, new.Parent = to.CFrame * at, vargo
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1, weld.C0, weld.Parent = to, new, at, new
