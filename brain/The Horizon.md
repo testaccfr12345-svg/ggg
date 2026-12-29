@@ -902,3 +902,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-29 He REJECTED the 7 silent skit ideas ("whats this"). GOAL of every new video: people SEE it and then PLAY the game. So: show what you do in the game + say its name, no random skits.
   - Saves per view (people who want to find the game later): "Gulp" explained by a voice in 21 s 4.7 %, gamechanger 3.3 % (10.5M views), our promo 0.15 %.
   - New idea sent as text (about 20 s, voice real hamza): "In this Roblox game, you have 11 minutes until it gets dark" -> beach, trees, axe, house, zombies, horde, pirates, "It's called The Horizon". Waits for his yes, nothing built.
+- 2026-12-29 New videos: NO VOICE. He wants a video that just SHOWCASES the game. (The "11 minutes" voice script is off.)
+  - Idea sent as text (about 18 s, no voice, no music, only game sounds that make the beat; one day from sunrise to night): lion chase, beach, tree, house, animals, raft + whale, sunset fire, zombies, pirate ship, black, icon + name. Waits for his yes, nothing built.
