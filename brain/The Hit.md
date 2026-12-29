@@ -503,3 +503,4 @@ For ALL guns in The Hit:
 - 2026-12-30 06:15: Black screen: the thick clean stroke was too different. He wants the old thin line, only without the gap and the blob (line_gold_clean.png). "alil" = keep it, change only a little.
 - 2026-12-30 06:20: UI 4 of 17 black screen APPROVED.
 - 2026-12-30 06:25: New objective screen (5 of 17): not the gold face big in the middle. Like the earlier one but better: FIND TITO in big chipped letters on the black brush, thin yellow line under it. Sent, waits.
+- 2026-12-30 06:35: New objective: NO big words in the middle (rejected twice). I read "it shows in the pic too 40M" as: the marker on the target, but better: bigger painted gold arrow + big number (mark_gold.png), with his approved objective in the corner. Sent, waits.
