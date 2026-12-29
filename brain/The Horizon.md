@@ -966,3 +966,9 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Default to avoid: caveman with a spear in front of a sun on red (= RDR2 copy).
 - IDEAS SENT AS TEXT (he picks, then I build with real game models): 1 half caveman / half zombie face, 2 base that is a skull from far away, 3 ring of firelight with zombies at the edge from above, 4 lion behind you while you fish, 5 zombie shadows on your hut wall, 6 pirate ship lanterns in the fog, 7 four friends on a log as black shapes, 8 cave hand print with the game inside, 9 caveman from behind on plain yellow, 10 same beach day 1 / day 100. My pick: 1.
 - 2026-12-29 On the 10 thumbnail ideas he said "idc bro go study it. take some time and study and make good shi": he does NOT want to pick; I choose, study deeper, build it well, test with fake under-18 players, then show the finished picture. (Taking time is OK for this job.)
+
+### Thumbnail: night in his beard (2026-12-29)
+- Idea I chose: huge real caveman face on ONE flat colour; his hair is the night sky with a moon, inside the beard stands the real hut with the campfire and zombies walking to it. (Learned from famous covers: one giant subject, one colour, a second picture hidden inside.)
+- Everything is from the game: AvatarLook head (all "Caveman" options), wood hut, campfire, zombies, rendered in the real engine. Mine: sky, moon, hills, light, colours.
+- Sources in `the-horizon/design/thumb_beard/` (head.luau + run11.sh = head and mask, n_pz.* = zombies and hut cut-outs, v3.py = puts it together). Pictures in scratchpad `th2/v3b.png` (orange), `v3a.png` (yellow).
+- Blind test round 14 running (6 fake players). Not sent as final, nothing uploaded.

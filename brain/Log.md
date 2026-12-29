@@ -1197,3 +1197,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 12:40: Story answers: (1) new voices: make them, HE HEARS THEM FIRST, upload only after his yes. (2) Marco's shop between the missions: VERY SHORT (about 30 s: Elena or Rosa says what is next and why, then go). (3) End: Rosa leaves him there, he runs after the van, gone, black screen, Chapter 2. His Rustudio is open for checking.
 - 2026-12-30 13:20: ‼️ ANIMATIONS ARE THE MOST IMPORTANT PART of the story: study how people really move, never robotic. = every new movement of the film comes from REAL MOTION CAPTURE (film/lab), not from hand made poses. And: do not waste many tokens (work alone, no agent teams).
 - 2026-12-29: The Horizon: thumbnail: he lets me choose the idea; study more, take time, make it good.
+- 2026-12-29: The Horizon: thumbnail idea chosen and built: night world inside the caveman's hair and beard; in the fake player test.
