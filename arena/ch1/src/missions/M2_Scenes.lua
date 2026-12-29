@@ -422,7 +422,7 @@ local function crossing()
 	end
 	local moon = part(V(0.2, 0.2, 0.2), c * CF(-8, 17, 16), rgb(0, 0, 0))
 	moon.Transparency = 1
-	new("PointLight", moon, { Color = rgb(184, 202, 240), Brightness = 2.4, Range = 40 })
+	new("PointLight", moon, { Color = rgb(184, 202, 240), Brightness = 6, Range = 44 })
 	snow(c * CF(0, 22, 4), V(60, 0.2, 40), 110, 3)
 	-- the salt on the roof, and how it goes
 	local rng = Random.new(5)
