@@ -1063,3 +1063,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: The Hit: egg version 939: pistol the right way round (to be checked), objectives always on screen, START MISSION OVER, louder, bodies do not push, paper hands, shop light.
 - 2026-12-29: Horizon showcase video: his own 10-step storyboard, only actual gameplay, end "The Horizon / out now!".
 - 2026-12-29: The Hit: egg version 940: story hang of 939 fixed, steady hands, BUG and REPORT buttons, test version starts at the beginning after every join.
+- 2026-12-29 The Horizon: showcase video must use the literal same map, builds and tools from the live file, and must have sounds. Work goes on.
