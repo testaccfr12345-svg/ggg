@@ -1,5 +1,5 @@
-"""the loading bar and the sliders = his first brush stroke (line_*3), only its end is new: it keeps its thickness and closes round and dry like its start.
-stroke(name, w): the bar cut at w of 620 with the same round end, so the gold part ends like a brush too"""
+"""the loading bar and the sliders = his first brush stroke (line_*3), only its end is new: it keeps its thickness and is cut nearly straight, a little wiggly.
+stroke(name, w): the bar cut at w of 620 with the same end"""
 from PIL import Image
 import numpy as np, os
 D=os.path.dirname(os.path.abspath(__file__))+'/'
@@ -23,12 +23,13 @@ def stroke(col,w,cap=52):
     for x in range(w):
         e=w-1-x; src=x if x<=470 else 940-x
         r=np.clip((x-50)/170,0,1); q=max(th[src],1); c=column(src,mid[src]*(1-r)+line(x)*r,(1-r)+want(x)/q*r,False) if x>50 else a[:,x]
-        if e<cap+30:
-            c2=column(30+e,line(x),want(x)/29.5,True); t=np.clip((cap+30-e)/30,0,1); c=c*(1-t)+c2*t
         out[:,x]=c
-    return Image.fromarray(np.uint8(np.clip(out,0,255)))
+    # the end: cut nearly straight, a little wiggly, 4 times finer than the picture so it stays clean
+    big=Image.fromarray(np.uint8(np.clip(out,0,255))).resize((w*3,H*3),Image.LANCZOS); o=np.asarray(big,float).copy(); yy=np.arange(H*3)/3
+    r=np.random.default_rng(3); wig=np.interp(yy,np.linspace(0,H,24),r.normal(size=24)*1.5)+np.interp(yy,np.linspace(0,H,70),r.normal(size=70)*.55)
+    o[...,3]*=np.clip((w-6+wig)[:,None]*3-np.arange(w*3)[None],0,1); return Image.fromarray(np.uint8(np.clip(o,0,255)))
 if __name__=='__main__':
     stroke('bone',620).save(D+'a/bar_bone.png'); stroke('gold',620).save(D+'a/bar_gold.png'); stroke('gold',406).save(D+'a/bar_gold_part.png')
     o=Image.new('RGB',(1240,330),(8,8,8))
-    for i,n in enumerate(('gold','gold_part')): q=Image.open(D+f'a/bar_{n}.png'); q=q.resize((q.width*2,160)); o.paste(q,(0,i*165),q)
+    for i,n in enumerate(('gold','gold_part')): q=Image.open(D+f'a/bar_{n}.png'); q=q.resize((q.width*2//3,160)); o.paste(q,(0,i*165),q)
     o.save(D+'n.png')
