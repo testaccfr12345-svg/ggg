@@ -587,6 +587,7 @@ local player = game:GetService("Players").LocalPlayer
 local SIT, STAND = 1, 3 -- middle of his body over the seat, over the floor
 function Drive.ride(car, seat, o)
 	o = o or {}
+	local limit = o.stand and (o.limit or 180) or math.min(o.limit or 90, 90) -- in a seat: from side to side, never behind him (user, 2026-12-29)
 	local Control = require(RS:WaitForChild("Control"))
 	local c = car and know(car)
 	local mark = not c and Places.mark(seat)
@@ -627,10 +628,10 @@ function Drive.ride(car, seat, o)
 		if before then -- the car turns, his view turns with it
 			local yaw = math.deg(math.asin(math.clamp(before:Cross(front).Y, -1, 1)))
 			local flat = look * Vector3.new(1, 0, 1)
-			if o.limit and flat.Magnitude > 0.05 then
+			if flat.Magnitude > 0.05 then
 				local off = math.deg(math.atan2(front:Cross(flat.Unit).Y, front:Dot(flat.Unit)))
-				if math.abs(off) > o.limit then
-					yaw -= (math.abs(off) - o.limit) * math.sign(off) * math.min(1, dt * 14)
+				if math.abs(off) > limit then
+					yaw -= (math.abs(off) - limit) * math.sign(off) * math.min(1, dt * 14)
 				end
 			end
 			if yaw ~= 0 then

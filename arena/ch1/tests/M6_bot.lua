@@ -87,7 +87,7 @@ local function use(id, no)
 	while shared.Use.shown() ~= id and os.clock() < e do T.look(at) task.wait() check() end
 	if shared.Use.shown() ~= id then wrong("no word on the screen for", id, "there is", tostring(shared.Use.shown()), "at", string.format("%.1f", far)) remote:FireServer("use", id) nap(0.4) return end
 	out("PRESS", id, tostring(select(2, shared.Use.shown())))
-	hud.UsePressed:Fire() nap((type(u) == "table" and u.hold or 0) + 0.15) hud.UseReleased:Fire() nap(0.6)
+	hud.UsePressed:Fire() nap((type(u) == "table" and u.hold or 0) > 0 and u.hold + 0.8 or 0.15) hud.UseReleased:Fire() nap(0.6)
 	if type(u) == "table" and (u.paper or u.photo) and not wait4(shared.Held.up, 2.5) then wrong("nothing in his hand:", id) end
 	e = os.clock() + 12
 	while shared.Held.up() and os.clock() < e do nap(1.6) shared.Held.close() end -- reads, turns the page, puts it away

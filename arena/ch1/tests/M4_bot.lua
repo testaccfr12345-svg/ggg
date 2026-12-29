@@ -55,7 +55,7 @@ local function press(id, limit, quiet) -- looks at it, waits for its word, press
 		wrong("the word of", id, "does not stand there, but", tostring(now), "at", tostring(T.root().Position)) remote:FireServer("use", id) end return false end
 	out("PRESS", id, word) snap("use_" .. id)
 	local hud = player.PlayerGui.HitHUD
-	hud.UsePressed:Fire() nap((tonumber(hold) or 0) + 0.15) hud.UseReleased:Fire() nap(0.3)
+	hud.UsePressed:Fire() nap((tonumber(hold) or 0) > 0 and hold + 0.8 or 0.15) hud.UseReleased:Fire() nap(0.3)
 	return true
 end
 local function key(quiet) local g = player.PlayerGui:FindFirstChild("M4") local b = g and g:FindFirstChild("PressKey") if not b then if not quiet then wrong("no button PRESS in", workspace:GetAttribute("Beat")) end return false end

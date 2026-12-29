@@ -544,7 +544,6 @@ end
 local HAND_V = HIP * R_HAND -- right hand at the hold (view space): the point the body turns the gun around
 local wall = Motion.wall({ pivot = HAND_V, front = V3(0.49, -0.37, -2.07), pos = V3(0.02, -0.20, 1.04), rot = deg(62, 7, -9), level = V3(0.02, -0.08, 1.22), workPos = V3(0.02, 0.02, 0.66), workRot = deg(44, 30, -6) })
 local wallLong = Motion.wall({ pivot = HAND_V, front = V3(0.51, -0.38, -2.91), pos = V3(0.02, -0.30, 1.04), rot = deg(76, 5, -10), level = V3(0.02, -0.08, 1.50), workPos = V3(0.02, 0.02, 0.66), workRot = deg(44, 30, -6) }) -- with the silencer
-local sink = Motion.sink({ pivot = HAND_V, pos = V3(-0.02, -0.14, 0.05), rot = deg(-31, 10, 7) }) -- somebody stands there who is not to be shot
 local KICK_AT = V3(0, 0, 0.08)
 local L_REST = HIP * L_ARM
 local L_ELBOW = L_REST * V3(0, -L_HALF * 1.3, 0)
@@ -592,7 +591,7 @@ Kit.step("PistolView", function(dt)
 	if not mine then S.shake = CFrame.new() end -- a ride or a film sets the picture anew every frame, nothing of me is left in it
 	local view = Motion.eye(camera) * S.shake:Inverse()
 	if not TUNE.viewCF then camera.CFrame *= S.shake:Inverse() end
-	local low, sunk = sink:step(dt, Kit.spare() and not S.reloading)
+	local sunk = Kit.spare() and 1 or 0 -- somebody nobody shoots at: only the cross goes, the gun stays up (user, 2026-12-29)
 	S.sunk = sunk
 	local kickNow = S.vk.p
 	local kickLast = S.vkApplied or ZERO
@@ -680,7 +679,7 @@ Kit.step("PistolView", function(dt)
 	local dp, dr = draw:step(now, real)
 	local away, near, wp, wr = (S.sd and wallLong or wall):step(dt, cam, ch, now - S.last < 0.45, S.reloading or S.anim ~= nil)
 	S.near = near
-	local base = Motion.around(HAND_V, dp, dr) * away * low * ref
+	local base = Motion.around(HAND_V, dp, dr) * away * ref
 	local held = ref:Inverse() * (armRef * V3(0, R_HALF, 0)) -- where the right hand sits on the gun right now
 	armRef = Motion.around(HAND_V, dp + wp, dr * 0.2 + wr * 0.25) * armRef -- drawing: the wrist bends, the forearm comes up from below
 	local kp, kr = kick:step(dt)

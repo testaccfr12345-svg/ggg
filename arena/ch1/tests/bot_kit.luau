@@ -74,7 +74,7 @@ do
 		if not ok then return false, why end
 		local hold = P:GetAttribute("BotHold") or 0
 		hud("UsePressed")
-		task.wait(hold + 0.25)
+		task.wait(hold > 0 and hold + 0.8 or 0.25)
 		hud("UseReleased")
 		return true
 	end

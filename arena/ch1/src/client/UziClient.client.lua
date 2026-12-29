@@ -441,7 +441,6 @@ end
 
 local GRIP_V = TUNE.grip -- the body turns the gun around the hand on the grip (view space)
 local wall = Motion.wall({ pivot = GRIP_V, front = V3(0.38, -0.23, -1.66), pos = V3(0.05, -0.16, 0.60), rot = deg(46, 10, -10), level = V3(0.02, -0.08, 0.85), workPos = V3(0.02, 0.02, 0.48), workRot = deg(34, 34, -8) })
-local sink = Motion.sink({ pivot = GRIP_V, pos = V3(-0.02, -0.16, 0.05), rot = deg(-30, 12, 8) }) -- somebody stands there who is not to be shot
 local L_REST_V = holdU() * GC0 * armTo(PARK, holdU()) -- left arm waiting below the picture (view space)
 local L_LEN = ARM_HALF - 0.07
 local L_PARK_V = CFrame.new(L_REST_V * V3(0, L_LEN, 0)) -- and where its hand is then
@@ -539,7 +538,7 @@ Kit.step("UziView", function(dt)
 	local view = Motion.eye(camera) * S.shake:Inverse()
 	if not TUNE.viewCF then camera.CFrame = camera.CFrame * S.shake:Inverse() end
 	local calm = camera.CFrame
-	local low, sunk = sink:step(dt, Kit.spare() and not S.reloading)
+	local sunk = Kit.spare() and 1 or 0 -- somebody nobody shoots at: only the cross goes, the gun stays up (user, 2026-12-29)
 	local may = Kit.may() and sunk < 0.3
 	S.bloom = math.max(0, S.bloom - CFG.SpreadRecover * dt)
 	local gap = 60 / CFG.RPM
@@ -623,7 +622,7 @@ Kit.step("UziView", function(dt)
 	local ref = W * GC0
 	local away, near, wp, wr = wall:step(dt, cam, ch, now - S.lastShot < 0.45, S.reloading)
 	S.near = near
-	local base = Motion.around(GRIP_V, dp, dr) * away * low * ref
+	local base = Motion.around(GRIP_V, dp, dr) * away * ref
 	local kp, kr = kick:step(dt)
 	local np, nr = knock:step(dt)
 	local gun = Motion.around(GRIP_V, lp + bob, lr) * base * GC0_INV * Motion.around(PIVOT, kp, kr) * GC0 * Motion.around(R_HAND, np, nr)
@@ -692,7 +691,6 @@ local function restPose() -- everything back in place while nobody can see it
 	life:reset()
 	handover:reset()
 	magover:reset()
-	sink:reset()
 	draw:hide()
 end
 local function equip(on)

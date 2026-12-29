@@ -22,7 +22,6 @@ local R = Rifle.new({
 	kick = { posHz = 6.4, posZ = 0.72, rotHz = 6.8, rotZ = 0.32, armHz = 3.2, armZ = 0.68 },
 	draw = { pos = V3(0.1, -0.72, 0.22), rot = deg(-44, 10, -20) }, drawTime = 0.5, downTime = 0.24,
 	wall = { pivot = V3(0.45, -0.80, -0.70), front = V3(0.26, -0.36, -2.16), pos = V3(0.12, -0.46, 0.70), rot = deg(56, 14, -22), level = V3(0.02, -0.12, 1.00), workPos = V3(0.08, -0.08, 0.38), workRot = deg(21, 44, -10) },
-	sink = { pivot = V3(0.45, -0.80, -0.70), pos = V3(-0.02, -0.20, 0.06), rot = deg(-27, 13, 9) },
 	parts = {
 		BoltCarrier = function(v) return CFrame.new(0, 0, 0.13 * v) end, -- as far as the stock hides its end
 		ChargingHandle = function(v) return CFrame.new(0, 0, 0.2296 * v) end,

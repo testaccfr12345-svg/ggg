@@ -81,7 +81,7 @@ local function press(id, soft)
 	end
 	out("PRESS", id)
 	local hud = player.PlayerGui:FindFirstChild("HitHUD")
-	hud.UsePressed:Fire() nap((u.hold or 0) + 0.2) hud.UseReleased:Fire() nap(0.5)
+	hud.UsePressed:Fire() nap((u.hold or 0) > 0 and u.hold + 0.8 or 0.2) hud.UseReleased:Fire() nap(0.5)
 	return true
 end
 local meddled = {}

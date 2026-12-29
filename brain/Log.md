@@ -1242,3 +1242,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 User allowed the 72-skill pack: checked, 5 useful ones installed.
 
 - 2026-12-29 The Horizon: 5 more skill packs downloaded, 6 skills installed. 12 new thumbnail ideas sent as text, my pick = calm on the raft with the beach full of zombies. Waiting for his pick.
+- 2026-12-30 (user, v10 on his phone, 3 pictures): (1) weapon ring: keep it as big as it is, but a SMALL move of the thumb must be enough to choose. (2) lobby: THE HIT was stretched and cut; fix it and move THE HIT down a little. (3) a dropped key: the pointer goes to it, and it never lies inside or behind a body; same for dropped guns. (4) the head of people that goes up away from the body: "horrible", remove. (5) redo all hand animations for opening doors and for putting the power on (mission 3-4).
+- 2026-12-30: learned: real Roblox draws ScaleType.Slice together with ImageRect wrong (stretched). Never use the two together, use plain pieces.
