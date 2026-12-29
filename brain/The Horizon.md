@@ -905,3 +905,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-29 New videos: NO VOICE. He wants a video that just SHOWCASES the game. (The "11 minutes" voice script is off.)
   - Idea sent as text (about 18 s, no voice, no music, only game sounds that make the beat; one day from sunrise to night): lion chase, beach, tree, house, animals, raft + whale, sunset fire, zombies, pirate ship, black, icon + name. Waits for his yes, nothing built.
 - 2026-12-29 Showcase video: he does NOT like the lion part, removed. The rest stays (beach first with the text line). BUILD IS ON.
+- 2026-12-29 SHOWCASE VIDEO, HIS OWN STORYBOARD (locked, build it): use ONLY ACTUAL GAMEPLAY, do NOT add new/staged things like in the last video. No voice.
+  1 black screen, eyes open, you wake up (shortened) / 2 punch a tree / 3 open the inventory, axe / 4 axe hits the tree / 5 hit some stone / 6 build a house / 7 house finished with a campfire, you see elephants walk up / 8 you are on a raft, a whale comes up next to you and goes back down / 9 back with friends, it is dark, you kill zombies with the spear / 10 black screen, "The Horizon", below it "out now!"
+  - So the earlier plan (sunrise to night from outside cameras, text line "11 minutes") is OFF.
