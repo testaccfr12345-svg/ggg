@@ -507,3 +507,4 @@ For ALL guns in The Hit:
 - 2026-12-30 06:45: The marker must look good close up too: FAR = gold arrow + meters, CLOSE (under about 8 m) = only the arrow, a bit smaller, over the thing, AT IT = the arrow becomes the use button (gold ring + hand + word). Same size on the screen always, never on the thing. Sent, waits.
 - 2026-12-30 06:50: UI 5 of 17 APPROVED: marker far, close, at it + objective in the corner, no big words.
 - 2026-12-30 07:00: UI review: he did not know what to approve on 6 of 17, everything on it was approved before. So 6, 7 and 9 are skipped (same buttons). Only show what is really NEW and say in one line what to look at.
+- 2026-12-30 07:10: Grab the gun screen APPROVED. He wants a NEW talking UI "and shit too" (choices, phone call, thoughts). First idea: gold face + name + one serif line on the black brush, so it is clear who talks (his bug: who is even talking to who).
