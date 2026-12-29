@@ -1071,3 +1071,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: videos: menus filmed as PC view then cropped to vertical; do not show the inventory panel, only crafting. User wants it fast.
 - 2026-12-29: The Hit: he gave the link to his own Rustudio: check the game there frame by frame, fast. Film as video is good, in the game "horrible".
 - 2026-12-29: The Hit: cause of "horrible in the game": his slow line, the game was far too heavy. Hard diet for pictures, models, sounds. Flashlight: hand and light move together.
+- 2026-12-29: user finds video rendering too slow; told them the faster way = they record gameplay clips, Claude edits.
