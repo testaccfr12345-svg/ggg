@@ -617,11 +617,11 @@ local function put(n, dt, eye) -- where it is in this frame, and his arm on it
 	n.thing.put(turned == 0 and P or P * CF(0, math.sin(turned) * 0.05, math.sin(turned) * 0.1) * A(0, turned, 0))
 	local hand = n.hand or look.hand
 	local E = P * hand
-	local left = Arms.block(E, E + P:VectorToWorldSpace(look.arm), 1, look.roll) -- the arm turns with what it holds: it never slides on it
+	local left = Arms.world(eye, E, E + P:VectorToWorldSpace(look.arm), 1, look.roll) -- the arm turns with what it holds: it never slides on it
 	local right
 	if n.right then
 		local R = P * n.right
-		right = Arms.block(R, R + P:VectorToWorldSpace(look.arm * V(-1, 1, 1)), 1, -look.roll)
+		right = Arms.world(eye, R, R + P:VectorToWorldSpace(look.arm * V(-1, 1, 1)), 1, -look.roll)
 	end
 	Arms.pose("read", right, left)
 	return u

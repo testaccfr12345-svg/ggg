@@ -117,6 +117,14 @@ local function read(book)
 		for k, v in pairs(now) do
 			book.data[k] = v
 		end
+		if workspace:GetAttribute("AllOpen") then -- files for tests: every join is a new game from the first mission, only his settings stay (owner, 29 Dec 2026)
+			for k, v in pairs(fresh()) do
+				if k ~= "settings" and k ~= "seen" then
+					book.data[k] = v
+				end
+			end
+			book.data.part, book.data.point, book.data.carry = nil, nil, nil
+		end
 	end
 	return good
 end
