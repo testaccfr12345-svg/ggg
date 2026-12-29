@@ -950,3 +950,7 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Daily: 3 tasks, each lights a third of the DNA, all 3 = free spin.
 - Hardcore: third Mode card, die = world gone (my assumption, asked him about friends).
 - Day counter: "Day 13" rises behind a wavy line each morning + small one always: A under temperature or B next to the time.
+- v1 of the 4 UIs REJECTED (2026-12-29): "looks HORRIBLE looks ai and bad use our style dude". Out: rows with comparison bars, DNA progress, red glow, skull on Hardcore, yellow wavy line, 1/3 badge.
+- RULE: a new lobby page = built from HIS existing page parts (podium, donate cards, mode cards, nav tabs, cream select fade) + real item pictures. Look for the existing page FIRST; add no decoration of my own.
+- v2 sent (`design/new_uis/` ub1, ub2, day_counter): leaderboard = his podium with 5 tabs; Daily = donate-style cards with item pictures + free spin row; Hardcore = same card as Survival; day counter = plain clock text (A under temperature, B next to the time). WAITING FOR HIS YES. Open: hardcore with friends.
+- 2026-12-29 LEADERBOARD: he wants 10 PLAYERS shown, not only 3. v3 sent (`design/new_uis/leaderboard_10.luau`): his podium for 1-3 on the left (columns 128 wide), places 4-10 as rows on the right, own place at the bottom, no scrolling. Waiting for his yes.
