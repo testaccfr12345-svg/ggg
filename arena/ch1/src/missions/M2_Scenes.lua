@@ -14,7 +14,8 @@ local SPEED = 11 -- how fast the quay goes away
 local EYE, EYE2 = 69.4 - 5.2, 69.4 - 6.35 + 11 * 3.5 -- where the camera of picture 1 and of picture 2 starts (x)
 
 -- picture 3: the road has curved, the back of the van looks square at the hall
-local TURNED = CFrame.lookAt(V(24, 4, -136), V(24, 4, -146))
+local NORTH = V(0, 0, -1)
+local TURNED = CFrame.lookAt(V(2, 4, -136), V(2, 4, -146))
 
 local rig -- everything the film has made, and what it has hidden
 
@@ -237,7 +238,8 @@ local function boom()
 	local at = TURNED
 	door("DoorRR", 104)
 	place(at)
-	rig.blast = require(RS:WaitForChild("Blast")).far(V(0, 4, 0), 1, { late = 0.8, seconds = 25 })
+	rig.blast = require(RS:WaitForChild("Blast")).far(CFrame.lookAlong(V(0, 4, 0), NORTH), V(72, 26, 92), { late = 0.8, seconds = 25,
+		gaps = { { CFrame.lookAlong(V(0, 9, -46), NORTH), 12, 10 }, { CFrame.lookAlong(V(-27, 7.8, -46), NORTH), 4.5, 7.5 } } }) -- the real hall: gate and small door look to the quay (same numbers as tests/fx/blast_m2.lua)
 	step(function(t)
 		if t > 3.5 or rig.cut3 then
 			return
