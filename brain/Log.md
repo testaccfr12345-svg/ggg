@@ -1075,3 +1075,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 17:01: ‼️ Roblox removed one of our sounds (V_ROSA, the lighter second copy of Rosa's voice) right after the upload. The user is angry: the 362 light copies were sent up without asking him first. Upload stopped (cancelled). Her lines are harmless, reason unknown. The first copy was approved and stays in the game. RULE: NO upload of any kind, light copies too, without his yes for exactly that. Do not send V_ROSA again.
 - 2026-12-29: showcase video v2 sent; user wants things much faster (send a quick version first, sharp one after).
 - 2026-12-29: sent the helper UI (Uncle Stone) as a zip, newest live version.
+- 2026-12-29: 'helper UI' means the whistle control wheel (Guards_Whistle.zip), sent.
