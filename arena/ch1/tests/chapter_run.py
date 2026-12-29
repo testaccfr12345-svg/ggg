@@ -31,7 +31,9 @@ task.spawn(function() repeat task.wait(0.1) until workspace:GetAttribute("Missio
 """ + text
 
 ORDER = [f"{k}{i}" for i in range(1, 7) for k in "MH"]
-BOTS = {"M1": src("bot_kit.luau") + "\n" + src("bot_m1.lua"), "M2": src("M2_bot.lua"), "M3": src("M3_bot.lua"), "M4": src("M4_bot.lua"), "M5": src("M5_bot.lua"), "M6": src("M6_bot.lua")}
+BOTS = {k: src(f"{k}_bot.lua") for k in ("M2", "M4", "M6")}
+for k, name in (("M1", "bot_m1.lua"), ("M3", "M3_bot.lua"), ("M5", "M5_bot.lua")):  # these three stand on the kit, as in run.py
+    BOTS[k] = src("bot_kit.luau") + "\n" + src(name)
 for part, text in (("M6", 'remote:FireServer("play", "M6", from ~= nil)'),):
     assert text in BOTS[part]
     BOTS[part] = BOTS[part].replace(text, "")

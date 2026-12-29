@@ -2,7 +2,7 @@
 local RS = game:GetService("ReplicatedStorage")
 
 local people = RS:FindFirstChild("People")
-local cast = people and people:FindFirstChild("FRIDAY") and { FRIDAY = { at = "FridayFrom" } } or {}
+local cast = people and people:FindFirstChild("FRIDAY") and { FRIDAY = { at = "FridayFrom", hold = "umbrella" } } or {}
 local function shop(x, y, z)
 	return { x + 18.05, y, z - 60 }
 end
