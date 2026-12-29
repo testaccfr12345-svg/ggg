@@ -534,6 +534,20 @@ do
 	for x = -15, 15, 10 do -- the parapet towards the yard
 		put("Tn_ParapetLow", x, 18, -0.3, 180)
 	end
+	-- more life on the empty corners (all against walls, off the ways: the pipe -> skylight diagonal stays free)
+	put("Rf_WaterTank", 17, 18, -21, 0, 0.9)
+	put("Rf_PigeonLoft", -16, 18, -19.5, 0, 0.8)
+	put("Rf_VentTurbine", -2, 18, -22, 0)
+	put("Rf_GasBottle", 9, 18, -22.6, 0)
+	put("Sq_TreeOrange", -17, 0, 27.5, 40, 0.85)
+	put("Sq_PlanterTyre", -18.6, 0, 19, 0)
+	put("PalletStack", 11.5, 0, 29, 4, 0.8)
+	put("SackHeap", -9, 0, 29.4, 0, 0.8)
+	put("Sq_LampPost", 44.6, 0, 21, -90)
+	put("Sq_Scooter", 43.6, 0, 50, 8)
+	put("Sq_WashLineSheets", 33.5, 15, 47, 0, 1.6)
+	put("Cartons", 43.6, 0, 15, -80, 0.8)
+	put("Sq_PlantCans", 44.4, 0, 27, -90)
 end
 
 M:start(vec(L.start.at), vec(L.start.look))
