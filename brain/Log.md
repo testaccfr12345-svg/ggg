@@ -1129,3 +1129,16 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 03:10: Objective pictures sent (P1 to P4 in arena/ch1/ui/paint): gold painted picture of the real thing out of our game (keys, Tito's face, gun, van) + big word + small line with the meters. Waits for his yes.
 - 2026-12-30 03:30: Objective: he does not like the gold icons, and they are too big. Phone button further down, objective a little down too. Sent: A small simple white icons like the ones in the buttons (my pick), B the gold ones small (Q1 to Q4 in arena/ch1/ui/paint). Waits for his pick.
 - 2026-12-29: The Horizon: campfire leaderboard liked. Added avatar icons for 4 to 10 and a line above "You".
+- 2026-12-30 03:40: PICKED: GOLD objective icons, small (Q3, Q4). So the new UI is decided: brush ring buttons (B), gold picture of the thing + big word + small line, phone button lower. Not in the game yet.
+- 2026-12-30 03:50: "this approved, now the other ones": the gold objective is approved. Now all other screens get his picks (ring buttons, gold objective, lower phone button), and the missing ones are made (use button, settings, down, credits).
+- 2026-12-30 04:20: Whole new UI sent with his picks, 17 screens one by one (new: use and hold button, YOU FELL, settings, credits; mission done is out). Source arena/ch1/ui/paint/ui.html. Waits: yes to all or what to change, then yes for the upload of about 25 UI pictures.
+- 2026-12-30 04:30: "one by one" means: ONE picture per message, he says yes or what to change, then the next one. Never all in one go. UI review started with 1 of 17 (main menu).
+- 2026-12-30 04:35: UI 1 of 17 main menu APPROVED.
+- 2026-12-30 04:45: Main menu again: CONTINUE and CHAPTERS are confusing, he wants only PLAY, SETTINGS, CREDITS (PLAY opens the chapters page, a tap on Chapter 1 goes on where he stopped). The black paint behind the button a bit to the left.
+- 2026-12-30 04:55: Main menu: the words stay where they were, ONLY the black paint behind PLAY goes left.
+- 2026-12-30 05:00: Main menu: the paint was too far left, now half way back (left -38).
+- 2026-12-30 05:05: UI 1 of 17 main menu APPROVED (PLAY, SETTINGS, CREDITS; paint left -38).
+- 2026-12-30 05:10: Chapters page: the yellow paint behind 1. PAYBACK slightly to the left, words stay.
+- 2026-12-30 05:15: UI 2 of 17 chapters APPROVED (yellow paint left 6). Same small shift done for the paint in pause and credits.
+- 2026-12-30 05:25: Loading screen: the end of the bar was too thin. New bar with the same thickness from end to end (bar.py), also for the sliders in the settings.
+- 2026-12-30 05:45: Loading: it HAS to be the bar, the FIRST brush bar was good, only its thin end had to be fixed (no picture that paints itself, no straight bar). "Fix X" = change only X, never a new idea.
