@@ -501,6 +501,11 @@ return {
 					end, { "mark", "CamCorridor", 4 } })
 				end },
 				["enter:CORRIDOR"] = { { "go", "eyes" } },
+				["reached:M5_2:Extra1"] = { function(G) -- at the front door the man with the news: you hear it through the open corridor door
+					if not G.facts.nuevoDead and first("nuevo") then
+						G.run({ { "wait", 0.8 }, { "talk", "M5_2", { "B_GUNMAN_B_71", "B_SOLDIER_A_75", "B_GUNMAN_B_72", "B_SOLDIER_A_76" }, cast = { GUNMAN_B = "M5_4", SOLDIER_A = "M5_2" }, state = "calm" } })
+					end
+				end },
 			},
 			tick = function(G)
 				local my = G.my
@@ -537,7 +542,7 @@ return {
 				if G.flags.hacked then
 					G.my.eyes = true
 				elseif first("bigone") then
-					G.run({ { "wait", 0.6 }, { "talk", "M5_3", { "M5_3_01", "M5_4_01", "M5_3_02" }, state = "calm" }, { "wait", 0.8 }, { "talk", "radio", { "M5_ELENA_21", "M5_ELENA_22" } } })
+					G.run({ { "wait", 0.6 }, { "talk", "M5_3", { "B_GUNMAN_B_69", "B_SOLDIER_B_74", "B_GUNMAN_B_70", "B_SOLDIER_B_75", 2 }, cast = { GUNMAN_B = "M5_4", SOLDIER_B = "M5_3" }, state = "calm" }, { "talk", "M5_3", { "M5_3_01", "M5_4_01", "M5_3_02" }, state = "calm" }, { "wait", 0.8 }, { "talk", "radio", { "M5_ELENA_21", "M5_ELENA_22" } } })
 				else
 					G.run({ { "wait", 1 }, { "talk", "radio", { "M5_ELENA_22" } } })
 				end

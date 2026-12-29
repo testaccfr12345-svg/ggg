@@ -548,8 +548,8 @@ local function speaks(who, state)
 	local m = Hub.first(who)
 	return m and not Hub.held(m) and (state == nil or m:GetAttribute("State") == state) and m or nil
 end
-local function mouth(l, who) -- the model that says this line, or "radio" "phone" "head"
-	local by = l.who
+local function mouth(l, who, cast) -- the model that says this line, or "radio" "phone" "head". cast: the name in the words -> the man here
+	local by = cast and cast[l.who] or l.who
 	if by == "YOU" then
 		return nil, "head"
 	elseif l.fx then
@@ -563,13 +563,13 @@ local function mouth(l, who) -- the model that says this line, or "radio" "phone
 	local own = who and not NOBODY[who] and Hub.first(who)
 	return own, not own and (NOBODY[who or ""] or not who and "radio") or nil
 end
-local function line(id, who, how) -- how = "alone": he only mumbles, everything else is more important. Seconds until the next one
+local function line(id, who, how, cast) -- how = "alone": he only mumbles, everything else is more important. Seconds until the next one
 	local l = Lines.get(id)
 	if not l then
 		warn("MISSION: no line " .. tostring(id))
 		return 0
 	end
-	local m, where = mouth(l, who)
+	local m, where = mouth(l, who, cast)
 	if not m and not where then
 		return 0 -- he is down: his line is left out, the others go on
 	end
@@ -584,12 +584,17 @@ local talking = {} -- who -> the talk that runs, he does not mumble in between
 function ACT.talk(a, over)
 	local who = a[2] or "radio"
 	local function stop()
+		for _, m in pairs(a.cast or {}) do -- a talk of two ends as soon as one of them notices something
+			if not speaks(m, a.state) then
+				return true
+			end
+		end
 		return over() or talking[who] ~= a or not NOBODY[who] and not speaks(who, a.state)
 	end
 	talking[who] = a
 	local whole = true
 	for _, x in ipairs(a[3]) do
-		if stop() or not sleep(type(x) == "number" and x or line(x, who), stop) then
+		if stop() or not sleep(type(x) == "number" and x or line(x, who, nil, a.cast), stop) then
 			whole = false
 			break
 		end
