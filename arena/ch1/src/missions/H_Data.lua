@@ -2,7 +2,7 @@
 local W = require(script.Parent.H_Words)
 
 -- a word of these uses stands on the screen only while the flag on_<id> is set (H_Common.hand): one clear thing at a time
-local GATED = { "shutter", "lamp", "cart", "cot", "tool", "tape", "van", "order", "news", "calendar", "phone", "phoneCot", "tito", "case", "canDoor", "pictures", "slat", "frame", "nail3", "notebook",
+local GATED = { "shutter", "lamp", "cart", "cot", "tool", "tape", "van", "order", "news", "calendar", "phone", "phoneCot", "tito", "case", "canTake", "canDoor", "pictures", "slat", "frame", "nail3", "notebook",
 	"clock", "cap", "greaseL", "greaseR", "front", "stool", "pay_shoe", "pay_laundry", "pay_sal", "drawer", "vise", "photo4pin", "salDoor", "envelope", "bag", "bagDown", "food", "wrench", "nut", "bolt",
 	"shutterDown", "seat", "light", "nail4", "nail5", "nail6", "wrenchWall", "write" }
 local uses = {}

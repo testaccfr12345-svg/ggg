@@ -1093,3 +1093,9 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 19:00: He does NOT want filming on GitHub Macs (takes far too long, he can send a clip in 2 minutes). Stopped and removed. Look for other ways: his own short clips, made small.
 - 2026-12-29: showcase v3 feedback: 3 elephants max, build like in the real game with a new position per piece.
 - 2026-12-29: he wants a better zombie part in the showcase video (dead zombies popped back up in the recording).
+- 2026-12-29 19:10: He wants the BUG button back like before, with a place to type his own words (bugs and suggestions), and a bot (agent) that hunts bugs. BUG to fix: nobody understands how to block the back door, it is broken.
+- 2026-12-29 19:25: BUG button: takes a screenshot, he writes a text with it, the whole game is frozen meanwhile. Send it through the old receiver used before. Then stop the game in Rustudio and play it again.
+- 2026-12-29 19:50: The Hit 945: BUG (red, away from the pause button) freezes everything (men, brains, clock, rain), he types a bug or an idea, SEND. In Rustudio: BUGSHOT / BUGREPORT in the output, Claude listens over the link and takes the picture (scratchpad relay/listen.py). In the real app: a picture for his photos, the text stands in REPORT. REPORT also lists JUMPS (black box). Back door in H2: TAKE THE RED CAN, then PUT on the door itself; before, PUT lay on the floor and the door said OPEN. Claude's mistake: arena/ch1/film was deleted with the Mac filming and restored from git (82 files).
+- 2026-12-29 20:00: He wants a list of every UI we have, names only (buttons, talking text, notifications, objectives).
+- 2026-12-29 20:10: He is still collecting bugs with the BUG button: fix nothing until he says he is done.
+- 2026-12-29 21:00: He played it and the story made no sense to him. He wants to hear the story first, then upgrade it together.

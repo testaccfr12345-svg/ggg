@@ -145,7 +145,7 @@ WHEN = [  # starts at, visit, flags, uses that must work then
     ("EVENING", "H1", "cartIn", "phoneCot tool tape shutter"),
     ("BROOM", "H2", INSIDE + " van case", "van tool tape case"),
     ("SALT", "H2", "cartIn", "shutter"),
-    ("SALT", "H2", INSIDE + " case", "lamp canDoor pictures tito cot photo2 gun_UZI gun_R870"),
+    ("SALT", "H2", INSIDE + " case", "lamp canTake canDoor pictures tito cot photo2 gun_UZI gun_R870"),
     ("BROOM", "H2", "cartIn", "slat shutter"),
     ("FRAME", "H3", INSIDE + " frameThere", "frame nail3 notebook phone clock tool tape photo3 gun_AKM gun_AWM"),
     ("STOOL", "H4", INSIDE + " herThings", "cap newsElena"),

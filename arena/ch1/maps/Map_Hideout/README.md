@@ -157,7 +157,7 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |Use|Word|where|more|
 |---|---|---|---|
 |`shutter`|LIFT (hold 1.2 s)|18.1, 1.6, -60.8|Flag shutter · Reach 7|
-|`backdoor`|OPEN|25.2, 3.5, -85.8|VerbOn CLOSE · Flag backdoor · Toggle True · Reach 6.5|
+|`backdoor`|OPEN|25.2, 3.5, -85.8|VerbOn CLOSE · Flag backdoor · Toggle True · Reach 6.5 · Need !on_canDoor|
 |`lamp`|LIGHT|14.7, 5.4, -65.2|VerbOn LIGHT OFF · Flag lamp · Toggle True · Reach 6.5|
 |`gun_AWM`|HANG|10.4, 7.3, -67|VerbOn TAKE · Flag gun_AWM · Toggle True · Need own_AWM · Reach 6|
 |`gun_AKM`|HANG|10.4, 6.4, -66.2|VerbOn TAKE · Flag gun_AKM · Toggle True · Need own_AKM · Reach 6|
@@ -188,7 +188,8 @@ Yellow in the picture = checkpoints and starts (capital letters), names of the s
 |`calendar`|HANG CALENDAR|25.6, 5.4, -65.9||
 |`phoneCot`|READ PHONE|13.8, 1.7, -84.9||
 |`case`|TAKE CASE|12.4, 2.2, -81.9||
-|`canDoor`|PUT CAN|26.2, 0.7, -85.3||
+|`canTake`|TAKE RED CAN|26.6, 3.5, -73.2|Reach 6.5|
+|`canDoor`|PUT CAN AT THE DOOR|26.6, 3, -85.6|Reach 7|
 |`pictures`|PIN NINETEEN PICTURES (hold 6 s)|29.8, 5.6, -78.5||
 |`slat`|LOOK|15.1, 4.5, -60.9|Reach 4|
 |`frame`|TAKE PICTURE|25.4, 3.6, -74.6||

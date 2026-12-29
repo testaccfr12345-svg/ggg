@@ -937,7 +937,11 @@ end
 local TAN35 = math.tan(math.rad(35))
 local EVERY = { 1, 2, 3, 4 } -- near, further, far, out of the picture: worked out in every 1st, 2nd .. picture
 local frame = 0
+local Still = require(game:GetService("ReplicatedStorage"):WaitForChild("Control"))
 RunService:BindToRenderStep("People", Enum.RenderPriority.Camera.Value - 1, function(dt)
+	if Still.still() then -- the pause: nobody even breathes
+		return
+	end
 	local cam = workspace.CurrentCamera
 	local eye, look = cam.CFrame.Position, cam.CFrame.LookVector
 	local zoom = math.tan(math.rad(cam.FieldOfView / 2)) / TAN35 -- through a glass the far ones are near

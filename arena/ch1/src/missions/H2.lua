@@ -9,7 +9,10 @@ local function salt(G)
 	C.scene(G, "h2_case", { hands = {
 		{ "lamp", done = function() return G.flags.lamp end, after = function() G.play({ { "music", "QUIET" }, { "caption", "case" } }) end },
 		{ "phone" },
-		{ "canDoor", obj = 20, after = function() G.play({ { "flag", "canSpare", false }, { "flag", "canAtDoor" } }) end },
+		{ "canDoor", obj = 20, before = function() -- first the can from the bench
+			C.hand(G, "canTake", { obj = 22 })
+			G.play({ { "flag", "canSpare", false } })
+		end, after = function() G.play({ { "flag", "canSpare", false }, { "flag", "canAtDoor" } }) end },
 	} })
 	C.scene(G, "h2_twenty", { hands = {
 		{ "pictures", obj = 6, after = function()
