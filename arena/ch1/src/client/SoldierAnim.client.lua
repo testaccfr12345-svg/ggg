@@ -218,7 +218,7 @@ local function oldMag(r) -- the old one is knocked or falls out
 	end
 end
 
--- ===== flashlight: a hand lamp taped under the barrel, or in the left hand beside the pistol. What it lights is worked out by the server (Senses.beam) along the same line =====
+-- ===== flashlight: a hand lamp taped under the barrel. What it lights is worked out by the server (Senses.beam) along the same line =====
 local Graphics -- the light of the map belongs to it, a lamp that comes and goes is its guest
 task.spawn(function()
 	local g = RS:WaitForChild("Graphics", 10)
@@ -243,7 +243,7 @@ local function newLamp(r)
 	local rifle = r.G.kit ~= "pistol"
 	local body = plain({ Name = "Torch", Shape = Enum.PartType.Cylinder, Size = V3(0.62, 0.19, 0.19), Color = Color3.fromRGB(24, 24, 26), Material = Enum.Material.Metal })
 	local lens = plain({ Name = "Lens", Shape = Enum.PartType.Cylinder, Size = V3(0.03, 0.17, 0.17), Color = LENS, Material = Enum.Material.Neon })
-	local at = rifle and V3(r.G.tip.X, r.G.tip.Y - 0.27 * r.s, r.G.tip.Z * 0.62) or V3(-0.30, 0.10, -0.34) * r.s -- gun space
+	local at = V3(r.G.tip.X, r.G.tip.Y - (rifle and 0.27 or 0.24) * r.s, r.G.tip.Z * (rifle and 0.62 or 0.75)) -- gun space
 	local turn = CFrame.Angles(0, math.rad(90), 0) -- a cylinder lies along its x
 	for i, p in ipairs({ body, lens }) do
 		local w = Instance.new("Weld")
@@ -790,7 +790,7 @@ local function stepAlive(r, dt, parts) -- parts: he is worked out in every so ma
 		r.weight = mem
 		local fast = J.hurry and 14 or 9
 		local neck, rs, ls = Fit.calm(mem, "neck", J.neck, dt, fast), Fit.calm(mem, "rs", J.rs, dt, fast), Fit.calm(mem, "ls", J.ls, dt, fast)
-		J.neck, J.rs, J.ls = Fit.fit(neck, rs, ls, r.s or 1)
+		J.neck, J.rs, J.ls = Fit.fit(neck, rs, ls, r.s or 1, mem, dt, r.G.kit ~= "pistol")
 	end
 	if b then
 		for n, jt in pairs(j) do

@@ -1162,7 +1162,7 @@ function Life:speak(dt, q, b)
 	end
 	b.say, b.sayHip, b.sayTor, b.sayHead, b.awayY, b.awayP, b.sayShrug = nil, nil, nil, nil, 0, 0, 0
 	local T = b.thing and THING[b.thing]
-	b.busyR, b.busyL = b.pose.r and b.pose.carries or b.pose.gun or T and T.arm == "r" or false, b.pose.l and b.pose.carries or b.pose.gun or T and (T.arm == "l" or T.long) or false
+	b.busyR, b.busyL = b.pose.r and b.pose.carries or b.pose.gun or T and T.arm == "r" or false, b.pose.l and b.pose.carries or b.pose.gun and not (T and T.gun == "pistol") or T and (T.arm == "l" or T.long) or false
 	local sp = self.speech
 	if talk and (not sp or sp.id ~= talk.id or talk.t < sp.t - 0.2) then
 		sp = self:plan(talk, b)
@@ -1722,7 +1722,7 @@ local PLACE = { -- where it is (chest space). arm = the block, h = end of the ha
 		return CF(h + V3(0, 0.1, -0.1)) * b.R:Inverse() * CFrame.Angles(rad(-4), b.face, 0)
 	end,
 }
-local NEARER = { pistol = V3(-0.24, 0, 0.08), uzi = V3(-0.46, 0.03, 0.10), rifle = V3(-0.18, 0, 0.04), shotgun = V3(-0.18, 0, 0.04) }
+local NEARER = { pistol = ZERO, uzi = V3(-0.46, 0.03, 0.10), rifle = V3(-0.18, 0, 0.04), shotgun = V3(-0.18, 0, 0.04) }
 local Guns -- the holds of the men with guns, loaded with the first gun somebody holds
 local function guns()
 	if not Guns then
@@ -1742,7 +1742,12 @@ local function hold2(a, b, k)
 	elseif k >= 0.999 then
 		return b.gun, b.hr, b.hl, b.er, b.el
 	end
-	return a.gun:Lerp(b.gun, k), a.hr:Lerp(b.hr, k), a.hl:Lerp(b.hl, k), a.er:Lerp(b.er, k), a.el:Lerp(b.el, k)
+	local gun = a.gun:Lerp(b.gun, k)
+	if a.one and b.one then -- one arm goes round, it does not get shorter on the way
+		local off = gun * a.hr - a.er
+		gun += off * (1.55 / max(off.Magnitude, 0.4) - 1)
+	end
+	return gun, a.hr:Lerp(b.hr, k), a.hl:Lerp(b.hl, k), a.er:Lerp(b.er, k), a.el:Lerp(b.el, k)
 end
 -- a gun in both hands: where it is in front of his chest, then where the hands are on it
 function Life:gun(dt, q, b, T)
@@ -1771,7 +1776,7 @@ function Life:gun(dt, q, b, T)
 	local y, p = 0, 0
 	local target = q.aimAt or q.look
 	if target and up > 0.02 then
-		local d = b.chest:PointToObjectSpace(self.at:PointToObjectSpace(q.ride and q.ride:PointToObjectSpace(target) or target) + V3(0, 3, 0)) - V3(0, 0.55, 0)
+		local d = b.chest:PointToObjectSpace(self.at:PointToObjectSpace(q.ride and q.ride:PointToObjectSpace(target) or target) + V3(0, 3, 0)) - (kit.one and V3(1.4, 0.55, 0) or V3(0, 0.55, 0))
 		local flat = sqrt(d.X * d.X + d.Z * d.Z)
 		if flat > 0.6 then
 			y, p = clamp(atan2(-d.X, -d.Z), -kit.right, kit.left), clamp(atan2(d.Y, flat), -0.7, 0.7)
@@ -1779,7 +1784,8 @@ function Life:gun(dt, q, b, T)
 	end
 	y, p = go(self.aimY, y, K.point), go(self.aimP, p, K.point)
 	local k = q.kick or 0
-	local lift = CF(0, 0.55, 0) * CFrame.Angles(0, y * up * (1 - work), 0) * CFrame.Angles(p * up * (1 - 0.75 * work) + k * kit.jump + b.breath * mixn(0.014, 0.006, up), 0, 0) * CF(0, -0.55, k * kit.back + max(0, p) * 0.34 * up)
+	local joint = kit.one and V3(1.5, 0.52, 0) or V3(0, 0.55, 0) -- one arm turns around its own shoulder
+	local lift = CF(joint) * CFrame.Angles(0, y * up * (1 - work), 0) * CFrame.Angles(p * up * (1 - 0.75 * work) + k * kit.jump + b.breath * mixn(0.014, 0.006, up), 0, 0) * CF(-joint) * CF(0, 0, k * kit.back + max(0, p) * 0.34 * up)
 	gun = lift * gun
 	if rt then
 		gun = CF(M.gunP(rt, long)) * gun * G.turn(M.gunR(rt, long))
@@ -1796,6 +1802,7 @@ function Life:gun(dt, q, b, T)
 	else
 		b.gunHead = nil
 	end
+	b.gunOne = kit.one and rt == nil
 	b.gunAt, b.gunR, b.gunL, b.gunER, b.gunEL, b.gunWork = gun, hr, hl, er - hr, el - hl, rt ~= nil
 	b.gunIn = lay(hr, armDir(hr, SHOULDER, er - hr), RIGHT):Inverse() * gun -- so it lies in the right hand
 end
@@ -1901,7 +1908,7 @@ function Life:hands(dt, q, b)
 		if not hand and b.say then
 			say = b.say[side > 0 and "r" or "l"]
 		end
-		if not hand and b.two then
+		if not hand and b.two and not (i == 2 and b.gunOne) then -- a pistol lies in one hand: the other arm is free
 			hand, elbow, src, T = chest * (i == 1 and b.gunR or b.gunL), R * (i == 1 and b.gunER or b.gunEL), "gun", T or 0.42
 			if i == 2 and not b.gunWork then -- the other hand is where the gun really is
 				hand = chest * (J.rs * J.grip * (b.gunAt:Inverse() * b.gunL))
@@ -2185,15 +2192,15 @@ local function arms(name, r, l)
 	ARMS[name] = { name = name, r = r, l = l }
 end
 arms("hang")
-arms("front", at("c", 0.84, -0.95, -0.72, 0.15, 0.92, 0.36), at("c", -0.80, -0.93, -0.78, -0.15, 0.92, 0.36)) -- hands low in front of the belt, the arms close to the body (hands together stood out like an A from behind)
-arms("back", at("c", 0.58, -0.92, 0.72, 0.65, 0.9, -0.40), at("c", -0.54, -0.88, 0.78, -0.65, 0.9, -0.40))
-arms("belt", at("c", 0.98, -0.78, -0.62, 0.62, 0.75, 0.50), at("c", -0.98, -0.78, -0.62, -0.62, 0.75, 0.50)) -- thumbs in the belt
-arms("belt_r", at("c", 0.98, -0.78, -0.62, 0.62, 0.75, 0.50))
-arms("belt_l", nil, at("c", -0.98, -0.78, -0.62, -0.62, 0.75, 0.50))
-arms("pocket", at("c", 1.24, -0.92, -0.36, 0.42, 0.95, 0.30), at("c", -1.24, -0.92, -0.36, -0.42, 0.95, 0.30))
-arms("pocket_l", nil, at("c", -1.24, -0.92, -0.36, -0.42, 0.95, 0.30))
-arms("cross", at("c", -0.10, 0.02, -1.06, 1.0, 0.25, 0.62), at("c", 0.12, 0.30, -1.28, -1.0, 0.12, 0.70))
-arms("hold_arm", at("c", -0.18, -0.26, -0.98, 1.0, 0.45, 0.45), at("c", -0.98, -0.98, -0.60, -0.36, 0.90, 0.42)) -- one hand holds the other arm: she makes herself small
+arms("front", at("c", 1.06, -0.90, -0.80, 0.10, 0.92, 0.40), at("c", -1.02, -0.88, -0.86, -0.10, 0.92, 0.40)) -- hands low in front of the belt. All of these: straight block arms, so the hands stay on the side of their shoulder and nothing goes into the chest
+arms("back", at("c", 1.28, -0.94, 0.56, 0.20, 0.95, -0.34), at("c", -1.26, -0.92, 0.60, -0.20, 0.95, -0.34))
+arms("belt", at("c", 1.34, -0.90, -0.56, 0.20, 0.90, 0.36), at("c", -1.34, -0.90, -0.56, -0.20, 0.90, 0.36)) -- thumbs in the belt
+arms("belt_r", at("c", 1.34, -0.90, -0.56, 0.20, 0.90, 0.36))
+arms("belt_l", nil, at("c", -1.34, -0.90, -0.56, -0.20, 0.90, 0.36))
+arms("pocket", at("c", 1.46, -0.98, -0.26, 0.08, 0.97, 0.18), at("c", -1.46, -0.98, -0.26, -0.08, 0.97, 0.18))
+arms("pocket_l", nil, at("c", -1.46, -0.98, -0.26, -0.08, 0.97, 0.18))
+arms("cross", at("c", 0.98, -0.78, -0.96, 0.18, 0.88, 0.46), at("c", -1.10, -0.92, -0.74, -0.14, 0.92, 0.36)) -- crossed arms are not possible with blocks (they stood out like a doll or went through each other): hands together in front of him
+arms("hold_arm", at("c", 1.00, -0.80, -0.92, 0.18, 0.88, 0.44), at("c", -1.46, -1.02, -0.16, -0.06, 0.97, 0.12)) -- one hand in front of her, the other arm hangs
 Life.ARMS = ARMS
 Life.LIKES = { -- what they do with them, by mood (more often in the list = more often done)
 	calm = { "hang", "hang", "hang", "pocket", "belt_r", "front", "pocket_l" }, -- "cross" read as a doll with its arms out on a man who does nothing
@@ -2276,11 +2283,11 @@ pose("balance", "stand", { carries = true, wide = 0.20, hip = { 0, 1.91, 0 }, to
 pose("hang", "stand", { hangs = true, carries = true, turns = false, hip = { 0.10, 1.95, 0.05 }, tor = { 4, 0, -7 }, head = { 14, 0, 4 }, shrug = 0.12, r = at("c", 1.12, 2.36, -0.42, 0.12, -1, 0.14), l = at("c", -1.55, -0.72, -0.72, -0.05, 0.85, 0.5), works = "hang" }) -- by one hand over an edge
 pose("hand_up", "stand", { upper = true, r = at("c", 1.62, 1.30, -0.86, 0.04, -0.90, 0.42) }) -- "he waved": one hand, held still
 pose("hold_edges", "stand", { upper = true, r = at("c", 0.62, 0.02, -0.92, 0.72, 0.42, 0.55), l = at("c", -0.62, 0.04, -0.94, -0.72, 0.42, 0.55) }) -- both hands at the edges of his cardigan
-pose("hands_pits", "stand", { upper = true, shrug = 0.05, tor = { -2, 0, 0 }, r = at("c", -0.42, 0.18, -0.98, 1.0, -0.10, 0.45), l = at("c", 0.42, 0.10, -1.10, -1.0, -0.10, 0.50) }) -- cold: hands under his arms
+pose("hands_pits", "stand", { upper = true, shrug = 0.08, tor = { -3, 0, 0 }, r = ARMS.cross.r, l = ARMS.front.l }) -- cold: small, hands together
 pose("hands_lap", "stand", { upper = true, r = at("c", 0.36, -0.90, -0.98, 0.70, 0.70, 0.5), l = at("c", -0.30, -0.86, -1.04, -0.70, 0.70, 0.5), sit = { tor = { -6, 0, 0 }, r = at("s", 0.32, 0.50, -1.10, 0.62, 0.45, 0.75), l = at("s", -0.26, 0.56, -1.16, -0.62, 0.45, 0.75) } })
 pose("arms_out", "stand", { upper = true, r = at("c", 0.86, 0.12, -1.62, 0.25, 0.10, 0.95), l = at("c", -0.86, 0.12, -1.62, -0.25, 0.10, 0.95) }) -- give it to me
 pose("wipe", "stand", { upper = true, turns = false, exact = true, eyes = "work", eyesP = -0.48, hip = { 0, 1.90, 0.04 }, tor = { -12, 0, 0 }, feet = { r = { 0.56, 0.12, -0.12 }, l = { -0.54, -0.18, 0.10 } }, r = at("t", 0.62, 3.20, -1.66, 0.50, 0.30, 0.85), works = "wipe" }) -- a counter
-pose("hold_arm", "stand", { upper = true, r = at("c", -0.18, -0.26, -0.98, 1.0, 0.45, 0.45), l = at("c", -0.98, -0.98, -0.60, -0.36, 0.90, 0.42) })
+pose("hold_arm", "stand", { upper = true, r = ARMS.hold_arm.r, l = ARMS.hold_arm.l })
 Life.POSES = P
 
 -- upper poses on a seat: legs and belt of sitting, arms and head of the other one. Made once

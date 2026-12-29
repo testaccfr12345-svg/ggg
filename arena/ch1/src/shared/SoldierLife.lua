@@ -129,6 +129,7 @@ end
 -- hit in the chest the barrel drops at once and he brings it back: never a still picture (seconds since the hit, how much of it)
 local HANG = path({ { 0, 0 }, { 0.035, 0.42 }, { 0.10, 1, "rest" }, { 0.20, 0.76 }, { 0.30, 0.47 }, { 0.40, 0.27 }, { 0.50, 0.13 }, { 0.65, 0.04 }, { 0.85, 0, "rest" } })
 local NECK, HEAD, BREAST, BREAST_ = CF(0, 1, 0), CF(0, 0.5, 0), CF(0, 0.55, 0), CF(0, -0.55, 0)
+local SHOULDER, SHOULDER_ = CF(1.5, 0.52, 0), CF(-1.5, -0.52, 0)
 local SINK, LETGO, MUZZLE = V3(0.05, -0.30, 0.10), V3(-0.42, -0.50, 0.32), V3(-0.021, 0.232, -2.845)
 local function mix(a, b, k)
 	if k <= 0.001 then
@@ -144,24 +145,30 @@ local arm = Moves.arm
 local function low(pitch, yaw, roll, hand, hl, lean) -- a short gun, held low in front of him
 	return hold(hand, deg(pitch, yaw, roll), V3(0.10, -0.25, 0.16), hl, JR, JL, lean)
 end
-local PG = V3(0.10, -0.27, 0.16) -- pistol: end of the right hand, seen from the middle of the grip. The fist closes around its back, the slide stands free over it
-local PL = V3(-0.27, -0.40, 0.10) -- the left hand comes from below and from the side
+-- Pistol: ONE hand, like his own (user, 2026-12-30). The arm goes straight out from the shoulder, the grip stands in the end of the fist, the slide lies free on top of it, the barrel goes on where the arm ends.
+local PG = V3(0, -0.36, -0.27) -- end of the right hand, seen from the middle of the grip
+local PL = V3(-0.30, -0.46, 0.06) -- the left hand only comes for a new magazine
+local function one(x, y, z, lean, up) -- up = barrel higher than the arm, degrees
+	local hand = V3(x, y, z)
+	return hold(hand, CFrame.lookAt(ZERO, hand - JR) * CFrame.Angles(rad(up or 0), 0, 0), PG, PL, JR, JL, lean or 0)
+end
 local UG, UL = V3(0.10, -0.34, 0.20), V3(-0.12, -0.38, -0.46) -- Uzi: at the grip, under the front of the body. The thick hands stay low, or nobody sees the gun from the front
 local KITS = {
 	rifle = { LOW = LOW, HALF = HALF, PORT = PORT, AIM = AIM, CARRY = CARRY, KNEEL = KNEEL, HIDE = HIDE, WORK = WORK, WORKLOW = WORKLOW, tip = MUZZLE, round = true, left = LEFT, right = RIGHT, aslant = ASLANT, onward = ONWARD, aside = ASIDE, cheek = 1, jump = 0.055, back = 0.10,
 		stock = { { 0.38, -0.55 }, { 0.38, -0.20 }, { 0.38, 0.10 }, { 0.26, 0.45 }, { 0.26, 0.75 }, { 0.26, 1.05 }, { 0.26, 1.24 } } }, -- middle line (y, z)
 	pistol = {
-		LOW = low(-46, 12, 0, V3(0.44, -0.50, -1.14), PL, 2), -- both hands in front of the belly, muzzle at the ground
-		HALF = hold(V3(0.27, 0.22, -1.52), deg(-20, 2, 0), PG, PL, JR, JL, 0),
-		PORT = low(-28, 26, 0, V3(0.62, -0.30, -0.98), PL, 24), -- running: close to the chest
-		AIM = hold(V3(0.26, 0.60, -1.60), CFrame.identity, PG, PL, JR, JL, 0),
-		CARRY = low(-30, 16, 0, V3(0.52, -0.42, -1.10), PL, 26),
-		KNEEL = hold(V3(0.26, 0.72, -1.60), CFrame.identity, PG, PL, JR, JL, 0),
-		HIDE = low(34, 12, 0, V3(0.50, -0.02, -1.02), PL, 10), -- behind cover: muzzle up, close to him
+		one = true,
+		LOW = one(1.56, -0.96, -0.50, 2), -- hangs at his side, a little in front, muzzle at the ground
+		HALF = one(1.47, -0.36, -1.30),
+		PORT = one(1.56, -0.62, -1.02, 24),
+		AIM = hold(V3(1.42, 0.60, -1.55), CFrame.identity, PG, PL, JR, JL, 0),
+		CARRY = one(1.56, -0.60, -1.06, 26),
+		KNEEL = hold(V3(1.42, 0.72, -1.53), CFrame.identity, PG, PL, JR, JL, 0),
+		HIDE = one(1.40, 0.10, -1.34, 10, 48), -- behind cover: muzzle up
 		WORK = hold(V3(0.52, 0.16, -1.06), deg(24, 24, 14), PG, PL, JR, JL, 0),
 		WORKLOW = hold(V3(0.52, 0.04, -1.04), deg(20, 24, 14), PG, PL, JR, JL, 0),
 		STRIKE = hold(V3(1.18, 1.22, -0.72), deg(52, 6, 0), PG, PL, JR, JL, 0), -- up beside his ear
-		tip = Moves.GUNS.USP.tip, left = rad(46), right = rad(34), aslant = rad(7), onward = rad(5), aside = rad(9), cheek = 0.15, jump = 0.13, back = 0.16, scenes = { "breath", "listen", "shoulder", "sights", "under" },
+		tip = Moves.GUNS.USP.tip, left = rad(50), right = rad(62), aslant = rad(-10), onward = rad(-6), aside = rad(-6), cheek = 0, jump = 0.16, back = 0.12, scenes = { "breath", "listen", "shoulder", "sights", "under" },
 	},
 	uzi = {
 		LOW = low(-34, 44, 10, V3(0.62, -0.56, -0.86), UL, 3),
@@ -181,6 +188,9 @@ KITS.shotgun = table.clone(KITS.rifle) -- as long as the rifle, and his left han
 KITS.shotgun.tip, KITS.shotgun.jump, KITS.shotgun.back, KITS.shotgun.pump, KITS.shotgun.scenes = Moves.GUNS.R870.tip, 0.16, 0.22, true, { "breath", "listen", "regrip", "shoulder", "sights", "under" }
 KITS.shotgun.WORK = { gun = CF(0.80, -0.12, -1.20) * deg(20, 80, 0), hr = WORK.hr, hl = WORK.hl, er = WORK.er, el = WORK.el, lean = 0 } -- across the belly, the port under it
 KITS.shotgun.WORKLOW = { gun = CF(0.80, -0.06, -1.24) * deg(12, 82, 0), hr = WORKLOW.hr, hl = WORKLOW.hl, er = WORKLOW.er, el = WORKLOW.el, lean = 0 }
+for _, n in { "LOW", "HALF", "PORT", "AIM", "CARRY", "KNEEL", "HIDE" } do
+	KITS.pistol[n].one = true
+end
 Life.KITS = KITS
 -- Gun down the rifle lies in front of the right arm, in the shoulder it lies on top of it. Straight from one to the other the stock went through the arm. So on the way the elbow swings out and back, like on a real man who shoulders a rifle
 local ROUND, ELBOW = V3(0.34, -0.68, 0.09), V3(0.79, -0.31, 1.16) -- half way: hand (gun space), back of the arm (chest space)
@@ -1640,7 +1650,11 @@ function Life:hands(dt, b, J)
 	-- every step goes through his arms: the rifle sinks a moment after the hips and comes up again. In a run hard, walking just to be seen
 	local jolt = b.amp * (1 - work) * (1 - up) * mixn(0.055 * (1 - b.low), 0.04, b.run) * (0.5 - b.lag)
 	local bend = BREAST * lift * CFrame.Angles(0, -rel, 0) * BREAST_ -- for the shoulders: only up and down
-	lift = BREAST * lift * BREAST_
+	if kit.one then
+		lift = SHOULDER * CFrame.Angles(0, 0.07 * up, 0) * lift * SHOULDER_ -- one arm turns around its own shoulder
+	else
+		lift = BREAST * lift * BREAST_
+	end
 	local gun = lift * st.gun + V3(0, jolt, jolt * 0.25)
 	-- the arms take most of what hips and chest do with every step: the rifle glides along where the body is on average
 	local much = -clamp(b.amp, 0, 1) * (1 - work) * mixn(mixn(0.3, 0.7, up), 0.7, b.run)
@@ -1674,7 +1688,7 @@ function Life:hands(dt, b, J)
 	end
 	local close = max(min(up * 4, 1), b.half, clamp(self.sore, 0, 1))
 	if close > 0 then -- knocked or turned far to the side the gun never comes into his chest
-		local near = 1.40 - (gun * st.hr - V3(1.45, 0.3, 0.2)).Magnitude
+		local near = (kit.one and 0 or 1.40) - (gun * st.hr - V3(1.45, 0.3, 0.2)).Magnitude
 		if near > 0 then
 			gun += V3(-0.2, 0, -1.3) * near * close
 		end
@@ -1683,6 +1697,20 @@ function Life:hands(dt, b, J)
 		er += ELBOW * turns
 	end
 	local hr, hl, newMag, oldTilt = gun * (turns > 0.002 and st.hr + ROUND * turns or st.hr), gun * (b.pump > 0 and st.hl + V3(0, 0, 0.55 * b.pump) or st.hl), nil, nil
+	if kit.one then
+		local off = hr - er
+		local far = off.Magnitude
+		if far < 1.5 and work < 0.99 then -- on the way from down to up the arm goes round, it does not get shorter
+			off *= (1.5 / max(far, 0.4) - 1) * (1 - work)
+			gun += off
+			hr += off
+		end
+		-- the other arm is free: it hangs and swings with his steps, in a run more. Aiming it stays a little away from him
+		local a = 0.10 + 0.10 * up + b.amp * mixn(0.40, 0.85, b.run) * cos(TAU * (self.ph - 0.05)) + 0.35 * b.run * b.amp - st.lean * 0.6
+		local side = 0.05 + 0.07 * up + 0.06 * b.low
+		hl = (V3(-1.5 - side * 1.55, 0.50, 0.02) + shrug + V3(0, -cos(a) * 1.55, -sin(a) * 1.55)):Lerp(hl, work)
+		el = (JL + shrug):Lerp(el, work)
+	end
 	if sc then
 		if sc.left then
 			hl = hl:Lerp(gun * sc.left:at(pt), pw)
