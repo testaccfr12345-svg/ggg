@@ -32,3 +32,10 @@ Z = /tmp/claude-0/s/397983799441/scratchpad, C = /home/user/ggg/arena/ch1
 - Film as video: sent to the owner in the chat (LIGHT.mp4, 2:05). Pictures: Z/show/chapter1.jpg (15 pictures), Z/show/ui_best.jpg.
 - Speed: no single script costs much (Z/prof/bisect.py switches one off after the other); the map itself is what costs time in the test engine.
 - To give him: the small file (tools/build.py), a small M1 file with everything inside (--phone --map Map_M1) as reserve, pictures, short report, the blocked question about Missions 4 to 6.
+
+## STATE 29 Dec 04:00 UTC (newest, end of the night)
+- Unbroken bot run with real men (final file): M1 H1 M2 H2 M3 H3 M4 H4 M5 H5 to the end, then M6: the quiet bot does not shoot back, soldier M6_7 shoots it at the villa door again and again. Not a trap: from H4 the same bot went through M5 H5 M6 H6 to the end page with 0 errors, and M6 alone too. 0 script errors in all runs.
+- Files for the owner (sent in the chat): out/TheHit_Chapter1.rbxl (2.7 MB, --open, every mission can be picked) and out/TheHit_Mission1_all_inside.rbxl (45 MB, reserve). Remake: tools/build.py OUT.rbxl --open, tools/build.py OUT.rbxl --map Map_M1 --phone.
+- Nothing runs any more. Helpers B, C, D are finished and idle.
+- Waits for him: his test on the iPhone; his yes for the picture check + repair of Missions 4 to 6 (blocked by auto mode).
+- Weak, known: M5 yard and side street plain; sneaking through M5 not proven; big man of M5 only beaten by the bot; three guard talks not played (chat_blue, chat_nuevo, chat_button); M6 lightning and dark house never seen in pictures; M3 last roof has no walls; Elena and Sal move little in long talks; voices only checked by machine; frame rate on a phone unknown.
