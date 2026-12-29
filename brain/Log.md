@@ -1202,3 +1202,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 15:00: story PAYBACK built into all missions and visits; key scenes (opening, Vargo beaten, Rosa's betrayal) play real motion capture. Not published yet: voices to him first, then his Rustudio.
 - 2026-12-29: Thumbnail: he passed on beard world + zombie fight. New idea from him: caveman pulls a bear's jaws apart with both hands (Samson style), must look professional, not AI, test players 14-21.
 - 2026-12-29: Thumbnail: LION instead of bear (his correction); caveman sits on top of the lion and pulls its jaws apart, human dominant and badass.
+
+- 2026-12-29 The Horizon: lion thumbnail v1 rejected ("horrible"), rebuild after the Samson engraving: upright, straight arms, looks at the lion, lion head clear.
