@@ -1146,3 +1146,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 06:00: UI 3 of 17 loading APPROVED.
 - 2026-12-30 06:05: Black screen: only the little yellow line under the words had to be fixed: now one clean stroke like the approved loading bar (also in GRAB IT).
 - 2026-12-30 06:15: Black screen: the thick clean stroke was too different. He wants the old thin line, only without the gap and the blob (line_gold_clean.png). "alil" = keep it, change only a little.
+- 2026-12-30 06:20: UI 4 of 17 black screen APPROVED.
