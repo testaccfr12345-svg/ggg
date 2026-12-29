@@ -2,7 +2,7 @@
 -- Contacts.bind(threads)              the threads of the part that runs ({ [who] = { { from, words }, .. } }, MissionClient fills them). Older parts stay readable
 -- Contacts.news(who)                  something new from him: buzz, number on the button
 -- Contacts.toggle() · open() · close()      the button
--- Contacts.rename(name)               FRIEND? has a name now
+-- Contacts.rename(name)               UNKNOWN has a name now
 -- player attribute PhoneNew = how many he has not read
 local Players = game:GetService("Players")
 local RS = script.Parent
@@ -11,7 +11,7 @@ local HudText = require(RS:WaitForChild("HudText"))
 local player = Players.LocalPlayer
 
 local MOST = 14 -- bubbles in one talk
-local WHO = "FRIEND?" -- nobody knows yet who writes at night
+local WHO = "UNKNOWN" -- nobody knows yet who writes at night
 local HERS = { M5 = true, H5 = true, M6 = true, H6 = true } -- parts in which he knows her name
 local OLD = { -- what stood in it before the first night
 	MARCO = { { "MARCO", "Did you eat?" }, { "YOU", "yes" }, { "MARCO", "Liar. Come by the shop." }, { "YOU", "where are you" }, { "YOU", "Marco?" } },

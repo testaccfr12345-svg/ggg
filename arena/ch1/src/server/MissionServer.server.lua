@@ -28,6 +28,25 @@
 -- G in functions: time pos speed crouch hand shotAt inside flags secrets photos facts counts chose fell again beat scene my book · now() clock() (seconds left) state(who) has(tool) alive(who|group) near(mark, r) at(mark) noise(reach, at) run(list) play(list) wait(s) event(name)
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
+task.spawn(function() -- the story: from the first evening on Vargo wears Marco's necklace, the brother gets it back at the end. The film takes it off everybody (Film: OFF)
+	local people = RS:WaitForChild("People", 30)
+	local you, vargo = people and people:WaitForChild("YOU", 30), people and people:WaitForChild("VARGO", 30)
+	local chain = you and you:FindFirstChild("Extra_Chain")
+	if not (chain and vargo and you:FindFirstChild("Torso") and vargo:FindFirstChild("Torso")) or vargo:FindFirstChild("Extra_Chain") then
+		return
+	end
+	local new, from, to = chain:Clone(), you.Torso, vargo.Torso
+	for _, w in new:GetDescendants() do
+		if w:IsA("JointInstance") or w:IsA("WeldConstraint") then
+			w:Destroy()
+		end
+	end
+	local at = from.CFrame:ToObjectSpace(chain.CFrame) * CFrame.new(0, 0, -0.03) -- over his waistcoat
+	new.CFrame, new.Parent = to.CFrame * at, vargo
+	local weld = Instance.new("Weld")
+	weld.Part0, weld.Part1, weld.C0, weld.Parent = to, new, at, new
+	chain:Destroy()
+end)
 local SS = game:GetService("ServerStorage")
 local SSS = game:GetService("ServerScriptService")
 local RunService = game:GetService("RunService")

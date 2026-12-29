@@ -276,7 +276,7 @@ local function hill(G)
 	while ok() and G.my.photo and not G.my.closed and G.time < limit do
 		G.wait(0.1)
 	end
-	seq(G, "m6_six_years", { from = "M6_ROSA_01", with = { M6_ROSA_01 = { { "look", "ROSA", false }, { "music", "PLACE" } } } })
+	seq(G, "m6_six_years", { from = "M6_ROSA_04", with = { M6_ROSA_04 = { { "look", "ROSA", false }, { "music", "PLACE" } } } })
 	if not ok() then
 		return
 	end
@@ -559,49 +559,34 @@ local function study(G)
 end
 
 -- ===== 6.9 the chair =====
-local function buzzing(G) -- the phone on the desk does not stop before a hand takes it
+local function friday(G) -- he is beaten: he sits on his floor, you take Marco's necklace back, and then you decide
 	local ok = live(G)
-	while ok() and not G.my.answered do
-		G.play({ { "sound", "phone_buzz", "VargoPhone" } })
-		G.wait(1.6)
-	end
-end
-local function friday(G)
-	local ok = live(G)
-	G.play({ { "safe", "on" }, { "boss", "VARGO", false }, { "objective", false }, { "peace", "on", pace = 7 }, { "clear", "lights" }, { "caption", "gold" }, { "music", "PLACE" }, { "flag", "studyOpen" } })
-	G.run({ { "walk", "VARGO", "VargoWalk2", 3, wait = true, limit = 6 }, { "walk", "VARGO", "VargoHome1", 3, wait = true, limit = 8 }, { "walk", "VARGO", "VargoHome2", 3, wait = true, limit = 8 }, { "order", "VARGO", "sit", "VargoChair" } })
-	local seat, limit = places().mark("VargoChair"), 22
-	while ok() and G.time < limit do -- he walks past you and sits down by himself. You follow him
-		local m = places().man("VARGO")
-		if m and flat(m:GetPivot().Position, seat.Position) < 3 and G.near("SceneYou", 9) then
-			break
-		end
-		G.wait(0.1)
-	end
+	G.play({ { "safe", "on" }, { "boss", "VARGO", false }, { "objective", false }, { "peace", "on", pace = 0.01 }, { "clear", "lights" }, { "flag", "studyOpen" }, { "fade", "out", 0.25, wait = true }, { "wait", 0.5 }, { "music", "PLACE" } })
 	if not ok() then
 		return
 	end
-	hat(seat * CFrame.new(0.2, 2.5, -1.5) * CFrame.Angles(math.rad(-6), 0, 0)) -- on his knee
+	G.play({ { "place", "EndVargoYou", cut = true }, { "order", "VARGO", "place", "VargoFloor", "sit_floor" }, { "wait", 0.4 }, { "fade", "in", 0.6 }, { "scene", "friday1", wait = true } })
+	if not ok() then
+		return
+	end
+	G.play({ { "choice", "hold_out", wait = true } })
+	if not ok() then
+		return
+	end
 	local vargo = places().man("VARGO")
-	local worn = vargo and vargo:FindFirstChild("Hat", true)
-	if worn and worn:IsA("BasePart") then
-		worn.Transparency = 1 -- one hat: the one on his knee
+	local worn = vargo and vargo:FindFirstChild("Extra_Chain", true)
+	if worn then
+		worn.Transparency = 1 -- Marco's necklace is yours
 	end
-	G.play({ { "blink", 0.5 }, { "wait", 0.16 }, { "place", "SceneYou", cut = true }, { "order", "VARGO", "place", "VargoChair", "sit_chair" }, { "peace", "on", pace = 1 }, { "wait", 0.2 }, { "scene", "friday1", wait = true }, { "flag", "nutOut" } })
-	while ok() and not G.my.held do
-		G.wait(0.1)
-	end
+	G.play({ { "fact", "necklace" }, { "scene", "friday2", wait = true }, { "choice", "last", wait = true } })
 	if not ok() then
 		return
 	end
-	G.play({ { "scene", "friday2", wait = true }, { "flag", "rings" } })
-	G.run({ buzzing })
-	while ok() and not G.my.answered do
-		G.wait(0.1)
+	if G.chose.last == 2 then -- he took the money: the hand behind his back had a gun in it
+		G.play({ { "scene", "vargo_wrong", wait = true }, { "fail" } })
+		return
 	end
-	if ok() then
-		G.play({ { "scene", "friday3", wait = true }, { "fade", "out", 0 }, { "give", "Gold Desert Eagle" }, { "next" } })
-	end
+	G.play({ { "scene", "vargo_right", wait = true }, { "fade", "out", 0 }, { "give", "Gold Desert Eagle" }, { "next" } })
 end
 local function open(G) -- the first look at the garden: who walks there tonight
 	local list = { "spawn", "M6_5" }
@@ -822,7 +807,7 @@ return {
 		},
 		friday = {
 			enter = { friday },
-			on = { ["use:hand"] = { function(G) G.my.held = true end }, ["use:phone"] = { function(G) G.my.answered = true end } },
+			on = { ["use:hand"] = { function(G) G.my.held = true end } },
 		},
 	},
 }

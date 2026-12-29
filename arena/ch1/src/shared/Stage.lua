@@ -10,6 +10,7 @@
 --     at = "Mark"    numbers { x, y, z } in this scene are seen from this mark (default: the world)
 --     air, lamps     light of the scene for Graphics.scene and rows of lamps (SceneLamps). Default: the light of the map stays
 --     cast = { ELENA = "E1", YOU = { at = "Y1", pose = "stand", hold = "pistol", mood = "tired", body = "YOU" } }   copies of RS.People. The real ones are out of sight meanwhile
+--     stay = true    his people stay where they are at the end until the next scene or beat: a choice comes in between
 --     side = 1       on which side of the two people the camera stays (1 or -1), seen from the first of the cast to the second
 --     after = { look = place, tool = name or false }   how the player finds himself afterwards
 --     { word, ... }, { word, ... } ... }   the list, from top to bottom
@@ -22,6 +23,7 @@
 --   WORDS  { "line", id, over = .3, wait = false, radio = true }   the list goes on when it is said. over = the next word comes so much earlier
 --   PEOPLE { "act", WHO, name, secs, look = place, hold = thing } · { "pose", WHO, name, seat = "Mark" } · { "look", WHO, place or false } · { "turn", WHO, place } · { "walk", WHO, "Mark" or { marks }, gait or speed }
 --          { "hold", WHO, thing or "none" } · { "mood", WHO, name } · { "put", WHO, "Mark" } · { "face", WHO, eyes, mouth } · { "leave", WHO }
+--          { "clip", WHO, "BETRAY", now = true }   he plays a recording of a real person (film/lab/payback.py), false = ends it
 --   THINGS { "flag", name, value }   doors, shutters, lamps of the map that follow a flag. Only seen here, afterwards it is as the server has it · { "slide", "Thing", place or CFrame, secs, ease } · { "lamp", name, brightness, secs }
 --   WORLD  { "wait", secs } · { "black", 0 to 1, secs } · { "sound", name, place, loud } · { "rain", 0 to 1, secs } · { "thunder", 1 to 3 } · { "caption", id } · { "shake", degrees, secs } · { "run", function(scene) end }
 --   every word may have late = seconds (it starts so much later, the list does not wait for that) and wait = true or false (does the list wait until it is over). line, wait and black wait by themselves, the others do not
@@ -525,6 +527,15 @@ function DO.pose(run, w)
 		a.model:SetAttribute("Pose", w[3])
 	end
 end
+function DO.clip(run, w) -- { "clip", WHO, "BETRAY" } a recording of a real person (CutData2), false = back to what he does by himself
+	local a = run.cast[w[2]]
+	if a then
+		a.model:SetAttribute("ClipSpace", CFrame.new(a.feet.Position) * a.feet.Rotation)
+		a.model:SetAttribute("ClipAt", Clock.now())
+		a.model:SetAttribute("ClipCut", w.now or nil)
+		a.model:SetAttribute("Clip", w[3] or nil)
+	end
+end
 function DO.look(run, w)
 	local a = run.cast[w[2]]
 	if a then
@@ -825,6 +836,7 @@ local function eyes(run) -- his own eyes: a place, a direction he is led to, and
 		things = run.scene.arms and { "camera", "look", "move", "act", "arms", "hud" } or { "camera", "look", "move", "act", "hud" },
 		cam = function(dt)
 			if not run:step(dt) then
+				run.ended = true
 				shell:close("end", { look = run.last and run.last.LookVector, blend = 0, tool = run.scene.after and run.scene.after.tool })
 				return run.last, 70
 			end
@@ -864,6 +876,20 @@ local function eyes(run) -- his own eyes: a place, a direction he is led to, and
 	end
 	return shell
 end
+local kept -- a scene with stay = true: its people stay as they are (a choice comes in between) until the next scene, the next beat or Stage.stop
+local function keep(run)
+	kept = run
+	local beat, phase = workspace:GetAttribute("Beat"), workspace:GetAttribute("Phase")
+	task.spawn(function()
+		while kept == run do
+			if workspace:GetAttribute("Beat") ~= beat or workspace:GetAttribute("Phase") ~= phase then
+				Stage.stop()
+				return
+			end
+			task.wait(0.2)
+		end
+	end)
+end
 function Stage.play(id, o)
 	o = o or {}
 	if id == "intro" or id == "home" then
@@ -874,8 +900,13 @@ function Stage.play(id, o)
 		complain("no scene is called", tostring(id))
 		return "error"
 	end
+	local before = kept -- the people of the piece before stand there until the new ones do
+	kept = nil
 	Stage.stop()
 	local ok, run = pcall(begin, id, scene)
+	if before then
+		before:clean()
+	end
 	if not ok then
 		warn("[Stage] " .. id .. ": " .. tostring(run))
 		return "error"
@@ -940,7 +971,11 @@ function Stage.play(id, o)
 		run:light()
 		run.shell = shell
 		shell:own(function()
-			run:clean()
+			if scene.stay and run.ended then
+				keep(run)
+			else
+				run:clean()
+			end
 		end)
 		if mixer ~= false then
 			pcall(function()
@@ -959,6 +994,10 @@ function Stage.play(id, o)
 	return how
 end
 function Stage.stop()
+	if kept then
+		kept:clean()
+		kept = nil
+	end
 	local run = current
 	if run then
 		current = nil

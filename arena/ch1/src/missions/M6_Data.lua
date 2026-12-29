@@ -88,7 +88,7 @@ return {
 		lamp1 = { again = true, need = "!lamp1", beats = { "lamps" } }, lamp2 = { again = true, need = "!lamp2", beats = { "lamps" } },
 		lamp3 = { again = true, need = "!lamp3", beats = { "lamps" } }, lamp4 = { again = true, need = "!lamp4", beats = { "lamps" } },
 		hand = { verb = choices.hold_out[1], need = "nutOut", beats = { "friday" } },
-		phone = { verb = choices.answer[1], need = "rings", beats = { "friday" } },
+		phone = { beats = {} },
 	},
 	loot = { key = { who = "M6_16", thing = "Keys", verb = "TAKE", label = "KEY", side = "left", away = 2, gone = "kitchenKey" } },
 }

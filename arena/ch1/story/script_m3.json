@@ -410,47 +410,26 @@
    "fx": "dry",
    "gap": 0.5
   },
-  "M3_SPY_19": {
-   "who": "SPY",
-   "text": "Somebody reads us, too. Every phone.",
-   "mood": "low, precise, wary",
-   "fx": "dry",
-   "gap": 0.5
-  },
-  "M3_YOU_10": {
-   "who": "YOU",
-   "text": "Good.",
-   "mood": "flat, quiet, done with it",
-   "fx": "dry",
-   "gap": 0.4
-  },
-  "M3_SPY_20": {
-   "who": "SPY",
-   "text": "Then they read about your brother. Ask them when.",
-   "mood": "calm, careful, to the point",
-   "fx": "dry",
-   "gap": 0.3
-  },
-  "M3_SPY_21": {
-   "who": "SPY",
-   "text": "The one texting you is lying. It's a trap.",
-   "mood": "low, urgent, plain",
-   "fx": "dry",
-   "gap": 0.5
-  },
   "M3_SPY_22": {
    "who": "SPY",
-   "text": "I have to bring him something. You see that.",
-   "mood": "tired, calm, sorry",
+   "text": "He knows you're coming. Somebody told him.",
+   "mood": "out of breath, honest, a warning",
    "fx": "dry",
-   "gap": 0.4
+   "gap": 0.6
   },
   "M3_SPY_23": {
    "who": "SPY",
-   "text": "Tuesday you talked to his door. ...I didn't write that down.",
-   "mood": "gentle, quiet, slow, without turning round",
+   "text": "I only heard a car behind the voice.",
+   "mood": "thinking back, unsure",
    "fx": "dry",
-   "gap": 0.6
+   "gap": 1.6
+  },
+  "M3_YOU_11": {
+   "who": "YOU",
+   "text": "Who?",
+   "mood": "sharp, quick",
+   "fx": "dry",
+   "gap": 0.5
   }
  },
  "scenes": [
@@ -1020,24 +999,14 @@
      "act": "He shows you his empty hands."
     },
     {
-     "line": "M3_SPY_19",
-     "act": "He lays a hand on the pocket with his own phone in it."
+     "line": "M3_SPY_22",
+     "act": "He looks up at you, both your hands on his jacket."
     },
     {
-     "line": "M3_YOU_10",
-     "act": "The phone goes away."
+     "line": "M3_YOU_11"
     },
     {
-     "line": "M3_SPY_20",
-     "act": "For the first time he looks straight at you."
-    },
-    {
-     "wait": 2.2,
-     "act": "He gets up, one hand on the pillar, and looks at the man on the floor: somebody told him where to run, too."
-    },
-    {
-     "line": "M3_SPY_21",
-     "act": "He says it fast, before he can think better of it."
+     "line": "M3_SPY_23"
     },
     {
      "wait": 1.2,

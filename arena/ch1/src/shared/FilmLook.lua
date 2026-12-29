@@ -159,6 +159,9 @@ Look.lamps = {
 	S15 = { bulb(3, 17, 57.9), r },
 	S16 = { torch(), bulb(2), late, fill() },
 	S17 = { bulb(4, 22), lamp({ name = "spill", kind = "spot", at = V(0, 6, -6), to = V(0, 2, 16), color = rgb(255, 196, 130), bright = 4, range = 40, angle = 100, shadow = true }), street("street1", 14, 21, 3) },
+	-- the shop at night, seen from inside: his work lamp is still on
+	NIGHT = { bulb(3.2, 20), fill(0.5) },
+	WHEEL = { fill(0.25, 6) },
 	S18 = { f1, f2, street("street1", 14, 21) },
 	S19 = { f1, f2, street("street1", 14, 21) },
 	S20 = { f1, f2, h, r, lamp({ name = "cabin", kind = "spot", color = rgb(255, 130, 46), bright = 9, range = 12, angle = 70, now = function(l, _, T, seen)

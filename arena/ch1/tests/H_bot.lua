@@ -89,11 +89,11 @@ local function meddle(beat, want) -- the wrong order: what a player might try in
 	for _, id in { "cot", "van", "cart", "shutter", "phone", "calendar", "light", "bag", "pictures" } do
 		if id ~= want and not flag("on_" .. id) and shared.Use.shown() == id then wrong("a word that should not be there:", id) end
 	end
-	if meddled[beat] or want == "nut" or want == "bolt" or beat == "H6_nut" then return end
+	if meddled[beat] or want == "nut" or want == "bolt" or beat == "H6_end" then return end
 	meddled[beat] = true
 	for _, id in { "cot", "van", "light" } do if id ~= want and not flag("on_" .. id) then remote:FireServer("event", "nothing_" .. id) end end
-	for _, id in { "gun_USP", "gun_KNIFE" } do if flag("own_" .. string.sub(id, 5)) then press(id, true) nap(0.3) if beat ~= "H1_cart" then press(id, true) end end end
-	if beat == "H2_salt" or beat == "H1_honk" then press("backdoor", true) local m = spot("LaneShoot") go("BackDoorYou", "LaneShoot") nap(1) for i = 1, 5 do remote:FireServer("event", "broke:can" .. i) nap(0.2) end nap(1) go("BackDoorYou") end
+	for _, id in { "gun_USP", "gun_KNIFE" } do if flag("own_" .. string.sub(id, 5)) then press(id, true) nap(0.3) if true then press(id, true) end end end
+	if beat == "H1_phone" then press("backdoor", true) local m = spot("LaneShoot") go("BackDoorYou", "LaneShoot") nap(1) for i = 1, 5 do remote:FireServer("event", "broke:can" .. i) nap(0.2) end nap(1) go("BackDoorYou") end
 	for _, id in { "photo2", "readNews" } do local u = Places.uses()[id] if u and (u.at - T.root().Position).Magnitude < 9 and press(id, true) then down() end end
 end
 task.spawn(function()
@@ -124,8 +124,8 @@ task.spawn(function()
 				local id = string.match(k, "^F_on_(.+)$")
 				if id and v == true and id ~= "drawer" and id ~= "slat" and (not want or id < want) then want = id end
 			end
-			local stand = ({ H4_stool = "BenchYou", H4_front = "BenchYou", H2_broom = "CurbYou", H5_names = "BenchYou", H5_counter = "CounterYou" })[beat]
-			if stand and not want and os.clock() - since > 8 and (beat ~= "H2_broom" or flag("shutter")) then go(stand) end
+			local stand = ({ H4_plan = "BenchYou", H5_plan = "BenchYou" })[beat]
+			if stand and not want and os.clock() - since > 8 then go(stand) end
 			if beat == "after" then
 				if not want then out("AFTER done") break end
 			end

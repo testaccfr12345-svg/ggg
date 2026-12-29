@@ -23,7 +23,7 @@
  "lines": {
   "M6_6_01": {
    "who": "M6_6",
-   "text": "Rosa. Did you bring our money?",
+   "text": "He didn't pay us tonight.",
    "mood": "tired, quiet, a little bitter",
    "fx": "dry",
    "gap": 0.5,
@@ -50,13 +50,6 @@
    "mood": "dry, plain, like giving directions",
    "fx": "dry",
    "gap": 0.9
-  },
-  "M6_ROSA_01": {
-   "who": "ROSA",
-   "text": "Six years I drove his Fridays, and I never went in.",
-   "mood": "flat, low, slow for once",
-   "fx": "dry",
-   "gap": 1.0
   },
   "M6_ELENA_01": {
    "who": "ELENA",
@@ -341,196 +334,6 @@
    "fx": "dry",
    "gap": 1.0
   },
-  "M6_YOU_03": {
-   "who": "YOU",
-   "text": "It's Friday.",
-   "mood": "low, calm, out of breath",
-   "fx": "dry",
-   "gap": 0.9
-  },
-  "M6_VARGO_03": {
-   "who": "VARGO",
-   "text": "I know what day it is.",
-   "mood": "tired, quiet, he remembers the words",
-   "fx": "dry",
-   "gap": 0.8
-  },
-  "M6_VARGO_04": {
-   "who": "VARGO",
-   "text": "I never asked him what that was.",
-   "mood": "slow, soft, looking at the nut",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "M6_YOU_04": {
-   "who": "YOU",
-   "text": "It's from the sign.",
-   "mood": "quiet, plain, true",
-   "fx": "dry",
-   "gap": 0.9
-  },
-  "M6_YOU_05": {
-   "who": "YOU",
-   "text": "I hung it. One was left over.",
-   "mood": "quiet, warm for a second",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "M6_VARGO_05": {
-   "who": "VARGO",
-   "text": "The sign is crooked.",
-   "mood": "slow, gentle, only a fact",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "M6_YOU_06": {
-   "who": "YOU",
-   "text": "Yeah.",
-   "mood": "low, almost warm, short",
-   "fx": "dry",
-   "gap": 1.0
-  },
-  "M6_VARGO_06": {
-   "who": "VARGO",
-   "text": "He told me, don't park by the sea. He meant it well.",
-   "mood": "tired, slow, fond of him",
-   "fx": "dry",
-   "gap": 1.2
-  },
-  "M6_VARGO_07": {
-   "who": "VARGO",
-   "text": "...I passed it on.",
-   "say": "I passed it on.",
-   "mood": "quiet, ashamed, looks away",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "M6_YOU_07": {
-   "who": "YOU",
-   "text": "To who?",
-   "mood": "low, tense, leaning in",
-   "fx": "dry",
-   "gap": 0.5
-  },
-  "M6_VARGO_08": {
-   "who": "VARGO",
-   "text": "He wanted both of you.",
-   "mood": "slow, flat, to the wet shoes",
-   "fx": "dry",
-   "gap": 1.2
-  },
-  "M6_VARGO_09": {
-   "who": "VARGO",
-   "text": "I told him, the brother never crosses the street.",
-   "mood": "tired, slow, like an excuse",
-   "fx": "dry",
-   "gap": 0.9
-  },
-  "M6_VARGO_10": {
-   "who": "VARGO",
-   "text": "Then you crossed it.",
-   "mood": "quiet, sad, a little surprised",
-   "fx": "dry",
-   "gap": 0.8
-  },
-  "M6_YOU_08": {
-   "who": "YOU",
-   "text": "You saw me. Behind the tires.",
-   "mood": "low, slow, held back",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "M6_VARGO_11": {
-   "who": "VARGO",
-   "text": "I looked the other way.",
-   "mood": "quiet, tired, simple",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "M6_YOU_09": {
-   "who": "YOU",
-   "text": "Why?",
-   "mood": "very quiet, held back",
-   "fx": "dry",
-   "gap": 0.4
-  },
-  "M6_VARGO_12": {
-   "who": "VARGO",
-   "text": "I wanted to go home.",
-   "mood": "tired, honest, very slow",
-   "fx": "dry",
-   "gap": 1.6
-  },
-  "M6_VARGO_13": {
-   "who": "VARGO",
-   "text": "I just did what I was told.",
-   "mood": "tired, flat, an old sentence",
-   "fx": "dry",
-   "gap": 1.0
-  },
-  "M6_YOU_10": {
-   "who": "YOU",
-   "text": "Friday.",
-   "mood": "low, stunned, reading the screen",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "M6_VARGO_14": {
-   "who": "VARGO",
-   "text": "That's what we call him.",
-   "mood": "quiet, afraid, very polite",
-   "fx": "dry",
-   "gap": 0.8
-  },
-  "M6_VARGO_15": {
-   "who": "VARGO",
-   "text": "Don't.",
-   "mood": "whispered, afraid, almost nothing",
-   "fx": "dry",
-   "gap": 1.0
-  },
-  "M6_FRIDAY_01": {
-   "who": "FRIDAY",
-   "text": "Is it done, Vargo?",
-   "mood": "friendly, warm, in no hurry",
-   "fx": "phone",
-   "gap": 1.6
-  },
-  "M6_YOU_11": {
-   "who": "YOU",
-   "text": "No.",
-   "mood": "cold, steady, final",
-   "fx": "dry",
-   "gap": 0.6
-  },
-  "M6_FRIDAY_02": {
-   "who": "FRIDAY",
-   "text": "He told me you never cross the street.",
-   "mood": "friendly, half amused, in no hurry",
-   "fx": "phone",
-   "gap": 0.5
-  },
-  "M6_ELENA_03": {
-   "who": "ELENA",
-   "text": "That voice... he was there the night I lost my husband.",
-   "mood": "shaky, quiet, stunned",
-   "fx": "radio",
-   "gap": 1.0
-  },
-  "M6_YOU_12": {
-   "who": "YOU",
-   "text": "Who is he?",
-   "mood": "low, tense, first words to her",
-   "fx": "dry",
-   "gap": 1.2
-  },
-  "M6_ELENA_04": {
-   "who": "ELENA",
-   "text": "He held his umbrella over me.",
-   "mood": "numb, slow, very quiet",
-   "fx": "radio",
-   "gap": 1.0
-  },
   "M6_5_04": {
    "who": "M6_5",
    "text": "Who's on the hill?",
@@ -578,6 +381,76 @@
    "fx": "shout",
    "gap": 0.6,
    "voice": "V1"
+  },
+  "M6_ROSA_04": {
+   "who": "ROSA",
+   "text": "I'll be right here.",
+   "mood": "friendly for once, a little too friendly",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M6_ELENA_09": {
+   "who": "ELENA",
+   "text": "He wears Marco's necklace. Take it back.",
+   "mood": "soft, then firm",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M6_YOU_13": {
+   "who": "YOU",
+   "text": "That's my brother's.",
+   "mood": "low, points at the chain with his eyes",
+   "fx": "room",
+   "gap": 0.7
+  },
+  "M6_VARGO_18": {
+   "who": "VARGO",
+   "text": "He owed me twelve thousand.",
+   "mood": "tired, beaten, still polite",
+   "fx": "room",
+   "gap": 0.7
+  },
+  "M6_YOU_14": {
+   "who": "YOU",
+   "text": "So you shot him.",
+   "mood": "flat",
+   "fx": "room",
+   "gap": 1.2
+  },
+  "M6_VARGO_19": {
+   "who": "VARGO",
+   "text": "He said no. Nobody says no to me.",
+   "mood": "quiet, sure of it",
+   "fx": "room",
+   "gap": 0.9
+  },
+  "M6_YOU_15": {
+   "who": "YOU",
+   "text": "It was never yours.",
+   "mood": "close to him, calm",
+   "fx": "room",
+   "gap": 1.0
+  },
+  "M6_VARGO_20": {
+   "who": "VARGO",
+   "text": "Who brought you to my house?",
+   "mood": "slowly, he begins to understand",
+   "fx": "room",
+   "gap": 1.4
+  },
+  "M6_VARGO_21": {
+   "who": "VARGO",
+   "text": "You don't know who you work for.",
+   "mood": "almost amused, sad",
+   "fx": "room",
+   "gap": 1.4
+  },
+  "M6_VARGO_22": {
+   "who": "VARGO",
+   "text": "The desk is full of money. Take it. Let me go.",
+   "mood": "a last offer, his hand is behind his back",
+   "fx": "room",
+   "gap": 0.5
   }
  },
  "scenes": [
@@ -661,8 +534,8 @@
      "act": "Photo 5 lies in your hand, and one press turns it over."
     },
     {
-     "line": "M6_ROSA_01",
-     "act": "She says it to the wet glass, both hands back on the wheel."
+     "line": "M6_ROSA_04",
+     "act": "She lays both gloves on the wheel."
     },
     {
      "wait": 2.2,
@@ -687,6 +560,9 @@
     {
      "line": "M6_ELENA_01",
      "act": "She takes the breath for a longer sentence."
+    },
+    {
+     "line": "M6_ELENA_09"
     },
     {
      "choice": "tap_before",
@@ -1236,197 +1112,78 @@
    "area": "STUDY",
    "cast": [
     "VARGO",
-    "YOU",
-    "FRIDAY",
-    "ELENA",
-    "ROSA"
+    "YOU"
    ],
-   "purpose": "You get him, and it is not enough: he only passed things on.",
+   "purpose": "You beat him, you take Marco's necklace back. He sees sooner than you do who used you.",
    "order": [
     {
-     "wait": 3.0,
-     "act": "The balcony door bangs in the wind; he sits down slowly at his desk, one hand flat on his waistcoat, takes off the wet hat and lays it on his knee, and under it is a tired man with grey hair."
+     "wait": 2.8,
+     "act": "He sits on his floor, the hat is gone, he looks up at you."
     },
     {
-     "line": "M6_YOU_03",
-     "act": "You stay on your feet on the other side of the desk."
+     "line": "M6_YOU_13"
     },
     {
-     "line": "M6_VARGO_03",
-     "act": "He looks up, and both of you know whose words these are."
+     "line": "M6_VARGO_18"
+    },
+    {
+     "line": "M6_YOU_14"
+    },
+    {
+     "line": "M6_VARGO_19"
     },
     {
      "choice": "hold_out",
      "hand": true,
      "options": [
       {
-       "text": "HOLD OUT",
+       "text": "TAKE IT BACK",
        "goto": []
       }
      ],
-     "act": "The chain hangs from your hand; he puts the finger with the ring under the nut, lifts it, and lets it fall: tink."
-    },
-    {
-     "line": "M6_VARGO_04",
-     "act": "His finger stays in the air where the nut was."
-    },
-    {
-     "line": "M6_YOU_04",
-     "act": "The nut turns between you."
-    },
-    {
-     "line": "M6_YOU_05",
-     "act": "You look at the nut, not at him."
-    },
-    {
-     "wait": 1.6,
-     "act": "Rain blows over the carpet."
-    },
-    {
-     "line": "M6_VARGO_05",
-     "act": "His eyes stay on the nut until it hangs still."
-    },
-    {
-     "line": "M6_YOU_06",
-     "act": "You nod once."
-    },
-    {
-     "line": "M6_VARGO_06",
-     "act": "He wipes the rain off his face with his flat hand."
-    },
-    {
-     "line": "M6_VARGO_07",
-     "act": "He looks at the hand with the ring."
-    },
-    {
-     "line": "M6_YOU_07",
-     "act": "You close your fist around the chain."
-    },
-    {
-     "wait": 1.5,
-     "act": "He looks at your wet shoes."
-    },
-    {
-     "line": "M6_VARGO_08",
-     "act": "He says it to the shoes."
-    },
-    {
-     "line": "M6_VARGO_09",
-     "act": "He shakes his head once, slowly."
-    },
-    {
-     "line": "M6_VARGO_10",
-     "act": "Now he looks at your face."
-    },
-    {
-     "line": "M6_YOU_08",
-     "act": "You do not move."
-    },
-    {
-     "line": "M6_VARGO_11",
-     "act": "His head turns to the window, as it turned away that evening."
-    },
-    {
-     "line": "M6_YOU_09",
-     "act": "You lean over the desk."
+     "act": "Your hand goes to his neck, the chain comes off."
     },
     {
      "wait": 2.0,
-     "act": "He looks for a better answer, at the window, at the hat, at his hands."
+     "act": "The nut lies in your hand."
     },
     {
-     "line": "M6_VARGO_12",
-     "act": "His shoulders come down."
+     "line": "M6_YOU_15"
     },
     {
-     "line": "M6_VARGO_13",
-     "act": "He says it to the desk."
+     "line": "M6_VARGO_20"
     },
     {
-     "wait": 4.0,
-     "act": "Downstairs the tall clock begins to strike twelve, and on the desk a phone lights up and creeps over the wood: SATURDAY 0:00, and under it the name FRIDAY."
+     "wait": 1.4,
+     "act": "He looks past you at the window, down to the van."
     },
     {
-     "line": "M6_YOU_10",
-     "act": "You read it off the screen."
+     "line": "M6_VARGO_21"
     },
     {
-     "line": "M6_VARGO_14",
-     "act": "He looks at everything in the room, only not at the phone."
+     "line": "M6_VARGO_22"
     },
     {
-     "wait": 1.6,
-     "act": "He sits up straight and closes his top button."
-    },
-    {
-     "line": "M6_VARGO_15",
-     "act": "His eyes go from the phone to your hand."
-    },
-    {
-     "wait": 1.2,
-     "act": "First tap of his ring on the arm of the chair (caption tik)."
-    },
-    {
-     "wait": 1.2,
-     "act": "Second tap (caption tik)."
-    },
-    {
-     "wait": 3.0,
-     "act": "No third; the hand slides from his waistcoat into his lap, the hat off his knee, and he sits still."
-    },
-    {
-     "choice": "answer",
+     "choice": "last",
      "hand": true,
      "options": [
       {
-       "text": "ANSWER",
+       "text": "FOR MARCO",
+       "goto": []
+      },
+      {
+       "text": "TAKE THE MONEY",
        "goto": []
       }
      ],
-     "act": "The only word on the screen; the phone goes on buzzing until your hand takes it."
-    },
-    {
-     "line": "M6_FRIDAY_01",
-     "act": "Out of the phone at your ear."
-    },
-    {
-     "line": "M6_YOU_11",
-     "act": "You look at the man in the chair."
-    },
-    {
-     "wait": 2.6,
-     "act": "Thunder over the house, and one second later the same thunder out of the phone."
-    },
-    {
-     "line": "M6_FRIDAY_02",
-     "act": "You turn to the window and the dark hill."
+     "act": "FOR MARCO is right. THE MONEY: his hand comes from behind his back with a gun."
     },
     {
      "wait": 1.6,
-     "act": "A click, and the screen is black."
-    },
-    {
-     "line": "M6_ELENA_03",
-     "act": "Out of the radio on your jacket; where she sits, a chair falls over."
-    },
-    {
-     "line": "M6_YOU_12",
-     "act": "You press the button of the radio."
-    },
-    {
-     "line": "M6_ELENA_04",
-     "act": "You stand there with the phone in one hand and the chain in the other."
-    },
-    {
-     "wait": 3.5,
-     "act": "Rosa stands in the door, wet to the knees: she has come in, and she picks up the hat and lays it over his face."
-    },
-    {
-     "wait": 1.5,
-     "act": "Black."
+     "act": "Your gun comes up. Black. One shot."
     }
    ],
-   "camera": "His own eyes, no cut, 110 s; the look is led to the hat on the knee, the nut, the phone, the ring, the window, and at the end to the door with Rosa."
+   "camera": "His own eyes, no cut, about 40 s."
   }
  ],
  "texts": {
@@ -1482,6 +1239,10 @@
   "gold": {
    "title": "HIS PISTOL",
    "line": "Out of the same case as yours."
+  },
+  "necklace": {
+   "title": "MARCO'S NECKLACE",
+   "line": "It is yours now."
   }
  },
  "hints": {
@@ -1518,8 +1279,8 @@
    "Seven shots, then he loads."
   ],
   "friday": [
-   "Hold out the chain.",
-   "Answer the phone."
+   "Take Marco's necklace back.",
+   "Do not trust him."
   ]
  },
  "papers": {
@@ -1594,8 +1355,8 @@
    "title": "BESIDE THE ALARM CLOCK",
    "kind": "note",
    "lines": [
-    "friday calls at twelve",
-    "be awake"
+    "be awake",
+    "somebody comes tonight"
    ],
    "where": "beside his bed, under an alarm clock set to 23:55",
    "look": "Vargo's small pencil"

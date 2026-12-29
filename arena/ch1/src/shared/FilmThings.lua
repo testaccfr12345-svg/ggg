@@ -228,6 +228,26 @@ function Things.new(map)
 		gui.Who.Text, gui.Clock.Text, gui.One.Text.Text, gui.Two.Text.Text = d.who, d.clock, Lines.phone(d.one).text, Lines.phone(d.two).text
 		self.gui, self.words = gui, d
 	end
+	-- the gold gun of the boss and the shell it leaves
+	local gold = RS:FindFirstChild("Guns") and RS.Guns:FindFirstChild("DesertEagle357_Gold")
+	if gold then
+		local g = gold:Clone()
+		for _, x in g:GetDescendants() do
+			if x:IsA("JointInstance") or x:IsA("WeldConstraint") or x:IsA("BaseScript") then
+				x:Destroy()
+			end
+		end
+		g.Parent = self.folder
+		self.things.Gold = thing(g)
+	end
+	local brass = Instance.new("Model")
+	for _, p in { { "Case", 0.30, 0.125, 0, Color3.fromRGB(214, 160, 48) }, { "Rim", 0.03, 0.145, -0.15, Color3.fromRGB(226, 176, 70) }, { "Mouth", 0.004, 0.10, 0.1515, Color3.fromRGB(20, 16, 10) } } do
+		local c = Instance.new("Part")
+		c.Name, c.Shape, c.Size, c.Color, c.Material, c.Reflectance = p[1], Enum.PartType.Cylinder, V(p[2], p[3], p[3]), p[5], p[1] == "Mouth" and Enum.Material.SmoothPlastic or Enum.Material.Metal, p[1] == "Mouth" and 0 or 0.12
+		c.TopSurface, c.BottomSurface, c.CFrame, c.Parent = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth, CF(p[4], 0, 0), brass
+	end
+	brass.WorldPivot, brass.Parent = CF(), self.folder
+	self.things.Shell = thing(brass, CF())
 	-- what of the map stands where the film builds its own shop, and the houses that would keep the low sun away
 	self.shop, self.far = {}, {}
 	if map then
@@ -399,10 +419,10 @@ end
 local ORDER = { 6, 1, 8, 3, 11, 7, 2, 10 } -- the letters die one after the other, last the O of MARCO
 local COLD, WARM = Color3.fromRGB(70, 66, 60), Color3.fromRGB(255, 226, 170)
 local function letters(self, id, t, T)
-	local on = id == "S17" or self.state == "fire"
+	local on = id == "S17" or self.state == "dusk" or self.state == "fire"
 	for i, l in self.letters do
 		local v = on and 1 or 0
-		if on and id ~= "S17" then
+		if on and id ~= "S17" and self.state ~= "dusk" then
 			if i == 4 or i == 9 then
 				v = 0
 			elseif i == 8 then
@@ -762,13 +782,9 @@ end
 function SHOT.S26(self, t, _, men)
 	bedside(self, t > 3.9 and t or nil)
 	local y = men.you
-	if y then -- the chain hangs out of his fist, it stops when the phone wakes up
-		local h = hand(y, "r")
-		local sway = 0.11 * sin(t * 4) * (t < 3.9 and 1 or math.exp(-(t - 3.9) * 6))
-		local n = h + V(sway, -0.72, -0.08)
-		self:put("Strand", up(n, h + V(0.06, 0.05, -0.1)))
-		self:put("Strand2", up(n, h + V(-0.06, 0.05, -0.1)))
-		nut(self, n - V(0, 0.12, 0))
+	if y then -- the gold shell between his fingers, he turns it over and over until the phone wakes up
+		local arm = y[3]
+		self:put("Shell", CF(arm * V(0, -1.07, -0.12)) * A(0, rad(20), rad(70 + 40 * sin(math.min(t, 3.9) * 2.1))))
 	end
 end
 local HP = V(0, -0.17, -1.95) -- the whole message is in the picture
@@ -782,23 +798,13 @@ function SHOT.S28(self, t, _, _, cam)
 	self.arms = { left = self.space * Arms.world(cam, E0, E0 + cam:VectorToWorldSpace(V(-0.55, -1, 0.75)), 1, 18) }
 	self.seen.phone = cam * V(0, 0.1, -0.9)
 end
-function SHOT.S29(self, t, _, men)
+function SHOT.S29(self, t)
 	bedside(self)
 	if t >= 2.4 then
 		self.seen.phone = nil
 	end
 	self.hood = t >= 2.1
-	local y = men.you
-	if y then
-		local on = E(t, 0.9, 1.6)
-		local C = y[1]
-		local a, b = hand(y, "r"), hand(y, "l")
-		local low = mix((a + b) / 2 - V(0, 0.75, 0), C * V(0, 0.3, -0.6), on)
-		local over = E(t, 1.3, 1.65) -- out of his hands, around his neck
-		self:put("Strand", up(low, mix(a, C * V(0.33, 1, -0.44), over)))
-		self:put("Strand2", up(low, mix(b, C * V(-0.33, 1, -0.44), over)))
-		nut(self, low - V(0, 0.12, 0))
-	end
+	flat(self, "Shell", TABLE + V(0.42, 0.07, -0.1), 40)
 end
 function SHOT.S30(self, _, _, men, cam)
 	self.hood = true
@@ -821,6 +827,8 @@ function SHOT.HOME(self, t) -- picture 5: his door is open again, the lamp swing
 	lamp(self, Look.swingFrom + 4 + t, true)
 end
 
+-- for the shots of Payback: the same pieces
+Things.kit = { E = E, cl = cl, mix = mix, up = up, toward = toward, door = door, lamp = lamp, car = car, parked = parked, nut = nut, pendant = pendant, onCart = onCart, flat = flat, own = own, OPEN = OPEN, HALF = HALF, WHEEL = WHEEL }
 function Things:frame(shot, t, T, men, cam)
 	self.count += 1
 	self.n = 0
@@ -830,7 +838,9 @@ function Things:frame(shot, t, T, men, cam)
 	self.seen.car = CF(0, -400, 0)
 	self.seen.bulb = HOOK - V(0, HUNG, 0)
 	local f = SHOT[shot.id]
-	if f then
+	if shot.things then
+		shot.things(Things.kit, self, t, T, men, cam)
+	elseif f then
 		f(self, t, T, men, cam)
 	end
 	letters(self, shot.id, t, T)
