@@ -1229,3 +1229,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 The Horizon: bear thumbnail angle A picked; turned him right, more distance, mouth less open, teeth added. Sent, waiting for approval.
 
 - 2026-12-29 The Horizon: bear thumbnail now charging, caveman looks up at it. Sent, waiting for approval.
+
+- 2026-12-29 The Horizon: blind test 20 players = tie (7 vs 7). Spear-throw version made, first pose rejected, new one from real javelin study sent. Rule: always study real life first.
