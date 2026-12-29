@@ -11,13 +11,13 @@
 -- A man with the attribute Hum = true hums at his work (head, 3D); he breaks off when he speaks, is grabbed or falls
 -- Voice.time(id) -> the same two numbers as play, without a word said
 -- Voice.warm(part or files) Voice.cool(files) loads and forgets. The files of the part that runs (workspace.Mission) come by themselves
-local ContentProvider = game:GetService("ContentProvider")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local Terrain = workspace.Terrain
 local Barks = require(RS:WaitForChild("Barks"))
 local Clock = require(RS:WaitForChild("Clock"))
+local Fetch = require(RS:WaitForChild("Fetch"))
 local Grabbed = require(RS:WaitForChild("Grabbed"))
 local HudText = require(RS:WaitForChild("HudText"))
 local Lines = require(RS:WaitForChild("Lines"))
@@ -95,7 +95,7 @@ function V.warm(what)
 		end
 	end
 	if #all > 0 then
-		task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, all)
+		Fetch.job(all, 3)
 	end
 	return all
 end

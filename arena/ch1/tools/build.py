@@ -4,6 +4,7 @@
   --dev        test tools go in too (dev/: GunTuner, BugReport, Fly, soldiers on the test ground)
   --map NAME   only this map, and the game starts right in it, without the menu (NAME as in build/manifest.txt, "none" = the empty ground)
   --phone      our meshes and pictures lie inside the file: for Rustudio on the iPhone, nothing has to be uploaded (tools/phone.py). New sounds stay silent
+  --real       for real Roblox: the true sizes of the uploaded meshes go into the file (tools/native.py). WITHOUT IT EVERYTHING IS A GIANT SHAPE THERE. Not for tests here: our store holds small meshes
   --fresh      forget the cache, run every step
 Runs the steps of build/manifest.txt in an edit window without a screen. What a step with makes=... built is kept: next time it is only
 put in again, unless the step, its data or an asset it uses has changed. Comes out the same every time.
@@ -138,7 +139,7 @@ def kit(w, table, props=None, flags="{}"):
           "_G.BUILD_PROPS = " + quote(json.dumps(models.for_kit(props))) + f" _G.BUILD_FLAGS = {flags}")
 
 
-def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=False, opened=False):
+def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=False, opened=False, real=False):
     t0 = time.time()
     table = Table().d
     lost = assets.missing()
@@ -257,6 +258,11 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
             i = i[0] or i[1]
             if i not in ids:
                 problems.append(f"{s['file']}: asset {i} is not in assets/ids.json")
+    if real:
+        import native
+        n, lost = native.patch(tmp)
+        lines.append(f"native: {n} meshes have their true size now")
+        problems += [f"native: nobody knows the true size of mesh {ids.get(k, k)}: ch1-meshes.yml, then native.py read" for k in lost]
     os.replace(tmp, out)
     if not quiet:
         for l in lines:
@@ -288,11 +294,12 @@ def main():
     p.add_argument("--phone", action="store_true")
     p.add_argument("--fresh", action="store_true")
     p.add_argument("--open", action="store_true", help="for the owner's tests: every mission can be picked from the start. Never for the published game")
+    p.add_argument("--real", action="store_true", help="for real Roblox: true mesh sizes")
     p.add_argument("--wait", type=int, default=1200, help="seconds to wait for a free engine")
     a = p.parse_args()
     if not a.out.endswith((".rbxl", ".rbxlx")):
         raise Trouble("OUT has to end with .rbxl")
-    return 1 if build(a.out, a.dev, a.map, a.fresh, wait=a.wait, phone=a.phone, opened=a.open) else 0
+    return 1 if build(a.out, a.dev, a.map, a.fresh, wait=a.wait, phone=a.phone, opened=a.open, real=a.real) else 0
 
 
 if __name__ == "__main__":

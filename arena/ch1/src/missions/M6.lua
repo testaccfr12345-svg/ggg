@@ -582,6 +582,11 @@ local function friday(G)
 		return
 	end
 	hat(seat * CFrame.new(0.2, 2.5, -1.5) * CFrame.Angles(math.rad(-6), 0, 0)) -- on his knee
+	local vargo = places().man("VARGO")
+	local worn = vargo and vargo:FindFirstChild("Hat", true)
+	if worn and worn:IsA("BasePart") then
+		worn.Transparency = 1 -- one hat: the one on his knee
+	end
 	G.play({ { "blink", 0.5 }, { "wait", 0.16 }, { "place", "SceneYou", cut = true }, { "order", "VARGO", "place", "VargoChair", "sit_chair" }, { "peace", "on", pace = 1 }, { "wait", 0.2 }, { "scene", "friday1", wait = true }, { "flag", "nutOut" } })
 	while ok() and not G.my.held do
 		G.wait(0.1)

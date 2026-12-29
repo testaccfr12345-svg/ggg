@@ -212,11 +212,10 @@ local function begin(name)
 	self.folder.Parent = workspace
 	self.things = Things.new(map)
 	self.lamps = Lamps.new()
-	task.spawn(function() -- pictures and meshes of everything, also of what comes later
-		pcall(ContentProvider.PreloadAsync, ContentProvider, { self.folder, self.things.folder, self.things.store })
-		self.loaded = true
-	end)
 	return self
+end
+function Run:list() -- pictures and meshes of everything, also of what comes later
+	return { self.folder, self.things.folder, self.things.store }
 end
 function Run:clean()
 	for _, l in self.longs do
@@ -440,6 +439,9 @@ function Film.warm(name)
 		ready = begin(name or "intro")
 	end
 end
+function Film.things() -- what the waiting showing needs from the net, for the Loader
+	return ready and ready:list() or {}
+end
 
 function Film.play(name, o)
 	name, o = name or "intro", o or {}
@@ -466,7 +468,11 @@ function Film.play(name, o)
 	if name == "intro" then -- the first part begins with empty hands
 		tool = false
 	end
-	local first, patience = true, os.clock() + (name == "intro" and 5 or 0)
+	task.spawn(function() -- mostly it is all here since the loading picture
+		pcall(ContentProvider.PreloadAsync, ContentProvider, run:list())
+		run.loaded = true
+	end)
+	local first, patience = true, os.clock() + (name == "intro" and 30 or 0)
 	shell = Shell.open({
 		tag = name,
 		longest = 200,

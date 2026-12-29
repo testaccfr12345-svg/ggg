@@ -1,6 +1,7 @@
 -- starts the look of the map (light, rain, shine, steam) and its small lives (flames, dust, papers) as soon as it stands in the world, and changes over when another one comes.
 -- The map = workspace[workspace.MapReady]; its light list = ReplicatedStorage.Look.<name> (form: LookKit)
 local RS = game:GetService("ReplicatedStorage")
+local Fetch = require(RS:WaitForChild("Fetch"))
 local Graphics = require(RS:WaitForChild("Graphics"))
 local Ids = require(RS:WaitForChild("Ids"))
 local Late = require(RS:WaitForChild("Late"))
@@ -79,10 +80,5 @@ task.spawn(function()
 			table.insert(list, d)
 		end
 	end
-	pcall(function()
-		game:GetService("ContentProvider"):PreloadAsync(list)
-	end)
-	for _, d in list do
-		d:Destroy()
-	end
+	Fetch.job(list, 4)
 end)

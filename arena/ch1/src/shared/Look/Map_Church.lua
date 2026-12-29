@@ -60,9 +60,9 @@ return {
 		{ "Street", -60, 60, 1.2, 64 },
 	},
 	zones = {
-		Street = { "S1", "D1", "G1", "K1" },
-		Porch = { "D1", "G1", "S1", "C2", "K1", "A1" },
-		Entry = { "K1", "C2", "W1", "N1", "W2", "D1", "A1", "K2", "W3", "C1" },
+		Street = { "S1", "D1", "D2", "G1", "K1" },
+		Porch = { "D1", "D2", "G1", "S1", "C2", "K1", "A1" },
+		Entry = { "K1", "C2", "W1", "N1", "W2", "D1", "D2", "A1", "K2", "W3", "C1" },
 		Nave = { "K1", "K2", "C2", "C1", "C3", "A1", "W2", "W3", "W1" },
 	},
 	glints = {},
@@ -84,6 +84,7 @@ return {
 		{ id = "W3", kind = "moon", pos = { -18.8, 18.7, -62 }, color = { 172, 186, 212 }, brightness = 1.6, range = 44, angle = 78, zone = "moon", flicker = "no", aim = { 0.66, -0.7, -0.27 }, shadow = 0, lit = 0 },
 		{ id = "D1", kind = "bulb", pos = { 16, 8.0, 2.5 }, color = { 255, 224, 188 }, brightness = 3.4, range = 28, angle = 0, zone = "porch", flicker = "no", aim = false, shadow = 2, lit = 0 },
 		{ id = "G1", kind = "bulb", pos = { 11.2, 6.2, 32.6 }, color = { 214, 224, 232 }, brightness = 2.4, range = 30, angle = 0, zone = "porch", flicker = "no", aim = false, shadow = 0, lit = 0 },
+		{ id = "D2", kind = "bulb", pos = { 15.4, 6.4, -0.9 }, color = { 255, 224, 188 }, brightness = 1.8, range = 14, angle = 0, zone = "porch", flicker = "no", aim = false, shadow = 0, lit = 0 },
 		{ id = "S1", kind = "cobra", pos = { 20.5, 18.5, 49.8 }, color = { 255, 212, 164 }, brightness = 12, range = 50, angle = 100, zone = "street", flicker = "no", aim = { 0, -1, -0.25 }, shadow = 0, lit = 0 },
 	},
 	candles = {

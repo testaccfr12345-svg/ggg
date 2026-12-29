@@ -17,7 +17,6 @@
 -- Mix.slider("Sound" | "Voices", 0..10)       comes from Settings by itself
 -- Mix.G                                       groups: Guns World Air (Out In) Tone Scene Ui · Voice (Radio Phone Head). Whoever makes a Sound of his own puts it into one of them
 -- Mix.find(where) name of a mark, thing or man -> the place or the thing · Mix.spot(where) -> Vector3 · Mix.behind(position) -> a wall in between? · Mix.soft() -> list of all that is no wall for a ray
-local ContentProvider = game:GetService("ContentProvider")
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -25,6 +24,7 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local Terrain = workspace.Terrain
 local D = require(RS:WaitForChild("SoundData"))
+local Fetch = require(RS:WaitForChild("Fetch"))
 for name, same in { -- names other jobs use for a sound that is there under another name
 	phone_up = "phone_pick", phone_down = "phone_on_wood", phone_put = "phone_on_wood", hang_up = "phone_hang", paper_up = "paper", paper_down = "envelope_down", paper_take = "paper",
 	dog_growl = "dog_door", dog_bark = "dog_door", coin_drop = "coin_down", coin_slide = "coin_push", door_scrape = "table_push", dust_fall = "stone_fall", lock_turn = "key_turn",
@@ -195,7 +195,7 @@ function Mix.warm(files)
 		end
 	end
 	if #all > 0 then
-		task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, all)
+		Fetch.job(all, 3)
 	end
 end
 function Mix.cool(files)

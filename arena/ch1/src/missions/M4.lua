@@ -622,9 +622,9 @@ local church = {
 			{ "scene", "m4_church3", wait = true }, set("sideDoor"), function(G)
 				sit(G, "ELENA", "ElenaStand", "stand")
 				sit(G, "ROSA", "SideDoor", "stand")
-				G.play({ { "look", "ELENA", "you" } })
+				G.play({ { "look", "ELENA", "you" }, { "order", "ELENA", "hold", "book" } }) -- her folder is in her hand, TAKE takes something
 			end,
-			{ "place", "Folder", cut = true }, { "choice", "folder", wait = true }, set("folderTaken"), { "photo", "photo4" }, set("elena"), { "fact", "elena" }, { "caption", "folder" }, { "wait", 1.2 }, set("phone", "name"), { "wait", 3.6 }, set("phone", false),
+			{ "place", "Folder", cut = true }, { "choice", "folder", wait = true }, set("folderTaken"), { "order", "ELENA", "hold", "none" }, { "photo", "photo4" }, set("elena"), { "fact", "elena" }, { "caption", "folder" }, { "wait", 1.2 }, set("phone", "name"), { "wait", 3.6 }, set("phone", false),
 			{ "fade", "out", 0.6, wait = true }, { "go", "three" },
 		},
 	},

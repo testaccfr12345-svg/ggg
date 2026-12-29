@@ -5,7 +5,7 @@ in other units (mostly 100 times bigger): without this step everything stands th
 
   native.py read DIR      the sizes out of the files <model number>.rbxm that ch1-meshes.yml has fetched > assets/native.json {mesh number: [x, y, z]}. After every upload of models
   native.py check PLACE   every mesh of this place with a real number: does the file say its true size?
-build.py calls patch(place) at the end of every build that has real numbers in it (not --phone)
+build.py --real calls patch(place) at the end: every file that goes to Roblox or to the owner. Files for the tests here stay without it, our store holds our own small meshes
 """
 import json, re, struct, sys
 from pathlib import Path
