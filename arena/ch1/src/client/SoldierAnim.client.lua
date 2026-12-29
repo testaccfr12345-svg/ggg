@@ -900,7 +900,11 @@ local TAN35 = math.tan(math.rad(35))
 local FULL, SLOW = { 1, 2, 3, 4, 4 }, { 1, 1, 2, 2, 3 } -- near, up to 26 studs, up to 40, far, out of the picture: worked out in every so many pictures (SLOW: a phone that makes only 30 a second)
 local pace = 1 / 60
 local due = { {}, {}, {}, {}, {} }
+local Still = require(game:GetService("ReplicatedStorage"):WaitForChild("Control"))
 RunService:BindToRenderStep("ArmedMen", 198, function(dt)
+	if Still.still() then -- the pause: nobody even breathes
+		return
+	end
 	debug.profilebegin("Men draw") -- (MicroProfiler, tests/brains/run.py cost)
 	local cam = workspace.CurrentCamera
 	local eye, look = cam.CFrame.Position, cam.CFrame.LookVector

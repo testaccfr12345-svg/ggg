@@ -478,7 +478,7 @@ AREAS = {  # one name may have several boxes. x0, x1, y0, y1, z0, z1
 USES = {  # id: place, words of src/client/Props.client.lua
     # always
     "shutter": (S(0, 1.6, -0.75), {"Verb": "LIFT", "Hold": 1.2, "Flag": "shutter", "Reach": 7}),
-    "backdoor": (S(7.2, 3.5, -25.8), {"Verb": "OPEN", "VerbOn": "CLOSE", "Flag": "backdoor", "Toggle": True, "Reach": 6.5}),
+    "backdoor": (S(7.2, 3.5, -25.8), {"Verb": "OPEN", "VerbOn": "CLOSE", "Flag": "backdoor", "Toggle": True, "Reach": 6.5, "Need": "!on_canDoor"}),
     "lamp": (S(-3.4, 5.4, -5.2), {"Verb": "LIGHT", "VerbOn": "LIGHT OFF", "Flag": "lamp", "Toggle": True, "Reach": 6.5}),
     **{"gun_" + g: (S(-7.6, 5.45 + y, -8.2 + a), {"Verb": "HANG", "VerbOn": "TAKE", "Flag": "gun_" + g, "Toggle": True, "Need": "own_" + g + (",!on_wrenchWall" if g == "USP" else ""), "Reach": 6}) for g, (a, y, l) in GUNS.items()},
     **{"photo%d" % (i + 1): (S(x, 5.4, -25.8), {"Verb": "TAKE", "Label": "PHOTO", "Photo": True, "Need": "photo%d" % (i + 1), "Again": True, "Always": True, "Reach": 5}) for i, x in enumerate(PX)},
@@ -497,7 +497,8 @@ USES = {  # id: place, words of src/client/Props.client.lua
     "phoneCot": (S(-4.3, 1.7, -24.9), {"Verb": "READ", "Label": "PHONE"}),
     # H2
     "case": (S(-5.6, 2.2, -21.9), {"Verb": "TAKE", "Label": "CASE"}),
-    "canDoor": (S(8.2, 0.7, -25.3), {"Verb": "PUT", "Label": "CAN"}),
+    "canTake": (S(8.5, TOP_Y + 0.4, -13.25), {"Verb": "TAKE", "Label": "RED CAN", "Reach": 6.5}),
+    "canDoor": (S(8.6, 3.0, -25.6), {"Verb": "PUT", "Label": "CAN AT THE DOOR", "Reach": 7}),  # on the door itself, where everybody looks (it lay on the floor, the door said OPEN)
     "pictures": ((NINE[0] - 0.2, NINE[1], NINE[2]), {"Verb": "PIN", "Hold": 6, "Label": "NINETEEN PICTURES"}),
     "slat": (S(-3.0, 4.52, -0.9), {"Verb": "LOOK", "Reach": 4}),
     # H3

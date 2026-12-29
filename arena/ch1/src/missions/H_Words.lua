@@ -92,7 +92,7 @@ W.phone = {
 	["H1_U05"] = { who = "FRIEND?", text = "Memo talked. They doubled the guards.", stay = 3.84, gap = 2.66, when = "instead of H1_U04 if memoRan" },
 	["H2_Y01"] = { who = "YOU", text = "you were in here", stay = 2.6, gap = 1.5, when = "H2 night, SEND, after you have seen the long case" },
 	["H2_U01"] = { who = "FRIEND?", text = "The back door does not lock.", stay = 3.2, gap = 2.16, when = "after H2_Y01" },
-	["H2_U02"] = { who = "FRIEND?", text = "Nobody looks in a burnt house.", stay = 3.34, gap = 2.27, when = "after H2_U01" },
+	["H2_U02"] = { who = "FRIEND?", text = "Put a can against it. You will hear it fall.", stay = 3.8, gap = 2.27, when = "after H2_U01" },
 	["H2_R01"] = { who = "RED CAP", text = "04:02. he is back", stay = 2.6, gap = 1.54, when = "on Tito's phone, with picture twenty, after the nineteenth picture is up" },
 	["H2_U03"] = { who = "FRIEND?", text = "Noon. The laundry roof.", stay = 2.84, gap = 1.88, when = "H2 morning, when Sal has gone in" },
 	["H3_U01"] = { who = "FRIEND?", text = "It was yours. I bought it back.", stay = 3.41, gap = 2.32, when = "H3, when you stand in front of the frame" },
@@ -121,8 +121,9 @@ W.objectives = {
 	[17] = "BRING THE FOOD HOME",
 	[18] = "STOP THE KNOCKING",
 	[19] = "GO IN",
-	[20] = "BLOCK THE BACK DOOR",
+	[20] = "PUT THE CAN AT THE *BACK DOOR*",
 	[21] = "LIFT THE SHUTTER",
+	[22] = "TAKE THE *RED CAN*",
 }
 W.captions = {
 	["card_h1"] = { title = "MARCO'S SHOP", line = "There is a clean square in the ash." },
@@ -172,7 +173,7 @@ W.captions = {
 W.hints = {
 	["H1_cart"] = { "Stand behind the cart and hold PUSH.", "Your things are in the backpack on the cot." },
 	["H1_honk"] = { "The bolt cutters lie on the cart." },
-	["H2_salt"] = { "Stand the full can against the back door.", "The nineteen pictures go on the board." },
+	["H2_salt"] = { "The red can stands on the work bench. Put it at the back door: you hear it fall when somebody comes in.", "The nineteen pictures go on the board." },
 	["H2_broom"] = { "The tow strap lies on the cart." },
 	["H3_frame"] = { "Turn the picture around.", "Your phone waits for an answer." },
 	["H4_stool"] = { "The cap goes on the hook beside the coat.", "Lift the shutter when you are ready." },

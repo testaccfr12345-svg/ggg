@@ -2,6 +2,7 @@
 if not workspace:GetAttribute("AllOpen") then
 	return
 end
+local HttpService = game:GetService("HttpService")
 local LogService = game:GetService("LogService")
 local RS = game:GetService("ReplicatedStorage")
 local seen, list = {}, {}
@@ -25,3 +26,17 @@ ask.OnServerInvoke = function()
 	return list
 end
 ask.Parent = RS
+-- BUG in Rustudio: Claude reads the output there. BUGSHOT = he has just tapped it and the game stands still: now the picture is taken · BUGREPORT = his words
+local bug = Instance.new("RemoteEvent")
+bug.Name = "BugReport"
+bug.OnServerEvent:Connect(function(_, what, id, words, spot)
+	id = string.sub(tostring(id), 1, 16)
+	if what == "shot" then
+		print("BUGSHOT " .. id)
+	elseif what == "text" then
+		print("BUGREPORT " .. HttpService:JSONEncode({ id = id, text = string.sub(tostring(words), 1, 900), spot = string.sub(tostring(spot), 1, 400) }))
+	elseif what == "drop" then
+		print("BUGDROP " .. id)
+	end
+end)
+bug.Parent = RS
