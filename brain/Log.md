@@ -1182,3 +1182,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 10:30: Death screen (YOU FELL) APPROVED.
 - 2026-12-30 10:45: Pause: NO head icon, all text buttons in one straight line at the left, same size and colour, LAST CHECKPOINT is now CHECKPOINT. Rule: text buttons are never crooked or shifted. Main menu lined up the same way.
 - 2026-12-30 10:55: Pause: CHECKPOINT and START OVER are out, only RESUME, SETTINGS, QUIT (I read it so, told him). NEW: one confirmation window for everything (question, small line, YES and NO that look the same). Picture C1 sent, waits.
+- 2026-12-29: The Horizon: thumbnail job is back. Famous covers studied, 10 ideas sent as text, he picks one.
