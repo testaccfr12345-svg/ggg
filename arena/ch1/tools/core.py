@@ -366,11 +366,13 @@ class Table:
 
     def load(s):
         s.other = {}
-        for f in sorted(IDS.parent.glob("ids*.json")):
+        def take(d, more):  # a real Roblox number is never replaced by an invented one
+            d.update({k: v for k, v in more.items() if not (v.get("fake") and k in d and not d[k].get("fake"))})
+        for f in sorted(IDS.parent.glob("ids*.json"), key=lambda f: (f.name == "ids.json", f.name)):  # the main table comes last: it wins over the helpers
             if f != IDS_MINE:
-                s.other.update(json.loads(f.read_text()))
+                take(s.other, json.loads(f.read_text()))
         s.d = dict(s.other)
-        s.d.update(json.loads(IDS_MINE.read_text()) if IDS_MINE.exists() else {})
+        take(s.d, json.loads(IDS_MINE.read_text()) if IDS_MINE.exists() else {})
 
     def __enter__(s):
         SLOTS.mkdir(parents=True, exist_ok=True)

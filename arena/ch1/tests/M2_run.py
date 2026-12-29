@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """M2_run.py [RUN ...] [--log] [--snaps a,b] [--place FILE]: Mission 2 from the van to the end screen, real brains. Bot = M2_bot.lua.
-  quiet unseen, holds on for six rings · loud a shot in the hall, the second way, memoRan · falls after every checkpoint and clock zero · wrong wrong order, lets go too early"""
+  quiet unseen, holds on for six rings · loud a shot in the hall, the second way, memoRan · falls after every checkpoint and clock zero · wrong wrong order, lets go too early · sneak no god, nobody removed, unseen from the van to the locker · fight no god, real shots in hall and quay"""
 import argparse, re, sys, time
 from pathlib import Path
 
@@ -19,7 +19,7 @@ T.script([==[
 	local ask = Instance.new("RemoteFunction") ask.Name = "M2Ask"
 	local god, hits = false, 0
 	local DO = {}
-	local facts = { loud = { memoRan = true } }
+	local facts = { loud = { memoRan = true }, fight = { memoRan = true } }
 	task.spawn(function() -- what he did in other parts, before the first map stands
 		repeat task.wait() until game.Players:GetPlayers()[1] and Saves.data(game.Players:GetPlayers()[1])
 		for k, v in facts[workspace:GetAttribute("Run_")] or {} do Saves.data(game.Players:GetPlayers()[1]).facts[k] = v end
@@ -30,6 +30,7 @@ T.script([==[
 	function DO.hurt(plr) return Vitals.hurt(plr, 500, nil, "bullet") end
 	function DO.alive(_, who) return Hub.alive(who) end
 	function DO.where(_, who) local m = Hub.first(who) return m and m:GetPivot().Position, m and m:GetAttribute("State") end
+	function DO.watch() local t = {} for _, m in Hub.men() do local p = m:GetPivot().Position table.insert(t, { who = tostring(m:GetAttribute("Who")), state = tostring(m:GetAttribute("State")), aware = m:GetAttribute("Aware") or 0, at = p, look = m:GetPivot().LookVector }) end local Tags = game:GetService("CollectionService") for _, w in Tags:GetTagged("Watcher") do if not w:GetAttribute("Who") then table.insert(t, { who = w.Name, state = "cam", aware = w:GetAttribute("Aware") or 0, at = w:IsA("Model") and w:GetPivot().Position or w:IsA("BasePart") and w.Position or Vector3.zero, look = Vector3.zero }) end end return t end
 	function DO.shot(plr) plr:SetAttribute("ShotAt", Hub.now()) end
 	function DO.book(plr) local d = Saves.data(plr) return { done = d.done, facts = d.facts, photos = d.photos, secrets = d.secrets, guns = d.guns } end
 	function DO.men() local t, fire = {}, 0 for _, m in Hub.men() do table.insert(t, tostring(m:GetAttribute("Who")) .. "=" .. tostring(m:GetAttribute("State"))) end table.sort(t) return t end
