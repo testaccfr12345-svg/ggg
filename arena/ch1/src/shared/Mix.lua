@@ -25,6 +25,13 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local Terrain = workspace.Terrain
 local D = require(RS:WaitForChild("SoundData"))
+for name, same in { -- names other jobs use for a sound that is there under another name
+	phone_up = "phone_pick", phone_down = "phone_on_wood", phone_put = "phone_on_wood", hang_up = "phone_hang", paper_up = "paper", paper_down = "envelope_down", paper_take = "paper",
+	dog_growl = "dog_door", dog_bark = "dog_door", coin_drop = "coin_down", coin_slide = "coin_push", door_scrape = "table_push", dust_fall = "stone_fall", lock_turn = "key_turn",
+	radio_tap = "tap_mic", safe_bolt = "safe_open", switch_big = "main_switch", visor_drop = "clasp",
+} do
+	D.pack[name] = D.pack[name] or D.pack[same]
+end
 
 local Mix = {}
 local function lin(db)
