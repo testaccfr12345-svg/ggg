@@ -4,7 +4,7 @@ local RS, RunService, Path = game:GetService("ReplicatedStorage"), game:GetServi
 local player = T.plr()
 local remote, ask = RS:WaitForChild("Mission"), RS:WaitForChild("M2Ask", 20)
 local KIND, START, SNAPS = workspace:GetAttribute("Run_") or "quiet", workspace:GetAttribute("Start_"), workspace:GetAttribute("Snaps")
-T.script([[ shared.Use = require(game.ReplicatedStorage.Use) shared.Hud = require(game.ReplicatedStorage.HudText) shared.Control = require(game.ReplicatedStorage.Control) shared.Loop = require(game.ReplicatedStorage.StreetLoop) shared.Places = require(game.ReplicatedStorage.Places) shared.Loot = require(game.ReplicatedStorage.Loot) shared.Menus = require(game.ReplicatedStorage.Menus) ]])
+T.script([[ shared.Use = require(game.ReplicatedStorage.Use) shared.Hud = require(game.ReplicatedStorage.HudText) shared.Control = require(game.ReplicatedStorage.Control) shared.Loop = require(game.ReplicatedStorage.StreetLoop) shared.Places = require(game.ReplicatedStorage.Places) shared.Loot = require(game.ReplicatedStorage.Loot) shared.Menus = require(game.ReplicatedStorage.Menus) shared.Held = require(game.ReplicatedStorage.Held) ]])
 local function out(...) print(string.format("BOT %6.1f", T.now()), ...) end
 local function wrong(...) out("WRONG", ...) end
 local plan, mine, count, said, texts, caps = 0, {}, {}, {}, {}, {}
@@ -47,12 +47,12 @@ local function go(p, near) -- a real way there
 end
 local function press(id, limit, quiet) -- looks at it, waits for its word, presses it, holds if it has to
 	local u = map().Uses:FindFirstChild(id)
-	local at = u and u.Position or id == "shift" and Vector3.new(34.6, 8.4, -33)
+	local at = u and u.Position or id == "shift" and Vector3.new(26, 8.4, -44.3)
 	local e = os.clock() + (limit or 4)
 	repeat if at then aim(at, 0.1) end nap(0.05) until shared.Use.shown() == id or os.clock() > e
 	local now, word, _, hold = shared.Use.shown()
 	if now ~= id then if not quiet then local eye = workspace.CurrentCamera.CFrame.Position local r = at and workspace:Raycast(eye, (at - eye) * 1.05) wrong("act", tostring(shared.Control.owner("act")), "wall", r and r.Instance:GetFullName(), "dist", at and (at - eye).Magnitude)
-		wrong("the word of", id, "does not stand there, but", tostring(now), "at", tostring(T.root().Position)) remote:FireServer("use", id) end return false end
+		wrong("the word of", id, "does not stand there, but", tostring(now), "at", tostring(T.root().Position)) out("DIAG held", tostring(shared.Held.up())) for _, m in workspace.Enemies:GetChildren() do if not m:GetAttribute("Dead") and not m:GetAttribute("Killed") then out("DIAG man", m.Name, tostring(m:GetAttribute("Who")), tostring(m:GetAttribute("State"))) end end remote:FireServer("use", id) end return false end
 	out("PRESS", id, word) snap("use_" .. id)
 	local hud = player.PlayerGui.HitHUD
 	hud.UsePressed:Fire() nap((tonumber(hold) or 0) + 0.15) hud.UseReleased:Fire() nap(0.3)
@@ -61,6 +61,8 @@ end
 
 local function alive(who) return ask:InvokeServer("alive", who) end
 local function down(...) for _, who in { ... } do if alive(who) > 0 then out(who, "falls") ask:InvokeServer("fall", who, "choke") nap(0.2) end end end
+local function men() out("MEN", table.concat(ask:InvokeServer("men"), " ")) end
+local function shut() for i = 1, 6 do if shared.Held.up() then shared.Held.close() end nap(0.4) end end
 local function beat() return workspace:GetAttribute("Beat") end
 local V = Vector3.new
 local function at(x, y, z) go(V(x, y, z)) end
@@ -89,24 +91,25 @@ function P.lamp()
 	nap(2) press("switch") is("ramp dark", flag("dark_ramp"), true) nap(1) down("M2_2") at(-8.4, 4, 49.5) press("rampdoor") nap(1) go("HALLIN") reach("hall", 10) end
 function P.hall(n)
 	nap(1) snap("hall")
-	if KIND == "loud" then nap(2) T.equip("USP Compact") nap(1) T.look(V(0, 10, 0), 0.2) nap(0.3) T.fire(0.2) till(function() return flag("loud") end, 6, "loud") nap(11) men() is("two from the truck", alive("gate"), 2) snap("loudhall") end
-	if KIND == "wrong" then at(18, 4, -34) press("lockerW") go("LOCKER") nap(3) is("still hall", beat(), "hall") end
-	down("M2_3", "M2_4", "M2_5", "M2_7", "M2_8")
-	at(-22.8, 4, 3) press("cord1") is("lane 1 dark", flag("dark_lane1"), true)
+	if KIND == "loud" then nap(14) T.equip("USP Compact") nap(1.5) T.look(V(0, 10, 0), 0.2) nap(0.3) T.fire(0.2) nap(0.8) T.fire(0.2) nap(0.5) out("SHOT", tostring(player:GetAttribute("Ammo")), tostring(player:GetAttribute("ShotAt")), tostring(player:GetAttribute("ShotQuiet")), tostring(T.char():FindFirstChildOfClass("Tool"))) till(function() return flag("loud") end, 6, "loud") nap(11) men() is("two from the truck", alive("gate"), 2) snap("loudhall") end
+	down("M2_6", "M2_3", "M2_4", "M2_5", "M2_7", "M2_8")
+	if KIND == "wrong" then at(24.4, 4, 1) press("cord3") at(18, 4, -34) press("lockerW") go("LOCKER") nap(3) is("still hall", beat(), "hall") end
+	at(-22.8, 4, 3) press("cord1") nap(1) is("lane 1 dark", flag("dark_lane1"), true)
 	if KIND == "quiet" then at(0, 4, -2) press("cord2") end
-	nap(2) at(12.8, 4, -33) press("crate") is("crate", flag("crate"), true) reach("locker", 15) end
+	nap(2) at(12.8, 4, -34) press("crate") is("crate", flag("crate"), true) reach("locker", 15) end
 function P.locker()
 	if fell(1, "locker") then nap(5) hurt() end
-	if not flag("lockerW") then at(18, 4, -34) press("lockerW") nap(1) end
-	at(29, 4, -37) press("pistol") is("quiet gun", flag("quietGun"), true) nap(1)
-	at(23, 4, -39) press("boots") nap(1) pcall(function() player.PlayerGui.HitHUD.UsePressed:Fire() end) nap(1)
-	at(31, 4, -33) press("shift") nap(1) pcall(function() player.PlayerGui.HitHUD.UsePressed:Fire() end) nap(1)
+	if not flag("lockerW") and T.root().Position.X < 20.5 then at(18, 4, -34) press("lockerW") nap(1) end
+	at(29, 4, -37) press("pistol") nap(1) is("quiet gun", flag("quietGun"), true) nap(1)
+	down("M2_6", "M2_7", "M2_8") at(24, 4, -38.5) nap(3) press("boots", 10) nap(1) shut() nap(1)
+	at(26, 4, -41.5) press("shift", 8) nap(1) shut() nap(1)
 	down("M2_6") at(24.2, 4, -32) press("lockerS") nap(1) go("OFFICE") reach("office", 25) end
 function P.office()
 	nap(1) if fell(1, "office") then nap(2) hurt() end
-	if not flag("office") then at(15.5, 18, -35) press("office") is("door", flag("office"), true) nap(1) end
-	at(24, 18, -35) nap(0.5) at(27.3, 18, -36)
+	if not flag("office") then walk(V(15.5, 18, -35)) press("office") is("door", flag("office"), true) nap(2) end
+	walk(V(15.5, 18, -35), 1) walk(V(23, 18, -35), 1) nap(0.5) walk(V(27.3, 18, -36), 1) out("IN OFFICE", tostring(T.root().Position))
 	if KIND == "wrong" then press("put_down", 2, true) press("receiver", 2, true) end
+	if KIND ~= "wrong" then is("loud", flag("loud"), KIND == "loud") end down("M2_7", "M2_8")
 	till(function() return said[flag("loud") and "M2_CONTA_02" or "M2_CONTA_01"] end, 20, "Conta") nap(3) snap("office")
 	press("put_down") is("phone down", flag("put_down"), true)
 	till(function() return said.M2_CONTA_07 end, 60, "the salt") nap(5)
@@ -117,10 +120,10 @@ function P.office()
 		local u = map().Uses.receiver aim(u.Position) nap(0.3) till(function() aim(u.Position, 0.05) return shared.Use.shown() == "receiver" end, 5, "word receiver")
 		player.PlayerGui.HitHUD.UsePressed:Fire() till(function() return said.M2_CONTA_13 end, 40, "five") nap(3) player.PlayerGui.HitHUD.UseReleased:Fire() out("LET GO") end
 	till(function() return said.M2_CONTA_22 end, 90, "the case") nap(2) snap("case")
-	press("list") nap(1) pcall(function() player.PlayerGui.HitHUD.UsePressed:Fire() end) nap(1)
-	press("envelope") is("key", flag("cageKey"), true) reach("cage", 60) end
+	walk(V(26, 18, -37.3), 0.8) press("list") nap(1) shut() nap(1)
+	walk(V(28.3, 18, -35), 0.8) press("envelope") is("key", flag("cageKey"), true) reach("cage", 60) end
 function P.cage(n)
-	nap(1) go("CAGE") if fell(1, "cage") then hurt() end
+	nap(1) if T.root().Position.X > 17 and T.root().Position.Z < -30 then walk(V(23, 18, -35), 1) walk(V(15.5, 18, -35), 1) walk(mark("OFFICE"), 1.5) end go("CAGE") if fell(1, "cage") then hurt() end
 	if not flag("cage") then press("cage") is("cage open", flag("cage"), true) nap(1.5) end
 	at(21.6, 18, 27) if KIND == "wrong" then held("charge1", 0.5) is("too short", flag("charge1"), false) end press("charge1") is("charge1", flag("charge1"), true) snap("charge")
 	at(27.5, 18, 28) press("charge2")
@@ -140,8 +143,8 @@ function P.quay()
 	if KIND == "quiet" then nap(62) men() snap("run") end
 	at(30, 4, -56) at(56, 4, -60) press("climb") reach("van", 10) end
 function P.van()
-	nap(2) snap("vandoor") press("pulldoor", 6) is("guns gone", flag("gunsGone"), true)
-	nap(5) snap("film1") nap(5) snap("salt") nap(5) snap("wiper") nap(30) wrong("no end screen") end
+	nap(2) snap("vandoor") press("pulldoor", 6) till(function() return flag("gunsGone") end, 12, "guns gone")
+	nap(3) snap("film1") nap(5) snap("salt") nap(5) snap("wiper") nap(30) wrong("no end screen") end
 
 local function on(what, a, b)
 	if what == "phase" then
