@@ -2185,7 +2185,7 @@ local function arms(name, r, l)
 	ARMS[name] = { name = name, r = r, l = l }
 end
 arms("hang")
-arms("front", at("c", 0.50, -0.93, -0.80, 0.80, 0.75, 0.55), at("c", -0.46, -0.90, -0.86, -0.80, 0.75, 0.55)) -- one hand holds the other in front of the belt
+arms("front", at("c", 0.84, -0.95, -0.72, 0.15, 0.92, 0.36), at("c", -0.80, -0.93, -0.78, -0.15, 0.92, 0.36)) -- hands low in front of the belt, the arms close to the body (hands together stood out like an A from behind)
 arms("back", at("c", 0.58, -0.92, 0.72, 0.65, 0.9, -0.40), at("c", -0.54, -0.88, 0.78, -0.65, 0.9, -0.40))
 arms("belt", at("c", 0.98, -0.78, -0.62, 0.62, 0.75, 0.50), at("c", -0.98, -0.78, -0.62, -0.62, 0.75, 0.50)) -- thumbs in the belt
 arms("belt_r", at("c", 0.98, -0.78, -0.62, 0.62, 0.75, 0.50))

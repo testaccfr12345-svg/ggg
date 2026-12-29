@@ -1043,3 +1043,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-28 23:08: The Hit: he sleeps, no questions tonight, finish it well.
 - 2026-12-28: Horizon: he approved publishing the 4 fixes + faster, secure world joining; Uncle Stone only once for new players.
 - 2026-12-28: Horizon PUBLISHED: lobby 134, map 221 (4 fixes, faster + safer joining). Leave it now.
+- 2026-12-29 01:29: The Hit: all 1267 files of Chapter 1 uploaded and approved. Hideout done. Last checks of the whole chapter running.

@@ -951,7 +951,7 @@ function build.Finish(p)
 	end)
 	p.come = function(o)
 		p.info = o
-		number:set(o.n and "MISSION " .. o.n or " ")
+		number:set(o.head or o.n and "MISSION " .. o.n or " ")
 		name:set(o.title or " ")
 		local people = o.people or {}
 		local n, saw = #people, o.seen or 0
