@@ -572,3 +572,8 @@ State before this: story PAYBACK is in "testing" version 8, opening, Vargo and t
 - 2026-12-30 (evening): WOMEN'S FACE RULE CHANGED: no more solid black eyes on women (he hates them). Made-up eyes with white + iris (`face.iris` in people/<WHO>/person.json, drawn by `glam` in people/kit/face.py). Men keep Vargo's style. Elena + Rosa rebuilt (people/ELENA, people/ROSA); the files on Roblox are still the old ones, so do not publish them before he says yes to the upload. Other women (CIV_F*, COUNTER_F) still have the old face.
 - 2026-12-30 (evening): ‼️ Women: tries 1 and 2 of Elena REJECTED ("even worse"), do not ship people/ELENA and people/ROSA as they are now. Use real catalogue hair and face (list in the Log), loaded by id, never copied into his uploads. Clothes stay covered, no crop tops.
 - 2026-12-30 (evening): ‼️ FINAL: old Elena and old Rosa stay (he said revert). The notes above about a new women's face and catalogue hair are off.
+
+## Real Roblox and phones (30 Dec 2026)
+- Roblox forgets model pivots of our file: `Pivots.lua` sets them again before every script. Test build: `PIVOT_TEST=1 tools/build.py`.
+- UI must stay clear of the notch and of Roblox's two round buttons at the top left (`room()` in Menus.lua, `Ui.safe()`). Look at it with `play.py --device iphone_16_pro --core-ui`.
+- Icon ready in `ui/icon/`, not uploaded (needs his yes).

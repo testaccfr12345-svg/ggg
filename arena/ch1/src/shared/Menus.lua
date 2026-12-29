@@ -62,9 +62,27 @@ local function shift(gui, dx, t, wait) -- comes from the side into its place, so
 	gui.Position = home + UDim2.fromOffset(dx, 0)
 	TweenService:Create(gui, TweenInfo.new(t, S.Quint, D.Out, 0, false, wait or 0), { Position = home }):Play()
 end
-local function canvas(p, side, z) -- a design of 896 x 414 at the left, in the middle or at the right of the screen
+-- Phones with a notch, and Roblox's own round buttons at the top left (his phone, 30 Dec 2026: they lay on THE HIT). first = where the first word of the page stands in the design.
+-- What stands at the edges keeps EDGE points away from the notch, and a page whose first word would lie under the buttons goes down as far as it must
+local EDGE, UNDER = 6, 3
+local function room(first, own) -- own = it hangs at the top of the screen, not in the middle of it
+	local w, h = Ui.screen()
+	local left, top, right = Ui.safe()
+	local s = math.min(w / W, h / H)
+	local y = (own and 0 or (h - H * s) / 2) + (first or H) * s
+	return math.ceil(math.max(0, left + EDGE - 46 * s)), math.ceil(math.max(0, top + UNDER - y)), -math.ceil(math.max(0, right + EDGE - 44 * s))
+end
+local function canvas(p, side, z, first) -- a design of 896 x 414 at the left, in the middle or at the right of the screen
 	local c = Ui.canvas(p.frame, side, W, H)
 	c.ZIndex, c.Name = z or 3, "Canvas_" .. side
+	local function fit()
+		local l, down, r = room(first)
+		local w, h = Ui.screen()
+		local up = math.max(0, (h - H * math.min(w / W, h / H)) / 2) -- BACK stays at the top of a tablet, too
+		c.Position = side == "left" and UDim2.new(0, l, 0.5, down) or side == "right" and UDim2.new(1, r, 0.5, -up) or UDim2.fromScale(0.5, 0.5)
+	end
+	Ui.changed:Connect(fit)
+	fit()
 	return c
 end
 local function photo(p, name, from) -- a black and white picture that fills the screen from there on, and never quite stands still
@@ -85,20 +103,29 @@ local function photo(p, name, from) -- a black and white picture that fills the 
 	end
 	return o
 end
+local TITLE = 36 -- THE HIT is painted on SlabGold, its first line begins here
 local function slab(p, name, w) -- torn paper from the left edge, w wide in the design. As high as the screen, however high that is
-	local o = Ui.paint(p.frame, name, 0, 0, 0, 0, { ZIndex = 2 })
+	local o, head
+	if name == "SlabGold" then -- two pieces of the same picture: the empty paper above THE HIT grows when the title has to go down
+		o = make("Frame", p.frame, { Name = "SlabGold", BackgroundTransparency = 1, ZIndex = 2 })
+		head = Ui.paint(o, name, 0, 0, 0, 0, { Name = "Head", ImageRectSize = Vector2.new(860, 80) })
+		local rest = Ui.paint(o, name, 0, 0, 0, 0, { Name = "Rest", ImageRectOffset = Vector2.new(0, 80), ImageRectSize = Vector2.new(860, 820) })
+		rest.ScaleType, rest.SliceCenter = Enum.ScaleType.Slice, Rect.new(0, 440, 860, 560)
+	else
+		o = Ui.paint(p.frame, name, 0, 0, 0, 0, { ZIndex = 2 })
+	end
 	local function fit()
 		local sw, sh = Ui.screen()
 		local s = math.min(sw / W, sh / H)
 		o.Position, o.Size = UDim2.fromOffset(-30 * s, -14 * s), UDim2.fromOffset(w * s, sh + 60 * s)
-		if name == "SlabGold" then -- THE HIT stands on it: never pressed out of shape
-			o.Size = UDim2.fromOffset(w * s, 450 / 430 * w * s * math.max(1, 1))
-			if 450 / 430 * w * s < sh + 14 * s then
-				o.Size = UDim2.fromOffset(w * s, sh + 14 * s)
-				o.ScaleType, o.SliceCenter, o.SliceScale = Enum.ScaleType.Slice, Rect.new(0, 520, 860, 640), w * s / 860
-			else
-				o.ScaleType = Enum.ScaleType.Stretch
-			end
+		if head then -- THE HIT stands on it: never pressed out of shape
+			local l, down = room(TITLE, true)
+			local k = w * s / 860 -- points for one pixel of the picture
+			local top = math.round(80 * k + down)
+			o.Position = UDim2.fromOffset(l - 30 * s, -14 * s)
+			head.Position, head.Size = UDim2.fromOffset(0, 0), UDim2.fromOffset(w * s, top)
+			o.Rest.Position, o.Rest.Size = UDim2.fromOffset(0, top), UDim2.fromOffset(w * s, math.max(820 * k, sh + 14 * s - top))
+			o.Rest.SliceScale = k
 		end
 		o:SetAttribute("Home", nil)
 	end
@@ -236,6 +263,7 @@ local function button(parent, x, y, word, css, o) -- a word one can press. The f
 	return Ui.flat(parent, o)
 end
 local function back(parent, fn, y) -- BACK, always at the top right
+	Ui.paint(parent, "LongDark", W - 128, (y or 30) - 11, 118, 46, { ZIndex = 0 }) -- white on a white wall cannot be read
 	local b = button(parent, W - 44 - 120, (y or 30) - 9, "BACK", 22, { w = 120, h = 44, right = true, plain = true, color = C.W, name = "Back" })
 	tapped(b, fn)
 	return b
@@ -364,7 +392,7 @@ function build.Main(p)
 	p.solid = true
 	photo(p, "PicGang", 112)
 	slab(p, "SlabGold", 430)
-	local c = canvas(p, "left")
+	local c = canvas(p, "left", nil, TITLE)
 	local group = {}
 	local function row(y, word, o)
 		o = o or {}
@@ -387,7 +415,7 @@ end
 -- ============================================================ chapters
 function build.Chapters(p)
 	p.solid = true
-	local c = canvas(p, "left")
+	local c = canvas(p, "left", nil, 22)
 	title(c, "CHAPTERS", 50, 20, 38, 0)
 	local one = make("TextButton", c, { Name = "Payback", Text = "", AutoButtonColor = false, Selectable = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(34, 76), Size = UDim2.fromOffset(548, 262) })
 	local grow = make("UIScale", one, { Name = "Push" })
@@ -474,7 +502,7 @@ local ROWS = { { "look", "LOOK SPEED", 1 }, { "sound", "SOUND", 0 }, { "voices",
 function build.Settings(p)
 	photo(p, "PicShop", 250)
 	slab(p, "SlabDark", 640)
-	local c = canvas(p, "left")
+	local c = canvas(p, "left", nil, 24)
 	p.list, p.moves = {}, {}
 	table.insert(p.moves, title(c, "SETTINGS", 48, 20, 50))
 	for i, e in ROWS do
@@ -586,7 +614,7 @@ function build.Pause(p)
 	p.solid = true
 	photo(p, "PicGun", 0)
 	slab(p, "SlabDark", 410)
-	local c = canvas(p, "left")
+	local c = canvas(p, "left", nil, 32)
 	local head = title(c, "PAUSED", 48, 26, 58)
 	local group = {}
 	local resume = button(c, 50, 120, "RESUME", 29, { red = true, group = group, h = 46 })

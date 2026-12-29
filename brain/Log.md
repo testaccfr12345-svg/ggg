@@ -1235,6 +1235,9 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29 The Horizon: blind test 20 players = tie (7 vs 7). Spear-throw version made, first pose rejected, new one from real javelin study sent. Rule: always study real life first.
 - 2026-12-30 (night): The Hit: he does not want a file to open himself: "just put it in rustudio in a new place so i test". His phone app can only open files that lie on the phone or places on Roblox, so the way is: upload the 29 UI pictures (asked for his yes), publish, open it for him.
 - 2026-12-30 (night): The Hit: his YES: "publish along with all pics and images but dont make them public". The 29 UI pictures are uploaded (private, his account, numbers in assets/ids.json), VERSION 9 published to testing (universe 10782191196). He gives the game the permission himself: he wants every id + the universe id in ONE block. The 58 new voices are NOT uploaded (he only said pictures). The 353 light copies stay unused.
+- 2026-12-30: he asked for a game icon. Made: Vargo in black and white, only the gun is gold (`arena/ch1/ui/icon/`). Shown, NOT uploaded, no word from him yet.
+- 2026-12-30: his video of version 9 on real Roblox: "something is rlly wrong". Cause: real Roblox drops the base points (pivots) of our models, shop and car sank into the ground, 2488 models were off. Fix: `src/shared/Pivots.lua` + tag `Piv` from build.py. ALWAYS test with `PIVOT_TEST=1` (a place as wrong as Roblox).
+- 2026-12-30: "fix the ui for notch phones": Roblox's round buttons lay on THE HIT. All menu pages go below the buttons and away from the notch; BACK has dark paint behind it and sits at the top on tablets.
 
 - 2026-12-29 User allowed the 72-skill pack: checked, 5 useful ones installed.
 
