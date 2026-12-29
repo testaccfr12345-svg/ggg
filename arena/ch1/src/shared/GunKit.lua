@@ -220,7 +220,7 @@ end
 -- ===== buttons =====
 function Kit.buttons(o)
 	local function down()
-		if o.out() and Kit.may() then
+		if o.out() and Kit.may() and not player:GetAttribute("NoFire") then -- a mission says: not at that
 			o.down()
 		end
 	end

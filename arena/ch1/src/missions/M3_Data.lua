@@ -53,6 +53,8 @@ return {
 		M3_3 = { { mark = "M3_3b", from = 2, to = 2, ["do"] = "stand", speed = 3.6 }, { mark = "M3_3", from = 2, to = 2, ["do"] = "stand", speed = 3.6 } }, -- 9 s each way: M3 writes the speed out of the length of his roof
 	},
 	uses = {
+		putdown = { at = { -12.5, 43.9, 1.2 }, verb = "PUT DOWN", label = "THE CASE", reach = 7, need = "!casedown" }, -- he comes with the long case in his hand
+		case = { need = "casedown" },
 		glass = { need = "case" }, rifle = { need = "case" }, -- what lies in the case shows only when it is open
 		posts = { paper = "posts" }, -- ids of the script
 		cable = { again = true, need = "!strap" }, -- he may slip off and take it again
