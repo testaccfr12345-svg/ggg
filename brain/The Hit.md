@@ -491,3 +491,4 @@ For ALL guns in The Hit:
 - 2026-12-30 04:35: UI 1 of 17 main menu APPROVED.
 - 2026-12-30 04:45: Main menu again: CONTINUE and CHAPTERS are confusing, he wants only PLAY, SETTINGS, CREDITS (PLAY opens the chapters page, a tap on Chapter 1 goes on where he stopped). The black paint behind the button a bit to the left.
 - 2026-12-30 04:55: Main menu: the words stay where they were, ONLY the black paint behind PLAY goes left.
+- 2026-12-30 05:00: Main menu: the paint was too far left, now half way back (left -38).
