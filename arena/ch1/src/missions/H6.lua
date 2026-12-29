@@ -14,12 +14,12 @@ local function nut(G)
 	C.man(G, "ROSA", "VanSeat", "drive")
 	G.play({ { "fade", "in", 1.5 }, { "caption", "day_h6" } })
 	C.scene(G, "h6_sign", { hands = {
-		{ "wrench", obj = 18, after = function() G.play({ { "flag", "wrenchTape", false }, { "sound", "tape_peel" } }) end },
+		{ "wrench", obj = 18, before = function() G.play({ { "clear", "friends" }, { "vehicle", "Van", "van_out" } }) end, after = function() G.play({ { "flag", "wrenchTape", false }, { "sound", "tape_peel" } }) end },
 		{ "nut" },
 		{ "bolt", after = function() G.play({ { "flag", "nutOnSign" }, { "music", "SILENCE" } }) end },
 		{ "shutter", obj = 19, done = function() return G.flags.shutter end },
-	}, with = { H6_ROSA_02 = function() G.play({ { "vehicle", "Van", "van_out" } }) end } })
-	G.play({ { "clear", "friends" }, { "go", "H6_say" } })
+	} })
+	G.play({ { "go", "H6_say" } })
 end
 local function say(G)
 	G.play({ { "checkpoint", "SAY" }, { "flag", "photo4OnBench" }, { "flag", "photo4Pinned", false }, { "flag", "newsHung", false }, { "flag", "newsElena", false }, { "music", "SILENCE" } })
@@ -28,7 +28,13 @@ local function say(G)
 		{ "shutterDown", obj = 19, after = function() G.play({ { "flag", "shutter", false } }) end },
 		{ "seat", after = function() G.play({ { "objective", false }, { "place", "SeatYou" }, { "peace", "on", pace = 0.01 } }) end },
 		{ "light", after = function() G.play({ { "flag", "lamp", false }, { "flag", "lampHers", false } }) end },
-	}, with = { H6_ELENA_06 = function() C.flags(G, { "newsTurned" }) end } })
+	}, with = { -- her body says it with her (the acts of the script)
+		H6_ELENA_02 = function() G.play({ { "order", "ELENA", "look", "free" }, { "order", "ELENA", "act", "put_down" } }) end,
+		H6_ELENA_03 = function() G.play({ { "order", "ELENA", "act", "shake_head" }, { "wait", 0.8 } }) end,
+		H6_ELENA_04 = function() G.play({ { "order", "ELENA", "look", "you" }, { "wait", 0.6 } }) end,
+		H6_ELENA_05 = function() G.play({ { "order", "ELENA", "act", "point" } }) end,
+		H6_ELENA_06 = function() C.flags(G, { "newsTurned" }) end,
+	} })
 	G.play({ { "fade", "out", 0.2 }, { "flag", "lamp" }, { "flag", "lampHers" }, { "flag", "van", false }, { "clear", "friends" } })
 	G.play({ { "scene", "h6_curb", wait = true }, { "fade", "out", 0 }, { "caption", "chapter2" }, { "card", "chapter2" }, { "wait", 4 } })
 	G.play({ { "fact", "chapterDone" }, { "finish" } })

@@ -88,7 +88,7 @@ local BLOCKS = { -- plain stand-ins: size, place, colour, material, shape
 	broom = { { V3(0.10, 4.30, 0.10), V3(0, -0.50, 0), WOOD, M.Wood }, { V3(1.20, 0.34, 0.24), V3(0, -2.80, 0), DARK, M.Fabric } },
 	sack = { { V3(0.95, 0.62, 1.90), ZERO, Color3.fromRGB(188, 180, 160), M.Fabric } },
 	shovel = { { V3(0.10, 3.60, 0.10), V3(0, -0.20, 0), WOOD, M.Wood }, { V3(0.80, 1.00, 0.10), V3(0, -2.40, 0), STEEL, M.Metal } },
-	umbrella = { { V3(0.07, 3.30, 0.07), V3(0, 1.20, 0), DARK, M.Metal }, { V3(3.4, 0.10, 3.4), V3(0, 2.70, 0), DARK, M.Fabric }, { V3(2.0, 0.24, 2.0), V3(0, 2.84, 0), DARK, M.Fabric } },
+	umbrella = { { V3(0.07, 4.10, 0.07), V3(0, 1.60, 0), DARK, M.Metal }, { V3(3.4, 0.10, 3.4), V3(0, 3.50, 0), DARK, M.Fabric }, { V3(2.0, 0.24, 2.0), V3(0, 3.64, 0), DARK, M.Fabric } },
 }
 local GUNS = { pistol = "USP", lightpistol = "USP", rifle = "AKM", shotgun = "R870", uzi = "UZI" }
 local OWN = { VARGO = { pistol = "DEAGLE_GOLD" }, BODYGUARD = { pistol = "DEAGLE" } } -- whose pistol is another one

@@ -31,7 +31,9 @@ task.spawn(function() repeat task.wait(0.1) until workspace:GetAttribute("Missio
 """ + text
 
 ORDER = [f"{k}{i}" for i in range(1, 7) for k in "MH"]
-BOTS = {"M1": src("bot_kit.luau") + "\n" + src("bot_m1.lua"), "M2": src("M2_bot.lua"), "M3": src("M3_bot.lua"), "M4": src("M4_bot.lua"), "M5": src("M5_bot.lua"), "M6": src("M6_bot.lua")}
+BOTS = {k: src(f"{k}_bot.lua") for k in ("M2", "M4", "M6")}
+for k, name in (("M1", "bot_m1.lua"), ("M3", "M3_bot.lua"), ("M5", "M5_bot.lua")):  # these three stand on the kit, as in run.py
+    BOTS[k] = src("bot_kit.luau") + "\n" + src(name)
 for part, text in (("M6", 'remote:FireServer("play", "M6", from ~= nil)'),):
     assert text in BOTS[part]
     BOTS[part] = BOTS[part].replace(text, "")
@@ -43,6 +45,7 @@ CLIENT = {}
 for part in ORDER:
     head = f"""workspace:SetAttribute("Run_", "{"right" if part[0] == "H" else "quiet"}") workspace:SetAttribute("Visit", "{part}")
 workspace:SetAttribute("BotReady", true) workspace:SetAttribute("Start", "chapter")
+_G.press, _G.DONE, _G.LAST, _G.falls = nil, nil, nil, nil -- _G is one for all scripts: a bot before this one must not count
 """  # his side only: the bots read what is theirs, and do not ask for their part themselves
     CLIENT[part] = script(part, head + plain(BOTS.get(part, H)))
 HALF = {"M2": M2_run.SERVER, "M4": M4_run.SERVER, "M6": src("M6_men.lua")}  # server halves beside bot_men.lua
