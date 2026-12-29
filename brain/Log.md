@@ -1128,3 +1128,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 02:55: OBJECTIVE PICKED: the layout of the old number 2 (painted arrow: big word, small line under it, top left), but the arrow is replaced by a picture of the objective itself (the key, the man, the can).
 - 2026-12-30 03:10: Objective pictures sent (P1 to P4 in arena/ch1/ui/paint): gold painted picture of the real thing out of our game (keys, Tito's face, gun, van) + big word + small line with the meters. Waits for his yes.
 - 2026-12-30 03:30: Objective: he does not like the gold icons, and they are too big. Phone button further down, objective a little down too. Sent: A small simple white icons like the ones in the buttons (my pick), B the gold ones small (Q1 to Q4 in arena/ch1/ui/paint). Waits for his pick.
+- 2026-12-29: The Horizon: campfire leaderboard liked. Added avatar icons for 4 to 10 and a line above "You".
