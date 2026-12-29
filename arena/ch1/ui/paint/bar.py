@@ -22,12 +22,14 @@ def stroke(col,w,cap=52,rough=1.0): # rough = how much the end wiggles (small ba
         return np.where(ok[:,None],a[lo,src]*(1-f)+a[lo+1,src]*f,0)
     for x in range(w):
         e=w-1-x; src=x if x<=470 else 940-x
-        r=np.clip((x-50)/170,0,1); q=max(th[src],1); c=column(src,mid[src]*(1-r)+line(x)*r,(1-r)+want(x)/q*r,False) if x>50 else a[:,x]
+        src=src if x>=110 else 220-x; c=column(src,line(x),want(x)/max(th[src],1),False) # the start as thick as the rest: his pointed tip is gone
         out[:,x]=c
     # the end: cut nearly straight, a little wiggly, 4 times finer than the picture so it stays clean
     big=Image.fromarray(np.uint8(np.clip(out,0,255))).resize((w*3,H*3),Image.LANCZOS); o=np.asarray(big,float).copy(); yy=np.arange(H*3)/3
     r=np.random.default_rng(3); wig=1.5*np.sin(yy/2.9+.6)+.8*np.sin(yy/1.3)+np.interp(yy,np.linspace(0,H,60),r.normal(size=60)*.3)
-    o[...,3]*=np.clip((w-6*rough+wig*rough)[:,None]*3-np.arange(w*3)[None],0,1); return Image.fromarray(np.uint8(np.clip(o,0,255)))
+    o[...,3]*=np.clip((w-6*rough+wig*rough)[:,None]*3-np.arange(w*3)[None],0,1)
+    wag=1.3*np.sin(yy/2.4+2.1)+.9*np.sin(yy/1.15+.4)+np.interp(yy,np.linspace(0,H,60),r.normal(size=60)*.3)
+    o[...,3]*=np.clip(np.arange(w*3)[None]-(6*rough+wag*rough)[:,None]*3,0,1); return Image.fromarray(np.uint8(np.clip(o,0,255)))
 if __name__=='__main__':
     stroke('bone',620).save(D+'a/bar_bone.png'); stroke('gold',620).save(D+'a/bar_gold.png'); stroke('gold',406).save(D+'a/bar_gold_part.png')
     o=Image.new('RGB',(1240,330),(8,8,8))
