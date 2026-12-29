@@ -239,6 +239,10 @@ add("PictureBoards", at=NINE, yaw=-90, folder="Things", parts=[("b", 5.5, 1.1, 0
 for _r in range(4):  # row by row while he holds the button: flags pictures1 .. pictures4
     add("Pictures%d" % (_r + 1), at=NINE, yaw=-90, attr={"Kind": "show", "Flag": "pictures%d" % (_r + 1)}, parts=[
         ("b", 0.86, 0.62, 0.015, -2.1 + c * 1.05, 1.2 - _r * 0.8, 0.09, 0, 0, (c * 7 + _r * 5) % 5 - 2, (64 + (c * 5 + _r * 3) % 4 * 9, 66 + (c * 5 + _r * 3) % 4 * 8, 72 + (c * 5 + _r * 3) % 4 * 6), "SmoothPlastic", "") for c in range(5) if (_r, c) != (3, 4)])
+    # on every print: a back, head and shoulders (yours, seen from behind). Without it the prints were plain grey squares
+    add("PictureBacks%d" % (_r + 1), at=NINE, yaw=-90, attr={"Kind": "show", "Flag": "pictures%d" % (_r + 1)}, parts=[
+        ("b", w, h, 0.006, -2.1 + c * 1.05 + (c * 3 + _r) % 3 * 0.1 - 0.1, 1.2 - _r * 0.8 + dy, 0.102, 0, 0, 0, col, "SmoothPlastic", "")
+        for c in range(5) if (_r, c) != (3, 4) for w, h, dy, col in ((0.34, 0.24, -0.18, (24, 25, 29)), (0.17, 0.17, 0.035, (24, 25, 29)), (0.1, 0.06, -0.075, (150, 120, 102)))])
 add("Notebook", at=(NINE[0] - 0.14, NINE[1], NINE[2]), yaw=-90, attr={"Kind": "show", "Flag": "notebookPinned"}, parts=[("b", 0.6, 0.78, 0.05, -0.3, 0, 0, 0, 0, 0, PAPER, "SmoothPlastic", ""), ("b", 0.6, 0.78, 0.05, 0.3, 0, 0, 0, 0, 0, PAPER, "SmoothPlastic", ""), ("b", 1.24, 0.82, 0.02, 0, 0, -0.03, 0, 0, 0, DARK, "SmoothPlastic", "")])
 add("HandLamp", model="Hd_TroubleLight", at=S(8.5, 8.6, -11.6), yaw=90, folder="Things")
 add("ToolBox", model="Hd_ToolBox", at=S(7.9, 0.76, -16.4), yaw=80, folder="Things")
@@ -308,7 +312,7 @@ add("Ladder", at=(12.3, 0, -50.3), attr={"Kind": "show", "Flag": "ladder"}, soli
 add("Wrench", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "show", "Flag": "wrenchThere"}, parts=[("b", 0.2, 0.12, 1.7, 0, 0.07, 0, 0, 0, 0, STEEL, "Metal", ""), ("b", 0.6, 0.14, 0.4, 0, 0.08, -0.95, 0, 0, 0, STEEL, "Metal", "")])
 add("WrenchTape", at=(12.95, 3.92, -49.7), yaw=80, attr={"Kind": "show", "Flag": "wrenchTape"}, parts=[("b", 0.26, 0.15, 0.34, 0, 0.075, 0.2, 0, 0, 0, TAPE, "SmoothPlastic", "")])
 SEATS = {"SeatDriver": (-1.62, 3.35, -3.6), "SeatPassenger": (1.62, 3.35, -3.6)}
-add("Van", model="RosaVan", at=(26, -0.6, -39.6), yaw=90, attr={"Kind": "car", "Flag": "van", "Path": "van_in"}, stand="van", seats=SEATS)
+add("Van", model="RosaVan", at=(26, -0.6, -39.6), yaw=90, attr={"Kind": "car", "Flag": "van", "Path": "van_in"}, stand="van", seats=SEATS, cab=(-0.2, 5.2, -5.0))  # cab: the small lamp that shows who drives
 add("VanBack", model="RosaVan", at=(18.6, -0.27, -41.6), yaw=180, pitch=-2.95, attr={"Kind": "show", "Flag": "vanBack"}, stand="van")  # Tuesday of H4: its back to the shutter
 add("StreetCamera", model="StreetCamera", at=(9.5, 13, -0.02), yaw=180, attr={"Kind": "camera", "Id": "streetcam"})
 add("CamLight", at=(9.5, 13.12, -1.28), attr={"Kind": "dark", "Flag": "camOff", "Delay": 0}, parts=[("b", 0.13, 0.13, 0.1, 0, 0, 0, 0, 0, 0, (255, 40, 28), "Neon", "")])

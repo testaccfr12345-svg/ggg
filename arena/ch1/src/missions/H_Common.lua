@@ -138,7 +138,7 @@ end
 function C.text(G, id)
 	G.play({ { "text", id, hand = true, wait = true } })
 end
--- a scene of the script as it is written. o.hands = one entry per `hand` of the scene, in order: { use, obj =, done =, after = fn(G) } or false (not today). o.with[id of a line] = fn(G) before it, o.near = mark, o.from = first entry
+-- a scene of the script as it is written. o.hands = one entry per `hand` of the scene, in order: { use, obj =, before =, done =, after = fn(G) } or false (not today). o.with[id of a line] = fn(G) before it, o.near = mark, o.from = first entry
 function C.scene(G, id, o)
 	o = o or {}
 	local ok, n = live(G), 0
@@ -151,6 +151,9 @@ function C.scene(G, id, o)
 			n += 1
 			local h = o.hands and o.hands[n]
 			if h and not skip then
+				if h.before then
+					h.before(G)
+				end
 				if not C.hand(G, h[1], h) then
 					return false
 				end

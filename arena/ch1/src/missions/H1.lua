@@ -17,7 +17,7 @@ local function cart(G)
 	end
 end
 local function honk(G)
-	G.play({ { "fade", "out", 0 }, { "flag", "time", "h1_evening" }, { "flag", "shutter", false }, { "flag", "tool1" }, { "flag", "phoneAtCot" }, { "flag", "salLight" }, { "flag", "salBlinds" }, { "flag", "salCup" },
+	G.play({ { "fade", "out", 0 }, { "flag", "time", "h1_evening" }, { "flag", "shutter", false }, { "flag", "tool1" }, { "flag", "phoneAtCot" }, { "flag", "lamp" }, { "flag", "salLight" }, { "flag", "salBlinds" }, { "flag", "salCup" },
 		{ "checkpoint", "EVENING" }, { "place", "EVENING", cut = true }, { "music", "PLACE" } })
 	C.man(G, "SPY", "DinerWindow", "sit_chair")
 	G.play({ { "fade", "in", 1.2 }, { "caption", "day_h1b" }, { "sound", "phone_buzz" } })

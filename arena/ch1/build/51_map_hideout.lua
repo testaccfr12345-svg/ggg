@@ -315,6 +315,12 @@ local function build(e, m, at) -- fills the model m
 		local h = m:FindFirstChildWhichIsA("BasePart")
 		K.new("PointLight", h, { Name = "Glow", Color = Color3.fromRGB(e.glow[1][1], e.glow[1][2], e.glow[1][3]), Brightness = e.glow[2], Range = e.glow[3], Shadows = false })
 	end
+	if e.cab then -- the roof light of a cab: it drives with the car (without it the driver's face was black at night)
+		local root = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart")
+		local a = K.new("Attachment", root, { Name = "Cab" })
+		a.CFrame = root.CFrame:ToObjectSpace(at * CF(e.cab[1], e.cab[2], e.cab[3]))
+		K.new("PointLight", a, { Name = "Glow", Color = Color3.fromRGB(255, 208, 160), Brightness = 1.4, Range = 7, Shadows = false })
+	end
 	for name, s in not props and e.seats or {} do
 		M:part(V(1.6, 0.3, 1.6), at * CF(s[1], s[2] - 0.15, s[3]), { 40, 42, 46 }, "Fabric", m, { Name = name, Transparency = 1, CanCollide = false, CanQuery = false })
 	end
