@@ -91,9 +91,10 @@ W.phone = {
 }
 W.objectives = {
 	[1] = "HIS GUNS|Get inside.|AKM",
-	[2] = "THE BOOKKEEPER|He counts the guns.|CONTA",
+	[2] = "THE BOOKKEEPER|Up the stairs, to his office.|CONTA",
 	[3] = "HIS GUNS|Set three charges.|AKM",
 	[4] = "GET OUT|It is going to blow.|van",
+	[5] = "STAY LOW|Nobody may see you. Find crate 9.|AKM",
 }
 W.captions = {
 	["card"] = { title = "HIS GUNS", line = "Twelve crates. One man counts them." },

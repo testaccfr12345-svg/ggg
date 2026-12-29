@@ -416,6 +416,42 @@ local function deadFace(r, shut)
 		r.face[i] = p
 	end
 end
+-- the gun of a man who is down can be taken (user, 2026-12-29: "cant pick up other guns"). The rounds of a gun he has already come by themselves when he walks over it (event rounds:WHO)
+local TOOL = { AKM = "AKM", UZI = "Mini Uzi", R870 = "Remington 870", USP = "USP Compact", DEAGLE = "Desert Eagle" }
+local drops = 0
+local function has(name)
+	local me = Players.LocalPlayer
+	local bag, body = me:FindFirstChild("Backpack"), me.Character
+	return bag and bag:FindFirstChild(name) or body and body:FindFirstChild(name)
+end
+local function takeable(r, g)
+	local tool = TOOL[r.m:GetAttribute("Gun") or ""]
+	if not tool or not workspace:GetAttribute("Mission") then
+		return
+	end
+	local Use = require(RS:WaitForChild("Use"))
+	drops += 1
+	local sign
+	sign = Use.add("drop" .. drops % 24, { part = g.PrimaryPart, verb = "TAKE", label = string.upper(tool), reach = 6.5, rank = 9, thing = g, test = function()
+		return g.Parent ~= nil and not has(tool) and (g.PrimaryPart.AssemblyLinearVelocity.Magnitude < 1)
+	end, press = function()
+		sign:remove()
+		RS.Mission:FireServer("gun", r.m)
+		g:Destroy()
+		task.delay(0.15, function() -- into his hand
+			for _ = 1, 20 do
+				if has(tool) then
+					require(RS.Control).hand(tool)
+					return
+				end
+				task.wait(0.05)
+			end
+		end)
+	end })
+	g.Destroying:Once(function()
+		sign:remove()
+	end)
+end
 local function dropGun(r, push) -- the gun leaves his hands: a copy that really falls
 	if r.gunHidden then
 		return
@@ -440,7 +476,8 @@ local function dropGun(r, push) -- the gun leaves his hands: a copy that really 
 	r.drop = g
 	local aside = Vector3.yAxis:Cross(push) * (math.random() < 0.5 and 1 or -1) -- beside him, not under him
 	loose(g.PrimaryPart, aside * (4.5 + math.random() * 2) + push * 1.5 + r.vel + V3(0, 3, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, nil)
-	litterAt(g, 40)
+	litterAt(g, 60)
+	takeable(r, g)
 end
 local function real(r, cf) -- out of the space of a man of the usual size (around the spot under his feet) into the world, and back
 	return r.s == 1 and cf or CF(r.spot + (cf.Position - r.spot) * r.s) * cf.Rotation

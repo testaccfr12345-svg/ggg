@@ -104,15 +104,15 @@ local fence = {
 				G.play({ { "peace", "off" } })
 				return
 			end
-			G.play({ { "spawn", "ROSA" }, { "peace", "on", pace = 0.01 }, { "place", "VanSeat", cut = true }, { "caption", "card" }, { "wait", 2.4 },
-				say("M2_ROSA_01"), { "wait", 1.8 }, say("M2_ROSA_02"), { "wait", 0.6 }, say("M2_YOU_01"), say("M2_ROSA_03"), function()
+			-- he stands beside the van from the start, she talks through the window (user, 2026-12-29: "whats even happening it put me up and its asking me to go out of car")
+			G.play({ { "spawn", "ROSA" }, { "peace", "off" }, { "place", "VanOut", cut = true }, { "caption", "card" }, { "wait", 1.6 },
+				say("M2_ROSA_01"), { "wait", 0.8 }, say("M2_ROSA_02"), { "wait", 0.4 }, say("M2_YOU_01"), say("M2_ROSA_03"), function()
 					S.talked = true
-				end })
+				end, { "wait", 0.6 }, say("M2_ROSA_04"), { "wait", 1 }, { "text", "M2_U01", "M2_U02" } })
 		end,
 	},
 	on = {
 		["use:sticker"] = { again = true, { "caption", "sticker" } },
-		["use:vandooropen"] = { set("vanopen"), { "place", "VanOut" }, { "peace", "off" }, say("M2_ROSA_04"), { "wait", 1 }, { "text", "M2_U01", "M2_U02" } },
 		["after:15"] = { when(isnt("fence"), { hint("fence") }) },
 		["use:fence"] = { set("fence"), sound("prop_wire", "FENCE"), { "wait", 1.5 }, { "vehicle", "Van", "vanleave" }, { "clear", "ROSA" } },
 		["enter:SALTYARD"] = { { "go", "salt" } },
@@ -179,7 +179,7 @@ local function cord(n)
 end
 local hall = {
 	enter = {
-		fresh, { "objective", 2 }, { "music", "PULSE" }, { "spawn", "M2_3", "M2_4", "M2_5", "M2_6", "NEPHEW" },
+		fresh, { "objective", 5 }, { "music", "PULSE" }, { "spawn", "M2_3", "M2_4", "M2_5", "M2_6", "NEPHEW" },
 		{ "chatter", "M2_4", { "M2_4_01" }, every = { 30, 45 }, state = "calm" },
 		{ "wait", 0.8 }, { "text", "M2_Y01", "M2_U03", hand = true, wait = true },
 		calmly("M2_3_01"), calmly("M2_5_01"), { "wait", 1.4 }, calmly("M2_3_02"), { "wait", 1.2 }, calmly("M2_5_02"),
@@ -272,19 +272,8 @@ local function after(held) -- he let go after the fifth ring, or he held on
 		G.play({ { "wait", 1.4 }, conta("look", "you"), say("M2_CONTA_18"), say("M2_YOU_09"), conta("act", "point", 1.4), say("M2_CONTA_19"), { "wait", 1 }, conta("look", PHONE), conta("act", "pick_up", 1.4), set("case"), { "wait", 1 },
 			conta("look", "you"), say("M2_CONTA_20"), conta("act", "hand_over", 1.6), say("M2_CONTA_21"), conta("act", "put", 1.2), say("M2_CONTA_22"), function()
 				S.case = true
-			end, { "mark", "envelope", 8 } })
+			end, set("paid"), { "mark", "envelope", 8 } })
 	end
-end
-local function begin(G) -- the talk
-	local loud = G.flags.loud
-	G.play({ conta("pose", "write"), { "music", "SILENCE" }, { "wait", 2 } })
-	if not loud and not G.facts.memoRan then
-		G.play({ say("M2_CONTA_01") })
-	elseif loud then
-		G.play({ say("M2_CONTA_02") })
-	end
-	S.phone = true -- now the phone can be put down
-	G.play({ hint("office", 1) })
 end
 local function put(G)
 	G.play({ set("put_down"), sound("phone_put", "put_down"), conta("pose", "sit_chair"), { "wait", 0.6 } })
@@ -304,12 +293,24 @@ local function put(G)
 		S.rings = true
 	end })
 end
+local function begin(G) -- the talk
+	local loud = G.flags.loud
+	G.play({ conta("pose", "write"), { "music", "SILENCE" }, { "wait", 2 } })
+	if not loud and not G.facts.memoRan then
+		G.play({ say("M2_CONTA_01") })
+	elseif loud then
+		G.play({ say("M2_CONTA_02") })
+	end
+	S.phone, S.put = true, true -- he puts Tito's phone on the desk by himself ("what even is this bro remove ts")
+	G.play({ { "wait", 0.6 } })
+	put(G)
+end
 local function gone(G) -- both go, then what lies in the envelope
 	G.play({ conta("look", "ContaKnock"), say("M2_CONTA_23") })
 	if not G.flags.loud then
 		G.play({ say("M2_NEPHEW_03"), say("M2_CONTA_24") })
 	end
-	G.play({ set("nephew"), set("nephewout"), { "walk", "CONTA", "ContaKnock", 3 }, { "wait", 2.2 }, conta("act", "open_door", 0.8), { "wait", 0.8 }, { "order", "CONTA", "place", "Leave1" }, { "order", "NEPHEW", "place", "Leave1" },
+	G.play({ set("nephew"), set("nephewout"), { "walk", "CONTA", "ContaKnock", 3 }, { "wait", 2.2 }, conta("act", "open_door", 0.8), { "wait", 0.8 }, { "order", "CONTA", "place", "Leave1" }, { "order", "NEPHEW", "place", "Leave2" },
 		{ "wait", 1.4 }, { "photo", "photo2" }, { "wait", 2.4 }, say("M2_YOU_10"), { "wait", 2.2 }, { "text", "M2_Y05", "M2_U07", hand = true, wait = true }, { "go", "cage" } })
 end
 local office = {
@@ -319,6 +320,9 @@ local office = {
 	tick = function(G)
 		if not S.in_ and G.inside.OFFICE then
 			S.in_ = true
+			if not G.flags.loud then
+				G.run({ { "peace", "on" } }) -- they only talk: no gun in here (user, 2026-12-29)
+			end
 			G.run({ begin })
 		end
 		if S.rings and S.holding and not S.busy and not S.fifth and not S.decided then
@@ -386,7 +390,7 @@ local function charge(n)
 	end }
 end
 local cage = {
-	enter = { fresh, { "clock", false }, { "checkpoint", "CAGE", now = true }, { "objective", 3 }, { "music", "QUIET" }, hint("cage", 1) },
+	enter = { fresh, { "peace", "off" }, { "clock", false }, { "checkpoint", "CAGE", now = true }, { "objective", 3 }, { "music", "QUIET" }, hint("cage", 1) },
 	on = { ["use:charge1"] = charge(1), ["use:charge2"] = charge(2), ["use:charge3"] = charge(3) },
 }
 
@@ -494,7 +498,7 @@ end
 local quayBeat = {
 	enter = {
 		fresh, { "clear", "hall" }, { "clear", "yard" }, { "clear", "ramp" }, { "clear", "GOYO" }, { "clear", "CONTA" }, { "clear", "NEPHEW" }, set("gate"), set("power_all"),
-		{ "clock", 80 }, { "checkpoint", "QUAY", now = true }, { "objective", 4 }, { "music", "PULSE fast" }, { "vehicle", "Van", "vanquay", put = true },
+		{ "body", "LongBreath" }, { "clock", 80 }, { "checkpoint", "QUAY", now = true }, { "objective", 4 }, { "music", "PULSE fast" }, { "vehicle", "Van", "vanquay", put = true },
 		{ "text", "M2_U09" }, { "wait", 1.5 }, sound("car_horn", "VAN"), { "wait", 0.5 }, sound("car_horn", "VAN"), { "mark", "VAN", 6 }, come("M2_9", "M2_10"), hint("quay", 1),
 		{ "wait", 6 }, when(function(G)
 			return G.facts.memoRan == true

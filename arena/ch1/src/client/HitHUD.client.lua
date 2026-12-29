@@ -233,7 +233,7 @@ do
 		-- breath
 		local moves = h and h.MoveDirection.Magnitude > 0.1
 		local runs = has.Sprint == true and moves
-		breath = math.clamp(breath + (runs and -dt / LOOK.breath.run or dt / LOOK.breath.back), 0, 1)
+		breath = math.clamp(breath + (runs and not player:GetAttribute("LongBreath") and -dt / LOOK.breath.run or dt / LOOK.breath.back), 0, 1) -- LongBreath: a chase, nobody stops there
 		if breath <= 0 then
 			winded = true
 		elseif breath >= LOOK.breath.again then

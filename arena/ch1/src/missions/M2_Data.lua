@@ -18,6 +18,7 @@ end
 
 local function hall(mark, voice, more)
 	local m = more or {}
+	m.dmg = m.dmg or 11 -- in here he has to stay unseen: whoever is caught is down in two seconds (user, 2026-12-29)
 	m.kind, m.group, m.mark, m.voice = m.kind or "Soldier", m.group or "hall", mark, voice
 	m.sees, m.k, m.walk = m.sees or 26, m.k or 0.6, m.walk or 2 -- they drag their feet when something is odd. night shift among their own crates: awake, but not looking for anybody. In the dark a few stacks away is nothing to them
 	return m
@@ -45,9 +46,9 @@ return {
 		GOYO = { kind = "Street", group = "yard", temper = "GOYO", sees = 10 }, -- an old man bent over his shovel: he hears more than he sees
 		M2_1 = { kind = "Gunman", group = "yard", voice = "V1", light = true, sees = 32, ear = 0.4 }, -- the wind over the salt yard in his ears; fog and salt dust: he sees what his torch reaches, not the whole yard
 		M2_2 = { kind = "Gunman", group = "ramp", voice = "V3", sees = 28, k = 0.4, walk = 2 }, -- tired, under his own lamp: the dark beyond it is black to him, and he drags his feet to the switch
-		M2_3 = hall("M2_3", "V6", { light = true }),
-		M2_4 = hall("M2_4", "V4", { light = true }),
-		M2_5 = hall("M2_5", "V5", { light = true }),
+		M2_3 = hall("M2_3", "V6"),
+		M2_4 = hall("M2_4", "V4"),
+		M2_5 = hall("M2_5", "V5"),
 		M2_6 = hall("M2_6", "V2", { sees = 24 }), -- on the stairs, half asleep on his feet
 		M2_7 = { kind = "Soldier", group = "gate", voice = "V8" },
 		M2_8 = { kind = "Soldier", group = "gate", voice = "V4" },
@@ -82,6 +83,9 @@ return {
 		boots = { paper = "boots" },
 		list = { paper = "list", label = "CRATE LIST" },
 		receiver = { keep = true, hold = 34 },
+		vandooropen = { need = "never" }, -- he is out already
+		put_down = { need = "never" }, -- he does it himself
+		envelope = { need = "paid,!cageKey" }, -- once, then it is gone
 		cage = { need = "cageKey", hold = 0.8, verb = "UNLOCK" },
 	},
 }

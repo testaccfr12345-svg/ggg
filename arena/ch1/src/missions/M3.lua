@@ -370,7 +370,7 @@ local function roof(n) -- the last one he stood on: there he climbs up again
 end
 run = {
 	enter = {
-		clear("M3_1", "M3_2", "M3_3", "SQUARE", "ELENA"), { "peace", "off" }, { "safe", "off" }, set("lead", false), { "objective", 4 }, { "music", "PULSE fast" },
+		clear("M3_1", "M3_2", "M3_3", "SQUARE", "ELENA"), { "peace", "off" }, { "body", "LongBreath" }, { "safe", "off" }, set("lead", false), { "objective", 4 }, { "music", "PULSE fast" },
 		{ "checkpoint", "RUN", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } },
 		{ "spawn", "M3_4", "M3_5" }, function(G)
 			if G.flags.bellMiss then
@@ -443,7 +443,7 @@ after[Scenes.at("redcap", "M3_YOU_09") - 1] = { { "look", "SPY", "you" } } -- yo
 local GUN = Scenes.at("redcap", "gun")
 local LEAVES = { { "order", "SPY", "leave", "SpyGone", 6 } } -- while his steps are heard on the stairs
 local hold = {
-	enter = {
+	enter = { { "body", "LongBreath", "off" },
 		{ "safe", "on" }, function(G)
 			G.play({ set("strap", false), set("half"), set("edge"), set("edgeGone") })
 			S.uzi, S.done, S.pulled, S.turned = nil, nil, nil, nil

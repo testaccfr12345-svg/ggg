@@ -137,7 +137,7 @@ function P.fence()
 	if flag("fence") then at(0, 0, 103) return end
 	if (count.fence or 0) > 1 then at(-1.8, 0, 109.8) press("fence") at(0, 0, 103) return reach("salt", 10) end
 	till(function() return said.M2_ROSA_03 end, 30, "Rosa talks") nap(1)
-	press("sticker") nap(0.5) press("vandooropen") nap(2) snap("fence")
+	press("sticker") nap(0.5) nap(1) snap("fence")
 	at(-1.8, 0, 109.8) if fell(1, "fence") then hurt() end
 	press("fence") is("fence", flag("fence"), true) nap(1) at(0, 0, 103) reach("salt", 10) end
 function P.salt()

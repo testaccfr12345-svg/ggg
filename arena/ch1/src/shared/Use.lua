@@ -4,6 +4,7 @@
 --           rank = 10 (the higher one wins), hold = seconds or nil, test = function -> boolean, press = function,
 --           begin, cancel = function (a held one: his finger is down · he let go too early), thing = what gets the painted outline (else the small thing that lies there), free = true: do not ask for a wall in between }
 -- Use.hook(id, h)      hands for it: h = { begin, cancel, press = function(done) end }, nil = away. done() in the frame the hand has the thing, only then o.press runs. No done() for 4 s = nothing happened, the word comes back
+-- Use.reached(id)     the hand of a held one is there: from now on the seconds count
 -- Use.shown() -> id, word, label, seconds to hold | nil       what he can do right now
 -- Use.held() -> 0 .. 1 | nil                                  how far he is with a held one
 -- Use.where(id) -> BasePart | Vector3 | nil                   the thing that belongs to it (hands go there)
@@ -442,8 +443,8 @@ function down()
 	end
 	local T = e.o.hold
 	if T and T > 0 then
-		grip = { e = e, t = 0, T = T }
 		local h = hooks[e.id]
+		grip = { e = e, t = 0, T = T, lead = h and h.begin and 1.1 or 0 } -- first the hand gets there, then it fills (user, 2026-12-29). Use.reached says so, or it takes too long
 		if h and h.begin then
 			task.spawn(h.begin, T)
 		end
@@ -500,7 +501,11 @@ RunService:BindToRenderStep("Use", Enum.RenderPriority.Camera.Value + 6, functio
 			letGo()
 			dirty = true
 		else
-			grip.t += dt
+			if grip.lead > 0 then
+				grip.lead -= dt
+			else
+				grip.t += dt
+			end
 			if shown and shown.e == e then
 				shown.line:to(grip.t / grip.T)
 			end
@@ -537,6 +542,11 @@ RunService:BindToRenderStep("Use", Enum.RenderPriority.Camera.Value + 6, functio
 end)
 
 -- ============================================================ for everybody
+function Use.reached(id) -- his hand lies on it
+	if grip and grip.e.id == id then
+		grip.lead = 0
+	end
+end
 function Use.add(id, o)
 	local e = { id = id, o = o }
 	local body = o.part and o.part:FindFirstAncestorOfClass("Model")
