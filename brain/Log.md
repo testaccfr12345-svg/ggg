@@ -1118,3 +1118,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-29: "testing" is on his OWN account (7192261501) and is PRIVATE (checked, read only). He only wants private -> public. Do NOT touch The Horizon for this. ROBLOX_API_KEY has no right to change it (only assets + publishing places in egg). He asked if Rustudio can do it.
 - 2026-12-29: The Horizon: leaderboard must show 10 players, not 3. New picture sent (podium + places 4 to 10).
 - 2026-12-30 01:05: ORDER: publish The Hit to his game "testing" (10782191196), NOT egg, from now on. Until the key allows it: he gives a prompt to his other Claude, which edits the API key (universe-places write for testing).
+- 2026-12-30 01:20: The key now allows "testing" (his other Claude added it). PUBLISHED: The Hit Chapter 1 = version 6 of testing (place 113721783039761), HTTP 200. The game is private. Sounds and pictures there not checked on a phone yet.
