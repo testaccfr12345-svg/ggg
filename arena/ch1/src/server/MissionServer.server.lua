@@ -487,8 +487,7 @@ local function leave() -- what he takes with him: guns, choices, this part is do
 	Saves.changed(P)
 	Saves.flush(P)
 end
-function ACT.finish()
-	turn += 1
+local function results() -- how this part went: the numbers of the end page, the best of them go into his book
 	local people, seen, all = {}, 0, M.people
 	if not all then -- everybody who could have noticed him
 		all = {}
@@ -506,23 +505,37 @@ function ACT.finish()
 	local book = Saves.data(P)
 	local before = book.best[M.id]
 	book.best[M.id] = Saves.better(before, { time = stats.time, seen = seen, falls = stats.falls })
-	leave()
 	local papers, n = M.papers or Lines.papers(), 0
 	for _, id in ipairs(papers) do
 		n += secrets[id] and 1 or 0
 	end
+	return { id = M.id, title = part.title, n = part.n, time = stats.time, falls = stats.falls, seen = seen, people = people, secrets = secrets, papers = { n, #papers }, before = before }
+end
+function ACT.finish()
+	turn += 1
+	local info = results()
+	leave()
+	-- after the last visit of the story the page is the end of the chapter, with what the last mission was
+	if not Chapter.after(M.id) and facts.lastMission then
+		info = table.clone(facts.lastMission)
+		info.head, info.n, info.title = "END OF CHAPTER " .. Chapter.number, nil, Chapter.title
+	end
 	safe("end", true)
 	local after = following()
-	phase("end", { id = M.id, title = part.title, n = part.n, time = stats.time, falls = stats.falls, seen = seen, people = people, secrets = secrets, papers = { n, #papers }, before = before,
-		after = after and { id = after, title = Chapter.get(after).title, kind = Chapter.get(after).kind } or nil })
+	info.after = after and { id = after, title = Chapter.get(after).title, kind = Chapter.get(after).kind } or nil
+	phase("end", info)
 end
 local start
 ACT["next"] = function(a)
 	turn += 1
 	local id = a[2] or following()
+	if part.kind == "mission" then -- no end page of its own (Mission 6 runs into the shop): its numbers are kept all the same
+		local info = results()
+		info.secrets, facts.lastMission = nil, not replay and info or facts.lastMission
+	end
 	leave()
 	if id then
-		task.defer(start, id) -- this list belongs to a part that is over now
+		task.defer(start, id, replay) -- this list belongs to a part that is over now
 	else
 		task.defer(quit)
 	end
@@ -1560,7 +1573,7 @@ HEAR["next"] = function() -- NEXT on the end screen
 	if workspace:GetAttribute("Phase") == "end" and M then
 		local id = following()
 		if id then
-			start(id)
+			start(id, replay) -- after an old part the story goes on at its checkpoint, not at the start of its part
 		else
 			quit()
 		end

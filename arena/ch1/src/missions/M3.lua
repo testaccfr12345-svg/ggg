@@ -29,6 +29,15 @@ local function man(who)
 	local m = hub().first(who)
 	return m, m and m:FindFirstChild("HumanoidRootPart")
 end
+local function cap(off) -- the red cap on his head (part Hat of the man): under it there is only hair
+	local m = man("SPY")
+	local hat = m and m:FindFirstChild("Hat", true)
+	for _, p in hat and { hat, table.unpack(hat:GetDescendants()) } or {} do
+		if p:IsA("BasePart") then
+			p.Transparency = off and 1 or 0
+		end
+	end
+end
 local function standing(G) -- how many of the three are still on their roofs
 	local n = 0
 	for _, who in ipairs(FAR) do
@@ -110,6 +119,7 @@ local case = {
 		{ "wait", 1 }, { "text", "M3_U01", wait = true }, tell("post"),
 	},
 	on = {
+		["use:putdown"] = { set("casedown") },
 		["use:case"] = { set("case") },
 		["use:glass"] = { set("glass"), { "caption", "glass" }, { "text", "M3_U03" }, { "go", "three" } },
 		["after:15"] = { function(G)
@@ -412,8 +422,11 @@ end
 
 -- ===== the unfinished house: hold him
 local redcap = { -- what the two do while they talk. The numbers and pauses are the script's
-	["M3_SPY_10"] = { set("capDown"), { "act", "SPY", "look_past", 1.2 } },
+	["M3_SPY_10"] = { { "look", "SPY", "you" }, { "act", "SPY", "look_past", 1.2 } },
 }
+redcap[Scenes.at("redcap", "M3_SPY_10") - 1] = { set("capDown"), function()
+	cap(true)
+end, { "look", "SPY", "CapFalls" } } -- the pause in which the cap sails down: both look after it
 local after = {
 	["M3_SPY_12"] = { { "look", "SPY", false } },
 	["M3_YOU_06"] = { { "look", "SPY", "CapFalls" } },
@@ -421,7 +434,7 @@ local after = {
 	["M3_SPY_14"] = { { "order", "SPY", "walk", "SpySit", { speed = 3, face = true } }, { "act", "SPY", "hold_cup", 5 } },
 	["M3_SPY_15"] = { { "order", "SPY", "pose", "sit_floor" }, { "look", "SPY", false } },
 	["M3_SPY_16"] = { { "act", "SPY", "let_cup_go", 3 } },
-	["M3_SPY_17"] = { { "act", "SPY", "nod", 0.8 } },
+	["M3_SPY_17"] = { { "look", "SPY", "you" }, { "act", "SPY", "nod", 0.8 } },
 	["M3_SPY_18"] = { { "act", "SPY", "show_hands", 1.4 } },
 	["M3_SPY_19"] = { { "act", "SPY", "touch_pocket", 1.6 } },
 	["M3_SPY_20"] = { { "look", "SPY", "you" } },
@@ -442,6 +455,7 @@ local hold = {
 		clear(table.unpack(LOFT)),
 		{ "checkpoint", "SHELL", now = true, least = { ["USP Compact"] = { 12, 12 } } }, { "safe", "off" }, { "music", "SILENCE" }, { "objective", 4 },
 		function()
+			cap(false)
 			hub().order("SPY", "hold", "none")
 			hub().order("SPY", "place", "SpyHang", "hang")
 			hub().order("SPY", "look", "you")
@@ -582,11 +596,11 @@ return {
 	id = "M3", version = 1, place = "CASE", start = "case", data = data, on = on,
 	people = { "M3_1", "M3_2", "M3_3", "M3_4", "M3_5", "UZI" }, papers = { "posts", "book" }, keep = { "bellMiss", "letGo" },
 	points = { -- workspace attribute Start = "M3:BELL": right there (tests)
-		BELL = { have = { { "Knife", -1, -1 }, { "USP Compact", 12, 36 }, { "AWM", 5, 15 } }, beat = "bell", flags = { case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
-		RUN = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true }, alive = { "SPY" } },
-		CABLE = { have = HAS, beat = "run", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
-		SHELL = { have = HAS, beat = "hold", flags = { case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
-		END = { have = HAS, beat = "book", flags = { case = true, glass = true, rifle = true, half = true, edge = true, bookLies = true }, alive = {} },
+		BELL = { have = { { "Knife", -1, -1 }, { "USP Compact", 12, 36 }, { "AWM", 5, 15 } }, beat = "bell", flags = { casedown = true, case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
+		RUN = { have = HAS, beat = "run", flags = { casedown = true, case = true, glass = true, rifle = true }, alive = { "SPY" } },
+		CABLE = { have = HAS, beat = "run", flags = { casedown = true, case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
+		SHELL = { have = HAS, beat = "hold", flags = { casedown = true, case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
+		END = { have = HAS, beat = "book", flags = { casedown = true, case = true, glass = true, rifle = true, half = true, edge = true, bookLies = true }, alive = {} },
 	},
 	beats = { case = case, three = three, bell = bell, caps = caps, seen = seen, run = run, hold = hold, book = book },
 }

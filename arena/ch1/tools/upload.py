@@ -518,13 +518,14 @@ def meshes(folder, repo, force=False):
         raise Trouble(f"no <number>.rbxm in {folder}")
     count, scale, strange, missing, other = 0, defaultdict(list), [], [], []
     with Tables() as t:
+        anywhere = {n: e for _, n, e in t.all() if e["kind"] == "mesh"}  # the model may stand in the table of one computer and its meshes in that of another
         for d, n, e in t.all():
             if e["kind"] != "model" or e["fake"] or str(e["id"]) not in found:
                 continue
             have = found[str(e["id"])]
             cut = any(max(x[2] or (0,)) > 2040 for x in have)  # Roblox makes the whole model smaller when one mesh in it is over 2048 studs
             for m in e["meshes"]:
-                me = d.get(f"{n}/{m}")
+                me = d.get(f"{n}/{m}") or anywhere.get(f"{n}/{m}")
                 if me is None:
                     continue
                 fits = [x for x in have if x[0] == m] or (have if len(have) == len(e["meshes"]) == 1 else [])

@@ -20,7 +20,7 @@
 -- T.toast(words)                    small, on the right: +24
 -- T.choice(list, o) -> number       yields. Two or three short answers. No answer for 12 s = 1. o.none = seconds: he may say nothing, a thin line runs out, then 0. "..." as the last one = the same, it is picked by itself after 8 s.
 --     Thrown away by clear() it never comes back
--- T.keys(list, seconds)             help line { { "E", "OPEN" }, .. }: key and word. false = away
+-- T.keys(list, seconds)             help line { { "E", "OPEN" }, .. }: key and word. touch = other words for a finger, touch = false = not for a finger. false = away
 -- NUMBERS AND SIGNS
 -- T.mark(name, seconds)             red mark on a man (WHO), a mark or a thing of the map. seconds = false: away
 -- T.timer(seconds, label)           counts down by Clock.now(), false = away. Another number while it runs: the figures run there, he sees it
@@ -238,7 +238,8 @@ function Card:wrap() -- how long a line may be here
 		end
 		return math.max(80, math.floor(px))
 	end
-	self.words:wrap(limit(1))
+	self.one = limit(1)
+	self.words:wrap(self.one)
 	if self.words.rows > 1 then
 		self.words:wrap(limit(2))
 	end
@@ -253,7 +254,7 @@ function Card:wrap() -- how long a line may be here
 	end
 end
 function Card:set(words, name, o)
-	self.ready = false
+	self.ready, self.parts = false, nil
 	o = o or NONE
 	local look = self.look
 	local scale = o.scale or 1
@@ -336,6 +337,85 @@ local function away(c, seconds)
 	Ui.hide(c.root, seconds, function()
 		c.busy = false
 	end)
+end
+
+-- ===== the owner: ALWAYS ONE LINE. A sentence that is too long comes in parts, one after the other, cut at a comma or a full stop
+function Card:pieces(words)
+	local look = self.look
+	local function fits(text)
+		return #text <= look.most and Ui.width(text, look.css * (self.scale or 1), look.weight, 0, look.family) <= self.one
+	end
+	local function pack(bits, most) -- as many as fit beside each other
+		local out, part = {}, ""
+		for _, bit in bits do
+			local both = part == "" and bit or part .. " " .. bit
+			if part == "" or #both <= most and fits(both) then
+				part = both
+			else
+				table.insert(out, part)
+				part = bit
+			end
+		end
+		table.insert(out, part)
+		return out
+	end
+	local bits, clause = {}, {}
+	local function close() -- a clause that is too long is cut into even halves or thirds, no lonely last word
+		if #clause == 0 then
+			return
+		end
+		local whole = table.concat(clause, " ")
+		if fits(whole) then
+			table.insert(bits, whole)
+		else
+			local n = #pack(clause, #whole)
+			local most = math.ceil(#whole / n)
+			while most < #whole and #pack(clause, most) > n do
+				most += 1
+			end
+			for _, x in pack(clause, most) do
+				table.insert(bits, x)
+			end
+		end
+		clause = {}
+	end
+	for word in string.gmatch(words, "%S+") do
+		table.insert(clause, word)
+		if string.find(word, "[%.,%?!;:]$") or string.find(word, "…$") then
+			close()
+		end
+	end
+	close()
+	local out = pack(bits, math.huge)
+	return out
+end
+function Card:say(words, name, o, from, till) -- each part as long as its share of the voice
+	self:set(words, name, o)
+	if not self.one then
+		return
+	end
+	local list = self:pieces(words)
+	if #list < 2 then
+		return
+	end
+	local total, done, rest = 0, 0, {}
+	for _, x in list do
+		total += #x
+	end
+	for i = 2, #list do
+		done += #list[i - 1]
+		table.insert(rest, { words = list[i], at = from + (till - from) * done / total })
+	end
+	self:set(list[1], name, o)
+	self.parts, self.partName, self.partO = rest, name, o
+end
+function Card:nextPart(t)
+	local rest = self.parts
+	if rest and rest[1] and t >= rest[1].at then
+		local x = table.remove(rest, 1)
+		self:set(x.words, self.partName, self.partO)
+		self.parts = rest
+	end
 end
 
 -- ============================================================ the reading place: who stands where
@@ -526,15 +606,11 @@ function T.say(model, who, words, stay, o)
 		return
 	end
 	local key = model or who or "?"
-	for i = #rows, 1, -1 do -- one mouth, one line. And nobody mumbles while somebody talks
-		local r = rows[i]
-		if r.key == key or who and r.who == who and not r.quiet or r.alone or r.quiet and not quiet and #rows > 1 then
-			drop(r, LOOK.fade.cut)
-		end
-	end
-	if #rows >= 2 then
-		local old = rows[2].quiet and rows[2] or rows[1].quiet and rows[1] or not quiet and rows[2] or nil
-		if not old then
+	-- never two strips: only the more important one. A story line, then a shout, then a shout said low, then a mumble
+	local rank = o.alone and 0 or o.bark and (o.shout and 2 or 1) or 3
+	local old = rows[1]
+	if old then
+		if old.shown and old.rank > rank and old.key ~= key then
 			return
 		end
 		drop(old, LOOK.fade.cut)
@@ -544,10 +620,11 @@ function T.say(model, who, words, stay, o)
 	end
 	local c = free(ghost and "ghost" or "say")
 	local t = Clock.now()
-	c:set(words, not ghost and not own and called(who) or nil, { scale = big() })
+	local till = t + math.max(stay or 0, 0.4 + letters(words) / LETTERS)
+	c:say(words, not ghost and not own and called(who) or nil, { scale = big() }, t, till)
 	local r = {
-		key = key, who = who, id = o.who, model = model, card = c, quiet = quiet, alone = o.alone, from = not ghost and not o.radio and not o.phone and not own and (o.side or model) or nil, side = o.side,
-		shout = o.shout, far = o.shout and FAR.shout or FAR.calm, till = t + math.max(stay or 0, 0.4 + letters(words) / LETTERS), shown = nil, next = 0,
+		rank = rank, key = key, who = who, id = o.who, model = model, card = c, quiet = quiet, alone = o.alone, from = not ghost and not o.radio and not o.phone and not own and (o.side or model) or nil, side = o.side,
+		shout = o.shout, far = o.shout and FAR.shout or FAR.calm, till = till, shown = nil, next = 0,
 	}
 	c.moved = nil
 	table.insert(rows, 1, r)
@@ -590,13 +667,16 @@ function T.line(id, mark)
 end
 
 -- ===== everything else that is read, one after the other
+local function held() -- he holds a phone or a paper before his eyes
+	return Late.has("Held", "up") and Late.get("Held").up()
+end
 local function allowed(kind)
+	local up = held() -- he reads already: only what comes in on that phone
 	if KIND[kind].scene then
-		return true
+		return not (up and kind == "caption") -- it would lie over the first lines of his paper: it comes when he puts it away
 	elseif not Control.free("hud") then
 		return false
 	end
-	local up = Late.has("Held", "up") and Late.get("Held").up() -- he reads already: only what comes in on that phone
 	return not up or up == "phone" and kind == "text"
 end
 local function insert(item) -- the same thing twice is once
@@ -627,7 +707,7 @@ function cut() -- somebody more important wants the place: what he could not rea
 	local seen, whole = t - n.from, n.till - n.from
 	finish(LOOK.fade.cut)
 	restAt = t + 0.08
-	if KIND[n.kind].keep and n.item.words and seen < whole * 0.6 and not n.item.again then -- (a goal that only goes away has no new words)
+	if (KIND[n.kind].keep or n.kind == "caption" and held()) and n.item.words and seen < whole * 0.6 and not n.item.again then -- (a goal that only goes away has no new words)
 		n.item.again, n.item.asked = true, t
 		table.insert(queue, 1, n.item)
 	end
@@ -637,8 +717,13 @@ local function show(item, over) -- over = above the people who speak
 	local t = Clock.now()
 	local c = free(kind)
 	now = { kind = kind, card = c, from = t, item = item, over = over }
-	c:set(item.words, item.name and normal(item.name), { under = item.under, scale = kind == "text" and math.max(1, big()) or 1 })
+	local scale = kind == "text" and math.max(1, big()) or 1
 	now.till = t + math.max(item.stay, 0.8 + letters(item.words) / LETTERS)
+	if kind == "text" then
+		c:say(item.words, item.name and normal(item.name), { scale = scale }, t, now.till)
+	else
+		c:set(item.words, item.name and normal(item.name), { under = item.under, scale = scale })
+	end
 	if c.dots then
 		local wait = item.dots and not item.again and (t - buzzed > BURST and LOOK.dots.first or LOOK.dots.next) or 0
 		c.dots.gui.Visible = wait > 0
@@ -687,7 +772,9 @@ local function read(t)
 	end
 	for i = #queue, 1, -1 do -- waited too long
 		local item = queue[i]
-		if not KIND[item.kind].keep and t - item.asked > KIND[item.kind].wait then
+		if item.kind == "caption" and held() then
+			item.asked = t -- what a thing is waits until he has read
+		elseif not KIND[item.kind].keep and t - item.asked > KIND[item.kind].wait then
 			table.remove(queue, i)
 		end
 	end
@@ -1394,9 +1481,10 @@ local keys = hold(function()
 		for i, it in x.items do
 			it.key.root.Visible, it.word.gui.Visible = false, false
 			local e = x.list and x.list[i]
-			if e then
+			local touch = Ui.touch()
+			if e and not (touch and e.touch == false) then
 				local key = Ui.device() == "pad" and e.pad or e[1]
-				local touch = Ui.touch()
+				it.word:set(touch and e.touch or e[2] or "")
 				high = math.max(high, it.word.height)
 				if not touch and key then
 					local w, n = it.key.set(key)
@@ -1443,6 +1531,14 @@ function T.keys(list, seconds)
 			x.items[i] = it
 		end
 		it.word:set(e[2] or "")
+	end
+	local any = not Ui.touch() -- a finger does not need the names of buttons he sees
+	for _, e in list do
+		any = any or e.touch ~= false
+	end
+	if not any then
+		on(x, false)
+		return
 	end
 	x.put()
 	x.till = Clock.now() + (seconds or look.stay)
@@ -1545,6 +1641,7 @@ function T.choice(list, o)
 			high = math.max(high, look.high)
 		end
 		local y = round(H * look.middle - high * #a.rows / 2)
+		y = math.min(y, round(H - base("say") - Ui.px(42) - Ui.px(look.line[2]) - #a.rows * high)) -- above whoever speaks
 		local wide = Ui.px(look.least)
 		for _, r in a.rows do
 			local w, h = 0, r.words.height
@@ -1829,7 +1926,12 @@ RunService:BindToRenderStep("HudText", Enum.RenderPriority.Camera.Value + 6, fun
 		local r = rows[i]
 		if t >= r.till then
 			drop(r, LOOK.fade.say[2])
+		else
+			r.card:nextPart(t)
 		end
+	end
+	if now and now.kind == "text" and not now.writes then
+		now.card:nextPart(t)
 	end
 	if now or #queue > 0 then
 		read(t)

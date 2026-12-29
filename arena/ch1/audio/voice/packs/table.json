@@ -1,17 +1,17 @@
 {
  "files": {
   "V_ELENA": {
-   "seconds": 231.78,
+   "seconds": 231.59,
    "megabytes": 1.9,
    "lines": 113,
    "people": {
     "ELENA": 113
    },
-   "sha1": "54070fab19d1cc39bf1e869546acb10457b3c431"
+   "sha1": "1d8b0e37b7e50f41fc4bd83c547d326338573a82"
   },
   "V_GUARDS": {
-   "seconds": 332.26,
-   "megabytes": 2.6,
+   "seconds": 332.55,
+   "megabytes": 2.61,
    "lines": 207,
    "people": {
     "V1": 47,
@@ -19,10 +19,10 @@
     "V3": 49,
     "V4": 51
    },
-   "sha1": "7e94974773901164aa0a45b34ce2444452fa4d3c"
+   "sha1": "f37a0f88b4f10fa1d4c7c643d84c248c6f35d2a7"
   },
   "V_PEOPLE": {
-   "seconds": 369.68,
+   "seconds": 369.9,
    "megabytes": 2.95,
    "lines": 203,
    "people": {
@@ -44,10 +44,10 @@
     "CIVILIAN_F": 7,
     "RADIO": 2
    },
-   "sha1": "3d27316a6f6e6f965bb06c44416b62e7ec17cbae"
+   "sha1": "3da0a2793d71fec77322023cdd0290982844a7a1"
   },
   "V_ROSA": {
-   "seconds": 298.56,
+   "seconds": 297.98,
    "megabytes": 2.29,
    "lines": 231,
    "people": {
@@ -59,10 +59,10 @@
     "V7": 42,
     "V8": 40
    },
-   "sha1": "a91621af8bdd73448d9e8a6267419041afbcc322"
+   "sha1": "aada5f68fd7cd47839967e1833dc990918e912b7"
   },
   "V_YOU": {
-   "seconds": 299.51,
+   "seconds": 299.3,
    "megabytes": 2.3,
    "lines": 204,
    "people": {
@@ -70,7 +70,7 @@
     "V5": 60,
     "V6": 48
    },
-   "sha1": "cd058e90557a08b84906c1f0e5e2dfe89fd65488"
+   "sha1": "c50f3409c15043bddd0bab174c07e8b155fea0d4"
   }
  },
  "who": {
@@ -160,742 +160,742 @@
   "ELENA_hit_2": {
    "file": "V_ELENA",
    "start": 11.434,
-   "end": 12.607,
+   "end": 12.417,
    "who": "ELENA",
    "text": "Tell me that missed."
   },
   "ELENA_lost_1": {
    "file": "V_ELENA",
-   "start": 12.857,
-   "end": 14.399,
+   "start": 12.667,
+   "end": 14.209,
    "who": "ELENA",
    "text": "I can't hear you any more."
   },
   "ELENA_lost_4": {
    "file": "V_ELENA",
-   "start": 14.649,
-   "end": 15.717,
+   "start": 14.459,
+   "end": 15.527,
    "who": "ELENA",
    "text": "Which room is that?"
   },
   "ELENA_mumble_1": {
    "file": "V_ELENA",
-   "start": 15.966,
-   "end": 17.413,
+   "start": 15.777,
+   "end": 17.224,
    "who": "ELENA",
    "text": "The lamp is still on here."
   },
   "ELENA_mumble_2": {
    "file": "V_ELENA",
-   "start": 17.663,
-   "end": 19.0,
+   "start": 17.474,
+   "end": 18.811,
    "who": "ELENA",
    "text": "I hear the rain on you."
   },
   "ELENA_mumble_3": {
    "file": "V_ELENA",
-   "start": 19.25,
-   "end": 20.418,
+   "start": 19.061,
+   "end": 20.229,
    "who": "ELENA",
    "text": "I'll stay on anyway."
   },
   "ELENA_noise_1": {
    "file": "V_ELENA",
-   "start": 20.668,
-   "end": 21.511,
+   "start": 20.478,
+   "end": 21.321,
    "who": "ELENA",
    "text": "Was that you?"
   },
   "ELENA_noise_2": {
    "file": "V_ELENA",
-   "start": 21.761,
-   "end": 23.148,
+   "start": 21.572,
+   "end": 22.959,
    "who": "ELENA",
    "text": "Tap, if that was you."
   },
   "ELENA_quit_1": {
    "file": "V_ELENA",
-   "start": 23.398,
-   "end": 24.81,
+   "start": 23.209,
+   "end": 24.621,
    "who": "ELENA",
    "text": "They went the other way."
   },
   "ELENA_quit_2": {
    "file": "V_ELENA",
-   "start": 25.06,
-   "end": 27.106,
+   "start": 24.871,
+   "end": 26.917,
    "who": "ELENA",
    "text": "It's quiet again. Go on."
   },
   "ELENA_won_1": {
    "file": "V_ELENA",
-   "start": 27.356,
-   "end": 30.025,
+   "start": 27.166,
+   "end": 29.835,
    "who": "ELENA",
    "text": "Is it over? It sounds over."
   },
   "ELENA_won_2": {
    "file": "V_ELENA",
-   "start": 30.275,
-   "end": 32.665,
+   "start": 30.085,
+   "end": 32.475,
    "who": "ELENA",
    "text": "Nobody's running any more."
   },
   "H4_ELENA_01": {
    "file": "V_ELENA",
-   "start": 32.915,
-   "end": 33.673,
+   "start": 32.725,
+   "end": 33.483,
    "who": "ELENA",
    "text": "Sometimes."
   },
   "H4_ELENA_02": {
    "file": "V_ELENA",
-   "start": 33.923,
-   "end": 35.899,
+   "start": 33.733,
+   "end": 35.709,
    "who": "ELENA",
    "text": "Then they know I'm there."
   },
   "H4_ELENA_03": {
    "file": "V_ELENA",
-   "start": 36.149,
-   "end": 37.007,
+   "start": 35.959,
+   "end": 36.817,
    "who": "ELENA",
    "text": "Say something."
   },
   "H4_ELENA_04": {
    "file": "V_ELENA",
-   "start": 37.257,
-   "end": 40.834,
+   "start": 37.067,
+   "end": 40.644,
    "who": "ELENA",
    "text": "When I stop talking, somebody's close."
   },
   "H4_ELENA_05": {
    "file": "V_ELENA",
-   "start": 41.084,
-   "end": 42.71,
+   "start": 40.894,
+   "end": 42.52,
    "who": "ELENA",
    "text": "On Friday he pays his men."
   },
   "H4_ELENA_06": {
    "file": "V_ELENA",
-   "start": 42.96,
-   "end": 45.519,
+   "start": 42.771,
+   "end": 45.33,
    "who": "ELENA",
    "text": "No money, no men. They go home."
   },
   "H4_ELENA_07": {
    "file": "V_ELENA",
-   "start": 45.77,
-   "end": 48.329,
+   "start": 45.58,
+   "end": 48.139,
    "who": "ELENA",
    "text": "The back door has an old lock. Three pins."
   },
   "H4_ELENA_08": {
    "file": "V_ELENA",
-   "start": 48.579,
-   "end": 50.779,
+   "start": 48.39,
+   "end": 50.59,
    "who": "ELENA",
    "text": "Or the roof. The rain pipe holds."
   },
   "H4_ELENA_09": {
    "file": "V_ELENA",
-   "start": 51.029,
-   "end": 51.907,
+   "start": 50.84,
+   "end": 51.718,
    "who": "ELENA",
    "text": "What's that for?"
   },
   "H4_ELENA_10": {
    "file": "V_ELENA",
-   "start": 52.158,
-   "end": 52.986,
+   "start": 51.968,
+   "end": 52.796,
    "who": "ELENA",
    "text": "'Bring bread.'"
   },
   "H4_ELENA_11": {
    "file": "V_ELENA",
-   "start": 53.236,
-   "end": 55.097,
+   "start": 53.046,
+   "end": 54.907,
    "who": "ELENA",
    "text": "'When do you come home.'"
   },
   "H4_ELENA_12": {
    "file": "V_ELENA",
-   "start": 55.347,
-   "end": 56.315,
+   "start": 55.157,
+   "end": 56.125,
    "who": "ELENA",
    "text": "...Nuevo's mother."
   },
   "H4_ELENA_13": {
    "file": "V_ELENA",
-   "start": 56.565,
-   "end": 58.621,
+   "start": 56.375,
+   "end": 58.431,
    "who": "ELENA",
    "text": "'New phone. I eat well, Mama.'"
   },
   "H4_ELENA_14": {
    "file": "V_ELENA",
-   "start": 58.87,
-   "end": 59.863,
+   "start": 58.681,
+   "end": 59.674,
    "who": "ELENA",
    "text": "He doesn't answer."
   },
   "H5_ELENA_01": {
    "file": "V_ELENA",
-   "start": 60.113,
-   "end": 61.43,
+   "start": 59.924,
+   "end": 61.241,
    "who": "ELENA",
    "text": "Daniel bought too many."
   },
   "H5_ELENA_02": {
    "file": "V_ELENA",
-   "start": 61.68,
-   "end": 63.9,
+   "start": 61.491,
+   "end": 63.711,
    "who": "ELENA",
    "text": "Shoe man. Four years."
   },
   "H5_ELENA_03": {
    "file": "V_ELENA",
-   "start": 64.151,
-   "end": 66.042,
+   "start": 63.961,
+   "end": 65.852,
    "who": "ELENA",
    "text": "Laundry. Six."
   },
   "H5_ELENA_04": {
    "file": "V_ELENA",
-   "start": 66.291,
-   "end": 68.292,
+   "start": 66.102,
+   "end": 68.103,
    "who": "ELENA",
    "text": "Sal. ...Eleven."
   },
   "H5_ELENA_05": {
    "file": "V_ELENA",
-   "start": 68.542,
-   "end": 69.116,
+   "start": 68.353,
+   "end": 68.927,
    "who": "ELENA",
    "text": "One."
   },
   "H5_ELENA_06": {
    "file": "V_ELENA",
-   "start": 69.366,
-   "end": 70.224,
+   "start": 69.176,
+   "end": 70.034,
    "who": "ELENA",
    "text": "Seven."
   },
   "H5_ELENA_07": {
    "file": "V_ELENA",
-   "start": 70.474,
-   "end": 70.918,
+   "start": 70.285,
+   "end": 70.729,
    "who": "ELENA",
    "text": "Thirteen."
   },
   "H5_ELENA_08": {
    "file": "V_ELENA",
-   "start": 71.168,
-   "end": 73.668,
+   "start": 70.979,
+   "end": 73.479,
    "who": "ELENA",
    "text": "This one has to go. They have the number."
   },
   "H5_ELENA_09": {
    "file": "V_ELENA",
-   "start": 73.918,
-   "end": 76.667,
+   "start": 73.728,
+   "end": 76.477,
    "who": "ELENA",
    "text": "They all looked. Nobody opened."
   },
   "H5_ELENA_10": {
    "file": "V_ELENA",
-   "start": 76.917,
-   "end": 79.441,
+   "start": 76.727,
+   "end": 79.251,
    "who": "ELENA",
    "text": "He looked. He didn't open."
   },
   "H5_ELENA_11": {
    "file": "V_ELENA",
-   "start": 79.691,
-   "end": 81.208,
+   "start": 79.502,
+   "end": 81.019,
    "who": "ELENA",
    "text": "Rosa knows the road."
   },
   "H6_ELENA_01": {
    "file": "V_ELENA",
-   "start": 81.458,
-   "end": 82.521,
+   "start": 81.268,
+   "end": 82.331,
    "who": "ELENA",
    "text": "The sign stopped."
   },
   "H6_ELENA_02": {
    "file": "V_ELENA",
-   "start": 82.771,
-   "end": 84.831,
+   "start": 82.581,
+   "end": 84.641,
    "who": "ELENA",
    "text": "I knew. A week before."
   },
   "H6_ELENA_03": {
    "file": "V_ELENA",
-   "start": 85.081,
-   "end": 85.775,
+   "start": 84.892,
+   "end": 85.586,
    "who": "ELENA",
    "text": "You couldn't."
   },
   "H6_ELENA_04": {
    "file": "V_ELENA",
-   "start": 86.025,
-   "end": 86.699,
+   "start": 85.835,
+   "end": 86.509,
    "who": "ELENA",
    "text": "I could."
   },
   "H6_ELENA_05": {
    "file": "V_ELENA",
-   "start": 86.949,
-   "end": 89.503,
+   "start": 86.759,
+   "end": 89.313,
    "who": "ELENA",
    "text": "He comes to look. After every fire."
   },
   "H6_ELENA_06": {
    "file": "V_ELENA",
-   "start": 89.753,
-   "end": 90.666,
+   "start": 89.563,
+   "end": 90.476,
    "who": "ELENA",
    "text": "Hold it still."
   },
   "M4_ELENA_01": {
    "file": "V_ELENA",
-   "start": 90.916,
-   "end": 93.246,
+   "start": 90.726,
+   "end": 93.056,
    "who": "ELENA",
    "text": "You stand there every night."
   },
   "M4_ELENA_02": {
    "file": "V_ELENA",
-   "start": 93.496,
-   "end": 94.175,
+   "start": 93.306,
+   "end": 93.985,
    "who": "ELENA",
    "text": "Elena."
   },
   "M4_ELENA_03": {
    "file": "V_ELENA",
-   "start": 94.425,
-   "end": 98.256,
+   "start": 94.235,
+   "end": 98.066,
    "who": "ELENA",
    "text": "It's only the light. It wants a coin."
   },
   "M4_ELENA_04": {
    "file": "V_ELENA",
-   "start": 98.506,
-   "end": 101.195,
+   "start": 98.316,
+   "end": 101.005,
    "who": "ELENA",
    "text": "I wrote you. Eight minutes before."
   },
   "M4_ELENA_05": {
    "file": "V_ELENA",
-   "start": 101.445,
-   "end": 103.805,
+   "start": 101.255,
+   "end": 103.615,
    "who": "ELENA",
    "text": "My husband had a print shop."
   },
   "M4_ELENA_06": {
    "file": "V_ELENA",
-   "start": 104.055,
-   "end": 108.415,
+   "start": 103.865,
+   "end": 108.225,
    "who": "ELENA",
    "text": "He came on a Friday. Daniel said no. In his good shirt."
   },
   "M4_ELENA_07": {
    "file": "V_ELENA",
-   "start": 108.665,
-   "end": 111.648,
+   "start": 108.476,
+   "end": 111.459,
    "who": "ELENA",
    "text": "That night he sent me out for envelopes."
   },
   "M4_ELENA_08": {
    "file": "V_ELENA",
-   "start": 111.899,
-   "end": 114.513,
+   "start": 111.709,
+   "end": 114.323,
    "who": "ELENA",
    "text": "We had a whole shelf of envelopes."
   },
   "M4_ELENA_09": {
    "file": "V_ELENA",
-   "start": 114.763,
-   "end": 121.129,
+   "start": 114.573,
+   "end": 120.939,
    "who": "ELENA",
    "text": "Then he called me. He didn't speak. He left it on."
   },
   "M4_ELENA_10": {
    "file": "V_ELENA",
-   "start": 121.379,
-   "end": 125.24,
+   "start": 121.189,
+   "end": 125.05,
    "who": "ELENA",
    "text": "I could hear the press. And a man, very calm."
   },
   "M4_ELENA_11": {
    "file": "V_ELENA",
-   "start": 125.49,
-   "end": 127.466,
+   "start": 125.3,
+   "end": 127.276,
    "who": "ELENA",
    "text": "In the paper it said..."
   },
   "M4_ELENA_12": {
    "file": "V_ELENA",
-   "start": 127.716,
-   "end": 130.046,
+   "start": 127.526,
+   "end": 129.856,
    "who": "ELENA",
    "text": "I have the bill for the new ones."
   },
   "M4_ELENA_13": {
    "file": "V_ELENA",
-   "start": 130.295,
-   "end": 131.747,
+   "start": 130.106,
+   "end": 131.558,
    "who": "ELENA",
    "text": "Three years now."
   },
   "M4_ELENA_14": {
    "file": "V_ELENA",
-   "start": 131.997,
-   "end": 132.656,
+   "start": 131.808,
+   "end": 132.467,
    "who": "ELENA",
    "text": "...Yes."
   },
   "M4_ELENA_15": {
    "file": "V_ELENA",
-   "start": 132.906,
-   "end": 133.849,
+   "start": 132.716,
+   "end": 133.659,
    "who": "ELENA",
    "text": "On a Friday."
   },
   "M4_ELENA_16": {
    "file": "V_ELENA",
-   "start": 134.099,
-   "end": 136.219,
+   "start": 133.91,
+   "end": 136.03,
    "who": "ELENA",
    "text": "Where were you? That night."
   },
   "M4_ELENA_17": {
    "file": "V_ELENA",
-   "start": 136.469,
-   "end": 138.16,
+   "start": 136.28,
+   "end": 137.971,
    "who": "ELENA",
    "text": "You couldn't have known."
   },
   "M4_ELENA_18": {
    "file": "V_ELENA",
-   "start": 138.411,
-   "end": 139.349,
+   "start": 138.221,
+   "end": 139.159,
    "who": "ELENA",
    "text": "Do you have a coin?"
   },
   "M4_ELENA_19": {
    "file": "V_ELENA",
-   "start": 139.599,
-   "end": 141.575,
+   "start": 139.409,
+   "end": 141.385,
    "who": "ELENA",
    "text": "You came back. Every night."
   },
   "M4_ELENA_20": {
    "file": "V_ELENA",
-   "start": 141.825,
-   "end": 145.706,
+   "start": 141.635,
+   "end": 145.516,
    "who": "ELENA",
    "text": "I did that too. A whole year. Nobody wrote to me."
   },
   "M5_ELENA_01": {
    "file": "V_ELENA",
-   "start": 145.956,
-   "end": 148.695,
+   "start": 145.766,
+   "end": 148.505,
    "who": "ELENA",
    "text": "If you can't talk, tap twice."
   },
   "M5_ELENA_02": {
    "file": "V_ELENA",
-   "start": 148.945,
-   "end": 150.038,
+   "start": 148.755,
+   "end": 149.848,
    "who": "ELENA",
    "text": "It still is."
   },
   "M5_ELENA_03": {
    "file": "V_ELENA",
-   "start": 150.288,
-   "end": 151.919,
+   "start": 150.098,
+   "end": 151.729,
    "who": "ELENA",
    "text": "The key hung on a nail."
   },
   "M5_ELENA_04": {
    "file": "V_ELENA",
-   "start": 152.169,
-   "end": 154.185,
+   "start": 151.979,
+   "end": 153.995,
    "who": "ELENA",
    "text": "Is there one that says print shop?"
   },
   "M5_ELENA_05": {
    "file": "V_ELENA",
-   "start": 154.435,
-   "end": 155.543,
+   "start": 154.245,
+   "end": 155.353,
    "who": "ELENA",
    "text": "He was stubborn."
   },
   "M5_ELENA_06": {
    "file": "V_ELENA",
-   "start": 155.792,
-   "end": 156.64,
+   "start": 155.603,
+   "end": 156.451,
    "who": "ELENA",
    "text": "There you are."
   },
   "M5_ELENA_07": {
    "file": "V_ELENA",
-   "start": 156.891,
-   "end": 158.338,
+   "start": 156.701,
+   "end": 158.148,
    "who": "ELENA",
    "text": "Wait. Wait."
   },
   "M5_ELENA_08": {
    "file": "V_ELENA",
-   "start": 158.587,
-   "end": 161.166,
+   "start": 158.398,
+   "end": 160.977,
    "who": "ELENA",
    "text": "That's the last I heard of him."
   },
   "M5_ELENA_09": {
    "file": "V_ELENA",
-   "start": 161.417,
-   "end": 162.325,
+   "start": 161.227,
+   "end": 162.135,
    "who": "ELENA",
    "text": "That was Vargo?"
   },
   "M5_ELENA_10": {
    "file": "V_ELENA",
-   "start": 162.575,
-   "end": 164.665,
+   "start": 162.385,
+   "end": 164.475,
    "who": "ELENA",
    "text": "I can't see you. Are you there?"
   },
   "M5_ELENA_11": {
    "file": "V_ELENA",
-   "start": 164.915,
-   "end": 165.803,
+   "start": 164.726,
+   "end": 165.614,
    "who": "ELENA",
    "text": "Leave the third."
   },
   "M5_ELENA_12": {
    "file": "V_ELENA",
-   "start": 166.053,
-   "end": 166.956,
+   "start": 165.864,
+   "end": 166.767,
    "who": "ELENA",
    "text": "It's still on."
   },
   "M5_ELENA_13": {
    "file": "V_ELENA",
-   "start": 167.207,
-   "end": 169.083,
+   "start": 167.017,
+   "end": 168.893,
    "who": "ELENA",
    "text": "Nine. It was the ninth."
   },
   "M5_ELENA_14": {
    "file": "V_ELENA",
-   "start": 169.333,
-   "end": 170.555,
+   "start": 169.143,
+   "end": 170.365,
    "who": "ELENA",
    "text": "I don't know that one."
   },
   "M5_ELENA_15": {
    "file": "V_ELENA",
-   "start": 170.805,
-   "end": 171.718,
+   "start": 170.615,
+   "end": 171.528,
    "who": "ELENA",
    "text": "Take the bags."
   },
   "M5_ELENA_16": {
    "file": "V_ELENA",
-   "start": 171.968,
-   "end": 172.741,
+   "start": 171.778,
+   "end": 172.551,
    "who": "ELENA",
    "text": "What is it?"
   },
   "M5_ELENA_17": {
    "file": "V_ELENA",
-   "start": 172.991,
-   "end": 173.889,
+   "start": 172.802,
+   "end": 173.7,
    "who": "ELENA",
    "text": "Then I'll wait."
   },
   "M5_ELENA_18": {
    "file": "V_ELENA",
-   "start": 174.14,
-   "end": 176.44,
+   "start": 173.95,
+   "end": 176.25,
    "who": "ELENA",
    "text": "It drags. Lift it a little."
   },
   "M5_ELENA_19": {
    "file": "V_ELENA",
-   "start": 176.69,
-   "end": 180.367,
+   "start": 176.5,
+   "end": 180.177,
    "who": "ELENA",
    "text": "The skylight never closed. We kept a bucket under it."
   },
   "M5_ELENA_20": {
    "file": "V_ELENA",
-   "start": 180.616,
-   "end": 183.031,
+   "start": 180.427,
+   "end": 182.842,
    "who": "ELENA",
    "text": "He said he never let them in."
   },
   "M5_ELENA_21": {
    "file": "V_ELENA",
-   "start": 183.281,
-   "end": 184.638,
+   "start": 183.091,
+   "end": 184.448,
    "who": "ELENA",
    "text": "You found the loose board."
   },
   "M5_ELENA_22": {
    "file": "V_ELENA",
-   "start": 184.888,
-   "end": 188.305,
+   "start": 184.699,
+   "end": 188.116,
    "who": "ELENA",
    "text": "Put the phone on the grey box. Then I can see you."
   },
   "M5_ELENA_23": {
    "file": "V_ELENA",
-   "start": 188.556,
-   "end": 191.589,
+   "start": 188.366,
+   "end": 191.399,
    "who": "ELENA",
    "text": "They left the blue wall. Daniel painted that."
   },
   "M5_ELENA_24": {
    "file": "V_ELENA",
-   "start": 191.839,
-   "end": 193.281,
+   "start": 191.649,
+   "end": 193.091,
    "who": "ELENA",
    "text": "You can see where he..."
   },
   "M5_ELENA_25": {
    "file": "V_ELENA",
-   "start": 193.531,
-   "end": 194.459,
+   "start": 193.341,
+   "end": 194.269,
    "who": "ELENA",
    "text": "...ran out of blue."
   },
   "M5_ELENA_26": {
    "file": "V_ELENA",
-   "start": 194.709,
-   "end": 196.53,
+   "start": 194.519,
+   "end": 196.34,
    "who": "ELENA",
    "text": "One man. By the iron door."
   },
   "M5_ELENA_27": {
    "file": "V_ELENA",
-   "start": 196.78,
-   "end": 201.44,
+   "start": 196.59,
+   "end": 201.25,
    "who": "ELENA",
    "text": "One switch for the press and that door. Daniel's idea."
   },
   "M5_ELENA_28": {
    "file": "V_ELENA",
-   "start": 201.689,
-   "end": 202.777,
+   "start": 201.5,
+   "end": 202.588,
    "who": "ELENA",
    "text": "You need the door."
   },
   "M5_ELENA_29": {
    "file": "V_ELENA",
-   "start": 203.027,
-   "end": 206.11,
+   "start": 202.838,
+   "end": 205.921,
    "who": "ELENA",
    "text": "No camera in there. What do you see?"
   },
   "M5_ELENA_30": {
    "file": "V_ELENA",
-   "start": 206.36,
-   "end": 208.351,
+   "start": 206.171,
+   "end": 208.162,
    "who": "ELENA",
    "text": "Somebody else's Friday."
   },
   "M5_ELENA_31": {
    "file": "V_ELENA",
-   "start": 208.601,
-   "end": 210.357,
+   "start": 208.411,
+   "end": 210.167,
    "who": "ELENA",
    "text": "You left it on. Please."
   },
   "M5_ELENA_32": {
    "file": "V_ELENA",
-   "start": 210.607,
-   "end": 211.056,
+   "start": 210.418,
+   "end": 210.867,
    "who": "ELENA",
    "text": "...Good."
   },
   "M5_ELENA_33": {
    "file": "V_ELENA",
-   "start": 211.306,
-   "end": 213.99,
+   "start": 211.117,
+   "end": 213.801,
    "who": "ELENA",
    "text": "They're sending everybody to the print shop."
   },
   "M5_ELENA_34": {
    "file": "V_ELENA",
-   "start": 214.24,
-   "end": 215.418,
+   "start": 214.051,
+   "end": 215.229,
    "who": "ELENA",
    "text": "They still call it that."
   },
   "M5_ELENA_35": {
    "file": "V_ELENA",
-   "start": 215.668,
-   "end": 216.152,
+   "start": 215.478,
+   "end": 215.962,
    "who": "ELENA",
    "text": "...Now."
   },
   "M6_ELENA_01": {
    "file": "V_ELENA",
-   "start": 216.402,
-   "end": 217.455,
+   "start": 216.212,
+   "end": 217.265,
    "who": "ELENA",
    "text": "Before you go in..."
   },
   "M6_ELENA_02": {
    "file": "V_ELENA",
-   "start": 217.705,
-   "end": 218.553,
+   "start": 217.515,
+   "end": 218.363,
    "who": "ELENA",
    "text": "Are you there?"
   },
   "M6_ELENA_03": {
    "file": "V_ELENA",
-   "start": 218.803,
-   "end": 222.255,
+   "start": 218.614,
+   "end": 222.066,
    "who": "ELENA",
    "text": "That voice... he was there the night I lost my husband."
   },
   "M6_ELENA_04": {
    "file": "V_ELENA",
-   "start": 222.505,
-   "end": 225.294,
+   "start": 222.316,
+   "end": 225.105,
    "who": "ELENA",
    "text": "He held his umbrella over me."
   },
   "M6_ELENA_05": {
    "file": "V_ELENA",
-   "start": 225.544,
-   "end": 227.485,
+   "start": 225.355,
+   "end": 227.296,
    "who": "ELENA",
    "text": "Four names for the roof tonight."
   },
   "M6_ELENA_06": {
    "file": "V_ELENA",
-   "start": 227.735,
-   "end": 229.342,
+   "start": 227.545,
+   "end": 229.152,
    "who": "ELENA",
    "text": "Wait for the thunder."
   },
   "M6_ELENA_07": {
    "file": "V_ELENA",
-   "start": 229.592,
-   "end": 230.415,
+   "start": 229.402,
+   "end": 230.225,
    "who": "ELENA",
    "text": "All right."
   },
   "M6_ELENA_08": {
    "file": "V_ELENA",
-   "start": 230.665,
-   "end": 231.533,
+   "start": 230.475,
+   "end": 231.343,
    "who": "ELENA",
    "text": "You stopped."
   },
@@ -937,1414 +937,1414 @@
   "M2_13_01": {
    "file": "V_GUARDS",
    "start": 7.617,
-   "end": 8.555,
+   "end": 8.44,
    "who": "M2_13",
    "text": "Conta didn't pick up!"
   },
   "M4_4_11": {
    "file": "V_GUARDS",
-   "start": 8.805,
-   "end": 9.858,
+   "start": 8.69,
+   "end": 9.743,
    "who": "M4_4",
    "text": "It's only a car!"
   },
   "M5_1_01": {
    "file": "V_GUARDS",
-   "start": 10.107,
-   "end": 11.988,
+   "start": 9.993,
+   "end": 11.874,
    "who": "M5_1",
    "text": "Tomorrow. He pays tomorrow."
   },
   "M5_1_02": {
    "file": "V_GUARDS",
-   "start": 12.238,
-   "end": 14.832,
+   "start": 12.124,
+   "end": 14.718,
    "who": "M5_1",
    "text": "It's right behind me. A whole house full."
   },
   "M5_1_03": {
    "file": "V_GUARDS",
-   "start": 15.083,
-   "end": 16.156,
+   "start": 14.968,
+   "end": 16.066,
    "who": "M5_1",
    "text": "No. Nobody takes any."
   },
   "M5_1_04": {
    "file": "V_GUARDS",
-   "start": 16.405,
-   "end": 17.687,
+   "start": 16.316,
+   "end": 17.598,
    "who": "M5_1",
    "text": "You're not on till twelve."
   },
   "M5_9_01": {
    "file": "V_GUARDS",
-   "start": 17.938,
-   "end": 19.16,
+   "start": 17.848,
+   "end": 19.085,
    "who": "M5_9",
    "text": "One! One's left!"
   },
   "M6_6_01": {
    "file": "V_GUARDS",
-   "start": 19.41,
-   "end": 21.071,
+   "start": 19.335,
+   "end": 20.996,
    "who": "M6_6",
    "text": "Rosa. Did you bring our money?"
   },
   "M6_6_02": {
    "file": "V_GUARDS",
-   "start": 21.321,
-   "end": 22.299,
+   "start": 21.247,
+   "end": 22.225,
    "who": "M6_6",
    "text": "Then we're going home."
   },
   "M6_13_01": {
    "file": "V_GUARDS",
-   "start": 22.549,
-   "end": 24.425,
+   "start": 22.475,
+   "end": 24.351,
    "who": "M6_13",
    "text": "Not up here! He's behind that door!"
   },
   "V1_alarm_1": {
    "file": "V_GUARDS",
-   "start": 24.675,
-   "end": 26.471,
+   "start": 24.6,
+   "end": 26.396,
    "who": "V1",
    "text": "Come out here! All of you!"
   },
   "V1_alone_1": {
    "file": "V_GUARDS",
-   "start": 26.721,
-   "end": 27.993,
+   "start": 26.647,
+   "end": 27.919,
    "who": "V1",
    "text": "Is anybody still standing?"
   },
   "V1_around_1": {
    "file": "V_GUARDS",
-   "start": 28.244,
-   "end": 29.631,
+   "start": 28.169,
+   "end": 29.556,
    "who": "V1",
    "text": "Keep him busy. I'm walking."
   },
   "V1_body_1": {
    "file": "V_GUARDS",
-   "start": 29.881,
-   "end": 30.679,
+   "start": 29.806,
+   "end": 30.604,
    "who": "V1",
    "text": "Who put him there?"
   },
   "V1_calm_1": {
    "file": "V_GUARDS",
-   "start": 30.929,
-   "end": 32.047,
+   "start": 30.854,
+   "end": 31.972,
    "who": "V1",
    "text": "There's never anybody."
   },
   "V1_calm_2": {
    "file": "V_GUARDS",
-   "start": 32.297,
-   "end": 33.305,
+   "start": 32.222,
+   "end": 33.23,
    "who": "V1",
    "text": "My eyes are tired."
   },
   "V1_camera_1": {
    "file": "V_GUARDS",
-   "start": 33.555,
-   "end": 34.688,
+   "start": 33.48,
+   "end": 34.613,
    "who": "V1",
    "text": "The camera saw somebody."
   },
   "V1_down_1": {
    "file": "V_GUARDS",
-   "start": 34.937,
-   "end": 36.05,
+   "start": 34.862,
+   "end": 35.975,
    "who": "V1",
    "text": "No. Not him. Come on."
   },
   "V1_empty_1": {
    "file": "V_GUARDS",
-   "start": 36.3,
-   "end": 37.542,
+   "start": 36.225,
+   "end": 37.467,
    "who": "V1",
    "text": "I've got nothing! Nothing!"
   },
   "V1_empty_2": {
    "file": "V_GUARDS",
-   "start": 37.792,
-   "end": 39.179,
+   "start": 37.717,
+   "end": 39.104,
    "who": "V1",
    "text": "It won't go in. Wait!"
   },
   "V1_flee_1": {
    "file": "V_GUARDS",
-   "start": 39.429,
-   "end": 40.357,
+   "start": 39.354,
+   "end": 40.282,
    "who": "V1",
    "text": "Keep your Friday!"
   },
   "V1_hit_1": {
    "file": "V_GUARDS",
-   "start": 40.607,
-   "end": 41.954,
+   "start": 40.532,
+   "end": 41.879,
    "who": "V1",
    "text": "Close. ...No, that was me."
   },
   "V1_light_1": {
    "file": "V_GUARDS",
-   "start": 42.204,
-   "end": 43.012,
+   "start": 42.13,
+   "end": 42.938,
    "who": "V1",
    "text": "There goes the light."
   },
   "V1_lost_1": {
    "file": "V_GUARDS",
-   "start": 43.263,
-   "end": 44.595,
+   "start": 43.188,
+   "end": 44.52,
    "who": "V1",
    "text": "He was standing right there!"
   },
   "V1_lost_2": {
    "file": "V_GUARDS",
-   "start": 44.845,
-   "end": 45.793,
+   "start": 44.77,
+   "end": 45.718,
    "who": "V1",
    "text": "He was on my side."
   },
   "V1_mumble_1": {
    "file": "V_GUARDS",
-   "start": 46.043,
-   "end": 47.954,
+   "start": 45.968,
+   "end": 47.879,
    "who": "V1",
    "text": "Stand here, he says. I'm standing."
   },
   "V1_mumble_2": {
    "file": "V_GUARDS",
-   "start": 48.204,
-   "end": 49.776,
+   "start": 48.129,
+   "end": 49.701,
    "who": "V1",
    "text": "This paint comes off on everything."
   },
   "V1_noise_1": {
    "file": "V_GUARDS",
-   "start": 50.025,
-   "end": 51.347,
+   "start": 49.951,
+   "end": 51.273,
    "who": "V1",
    "text": "Now I have to walk over."
   },
   "V1_noise_4": {
    "file": "V_GUARDS",
-   "start": 51.598,
-   "end": 53.269,
+   "start": 51.523,
+   "end": 53.194,
    "who": "V1",
    "text": "Somebody's walking on the salt."
   },
   "V1_pin_1": {
    "file": "V_GUARDS",
-   "start": 53.519,
-   "end": 55.305,
+   "start": 53.444,
+   "end": 55.23,
    "who": "V1",
    "text": "He stays there! He stays!"
   },
   "V1_quit_1": {
    "file": "V_GUARDS",
-   "start": 55.555,
-   "end": 57.491,
+   "start": 55.48,
+   "end": 57.416,
    "who": "V1",
    "text": "I looked. Everybody saw me look."
   },
   "V1_quit_2": {
    "file": "V_GUARDS",
-   "start": 57.741,
-   "end": 59.038,
+   "start": 57.666,
+   "end": 58.963,
    "who": "V1",
    "text": "Let the next one find him."
   },
   "V1_search_1": {
    "file": "V_GUARDS",
-   "start": 59.288,
-   "end": 60.61,
+   "start": 59.213,
+   "end": 60.535,
    "who": "V1",
    "text": "You want to go home too."
   },
   "V1_search_2": {
    "file": "V_GUARDS",
-   "start": 60.86,
-   "end": 62.242,
+   "start": 60.785,
+   "end": 62.167,
    "who": "V1",
    "text": "Come on. It's late, man."
   },
   "V1_shots_1": {
    "file": "V_GUARDS",
-   "start": 62.492,
-   "end": 63.211,
+   "start": 62.418,
+   "end": 63.137,
    "who": "V1",
    "text": "Was that here?"
   },
   "V1_spot_1": {
    "file": "V_GUARDS",
-   "start": 63.461,
-   "end": 64.534,
+   "start": 63.386,
+   "end": 64.459,
    "who": "V1",
    "text": "He's on my side! Here!"
   },
   "V1_spot_2": {
    "file": "V_GUARDS",
-   "start": 64.784,
-   "end": 65.642,
+   "start": 64.709,
+   "end": 65.567,
    "who": "V1",
    "text": "You don't live here!"
   },
   "V1_suspicious_1": {
    "file": "V_GUARDS",
-   "start": 65.892,
-   "end": 67.459,
+   "start": 65.817,
+   "end": 67.384,
    "who": "V1",
    "text": "Oye. This side's closed."
   },
   "V1_suspicious_2": {
    "file": "V_GUARDS",
-   "start": 67.708,
-   "end": 69.704,
+   "start": 67.634,
+   "end": 69.63,
    "who": "V1",
    "text": "If that's Luis, say so."
   },
   "V1_suspicious_4": {
    "file": "V_GUARDS",
-   "start": 69.954,
-   "end": 71.82,
+   "start": 69.879,
+   "end": 71.745,
    "who": "V1",
    "text": "Tito? Is that Tito?"
   },
   "V1_suspicious_5": {
    "file": "V_GUARDS",
-   "start": 72.07,
-   "end": 73.776,
+   "start": 71.995,
+   "end": 73.701,
    "who": "V1",
    "text": "Goyo? ...You can hum again."
   },
   "V1_won_1": {
    "file": "V_GUARDS",
-   "start": 74.026,
-   "end": 75.034,
+   "start": 73.952,
+   "end": 74.96,
    "who": "V1",
    "text": "His phone's still on."
   },
   "B_GUNMAN_B_69": {
    "file": "V_GUARDS",
-   "start": 75.284,
-   "end": 76.611,
+   "start": 75.209,
+   "end": 76.801,
    "who": "GUNMAN_B",
    "text": "Why's the wall half blue?"
   },
   "B_GUNMAN_B_70": {
    "file": "V_GUARDS",
-   "start": 76.861,
-   "end": 77.535,
+   "start": 77.051,
+   "end": 77.725,
    "who": "GUNMAN_B",
    "text": "Why not?"
   },
   "B_GUNMAN_B_71": {
    "file": "V_GUARDS",
-   "start": 77.785,
-   "end": 78.903,
+   "start": 77.975,
+   "end": 79.093,
    "who": "GUNMAN_B",
    "text": "They took Nuevo back."
   },
   "B_GUNMAN_B_72": {
    "file": "V_GUARDS",
-   "start": 79.153,
-   "end": 81.194,
+   "start": 79.342,
+   "end": 81.383,
    "who": "GUNMAN_B",
    "text": "He's up at the house. Kitchen door."
   },
   "M2_6_01": {
    "file": "V_GUARDS",
-   "start": 81.443,
-   "end": 82.366,
+   "start": 81.633,
+   "end": 82.556,
    "who": "M2_6",
    "text": "Hey. Turn that down."
   },
   "M2_12_01": {
    "file": "V_GUARDS",
-   "start": 82.616,
-   "end": 83.798,
+   "start": 82.806,
+   "end": 83.988,
    "who": "M2_12",
    "text": "Something's ticking in there!"
   },
   "M3_2_01": {
    "file": "V_GUARDS",
-   "start": 84.049,
-   "end": 84.942,
+   "start": 84.238,
+   "end": 85.131,
    "who": "M3_2",
    "text": "Laundry. You there?"
   },
   "M3_2_02": {
    "file": "V_GUARDS",
-   "start": 85.192,
-   "end": 86.225,
+   "start": 85.382,
+   "end": 86.415,
    "who": "M3_2",
    "text": "Rulo. Come on."
   },
   "M3_2_03": {
    "file": "V_GUARDS",
-   "start": 86.475,
-   "end": 88.121,
+   "start": 86.664,
+   "end": 88.31,
    "who": "M3_2",
    "text": "Bank, I called him. Twice."
   },
   "M3_2_04": {
    "file": "V_GUARDS",
-   "start": 88.371,
-   "end": 89.394,
+   "start": 88.561,
+   "end": 89.584,
    "who": "M3_2",
    "text": "I know where he was."
   },
   "M3_2_05": {
    "file": "V_GUARDS",
-   "start": 89.644,
-   "end": 91.879,
+   "start": 89.834,
+   "end": 92.069,
    "who": "M3_2",
    "text": "Wait. I see boots. Behind the sheets."
   },
   "M3_2_06": {
    "file": "V_GUARDS",
-   "start": 92.129,
-   "end": 93.661,
+   "start": 92.319,
+   "end": 93.851,
    "who": "M3_2",
    "text": "Hey. Lift a hand, so I know."
   },
   "M3_2_07": {
    "file": "V_GUARDS",
-   "start": 93.911,
-   "end": 95.423,
+   "start": 94.1,
+   "end": 95.612,
    "who": "M3_2",
    "text": "He never waves. It's him."
   },
   "M3_2_08": {
    "file": "V_GUARDS",
-   "start": 95.673,
-   "end": 96.631,
+   "start": 95.862,
+   "end": 96.82,
    "who": "M3_2",
    "text": "There. He waved."
   },
   "M3_2_09": {
    "file": "V_GUARDS",
-   "start": 96.881,
-   "end": 98.917,
+   "start": 97.07,
+   "end": 99.106,
    "who": "M3_2",
    "text": "Bank. You got all the shade again."
   },
   "M3_2_10": {
    "file": "V_GUARDS",
-   "start": 99.166,
-   "end": 101.351,
+   "start": 99.356,
+   "end": 101.541,
    "who": "M3_2",
    "text": "Depot, sit down. You make me dizzy."
   },
   "M3_2_11": {
    "file": "V_GUARDS",
-   "start": 101.601,
-   "end": 102.3,
+   "start": 101.791,
+   "end": 102.49,
    "who": "M3_2",
    "text": "I'm not looking."
   },
   "M3_2_12": {
    "file": "V_GUARDS",
-   "start": 102.55,
-   "end": 104.411,
+   "start": 102.74,
+   "end": 104.601,
    "who": "M3_2",
    "text": "Laundry. We eat after this, okay?"
   },
   "M3_2_13": {
    "file": "V_GUARDS",
-   "start": 104.661,
-   "end": 106.287,
+   "start": 104.851,
+   "end": 106.477,
    "who": "M3_2",
    "text": "That's not Rulo. That's not him!"
   },
   "M4_1_01": {
    "file": "V_GUARDS",
-   "start": 106.537,
-   "end": 107.934,
+   "start": 106.727,
+   "end": 108.124,
    "who": "M4_1",
    "text": "The lights! Get the lights!"
   },
   "M4_1_11": {
    "file": "V_GUARDS",
-   "start": 108.184,
-   "end": 109.077,
+   "start": 108.374,
+   "end": 109.267,
    "who": "M4_1",
    "text": "Which one's mine?"
   },
   "M4_1_12": {
    "file": "V_GUARDS",
-   "start": 109.328,
-   "end": 110.71,
+   "start": 109.517,
+   "end": 110.899,
    "who": "M4_1",
    "text": "The black car's closer."
   },
   "M4_1_13": {
    "file": "V_GUARDS",
-   "start": 110.96,
-   "end": 111.634,
+   "start": 111.149,
+   "end": 111.823,
    "who": "M4_1",
    "text": "...Since when?"
   },
   "M4_1_14": {
    "file": "V_GUARDS",
-   "start": 111.883,
-   "end": 112.916,
+   "start": 112.073,
+   "end": 113.106,
    "who": "M4_1",
    "text": "And when do I..."
   },
   "M4_1_15": {
    "file": "V_GUARDS",
-   "start": 113.166,
-   "end": 113.969,
+   "start": 113.356,
+   "end": 114.159,
    "who": "M4_1",
    "text": "And then?"
   },
   "M5_4_01": {
    "file": "V_GUARDS",
-   "start": 114.22,
-   "end": 115.083,
+   "start": 114.409,
+   "end": 115.272,
    "who": "M5_4",
    "text": "What does he say?"
   },
   "M5_4_02": {
    "file": "V_GUARDS",
-   "start": 115.333,
-   "end": 116.126,
+   "start": 115.522,
+   "end": 116.315,
    "who": "M5_4",
    "text": "He's never late."
   },
   "M5_7_01": {
    "file": "V_GUARDS",
-   "start": 116.376,
-   "end": 117.154,
+   "start": 116.566,
+   "end": 117.344,
    "who": "M5_7",
    "text": "He said stay out."
   },
   "M5_7_02": {
    "file": "V_GUARDS",
-   "start": 117.405,
-   "end": 118.697,
+   "start": 117.594,
+   "end": 118.886,
    "who": "M5_7",
    "text": "Not the bag! Watch the bag!"
   },
   "M6_12_01": {
    "file": "V_GUARDS",
-   "start": 118.947,
-   "end": 120.07,
+   "start": 119.136,
+   "end": 120.259,
    "who": "M6_12",
    "text": "He writes me numbers."
   },
   "M6_12_02": {
    "file": "V_GUARDS",
-   "start": 120.319,
-   "end": 121.272,
+   "start": 120.509,
+   "end": 121.462,
    "who": "M6_12",
    "text": "One. Two."
   },
   "V2_alarm_1": {
    "file": "V_GUARDS",
-   "start": 121.522,
-   "end": 123.069,
+   "start": 121.712,
+   "end": 123.259,
    "who": "V2",
    "text": "Can somebody come here? Now!"
   },
   "V2_alone_1": {
    "file": "V_GUARDS",
-   "start": 123.319,
-   "end": 124.172,
+   "start": 123.509,
+   "end": 124.362,
    "who": "V2",
    "text": "Is it only me now?"
   },
   "V2_around_1": {
    "file": "V_GUARDS",
-   "start": 124.422,
-   "end": 125.999,
+   "start": 124.612,
+   "end": 126.189,
    "who": "V2",
    "text": "I go around? I'm going around."
   },
   "V2_body_1": {
    "file": "V_GUARDS",
-   "start": 126.249,
-   "end": 127.322,
+   "start": 126.439,
+   "end": 127.512,
    "who": "V2",
    "text": "Is he asleep? Is he?"
   },
   "V2_calm_1": {
    "file": "V_GUARDS",
-   "start": 127.572,
-   "end": 128.705,
+   "start": 127.761,
+   "end": 128.894,
    "who": "V2",
    "text": "Okay. Nobody. Okay."
   },
   "V2_calm_2": {
    "file": "V_GUARDS",
-   "start": 128.954,
-   "end": 130.74,
+   "start": 129.144,
+   "end": 130.93,
    "who": "V2",
    "text": "It was nothing. Right?"
   },
   "V2_camera_1": {
    "file": "V_GUARDS",
-   "start": 130.99,
-   "end": 132.172,
+   "start": 131.18,
+   "end": 132.362,
    "who": "V2",
    "text": "Who's that on the screen?"
   },
   "V2_car_1": {
    "file": "V_GUARDS",
-   "start": 132.423,
-   "end": 134.079,
+   "start": 132.612,
+   "end": 134.268,
    "who": "V2",
    "text": "Who's in there? Who's driving?"
   },
   "V2_down_1": {
    "file": "V_GUARDS",
-   "start": 134.329,
-   "end": 135.342,
+   "start": 134.519,
+   "end": 135.532,
    "who": "V2",
    "text": "He's not answering me!"
   },
   "V2_empty_1": {
    "file": "V_GUARDS",
-   "start": 135.592,
-   "end": 136.794,
+   "start": 135.782,
+   "end": 136.984,
    "who": "V2",
    "text": "It's empty. Is it empty?"
   },
   "V2_empty_2": {
    "file": "V_GUARDS",
-   "start": 137.045,
-   "end": 138.337,
+   "start": 137.234,
+   "end": 138.526,
    "who": "V2",
    "text": "Wait. I have to change it."
   },
   "V2_flee_1": {
    "file": "V_GUARDS",
-   "start": 138.587,
-   "end": 139.894,
+   "start": 138.776,
+   "end": 140.083,
    "who": "V2",
    "text": "Tell him I'm sorry!"
   },
   "V2_hit_1": {
    "file": "V_GUARDS",
-   "start": 140.144,
-   "end": 140.907,
+   "start": 140.334,
+   "end": 141.097,
    "who": "V2",
    "text": "Was that me?"
   },
   "V2_light_1": {
    "file": "V_GUARDS",
-   "start": 141.158,
-   "end": 142.146,
+   "start": 141.347,
+   "end": 142.335,
    "who": "V2",
    "text": "Did you turn that off?"
   },
   "V2_lost_1": {
    "file": "V_GUARDS",
-   "start": 142.395,
-   "end": 143.672,
+   "start": 142.585,
+   "end": 143.862,
    "who": "V2",
    "text": "I only looked away once."
   },
   "V2_lost_2": {
    "file": "V_GUARDS",
-   "start": 143.923,
-   "end": 145.135,
+   "start": 144.112,
+   "end": 145.324,
    "who": "V2",
    "text": "Did anybody see him go?"
   },
   "V2_mumble_1": {
    "file": "V_GUARDS",
-   "start": 145.385,
-   "end": 147.011,
+   "start": 145.575,
+   "end": 147.201,
    "who": "V2",
    "text": "Stay by the door. Okay."
   },
   "V2_noise_1": {
    "file": "V_GUARDS",
-   "start": 147.262,
-   "end": 148.519,
+   "start": 147.451,
+   "end": 148.708,
    "who": "V2",
    "text": "Did you drop something?"
   },
   "V2_pin_1": {
    "file": "V_GUARDS",
-   "start": 148.769,
-   "end": 150.086,
+   "start": 148.959,
+   "end": 150.276,
    "who": "V2",
    "text": "He's not coming out. Is he?"
   },
   "V2_quit_1": {
    "file": "V_GUARDS",
-   "start": 150.336,
-   "end": 151.708,
+   "start": 150.526,
+   "end": 151.983,
    "who": "V2",
    "text": "So we saw nobody. Okay."
   },
   "V2_quit_2": {
    "file": "V_GUARDS",
-   "start": 151.958,
-   "end": 153.16,
+   "start": 152.233,
+   "end": 153.435,
    "who": "V2",
    "text": "Do we say we saw him?"
   },
   "V2_search_1": {
    "file": "V_GUARDS",
-   "start": 153.411,
-   "end": 154.623,
+   "start": 153.685,
+   "end": 154.897,
    "who": "V2",
    "text": "Come out. He'll blame me."
   },
   "V2_search_2": {
    "file": "V_GUARDS",
-   "start": 154.873,
-   "end": 156.065,
+   "start": 155.148,
+   "end": 156.34,
    "who": "V2",
    "text": "What if he's behind me?"
   },
   "V2_shots_1": {
    "file": "V_GUARDS",
-   "start": 156.316,
-   "end": 157.199,
+   "start": 156.59,
+   "end": 157.473,
    "who": "V2",
    "text": "Was that ours?"
   },
   "V2_spot_1": {
    "file": "V_GUARDS",
-   "start": 157.449,
-   "end": 158.312,
+   "start": 157.723,
+   "end": 158.586,
    "who": "V2",
    "text": "He's not with us!"
   },
   "V2_spot_2": {
    "file": "V_GUARDS",
-   "start": 158.562,
-   "end": 159.939,
+   "start": 158.836,
+   "end": 160.213,
    "who": "V2",
    "text": "I see him! What now?"
   },
   "V2_suspicious_1": {
    "file": "V_GUARDS",
-   "start": 160.189,
-   "end": 161.157,
+   "start": 160.463,
+   "end": 161.431,
    "who": "V2",
    "text": "Is that you, boss?"
   },
   "V2_suspicious_2": {
    "file": "V_GUARDS",
-   "start": 161.407,
-   "end": 162.604,
+   "start": 161.681,
+   "end": 162.878,
    "who": "V2",
    "text": "Are you the new shift?"
   },
   "V2_won_1": {
    "file": "V_GUARDS",
-   "start": 162.854,
-   "end": 164.65,
+   "start": 163.129,
+   "end": 164.925,
    "who": "V2",
    "text": "Is he... Did I do that?"
   },
   "B_GUNMAN_C_73": {
    "file": "V_GUARDS",
-   "start": 164.901,
-   "end": 167.086,
+   "start": 165.175,
+   "end": 167.36,
    "who": "GUNMAN_C",
    "text": "The one with the notebook was here."
   },
   "B_GUNMAN_C_74": {
    "file": "V_GUARDS",
-   "start": 167.336,
-   "end": 168.538,
+   "start": 167.61,
+   "end": 168.812,
    "who": "GUNMAN_C",
    "text": "Who sleeps."
   },
   "M2_2_01": {
    "file": "V_GUARDS",
-   "start": 168.788,
-   "end": 169.691,
+   "start": 169.063,
+   "end": 169.966,
    "who": "M2_2",
    "text": "Stay on."
   },
   "M2_2_02": {
    "file": "V_GUARDS",
-   "start": 169.941,
-   "end": 171.932,
+   "start": 170.216,
+   "end": 172.207,
    "who": "M2_2",
    "text": "Stupid fuse. Again."
   },
   "M3_5_01": {
    "file": "V_GUARDS",
-   "start": 172.182,
-   "end": 173.694,
+   "start": 172.456,
+   "end": 173.968,
    "who": "M3_5",
    "text": "Hey, Cap. Who is it?"
   },
   "M4_3_01": {
    "file": "V_GUARDS",
-   "start": 173.944,
-   "end": 175.72,
+   "start": 174.218,
+   "end": 175.994,
    "who": "M4_3",
    "text": "The lights! Get the lights!"
   },
   "M4_3_11": {
    "file": "V_GUARDS",
-   "start": 175.97,
-   "end": 177.437,
+   "start": 176.244,
+   "end": 177.711,
    "who": "M4_3",
    "text": "He took the cap!"
   },
   "M4_9_11": {
    "file": "V_GUARDS",
-   "start": 177.687,
-   "end": 179.154,
+   "start": 177.961,
+   "end": 179.428,
    "who": "M4_9",
    "text": "That's our van. ...Isn't it?"
   },
   "M5_5_01": {
    "file": "V_GUARDS",
-   "start": 179.404,
-   "end": 180.427,
+   "start": 179.678,
+   "end": 180.701,
    "who": "M5_5",
    "text": "Who turned that on?"
   },
   "M5_5_02": {
    "file": "V_GUARDS",
-   "start": 180.676,
-   "end": 181.594,
+   "start": 180.951,
+   "end": 181.869,
    "who": "M5_5",
    "text": "Nobody turns that on."
   },
   "M6_5_01": {
    "file": "V_GUARDS",
-   "start": 181.845,
-   "end": 182.903,
+   "start": 182.119,
+   "end": 183.177,
    "who": "M6_5",
    "text": "He hasn't paid us."
   },
   "M6_5_02": {
    "file": "V_GUARDS",
-   "start": 183.152,
-   "end": 183.796,
+   "start": 183.427,
+   "end": 184.071,
    "who": "M6_5",
    "text": "Here."
   },
   "M6_5_03": {
    "file": "V_GUARDS",
-   "start": 184.046,
-   "end": 185.957,
+   "start": 184.32,
+   "end": 186.161,
    "who": "M6_5",
    "text": "First no money. Now no light."
   },
   "M6_5_04": {
    "file": "V_GUARDS",
-   "start": 186.207,
-   "end": 187.12,
+   "start": 186.411,
+   "end": 187.324,
    "who": "M6_5",
    "text": "Who's on the hill?"
   },
   "M6_14_01": {
    "file": "V_GUARDS",
-   "start": 187.37,
-   "end": 188.353,
+   "start": 187.575,
+   "end": 188.558,
    "who": "M6_14",
    "text": "Boss? Where are you?"
   },
   "V3_alarm_1": {
    "file": "V_GUARDS",
-   "start": 188.603,
-   "end": 190.264,
+   "start": 188.808,
+   "end": 190.469,
    "who": "V3",
    "text": "He's here. Pass it on."
   },
   "V3_alone_1": {
    "file": "V_GUARDS",
-   "start": 190.514,
-   "end": 191.582,
+   "start": 190.719,
+   "end": 191.787,
    "who": "V3",
    "text": "So it's me, then."
   },
   "V3_around_1": {
    "file": "V_GUARDS",
-   "start": 191.832,
-   "end": 193.818,
+   "start": 192.037,
+   "end": 194.023,
    "who": "V3",
    "text": "Count to ten. I'll be behind him."
   },
   "V3_body_1": {
    "file": "V_GUARDS",
-   "start": 194.068,
-   "end": 195.29,
+   "start": 194.272,
+   "end": 195.494,
    "who": "V3",
    "text": "He didn't lie down himself."
   },
   "V3_calm_1": {
    "file": "V_GUARDS",
-   "start": 195.54,
-   "end": 197.236,
+   "start": 195.745,
+   "end": 197.441,
    "who": "V3",
    "text": "A shadow. It happens."
   },
   "V3_calm_2": {
    "file": "V_GUARDS",
-   "start": 197.487,
-   "end": 198.764,
+   "start": 197.691,
+   "end": 198.968,
    "who": "V3",
    "text": "I keep hearing people."
   },
   "V3_camera_1": {
    "file": "V_GUARDS",
-   "start": 199.014,
-   "end": 200.236,
+   "start": 199.218,
+   "end": 200.44,
    "who": "V3",
    "text": "The camera has a man."
   },
   "V3_car_1": {
    "file": "V_GUARDS",
-   "start": 200.486,
-   "end": 201.783,
+   "start": 200.691,
+   "end": 201.988,
    "who": "V3",
    "text": "It's honking at nobody."
   },
   "V3_down_1": {
    "file": "V_GUARDS",
-   "start": 202.033,
-   "end": 202.996,
+   "start": 202.238,
+   "end": 203.201,
    "who": "V3",
    "text": "He's not getting up."
   },
   "V3_empty_1": {
    "file": "V_GUARDS",
-   "start": 203.246,
-   "end": 204.229,
+   "start": 203.451,
+   "end": 204.434,
    "who": "V3",
    "text": "That was the last one."
   },
   "V3_empty_2": {
    "file": "V_GUARDS",
-   "start": 204.479,
-   "end": 206.031,
+   "start": 204.684,
+   "end": 206.271,
    "who": "V3",
    "text": "Changing it. Somebody watch."
   },
   "V3_flee_1": {
    "file": "V_GUARDS",
-   "start": 206.281,
-   "end": 208.197,
+   "start": 206.52,
+   "end": 208.436,
    "who": "V3",
    "text": "No. This isn't mine."
   },
   "V3_hit_1": {
    "file": "V_GUARDS",
-   "start": 208.447,
-   "end": 209.824,
+   "start": 208.686,
+   "end": 210.063,
    "who": "V3",
    "text": "That one was for me."
   },
   "V3_light_1": {
    "file": "V_GUARDS",
-   "start": 210.074,
-   "end": 211.681,
+   "start": 210.313,
+   "end": 211.92,
    "who": "V3",
    "text": "The light went. I'll go."
   },
   "V3_lost_1": {
    "file": "V_GUARDS",
-   "start": 211.93,
-   "end": 213.132,
+   "start": 212.17,
+   "end": 213.372,
    "who": "V3",
    "text": "And now he isn't there."
   },
   "V3_lost_2": {
    "file": "V_GUARDS",
-   "start": 213.383,
-   "end": 214.481,
+   "start": 213.622,
+   "end": 214.72,
    "who": "V3",
    "text": "I blinked."
   },
   "V3_lost_4": {
    "file": "V_GUARDS",
-   "start": 214.731,
-   "end": 216.387,
+   "start": 214.97,
+   "end": 216.382,
    "who": "V3",
    "text": "He jumped that. He jumped."
   },
   "V3_mumble_1": {
    "file": "V_GUARDS",
-   "start": 216.637,
-   "end": 218.343,
+   "start": 216.632,
+   "end": 218.338,
    "who": "V3",
    "text": "Vargo never asks how you are."
   },
   "V3_mumble_2": {
    "file": "V_GUARDS",
-   "start": 218.593,
-   "end": 219.955,
+   "start": 218.588,
+   "end": 219.95,
    "who": "V3",
    "text": "My hands taste like salt."
   },
   "V3_noise_1": {
    "file": "V_GUARDS",
-   "start": 220.205,
-   "end": 221.008,
+   "start": 220.2,
+   "end": 221.003,
    "who": "V3",
    "text": "That was a person."
   },
   "V3_pin_1": {
    "file": "V_GUARDS",
-   "start": 221.259,
-   "end": 222.696,
+   "start": 221.254,
+   "end": 222.691,
    "who": "V3",
    "text": "I've got that corner. Walk."
   },
   "V3_quit_1": {
    "file": "V_GUARDS",
-   "start": 222.946,
-   "end": 225.196,
+   "start": 222.941,
+   "end": 225.191,
    "who": "V3",
    "text": "Write down: quiet night."
   },
   "V3_quit_2": {
    "file": "V_GUARDS",
-   "start": 225.446,
-   "end": 227.307,
+   "start": 225.441,
+   "end": 227.302,
    "who": "V3",
    "text": "He left. That's what happened."
   },
   "V3_search_1": {
    "file": "V_GUARDS",
-   "start": 227.557,
-   "end": 229.094,
+   "start": 227.552,
+   "end": 229.089,
    "who": "V3",
    "text": "He has to breathe sometime."
   },
   "V3_search_2": {
    "file": "V_GUARDS",
-   "start": 229.343,
-   "end": 230.96,
+   "start": 229.338,
+   "end": 230.955,
    "who": "V3",
    "text": "I can wait longer than you."
   },
   "V3_search_4": {
    "file": "V_GUARDS",
-   "start": 231.21,
-   "end": 232.338,
+   "start": 231.205,
+   "end": 232.333,
    "who": "V3",
    "text": "These aren't my steps."
   },
   "V3_shots_1": {
    "file": "V_GUARDS",
-   "start": 232.588,
-   "end": 234.0,
+   "start": 232.583,
+   "end": 233.995,
    "who": "V3",
    "text": "Not thunder. Not a truck."
   },
   "V3_shots_4": {
    "file": "V_GUARDS",
-   "start": 234.249,
-   "end": 235.87,
+   "start": 234.244,
+   "end": 235.865,
    "who": "V3",
    "text": "That was thunder. ...Wasn't it."
   },
   "V3_spot_1": {
    "file": "V_GUARDS",
-   "start": 236.121,
-   "end": 237.363,
+   "start": 236.116,
+   "end": 237.358,
    "who": "V3",
    "text": "That's not one of ours."
   },
   "V3_spot_2": {
    "file": "V_GUARDS",
-   "start": 237.613,
-   "end": 238.676,
+   "start": 237.608,
+   "end": 238.671,
    "who": "V3",
    "text": "I'm looking right at him."
   },
   "V3_spot_4": {
    "file": "V_GUARDS",
-   "start": 238.926,
-   "end": 240.552,
+   "start": 238.921,
+   "end": 240.547,
    "who": "V3",
    "text": "Let the cap through. Stop him."
   },
   "V3_suspicious_1": {
    "file": "V_GUARDS",
-   "start": 240.803,
-   "end": 241.921,
+   "start": 240.798,
+   "end": 241.916,
    "who": "V3",
    "text": "Somebody's breathing."
   },
   "V3_suspicious_2": {
    "file": "V_GUARDS",
-   "start": 242.17,
-   "end": 243.582,
+   "start": 242.165,
+   "end": 243.577,
    "who": "V3",
    "text": "There was a shoulder there."
   },
   "V3_won_1": {
    "file": "V_GUARDS",
-   "start": 243.832,
-   "end": 244.231,
+   "start": 243.827,
+   "end": 244.226,
    "who": "V3",
    "text": "He stopped."
   },
   "B_SOLDIER_A_73": {
    "file": "V_GUARDS",
-   "start": 244.481,
-   "end": 247.849,
+   "start": 244.476,
+   "end": 247.844,
    "who": "SOLDIER_A",
    "text": "Fridays. He puts it in a cup and looks at his hands."
   },
   "B_SOLDIER_A_74": {
    "file": "V_GUARDS",
-   "start": 248.099,
-   "end": 250.05,
+   "start": 248.094,
+   "end": 250.13,
    "who": "SOLDIER_A",
    "text": "He looks at me. That is worse."
   },
   "B_SOLDIER_A_75": {
    "file": "V_GUARDS",
-   "start": 250.3,
-   "end": 251.971,
+   "start": 250.38,
+   "end": 252.051,
    "who": "SOLDIER_A",
    "text": "The one who lost his pistol?"
   },
   "B_SOLDIER_A_76": {
    "file": "V_GUARDS",
-   "start": 252.221,
-   "end": 254.117,
+   "start": 252.301,
+   "end": 254.197,
    "who": "SOLDIER_A",
    "text": "Good. A door he can hold."
   },
   "M2_4_01": {
    "file": "V_GUARDS",
-   "start": 254.367,
-   "end": 255.33,
+   "start": 254.447,
+   "end": 255.41,
    "who": "M2_4",
    "text": "Still awake."
   },
   "M2_4_02": {
    "file": "V_GUARDS",
-   "start": 255.58,
-   "end": 256.568,
+   "start": 255.66,
+   "end": 256.648,
    "who": "M2_4",
    "text": "Who keeps doing that?"
   },
   "M2_15_01": {
    "file": "V_GUARDS",
-   "start": 256.818,
-   "end": 258.3,
+   "start": 256.898,
+   "end": 258.38,
    "who": "M2_15",
    "text": "One man! Like Memo said!"
   },
   "M3_3_01": {
    "file": "V_GUARDS",
-   "start": 258.55,
-   "end": 260.436,
+   "start": 258.63,
+   "end": 260.531,
    "who": "M3_3",
    "text": "No names, Store. He's Laundry."
   },
   "M3_3_02": {
    "file": "V_GUARDS",
-   "start": 260.686,
-   "end": 262.417,
+   "start": 260.78,
+   "end": 262.801,
    "who": "M3_3",
    "text": "He said walk. So I walk."
   },
   "M3_3_03": {
    "file": "V_GUARDS",
-   "start": 262.667,
-   "end": 264.887,
+   "start": 263.051,
+   "end": 265.271,
    "who": "M3_3",
    "text": "Under the awning. Nobody looks at him."
   },
   "M3_3_04": {
    "file": "V_GUARDS",
-   "start": 265.137,
-   "end": 266.923,
+   "start": 265.521,
+   "end": 267.307,
    "who": "M3_3",
    "text": "Nobody. Not today."
   },
   "M3_3_05": {
    "file": "V_GUARDS",
-   "start": 267.173,
-   "end": 268.036,
+   "start": 267.557,
+   "end": 268.809,
    "who": "M3_3",
    "text": "Laundry! He's at Laundry!"
   },
   "M4_8_11": {
    "file": "V_GUARDS",
-   "start": 268.286,
-   "end": 268.94,
+   "start": 269.06,
+   "end": 269.828,
    "who": "M4_8",
    "text": "Who's honking?"
   },
   "M5_2_01": {
    "file": "V_GUARDS",
-   "start": 269.19,
-   "end": 270.941,
+   "start": 270.078,
+   "end": 271.829,
    "who": "M5_2",
    "text": "He calls at eleven. What's the number?"
   },
   "M5_2_02": {
    "file": "V_GUARDS",
-   "start": 271.191,
-   "end": 272.139,
+   "start": 272.079,
+   "end": 273.027,
    "who": "M5_2",
    "text": "Is that right?"
   },
   "M5_8_01": {
    "file": "V_GUARDS",
-   "start": 272.389,
-   "end": 273.562,
+   "start": 273.277,
+   "end": 274.45,
    "who": "M5_8",
    "text": "How many are left?"
   },
   "M6_11_01": {
    "file": "V_GUARDS",
-   "start": 273.812,
-   "end": 274.985,
+   "start": 274.7,
+   "end": 275.873,
    "who": "M6_11",
    "text": "What numbers?"
   },
   "M6_11_02": {
    "file": "V_GUARDS",
-   "start": 275.234,
-   "end": 276.397,
+   "start": 276.122,
+   "end": 277.285,
    "who": "M6_11",
    "text": "One. Two."
   },
   "M6_11_03": {
    "file": "V_GUARDS",
-   "start": 276.647,
-   "end": 277.48,
+   "start": 277.535,
+   "end": 278.283,
    "who": "M6_11",
    "text": "Two what?"
   },
   "V4_alarm_1": {
    "file": "V_GUARDS",
-   "start": 277.73,
-   "end": 278.688,
+   "start": 278.533,
+   "end": 279.491,
    "who": "V4",
    "text": "Everybody here! Now!"
   },
   "V4_alarm_4": {
    "file": "V_GUARDS",
-   "start": 278.938,
-   "end": 280.111,
+   "start": 279.741,
+   "end": 280.914,
    "who": "V4",
    "text": "Get them off the truck!"
   },
   "V4_alarm_5": {
    "file": "V_GUARDS",
-   "start": 280.361,
-   "end": 281.758,
+   "start": 281.164,
+   "end": 282.561,
    "who": "V4",
    "text": "No phones! Go and get them!"
   },
   "V4_alone_1": {
    "file": "V_GUARDS",
-   "start": 282.008,
-   "end": 283.41,
+   "start": 282.811,
+   "end": 283.554,
    "who": "V4",
    "text": "Report! Somebody report!"
   },
   "V4_around_1": {
    "file": "V_GUARDS",
-   "start": 283.66,
-   "end": 285.222,
+   "start": 283.804,
+   "end": 285.366,
    "who": "V4",
    "text": "Behind him! He's not looking!"
   },
   "V4_body_1": {
    "file": "V_GUARDS",
-   "start": 285.471,
-   "end": 286.324,
+   "start": 285.616,
+   "end": 286.469,
    "who": "V4",
    "text": "Who had this post?"
   },
   "V4_calm_1": {
    "file": "V_GUARDS",
-   "start": 286.575,
-   "end": 287.673,
+   "start": 286.719,
+   "end": 287.817,
    "who": "V4",
    "text": "Nobody on this side."
   },
   "V4_calm_2": {
    "file": "V_GUARDS",
-   "start": 287.922,
-   "end": 289.259,
+   "start": 288.067,
+   "end": 289.534,
    "who": "V4",
    "text": "Nothing. Eyes open."
   },
   "V4_camera_1": {
    "file": "V_GUARDS",
-   "start": 289.509,
-   "end": 290.871,
+   "start": 289.784,
+   "end": 291.146,
    "who": "V4",
    "text": "Somebody passed the lens."
   },
   "V4_car_1": {
    "file": "V_GUARDS",
-   "start": 291.121,
-   "end": 292.234,
+   "start": 291.396,
+   "end": 292.509,
    "who": "V4",
    "text": "Nobody's in that car!"
   },
   "V4_down_1": {
    "file": "V_GUARDS",
-   "start": 292.484,
-   "end": 293.761,
+   "start": 292.759,
+   "end": 294.296,
    "who": "V4",
    "text": "Man fell! Go on!"
   },
   "V4_empty_1": {
    "file": "V_GUARDS",
-   "start": 294.011,
-   "end": 295.453,
+   "start": 294.545,
+   "end": 295.987,
    "who": "V4",
    "text": "Empty here! Changing!"
   },
   "V4_empty_2": {
    "file": "V_GUARDS",
-   "start": 295.703,
-   "end": 297.125,
+   "start": 296.237,
+   "end": 297.634,
    "who": "V4",
    "text": "Bolt won't close! Wait!"
   },
   "V4_flee_1": {
    "file": "V_GUARDS",
-   "start": 297.375,
-   "end": 298.677,
+   "start": 297.884,
+   "end": 299.186,
    "who": "V4",
    "text": "This post is finished!"
   },
   "V4_hit_1": {
    "file": "V_GUARDS",
-   "start": 298.927,
-   "end": 299.815,
+   "start": 299.436,
+   "end": 300.374,
    "who": "V4",
    "text": "Nothing. Go on."
   },
   "V4_light_1": {
    "file": "V_GUARDS",
-   "start": 300.066,
-   "end": 301.648,
+   "start": 300.624,
+   "end": 302.206,
    "who": "V4",
    "text": "Dark here. Not allowed."
   },
   "V4_lost_1": {
    "file": "V_GUARDS",
-   "start": 301.897,
-   "end": 303.374,
+   "start": 302.456,
+   "end": 303.933,
    "who": "V4",
    "text": "Stop! Where is the man?"
   },
   "V4_lost_2": {
    "file": "V_GUARDS",
-   "start": 303.624,
-   "end": 305.485,
+   "start": 304.183,
+   "end": 306.044,
    "who": "V4",
    "text": "Quiet! Listen for shoes."
   },
   "V4_mumble_1": {
    "file": "V_GUARDS",
-   "start": 305.735,
-   "end": 307.352,
+   "start": 306.294,
+   "end": 308.04,
    "who": "V4",
    "text": "Sixty steps. Turn. Sixty steps."
   },
   "V4_mumble_2": {
    "file": "V_GUARDS",
-   "start": 307.602,
-   "end": 308.954,
+   "start": 308.29,
+   "end": 309.672,
    "who": "V4",
    "text": "Same woman. Every frame."
   },
   "V4_noise_1": {
    "file": "V_GUARDS",
-   "start": 309.204,
-   "end": 311.175,
+   "start": 309.922,
+   "end": 311.893,
    "who": "V4",
    "text": "Something there. Slowly."
   },
   "V4_pin_1": {
    "file": "V_GUARDS",
-   "start": 311.424,
-   "end": 313.155,
+   "start": 312.143,
+   "end": 313.874,
    "who": "V4",
    "text": "That corner! Don't stop!"
   },
   "V4_quit_1": {
    "file": "V_GUARDS",
-   "start": 313.406,
-   "end": 314.643,
+   "start": 314.124,
+   "end": 315.361,
    "who": "V4",
    "text": "Nothing happened here."
   },
   "V4_quit_2": {
    "file": "V_GUARDS",
-   "start": 314.893,
-   "end": 316.944,
+   "start": 315.611,
+   "end": 317.662,
    "who": "V4",
    "text": "Nobody reports this. Understood?"
   },
   "V4_search_1": {
    "file": "V_GUARDS",
-   "start": 317.193,
-   "end": 318.819,
+   "start": 317.912,
+   "end": 319.538,
    "who": "V4",
    "text": "Front to back. Leave nothing."
   },
   "V4_search_2": {
    "file": "V_GUARDS",
-   "start": 319.07,
-   "end": 321.17,
+   "start": 319.788,
+   "end": 321.888,
    "who": "V4",
    "text": "Look behind. Then go on."
   },
   "V4_shots_1": {
    "file": "V_GUARDS",
-   "start": 321.42,
-   "end": 322.573,
+   "start": 322.139,
+   "end": 323.292,
    "who": "V4",
    "text": "That noise. Which side?"
   },
   "V4_spot_1": {
    "file": "V_GUARDS",
-   "start": 322.823,
-   "end": 324.35,
+   "start": 323.541,
+   "end": 325.068,
    "who": "V4",
    "text": "That man! Stop him!"
   },
   "V4_spot_2": {
    "file": "V_GUARDS",
-   "start": 324.6,
-   "end": 326.351,
+   "start": 325.318,
+   "end": 326.65,
    "who": "V4",
    "text": "Not ours! Turn around!"
   },
   "V4_suspicious_1": {
    "file": "V_GUARDS",
-   "start": 326.601,
-   "end": 328.133,
+   "start": 326.9,
+   "end": 328.432,
    "who": "V4",
    "text": "You there. Name."
   },
   "V4_suspicious_2": {
    "file": "V_GUARDS",
-   "start": 328.383,
-   "end": 329.615,
+   "start": 328.682,
+   "end": 329.914,
    "who": "V4",
    "text": "Who has this side?"
   },
   "V4_won_1": {
    "file": "V_GUARDS",
-   "start": 329.865,
-   "end": 332.005,
+   "start": 330.164,
+   "end": 332.304,
    "who": "V4",
    "text": "One man. All this."
   },
@@ -2680,1092 +2680,1092 @@
   "VARGO_spot_1": {
    "file": "V_PEOPLE",
    "start": 88.315,
-   "end": 89.418,
+   "end": 89.298,
    "who": "VARGO",
    "text": "I know your back."
   },
   "VARGO_spot_2": {
    "file": "V_PEOPLE",
-   "start": 89.667,
-   "end": 91.318,
+   "start": 89.548,
+   "end": 91.199,
    "who": "VARGO",
    "text": "Stand still. You know how."
   },
   "VARGO_won_1": {
    "file": "V_PEOPLE",
-   "start": 91.569,
-   "end": 92.602,
+   "start": 91.449,
+   "end": 92.482,
    "who": "VARGO",
    "text": "It's done, then."
   },
   "VARGO_won_2": {
    "file": "V_PEOPLE",
-   "start": 92.852,
-   "end": 94.498,
+   "start": 92.732,
+   "end": 94.378,
    "who": "VARGO",
    "text": "You can light the lamps."
   },
   "H2_SAL_01": {
    "file": "V_PEOPLE",
-   "start": 94.748,
-   "end": 97.622,
+   "start": 94.628,
+   "end": 97.502,
    "who": "SAL",
    "text": "You've got salt on your step."
   },
   "H2_SAL_02": {
    "file": "V_PEOPLE",
-   "start": 97.872,
-   "end": 101.319,
+   "start": 97.752,
+   "end": 101.199,
    "who": "SAL",
    "text": "Him at my window. Every day since the fire."
   },
   "H2_SAL_03": {
    "file": "V_PEOPLE",
-   "start": 101.569,
-   "end": 103.889,
+   "start": 101.449,
+   "end": 103.769,
    "who": "SAL",
    "text": "Red cap. ...That's Marco's cap."
   },
   "H2_SAL_04": {
    "file": "V_PEOPLE",
-   "start": 104.139,
-   "end": 109.437,
+   "start": 104.019,
+   "end": 109.317,
    "who": "SAL",
    "text": "The first morning he had it on. I served him coffee."
   },
   "H5_SAL_01": {
    "file": "V_PEOPLE",
-   "start": 109.687,
-   "end": 110.341,
+   "start": 109.567,
+   "end": 110.221,
    "who": "SAL",
    "text": "What's this."
   },
   "H5_SAL_02": {
    "file": "V_PEOPLE",
-   "start": 110.591,
-   "end": 111.714,
+   "start": 110.471,
+   "end": 111.594,
    "who": "SAL",
    "text": "No more Fridays?"
   },
   "H5_SAL_03": {
    "file": "V_PEOPLE",
-   "start": 111.963,
-   "end": 114.128,
+   "start": 111.844,
+   "end": 114.009,
    "who": "SAL",
    "text": "You dropped these. That night."
   },
   "H5_SAL_04": {
    "file": "V_PEOPLE",
-   "start": 114.379,
-   "end": 115.282,
+   "start": 114.259,
+   "end": 115.162,
    "who": "SAL",
    "text": "Nobody asked me."
   },
   "H5_SAL_05": {
    "file": "V_PEOPLE",
-   "start": 115.532,
-   "end": 118.461,
+   "start": 115.412,
+   "end": 118.341,
    "who": "SAL",
    "text": "There was a man. With an umbrella."
   },
   "H5_SAL_06": {
    "file": "V_PEOPLE",
-   "start": 118.71,
-   "end": 121.718,
+   "start": 118.591,
+   "end": 121.599,
    "who": "SAL",
    "text": "He stood on my side and watched it."
   },
   "H5_SAL_07": {
    "file": "V_PEOPLE",
-   "start": 121.969,
-   "end": 123.506,
+   "start": 121.849,
+   "end": 123.386,
    "who": "SAL",
    "text": "I pulled my blinds down."
   },
   "H5_SAL_08": {
    "file": "V_PEOPLE",
-   "start": 123.755,
-   "end": 127.661,
+   "start": 123.636,
+   "end": 127.542,
    "who": "SAL",
    "text": "I made it slow. That night. Your food."
   },
   "H5_SAL_09": {
    "file": "V_PEOPLE",
-   "start": 127.912,
-   "end": 130.781,
+   "start": 127.792,
+   "end": 130.661,
    "who": "SAL",
    "text": "Marco called me. He said, make it slow."
   },
   "M2_CONTA_01": {
    "file": "V_PEOPLE",
-   "start": 131.03,
-   "end": 132.342,
+   "start": 130.911,
+   "end": 132.223,
    "who": "CONTA",
    "text": "Put it on the desk, Tito."
   },
   "M2_CONTA_02": {
    "file": "V_PEOPLE",
-   "start": 132.593,
-   "end": 134.958,
+   "start": 132.473,
+   "end": 134.838,
    "who": "CONTA",
    "text": "I count crates. I never met your brother."
   },
   "M2_CONTA_03": {
    "file": "V_PEOPLE",
-   "start": 135.207,
-   "end": 135.891,
+   "start": 135.088,
+   "end": 135.772,
    "who": "CONTA",
    "text": "...Counting."
   },
   "M2_CONTA_04": {
    "file": "V_PEOPLE",
-   "start": 136.141,
-   "end": 137.049,
+   "start": 136.021,
+   "end": 136.929,
    "who": "CONTA",
    "text": "Who told you that?"
   },
   "M2_CONTA_05": {
    "file": "V_PEOPLE",
-   "start": 137.299,
-   "end": 139.404,
+   "start": 137.179,
+   "end": 139.284,
    "who": "CONTA",
    "text": "The garage. ...He said it. Out loud."
   },
   "M2_CONTA_06": {
    "file": "V_PEOPLE",
-   "start": 139.654,
-   "end": 141.041,
+   "start": 139.535,
+   "end": 140.922,
    "who": "CONTA",
    "text": "Half of them are rust."
   },
   "M2_CONTA_07": {
    "file": "V_PEOPLE",
-   "start": 141.291,
-   "end": 143.706,
+   "start": 141.172,
+   "end": 143.587,
    "who": "CONTA",
    "text": "The salt was his idea. Nobody tells him."
   },
   "M2_CONTA_08": {
    "file": "V_PEOPLE",
-   "start": 143.956,
-   "end": 144.894,
+   "start": 143.836,
+   "end": 144.774,
    "who": "CONTA",
    "text": "I have to take that."
   },
   "M2_CONTA_09": {
    "file": "V_PEOPLE",
-   "start": 145.144,
-   "end": 147.668,
+   "start": 145.025,
+   "end": 147.549,
    "who": "CONTA",
    "text": "He lets it ring six times. Then he sends somebody."
   },
   "M2_CONTA_10": {
    "file": "V_PEOPLE",
-   "start": 147.919,
-   "end": 149.156,
+   "start": 147.799,
+   "end": 149.036,
    "who": "CONTA",
    "text": "...He's got one on you, too."
   },
   "M2_CONTA_11": {
    "file": "V_PEOPLE",
-   "start": 149.406,
-   "end": 151.606,
+   "start": 149.286,
+   "end": 151.486,
    "who": "CONTA",
    "text": "No. That one you were supposed to see."
   },
   "M2_CONTA_12": {
    "file": "V_PEOPLE",
-   "start": 151.856,
-   "end": 154.715,
+   "start": 151.737,
+   "end": 154.596,
    "who": "CONTA",
    "text": "Red cap. Sundays at noon he gets his money. The square."
   },
   "M2_CONTA_13": {
    "file": "V_PEOPLE",
-   "start": 154.965,
-   "end": 156.382,
+   "start": 154.845,
+   "end": 156.262,
    "who": "CONTA",
    "text": "That's five. That was five."
   },
   "M2_CONTA_14": {
    "file": "V_PEOPLE",
-   "start": 156.632,
-   "end": 157.844,
+   "start": 156.512,
+   "end": 157.724,
    "who": "CONTA",
    "text": "Twelve. They all work."
   },
   "M2_CONTA_15": {
    "file": "V_PEOPLE",
-   "start": 158.094,
-   "end": 161.561,
+   "start": 157.975,
+   "end": 161.442,
    "who": "CONTA",
    "text": "He never says anything. He does that. Then he goes home."
   },
   "M2_CONTA_16": {
    "file": "V_PEOPLE",
-   "start": 161.812,
-   "end": 163.224,
+   "start": 161.692,
+   "end": 163.104,
    "who": "CONTA",
    "text": "Then somebody else comes."
   },
   "M2_CONTA_17": {
    "file": "V_PEOPLE",
-   "start": 163.474,
-   "end": 165.205,
+   "start": 163.354,
+   "end": 165.085,
    "who": "CONTA",
    "text": "He does that. Then he goes home."
   },
   "M2_CONTA_18": {
    "file": "V_PEOPLE",
-   "start": 165.455,
-   "end": 166.523,
+   "start": 165.335,
+   "end": 166.403,
    "who": "CONTA",
    "text": "What did you come for?"
   },
   "M2_CONTA_19": {
    "file": "V_PEOPLE",
-   "start": 166.773,
-   "end": 167.452,
+   "start": 166.653,
+   "end": 167.332,
    "who": "CONTA",
    "text": "All of it?"
   },
   "M2_CONTA_20": {
    "file": "V_PEOPLE",
-   "start": 167.701,
-   "end": 169.337,
+   "start": 167.581,
+   "end": 169.217,
    "who": "CONTA",
    "text": "...Then nobody opens a crate."
   },
   "M2_CONTA_21": {
    "file": "V_PEOPLE",
-   "start": 169.588,
-   "end": 172.556,
+   "start": 169.468,
+   "end": 172.436,
    "who": "CONTA",
    "text": "Flat side on the wood. Hold it till it's red."
   },
   "M2_CONTA_22": {
    "file": "V_PEOPLE",
-   "start": 172.806,
-   "end": 174.807,
+   "start": 172.686,
+   "end": 174.687,
    "who": "CONTA",
    "text": "The clocks are old. They run fast."
   },
   "M2_CONTA_23": {
    "file": "V_PEOPLE",
-   "start": 175.057,
-   "end": 176.858,
+   "start": 174.937,
+   "end": 176.738,
    "who": "CONTA",
    "text": "Get your jacket. We're closing."
   },
   "M2_CONTA_24": {
    "file": "V_PEOPLE",
-   "start": 177.108,
-   "end": 177.991,
+   "start": 176.988,
+   "end": 177.871,
    "who": "CONTA",
    "text": "Get your jacket."
   },
   "M2_CONTA_25": {
    "file": "V_PEOPLE",
-   "start": 178.241,
-   "end": 178.815,
+   "start": 178.121,
+   "end": 178.695,
    "who": "CONTA",
    "text": "Night."
   },
   "M2_CONTA_26": {
    "file": "V_PEOPLE",
-   "start": 179.065,
-   "end": 179.145,
+   "start": 178.945,
+   "end": 179.025,
    "who": "CONTA",
    "text": "...Almost."
   },
   "M2_NEPHEW_01": {
    "file": "V_PEOPLE",
-   "start": 179.395,
-   "end": 180.448,
+   "start": 179.275,
+   "end": 180.328,
    "who": "NEPHEW",
    "text": "It is down, Rulo."
   },
   "M2_NEPHEW_02": {
    "file": "V_PEOPLE",
-   "start": 180.698,
-   "end": 182.549,
+   "start": 180.578,
+   "end": 182.334,
    "who": "NEPHEW",
    "text": "Tío? You talking to somebody?"
   },
   "M2_NEPHEW_03": {
    "file": "V_PEOPLE",
-   "start": 182.799,
-   "end": 183.782,
+   "start": 182.584,
+   "end": 183.602,
    "who": "NEPHEW",
    "text": "It's two o'clock."
   },
   "M2_NEPHEW_04": {
    "file": "V_PEOPLE",
-   "start": 184.032,
-   "end": 185.13,
+   "start": 183.852,
+   "end": 184.95,
    "who": "NEPHEW",
    "text": "Tío? Is it over?"
   },
   "M2_GOYO_01": {
    "file": "V_PEOPLE",
-   "start": 185.379,
-   "end": 186.596,
+   "start": 185.2,
+   "end": 186.772,
    "who": "GOYO",
    "text": "Mm, mm. Mm, mm."
   },
   "M2_GOYO_02": {
    "file": "V_PEOPLE",
-   "start": 186.847,
-   "end": 188.049,
+   "start": 187.021,
+   "end": 188.223,
    "who": "GOYO",
    "text": "Stop what."
   },
   "M2_GOYO_03": {
    "file": "V_PEOPLE",
-   "start": 188.299,
-   "end": 189.287,
+   "start": 188.474,
+   "end": 189.462,
    "who": "GOYO",
    "text": "He's got my jacket."
   },
   "M2_GOYO_04": {
    "file": "V_PEOPLE",
-   "start": 189.537,
-   "end": 191.353,
+   "start": 189.712,
+   "end": 191.528,
    "who": "GOYO",
    "text": "Memo says a lot."
   },
   "M3_SPY_01": {
    "file": "V_PEOPLE",
-   "start": 191.603,
-   "end": 192.641,
+   "start": 191.778,
+   "end": 192.816,
    "who": "SPY",
    "text": "Pick up. Pick up."
   },
   "M3_SPY_02": {
    "file": "V_PEOPLE",
-   "start": 192.891,
-   "end": 194.029,
+   "start": 193.066,
+   "end": 194.204,
    "who": "SPY",
    "text": "Behind me! The brother!"
   },
   "M3_SPY_03": {
    "file": "V_PEOPLE",
-   "start": 194.279,
-   "end": 195.706,
+   "start": 194.453,
+   "end": 195.88,
    "who": "SPY",
    "text": "It's me. He found me."
   },
   "M3_SPY_04": {
    "file": "V_PEOPLE",
-   "start": 195.956,
-   "end": 197.024,
+   "start": 196.13,
+   "end": 197.198,
    "who": "SPY",
    "text": "Yes. He saw my face."
   },
   "M3_SPY_05": {
    "file": "V_PEOPLE",
-   "start": 197.273,
-   "end": 199.099,
+   "start": 197.448,
+   "end": 199.274,
    "who": "SPY",
    "text": "The new house. Fourth floor. Okay."
   },
   "M3_SPY_06": {
    "file": "V_PEOPLE",
-   "start": 199.349,
-   "end": 200.018,
+   "start": 199.524,
+   "end": 200.193,
    "who": "SPY",
    "text": "Who's up there?"
   },
   "M3_SPY_07": {
    "file": "V_PEOPLE",
-   "start": 200.268,
-   "end": 200.647,
+   "start": 200.443,
+   "end": 200.822,
    "who": "SPY",
    "text": "...Hello?"
   },
   "M3_SPY_08": {
    "file": "V_PEOPLE",
-   "start": 200.897,
-   "end": 201.541,
+   "start": 201.072,
+   "end": 201.716,
    "who": "SPY",
    "text": "I'm here!"
   },
   "M3_SPY_09": {
    "file": "V_PEOPLE",
-   "start": 201.791,
-   "end": 202.355,
+   "start": 201.966,
+   "end": 202.53,
    "who": "SPY",
    "text": "Don't let go."
   },
   "M3_SPY_10": {
    "file": "V_PEOPLE",
-   "start": 202.605,
-   "end": 203.064,
+   "start": 202.78,
+   "end": 203.239,
    "who": "SPY",
    "text": "The door."
   },
   "M3_SPY_11": {
    "file": "V_PEOPLE",
-   "start": 203.314,
-   "end": 204.312,
+   "start": 203.489,
+   "end": 204.487,
    "who": "SPY",
    "text": "He's not here for you."
   },
   "M3_SPY_12": {
    "file": "V_PEOPLE",
-   "start": 204.562,
-   "end": 206.652,
+   "start": 204.737,
+   "end": 206.827,
    "who": "SPY",
    "text": "Three weeks. I never once saw you run."
   },
   "M3_SPY_13": {
    "file": "V_PEOPLE",
-   "start": 206.902,
-   "end": 209.017,
+   "start": 207.077,
+   "end": 209.192,
    "who": "SPY",
    "text": "It was with the tools. Nobody wanted it."
   },
   "M3_SPY_14": {
    "file": "V_PEOPLE",
-   "start": 209.268,
-   "end": 212.127,
+   "start": 209.442,
+   "end": 212.301,
    "who": "SPY",
    "text": "He came over once. Your brother. With a coffee."
   },
   "M3_SPY_15": {
    "file": "V_PEOPLE",
-   "start": 212.376,
-   "end": 214.222,
+   "start": 212.551,
+   "end": 214.397,
    "who": "SPY",
    "text": "He thought I was waiting for the bus."
   },
   "M3_SPY_16": {
    "file": "V_PEOPLE",
-   "start": 214.472,
-   "end": 217.944,
+   "start": 214.647,
+   "end": 218.119,
    "who": "SPY",
    "text": "Next day he brought another one. He remembered the sugar."
   },
   "M3_SPY_17": {
    "file": "V_PEOPLE",
-   "start": 218.195,
-   "end": 218.564,
+   "start": 218.369,
+   "end": 218.738,
    "who": "SPY",
    "text": "...Yeah."
   },
   "M3_SPY_18": {
    "file": "V_PEOPLE",
-   "start": 218.814,
-   "end": 219.523,
+   "start": 218.989,
+   "end": 219.698,
    "who": "SPY",
    "text": "That's all I do."
   },
   "M3_SPY_19": {
    "file": "V_PEOPLE",
-   "start": 219.773,
-   "end": 221.973,
+   "start": 219.947,
+   "end": 222.147,
    "who": "SPY",
    "text": "Somebody reads us, too. Every phone."
   },
   "M3_SPY_20": {
    "file": "V_PEOPLE",
-   "start": 222.223,
-   "end": 225.356,
+   "start": 222.397,
+   "end": 225.53,
    "who": "SPY",
    "text": "Then they read about your brother. Ask them when."
   },
   "M3_SPY_21": {
    "file": "V_PEOPLE",
-   "start": 225.606,
-   "end": 227.821,
+   "start": 225.78,
+   "end": 227.995,
    "who": "SPY",
    "text": "The one texting you is lying. It's a trap."
   },
   "M3_SPY_22": {
    "file": "V_PEOPLE",
-   "start": 228.071,
-   "end": 230.685,
+   "start": 228.246,
+   "end": 230.86,
    "who": "SPY",
    "text": "I have to bring him something. You see that."
   },
   "M3_SPY_23": {
    "file": "V_PEOPLE",
-   "start": 230.935,
-   "end": 234.752,
+   "start": 231.11,
+   "end": 234.927,
    "who": "SPY",
    "text": "Tuesday you talked to his door. ...I didn't write that down."
   },
   "M5_BIGMAN_01": {
    "file": "V_PEOPLE",
-   "start": 235.002,
-   "end": 236.06,
+   "start": 235.176,
+   "end": 236.234,
    "who": "BIGMAN",
    "text": "Stay out."
   },
   "M5_BIGMAN_02": {
    "file": "V_PEOPLE",
-   "start": 236.31,
-   "end": 237.902,
+   "start": 236.484,
+   "end": 238.076,
    "who": "BIGMAN",
    "text": "Bag. Down."
   },
   "H6_FRIDAY_01": {
    "file": "V_PEOPLE",
-   "start": 238.151,
-   "end": 239.927,
+   "start": 238.326,
+   "end": 240.102,
    "who": "FRIDAY",
    "text": "Is it done, Vargo?"
   },
   "M6_FRIDAY_01": {
    "file": "V_PEOPLE",
-   "start": 240.177,
-   "end": 241.629,
+   "start": 240.352,
+   "end": 241.804,
    "who": "FRIDAY",
    "text": "Is it done, Vargo?"
   },
   "M6_FRIDAY_02": {
    "file": "V_PEOPLE",
-   "start": 241.879,
-   "end": 244.972,
+   "start": 242.054,
+   "end": 245.147,
    "who": "FRIDAY",
    "text": "He told me you never cross the street."
   },
   "M5_COUNTER_M_01": {
    "file": "V_PEOPLE",
-   "start": 245.222,
-   "end": 246.634,
+   "start": 245.397,
+   "end": 246.809,
    "who": "COUNTER_M",
    "text": "Two fourteen three."
   },
   "M5_COUNTER_M_02": {
    "file": "V_PEOPLE",
-   "start": 246.884,
-   "end": 248.865,
+   "start": 247.059,
+   "end": 249.04,
    "who": "COUNTER_M",
    "text": "At eleven somebody has to pick up."
   },
   "M5_COUNTER_F_01": {
    "file": "V_PEOPLE",
-   "start": 249.115,
-   "end": 250.213,
+   "start": 249.29,
+   "end": 250.388,
    "who": "COUNTER_F",
    "text": "We didn't see you."
   },
   "M5_COUNTER_F_02": {
    "file": "V_PEOPLE",
-   "start": 250.463,
-   "end": 253.042,
+   "start": 250.637,
+   "end": 253.216,
    "who": "COUNTER_F",
    "text": "The ones before us were forty short."
   },
   "M5_COUNTER_F_03": {
    "file": "V_PEOPLE",
-   "start": 253.292,
-   "end": 256.754,
+   "start": 253.467,
+   "end": 256.929,
    "who": "COUNTER_F",
    "text": "Two fourteen three. Don't forget the three."
   },
   "M1_BETO_H1": {
    "file": "V_PEOPLE",
-   "start": 257.004,
-   "end": 257.802,
+   "start": 257.179,
+   "end": 257.977,
    "who": "BETO",
    "text": "Somebody there?"
   },
   "M1_BETO_H2": {
    "file": "V_PEOPLE",
-   "start": 258.053,
-   "end": 259.131,
+   "start": 258.227,
+   "end": 259.305,
    "who": "BETO",
    "text": "Hey. Other side."
   },
   "M1_BETO_H3": {
    "file": "V_PEOPLE",
-   "start": 259.38,
-   "end": 261.081,
+   "start": 259.555,
+   "end": 261.256,
    "who": "BETO",
    "text": "Wait. You're the brother."
   },
   "M1_BETO_H4": {
    "file": "V_PEOPLE",
-   "start": 261.332,
-   "end": 263.507,
+   "start": 261.506,
+   "end": 263.681,
    "who": "BETO",
    "text": "Go back to your side of the street."
   },
   "M1_BETO_H5": {
    "file": "V_PEOPLE",
-   "start": 263.757,
-   "end": 265.129,
+   "start": 263.932,
+   "end": 265.304,
    "who": "BETO",
    "text": "Should've stayed over there."
   },
   "M1_BETO_H6": {
    "file": "V_PEOPLE",
-   "start": 265.379,
-   "end": 267.14,
+   "start": 265.554,
+   "end": 267.315,
    "who": "BETO",
    "text": "That's it. Go stand over there."
   },
   "M1_BETO_H7": {
    "file": "V_PEOPLE",
-   "start": 267.39,
-   "end": 268.054,
+   "start": 267.565,
+   "end": 268.229,
    "who": "BETO",
    "text": "What was that?"
   },
   "M1_BETO_H8": {
    "file": "V_PEOPLE",
-   "start": 268.304,
-   "end": 268.594,
+   "start": 268.478,
+   "end": 268.768,
    "who": "BETO",
    "text": "Nothing."
   },
   "M1_BETO_H9": {
    "file": "V_PEOPLE",
-   "start": 268.843,
-   "end": 270.405,
+   "start": 269.018,
+   "end": 270.58,
    "who": "BETO",
    "text": "Your brother punched harder."
   },
   "M1_BETO_H10": {
    "file": "V_PEOPLE",
-   "start": 270.655,
-   "end": 271.423,
+   "start": 270.83,
+   "end": 271.598,
    "who": "BETO",
    "text": "Come on, then!"
   },
   "M1_BETO_H11": {
    "file": "V_PEOPLE",
-   "start": 271.673,
-   "end": 272.481,
+   "start": 271.848,
+   "end": 272.701,
    "who": "BETO",
    "text": "Bulb's out."
   },
   "M1_BETO_K1": {
    "file": "V_PEOPLE",
-   "start": 272.732,
-   "end": 274.483,
+   "start": 272.951,
+   "end": 274.702,
    "who": "BETO",
    "text": "Yeah. He was out there again."
   },
   "M1_BETO_K2": {
    "file": "V_PEOPLE",
-   "start": 274.733,
-   "end": 276.973,
+   "start": 274.952,
+   "end": 277.192,
    "who": "BETO",
    "text": "No. He just stands there. In the rain."
   },
   "M1_BETO_K3": {
    "file": "V_PEOPLE",
-   "start": 277.223,
-   "end": 279.543,
+   "start": 277.443,
+   "end": 279.763,
    "who": "BETO",
    "text": "Three weeks. He never touched the lock."
   },
   "M1_BETO_K4": {
    "file": "V_PEOPLE",
-   "start": 279.793,
-   "end": 281.759,
+   "start": 280.012,
+   "end": 281.978,
    "who": "BETO",
    "text": "I don't like it. He just looks at me."
   },
   "M1_BETO_K5": {
    "file": "V_PEOPLE",
-   "start": 282.009,
-   "end": 283.446,
+   "start": 282.228,
+   "end": 283.665,
    "who": "BETO",
    "text": "Tell Tito I'm still out here."
   },
   "M1_BETO_K5b": {
    "file": "V_PEOPLE",
-   "start": 283.696,
-   "end": 284.559,
+   "start": 283.915,
+   "end": 284.778,
    "who": "BETO",
    "text": "Mhm. ...Mhm."
   },
   "M1_BETO_K6": {
    "file": "V_PEOPLE",
-   "start": 284.809,
-   "end": 286.061,
+   "start": 285.028,
+   "end": 286.28,
    "who": "BETO",
    "text": "Okay. Okay. I'm looking."
   },
   "M1_BETO_K7": {
    "file": "V_PEOPLE",
-   "start": 286.311,
-   "end": 286.93,
+   "start": 286.531,
+   "end": 287.15,
    "who": "BETO",
    "text": "He's gone."
   },
   "M1_BETO_K8": {
    "file": "V_PEOPLE",
-   "start": 287.18,
-   "end": 287.963,
+   "start": 287.399,
+   "end": 288.182,
    "who": "BETO",
    "text": "Come on, Tito."
   },
   "M1_BETO_K9": {
    "file": "V_PEOPLE",
-   "start": 288.213,
-   "end": 289.954,
+   "start": 288.433,
+   "end": 290.174,
    "who": "BETO",
    "text": "Friday. Then I'm done here."
   },
   "M1_BETO_K10": {
    "file": "V_PEOPLE",
-   "start": 290.205,
-   "end": 291.208,
+   "start": 290.424,
+   "end": 291.427,
    "who": "BETO",
    "text": "Three weeks of this."
   },
   "M1_BETO_K11": {
    "file": "V_PEOPLE",
-   "start": 291.457,
-   "end": 292.016,
+   "start": 291.677,
+   "end": 292.236,
    "who": "BETO",
    "text": "Quiet!"
   },
   "M1_LOADER_G1": {
    "file": "V_PEOPLE",
-   "start": 292.266,
-   "end": 293.159,
+   "start": 292.486,
+   "end": 293.379,
    "who": "LOADER",
    "text": "Drill. Forty."
   },
   "M1_LOADER_G2": {
    "file": "V_PEOPLE",
-   "start": 293.41,
-   "end": 295.326,
+   "start": 293.629,
+   "end": 295.545,
    "who": "LOADER",
    "text": "Jack. Sixty. No. Seventy."
   },
   "M1_LOADER_G3": {
    "file": "V_PEOPLE",
-   "start": 295.575,
-   "end": 297.68,
+   "start": 295.795,
+   "end": 297.9,
    "who": "LOADER",
    "text": "Wrenches. All of them. A hundred."
   },
   "M1_LOADER_G4": {
    "file": "V_PEOPLE",
-   "start": 297.931,
-   "end": 299.113,
+   "start": 298.15,
+   "end": 299.332,
    "who": "LOADER",
    "text": "He looked after these."
   },
   "M1_LOADER_G5": {
    "file": "V_PEOPLE",
-   "start": 299.363,
-   "end": 300.311,
+   "start": 299.583,
+   "end": 300.531,
    "who": "LOADER",
    "text": "Beto? That you?"
   },
   "M1_LOADER_G6": {
    "file": "V_PEOPLE",
-   "start": 300.561,
-   "end": 301.424,
+   "start": 300.781,
+   "end": 301.644,
    "who": "LOADER",
    "text": "Who let you in?"
   },
   "M1_LOADER_G7": {
    "file": "V_PEOPLE",
-   "start": 301.674,
-   "end": 302.547,
+   "start": 301.894,
+   "end": 302.767,
    "who": "LOADER",
    "text": "Get out. Get OUT!"
   },
   "M1_LOADER_G8": {
    "file": "V_PEOPLE",
-   "start": 302.798,
-   "end": 303.362,
+   "start": 303.017,
+   "end": 303.581,
    "who": "LOADER",
    "text": "Who's there?"
   },
   "M1_LOADER_G9": {
    "file": "V_PEOPLE",
-   "start": 303.612,
-   "end": 304.899,
+   "start": 303.831,
+   "end": 305.118,
    "who": "LOADER",
    "text": "Nuevo? What was that?"
   },
   "M1_NUEVO_C1": {
    "file": "V_PEOPLE",
-   "start": 305.149,
-   "end": 305.972,
+   "start": 305.368,
+   "end": 306.191,
    "who": "NUEVO",
    "text": "Tito? You're late."
   },
   "M1_NUEVO_C2": {
    "file": "V_PEOPLE",
-   "start": 306.222,
-   "end": 307.025,
+   "start": 306.442,
+   "end": 307.245,
    "who": "NUEVO",
    "text": "You're not Tito."
   },
   "M1_NUEVO_C2k": {
    "file": "V_PEOPLE",
-   "start": 307.276,
-   "end": 308.229,
+   "start": 307.495,
+   "end": 308.448,
    "who": "NUEVO",
    "text": "That's Beto's knife."
   },
   "M1_NUEVO_C3": {
    "file": "V_PEOPLE",
-   "start": 308.479,
-   "end": 309.542,
+   "start": 308.698,
+   "end": 309.761,
    "who": "NUEVO",
    "text": "You look just like him."
   },
   "M1_NUEVO_C4": {
    "file": "V_PEOPLE",
-   "start": 309.791,
-   "end": 311.248,
+   "start": 310.011,
+   "end": 311.468,
    "who": "NUEVO",
    "text": "I held the door. Vargo walked in."
   },
   "M1_NUEVO_C5": {
    "file": "V_PEOPLE",
-   "start": 311.498,
-   "end": 313.663,
+   "start": 311.718,
+   "end": 313.883,
    "who": "NUEVO",
    "text": "He told me to go home. Your brother."
   },
   "M1_NUEVO_C5b": {
    "file": "V_PEOPLE",
-   "start": 313.913,
-   "end": 314.906,
+   "start": 314.133,
+   "end": 315.126,
    "who": "NUEVO",
    "text": "I didn't light anything."
   },
   "M1_NUEVO_C6": {
    "file": "V_PEOPLE",
-   "start": 315.156,
-   "end": 316.583,
+   "start": 315.376,
+   "end": 316.803,
    "who": "NUEVO",
    "text": "Go home. I won't say it again."
   },
   "M1_NUEVO_C7": {
    "file": "V_PEOPLE",
-   "start": 316.833,
-   "end": 317.377,
+   "start": 317.053,
+   "end": 317.597,
    "who": "NUEVO",
    "text": "Don't."
   },
   "M1_NUEVO_C7w": {
    "file": "V_PEOPLE",
-   "start": 317.627,
-   "end": 319.139,
+   "start": 317.847,
+   "end": 319.359,
    "who": "NUEVO",
    "text": "Tito's coming. You can't be here."
   },
   "M1_NUEVO_C8": {
    "file": "V_PEOPLE",
-   "start": 319.389,
-   "end": 320.417,
+   "start": 319.608,
+   "end": 320.636,
    "who": "NUEVO",
    "text": "Yeah. Go home."
   },
   "M1_NUEVO_D1": {
    "file": "V_PEOPLE",
-   "start": 320.667,
-   "end": 322.473,
+   "start": 320.886,
+   "end": 322.692,
    "who": "NUEVO",
    "text": "Stay back! I'll use it! Stay back!"
   },
   "M1_NUEVO_D2": {
    "file": "V_PEOPLE",
-   "start": 322.723,
-   "end": 323.851,
+   "start": 322.942,
+   "end": 324.07,
    "who": "NUEVO",
    "text": "Let go. Let GO!"
   },
   "M1_NUEVO_E1": {
    "file": "V_PEOPLE",
-   "start": 324.101,
-   "end": 325.104,
+   "start": 324.32,
+   "end": 325.323,
    "who": "NUEVO",
    "text": "Why didn't you just go!"
   },
   "M1_NUEVO_E2": {
    "file": "V_PEOPLE",
-   "start": 325.353,
-   "end": 326.126,
+   "start": 325.573,
+   "end": 326.346,
    "who": "NUEVO",
    "text": "Stay down!"
   },
   "M1_NUEVO_E3": {
    "file": "V_PEOPLE",
-   "start": 326.377,
-   "end": 327.086,
+   "start": 326.596,
+   "end": 327.305,
    "who": "NUEVO",
    "text": "Get off me!"
   },
   "M1_NUEVO_R1": {
    "file": "V_PEOPLE",
-   "start": 327.335,
-   "end": 328.233,
+   "start": 327.555,
+   "end": 328.453,
    "who": "NUEVO",
    "text": "So I go in first."
   },
   "M1_NUEVO_R2": {
    "file": "V_PEOPLE",
-   "start": 328.484,
-   "end": 330.23,
+   "start": 328.703,
+   "end": 330.449,
    "who": "NUEVO",
    "text": "And I say, where is the money."
   },
   "M1_NUEVO_R3": {
    "file": "V_PEOPLE",
-   "start": 330.48,
-   "end": 331.543,
+   "start": 330.699,
+   "end": 331.762,
    "who": "NUEVO",
    "text": "And he's shaking. He's..."
   },
   "M1_NUEVO_R4": {
    "file": "V_PEOPLE",
-   "start": 331.793,
-   "end": 332.671,
+   "start": 332.012,
+   "end": 332.89,
    "who": "NUEVO",
    "text": "He wasn't shaking."
   },
   "M1_NUEVO_R5": {
    "file": "V_PEOPLE",
-   "start": 332.921,
-   "end": 334.049,
+   "start": 333.14,
+   "end": 334.268,
    "who": "NUEVO",
    "text": "He told me to go home."
   },
   "M1_NUEVO_R6": {
    "file": "V_PEOPLE",
-   "start": 334.298,
-   "end": 335.311,
+   "start": 334.518,
+   "end": 335.531,
    "who": "NUEVO",
    "text": "Tito, man. Hurry up."
   },
   "M6_NUEVO_01": {
    "file": "V_PEOPLE",
-   "start": 335.561,
-   "end": 337.646,
+   "start": 335.781,
+   "end": 337.866,
    "who": "NUEVO",
    "text": "He told me to go home. ...I didn't."
   },
   "M6_NUEVO_02": {
    "file": "V_PEOPLE",
-   "start": 337.897,
-   "end": 339.169,
+   "start": 338.116,
+   "end": 339.388,
    "who": "NUEVO",
    "text": "The switch is downstairs."
   },
   "CIVILIAN_M_mumble_1": {
    "file": "V_PEOPLE",
-   "start": 339.419,
-   "end": 341.255,
+   "start": 339.638,
+   "end": 341.474,
    "who": "CIVILIAN_M",
    "text": "The docks. The whole roof, gone."
   },
   "CIVILIAN_M_mumble_2": {
    "file": "V_PEOPLE",
-   "start": 341.505,
-   "end": 343.216,
+   "start": 341.724,
+   "end": 343.435,
    "who": "CIVILIAN_M",
    "text": "Not this week. Friday's coming."
   },
   "CIVILIAN_M_noise_1": {
    "file": "V_PEOPLE",
-   "start": 343.466,
-   "end": 344.369,
+   "start": 343.686,
+   "end": 344.589,
    "who": "CIVILIAN_M",
    "text": "That wasn't the bell."
   },
   "CIVILIAN_M_quit_1": {
    "file": "V_PEOPLE",
-   "start": 344.619,
-   "end": 345.996,
+   "start": 344.839,
+   "end": 346.216,
    "who": "CIVILIAN_M",
    "text": "Don't ask. Buy something."
   },
   "CIVILIAN_M_quit_2": {
    "file": "V_PEOPLE",
-   "start": 346.246,
-   "end": 348.092,
+   "start": 346.466,
+   "end": 348.312,
    "who": "CIVILIAN_M",
    "text": "Nobody saw anything. Go on."
   },
   "CIVILIAN_M_suspicious_1": {
    "file": "V_PEOPLE",
-   "start": 348.342,
-   "end": 350.018,
+   "start": 348.562,
+   "end": 350.238,
    "who": "CIVILIAN_M",
    "text": "There's somebody on the laundry roof."
   },
   "CIVILIAN_M_suspicious_2": {
    "file": "V_PEOPLE",
-   "start": 350.269,
-   "end": 351.696,
+   "start": 350.488,
+   "end": 351.915,
    "who": "CIVILIAN_M",
    "text": "Don't point. Don't point."
   },
   "CIVILIAN_F_mumble_1": {
    "file": "V_PEOPLE",
-   "start": 351.946,
-   "end": 353.463,
+   "start": 352.165,
+   "end": 353.682,
    "who": "CIVILIAN_F",
    "text": "Salt. All over my laundry."
   },
   "CIVILIAN_F_mumble_2": {
    "file": "V_PEOPLE",
-   "start": 353.712,
-   "end": 355.518,
+   "start": 353.932,
+   "end": 355.738,
    "who": "CIVILIAN_F",
    "text": "Don't buy those. You know whose."
   },
   "CIVILIAN_F_noise_1": {
    "file": "V_PEOPLE",
-   "start": 355.769,
-   "end": 357.775,
+   "start": 355.988,
+   "end": 357.994,
    "who": "CIVILIAN_F",
    "text": "Somebody's running on the tin roof."
   },
   "CIVILIAN_F_quit_1": {
    "file": "V_PEOPLE",
-   "start": 358.024,
-   "end": 360.274,
+   "start": 358.244,
+   "end": 360.494,
    "who": "CIVILIAN_F",
    "text": "Nobody asks us. Good."
   },
   "CIVILIAN_F_quit_2": {
    "file": "V_PEOPLE",
-   "start": 360.524,
-   "end": 362.106,
+   "start": 360.744,
+   "end": 362.326,
    "who": "CIVILIAN_F",
    "text": "Go on. What did you want?"
   },
   "CIVILIAN_F_suspicious_1": {
    "file": "V_PEOPLE",
-   "start": 362.356,
-   "end": 363.918,
+   "start": 362.575,
+   "end": 364.137,
    "who": "CIVILIAN_F",
    "text": "I know him. No, I don't."
   },
   "CIVILIAN_F_suspicious_2": {
    "file": "V_PEOPLE",
-   "start": 364.167,
-   "end": 365.399,
+   "start": 364.387,
+   "end": 365.619,
    "who": "CIVILIAN_F",
    "text": "Don't look up. Walk."
   },
   "H6_RADIO_01": {
    "file": "V_PEOPLE",
-   "start": 365.65,
-   "end": 367.835,
+   "start": 365.869,
+   "end": 368.054,
    "who": "RADIO",
    "text": "...still no power on the hill this morning."
   },
   "H6_RADIO_02": {
    "file": "V_PEOPLE",
-   "start": 368.085,
-   "end": 369.427,
+   "start": 368.305,
+   "end": 369.647,
    "who": "RADIO",
    "text": "Old wires, the city says."
   },
@@ -3919,1470 +3919,1470 @@
   "M4_ROSA_05": {
    "file": "V_ROSA",
    "start": 25.298,
-   "end": 26.56,
+   "end": 26.495,
    "who": "ROSA",
    "text": "Elena. We have to go."
   },
   "M4_ROSA_11": {
    "file": "V_ROSA",
-   "start": 26.811,
-   "end": 27.974,
+   "start": 26.746,
+   "end": 27.909,
    "who": "ROSA",
    "text": "One ramp. In and out."
   },
   "M4_ROSA_12": {
    "file": "V_ROSA",
-   "start": 28.223,
-   "end": 28.966,
+   "start": 28.158,
+   "end": 28.901,
    "who": "ROSA",
    "text": "I've parked here."
   },
   "M4_ROSA_13": {
    "file": "V_ROSA",
-   "start": 29.217,
-   "end": 30.02,
+   "start": 29.152,
+   "end": 29.955,
    "who": "ROSA",
    "text": "Kick it low."
   },
   "M4_ROSA_14": {
    "file": "V_ROSA",
-   "start": 30.27,
-   "end": 31.123,
+   "start": 30.205,
+   "end": 31.058,
    "who": "ROSA",
    "text": "They swing back."
   },
   "M4_ROSA_15": {
    "file": "V_ROSA",
-   "start": 31.373,
-   "end": 31.453,
+   "start": 31.308,
+   "end": 31.388,
    "who": "ROSA",
    "text": "Right."
   },
   "M4_ROSA_16": {
    "file": "V_ROSA",
-   "start": 31.703,
-   "end": 33.02,
+   "start": 31.638,
+   "end": 32.955,
    "who": "ROSA",
    "text": "Another one. Side street."
   },
   "M4_ROSA_17": {
    "file": "V_ROSA",
-   "start": 33.27,
-   "end": 34.572,
+   "start": 33.206,
+   "end": 34.508,
    "who": "ROSA",
    "text": "That was one. He has four."
   },
   "M4_ROSA_18": {
    "file": "V_ROSA",
-   "start": 34.823,
-   "end": 36.045,
+   "start": 34.758,
+   "end": 35.866,
    "who": "ROSA",
    "text": "Back seat's empty."
   },
   "M4_ROSA_19": {
    "file": "V_ROSA",
-   "start": 36.295,
-   "end": 37.158,
+   "start": 36.116,
+   "end": 36.979,
    "who": "ROSA",
    "text": "Grab the strap."
   },
   "M4_ROSA_20": {
    "file": "V_ROSA",
-   "start": 37.408,
-   "end": 37.722,
+   "start": 37.229,
+   "end": 37.543,
    "who": "ROSA",
    "text": "Now."
   },
   "M4_ROSA_21": {
    "file": "V_ROSA",
-   "start": 37.973,
-   "end": 38.647,
+   "start": 37.793,
+   "end": 38.467,
    "who": "ROSA",
    "text": "Shut them."
   },
   "M4_ROSA_22": {
    "file": "V_ROSA",
-   "start": 38.896,
-   "end": 39.654,
+   "start": 38.717,
+   "end": 39.475,
    "who": "ROSA",
    "text": "Not on the floor."
   },
   "M4_ROSA_23": {
    "file": "V_ROSA",
-   "start": 39.905,
-   "end": 40.539,
+   "start": 39.725,
+   "end": 40.359,
    "who": "ROSA",
    "text": "The cap."
   },
   "M4_ROSA_24": {
    "file": "V_ROSA",
-   "start": 40.789,
-   "end": 42.011,
+   "start": 40.609,
+   "end": 41.831,
    "who": "ROSA",
    "text": "I asked you what he said."
   },
   "M4_ROSA_25": {
    "file": "V_ROSA",
-   "start": 42.261,
-   "end": 43.603,
+   "start": 42.081,
+   "end": 43.423,
    "who": "ROSA",
    "text": "Tell her that. I drive."
   },
   "M4_ROSA_26": {
    "file": "V_ROSA",
-   "start": 43.853,
-   "end": 45.574,
+   "start": 43.674,
+   "end": 45.395,
    "who": "ROSA",
    "text": "She told me. I still drove you."
   },
   "M4_ROSA_27": {
    "file": "V_ROSA",
-   "start": 45.824,
-   "end": 47.181,
+   "start": 45.645,
+   "end": 47.002,
    "who": "ROSA",
    "text": "The side door. It's open."
   },
   "M4_ROSA_28": {
    "file": "V_ROSA",
-   "start": 47.432,
-   "end": 48.415,
+   "start": 47.252,
+   "end": 48.235,
    "who": "ROSA",
    "text": "One more and we walk."
   },
   "M5_ROSA_01": {
    "file": "V_ROSA",
-   "start": 48.665,
-   "end": 49.389,
+   "start": 48.485,
+   "end": 49.209,
    "who": "ROSA",
    "text": "Let it run."
   },
   "M5_ROSA_02": {
    "file": "V_ROSA",
-   "start": 49.638,
-   "end": 51.334,
+   "start": 49.458,
+   "end": 51.154,
    "who": "ROSA",
    "text": "Bags come out on the left. Always."
   },
   "M5_ROSA_03": {
    "file": "V_ROSA",
-   "start": 51.584,
-   "end": 52.303,
+   "start": 51.405,
+   "end": 52.124,
    "who": "ROSA",
    "text": "It's a yard."
   },
   "M5_ROSA_04": {
    "file": "V_ROSA",
-   "start": 52.553,
-   "end": 53.022,
+   "start": 52.373,
+   "end": 52.842,
    "who": "ROSA",
    "text": "Throw it."
   },
   "M5_ROSA_05": {
    "file": "V_ROSA",
-   "start": 53.272,
-   "end": 54.355,
+   "start": 53.092,
+   "end": 54.175,
    "who": "ROSA",
    "text": "Two. In or out?"
   },
   "M5_ROSA_06": {
    "file": "V_ROSA",
-   "start": 54.605,
-   "end": 55.578,
+   "start": 54.425,
+   "end": 55.398,
    "who": "ROSA",
    "text": "Three. Sit down."
   },
   "M6_ROSA_01": {
    "file": "V_ROSA",
-   "start": 55.828,
-   "end": 59.066,
+   "start": 55.648,
+   "end": 58.886,
    "who": "ROSA",
    "text": "Six years I drove his Fridays, and I never went in."
   },
   "M6_ROSA_02": {
    "file": "V_ROSA",
-   "start": 59.316,
-   "end": 59.65,
+   "start": 59.136,
+   "end": 59.47,
    "who": "ROSA",
    "text": "No."
   },
   "M6_ROSA_03": {
    "file": "V_ROSA",
-   "start": 59.9,
-   "end": 61.382,
+   "start": 59.72,
+   "end": 61.202,
    "who": "ROSA",
    "text": "The bags go in at the kitchen."
   },
   "ROSA_alarm_4": {
    "file": "V_ROSA",
-   "start": 61.632,
-   "end": 63.184,
+   "start": 61.452,
+   "end": 63.004,
    "who": "ROSA",
    "text": "I hear them. Come on."
   },
   "ROSA_alarm_5": {
    "file": "V_ROSA",
-   "start": 63.433,
-   "end": 64.411,
+   "start": 63.254,
+   "end": 64.232,
    "who": "ROSA",
    "text": "I'm at the door. Come."
   },
   "ROSA_down_5": {
    "file": "V_ROSA",
-   "start": 64.661,
-   "end": 65.794,
+   "start": 64.482,
+   "end": 65.615,
    "who": "ROSA",
    "text": "That one's walking home."
   },
   "ROSA_down_6": {
    "file": "V_ROSA",
-   "start": 66.044,
-   "end": 67.436,
+   "start": 65.864,
+   "end": 67.256,
    "who": "ROSA",
    "text": "He's out of water. Leave him."
   },
   "ROSA_empty_4": {
    "file": "V_ROSA",
-   "start": 67.686,
-   "end": 69.003,
+   "start": 67.506,
+   "end": 68.823,
    "who": "ROSA",
    "text": "Doors are shut. Load."
   },
   "ROSA_empty_5": {
    "file": "V_ROSA",
-   "start": 69.253,
-   "end": 70.47,
+   "start": 69.074,
+   "end": 70.291,
    "who": "ROSA",
    "text": "Load. I'll hold it straight."
   },
   "ROSA_hit_3": {
    "file": "V_ROSA",
-   "start": 70.721,
-   "end": 71.674,
+   "start": 70.541,
+   "end": 71.494,
    "who": "ROSA",
    "text": "That was my door."
   },
   "ROSA_hit_4": {
    "file": "V_ROSA",
-   "start": 71.924,
-   "end": 72.892,
+   "start": 71.744,
+   "end": 72.712,
    "who": "ROSA",
    "text": "Did you fall out?"
   },
   "ROSA_mumble_1": {
    "file": "V_ROSA",
-   "start": 73.142,
-   "end": 74.1,
+   "start": 72.962,
+   "end": 73.92,
    "who": "ROSA",
    "text": "You're slow tonight."
   },
   "ROSA_mumble_2": {
    "file": "V_ROSA",
-   "start": 74.35,
-   "end": 75.597,
+   "start": 74.17,
+   "end": 75.417,
    "who": "ROSA",
    "text": "Still here. Engine's on."
   },
   "ROSA_pin_4": {
    "file": "V_ROSA",
-   "start": 75.847,
-   "end": 76.9,
+   "start": 75.667,
+   "end": 76.72,
    "who": "ROSA",
    "text": "Lower. Not the glass."
   },
   "ROSA_pin_5": {
    "file": "V_ROSA",
-   "start": 77.15,
-   "end": 78.238,
+   "start": 76.97,
+   "end": 78.058,
    "who": "ROSA",
    "text": "Keep him off my doors."
   },
   "ROSA_spot_4": {
    "file": "V_ROSA",
-   "start": 78.487,
-   "end": 79.38,
+   "start": 78.308,
+   "end": 79.201,
    "who": "ROSA",
    "text": "On your side. Close."
   },
   "ROSA_spot_5": {
    "file": "V_ROSA",
-   "start": 79.631,
-   "end": 80.524,
+   "start": 79.451,
+   "end": 80.324,
    "who": "ROSA",
    "text": "He's coming up again."
   },
   "M1_TITO_A1": {
    "file": "V_ROSA",
-   "start": 80.774,
-   "end": 82.266,
+   "start": 80.574,
+   "end": 82.066,
    "who": "TITO",
    "text": "Nuevo. Open the back."
   },
   "M1_TITO_A4": {
    "file": "V_ROSA",
-   "start": 82.516,
-   "end": 84.043,
+   "start": 82.316,
+   "end": 83.843,
    "who": "TITO",
    "text": "Everybody. Now."
   },
   "M1_TITO_A5": {
    "file": "V_ROSA",
-   "start": 84.292,
-   "end": 85.435,
+   "start": 84.093,
+   "end": 85.236,
    "who": "TITO",
    "text": "Nuevo! NUEVO!"
   },
   "TITO_alarm_1": {
    "file": "V_ROSA",
-   "start": 85.685,
-   "end": 87.042,
+   "start": 85.485,
+   "end": 86.842,
    "who": "TITO",
    "text": "He's in here! Everybody!"
   },
   "TITO_alone_1": {
    "file": "V_ROSA",
-   "start": 87.292,
-   "end": 88.31,
+   "start": 87.092,
+   "end": 88.11,
    "who": "TITO",
    "text": "Somebody answer me!"
   },
   "TITO_around_1": {
    "file": "V_ROSA",
-   "start": 88.56,
-   "end": 89.303,
+   "start": 88.36,
+   "end": 89.103,
    "who": "TITO",
    "text": "Go around him!"
   },
   "TITO_down_1_Flaco": {
    "file": "V_ROSA",
-   "start": 89.553,
-   "end": 90.656,
+   "start": 89.354,
+   "end": 90.457,
    "who": "TITO",
    "text": "Flaco? Flaco!"
   },
   "TITO_down_1_Memo": {
    "file": "V_ROSA",
-   "start": 90.906,
-   "end": 91.974,
+   "start": 90.706,
+   "end": 91.774,
    "who": "TITO",
    "text": "Memo? Memo!"
   },
   "TITO_down_1_Rafa": {
    "file": "V_ROSA",
-   "start": 92.224,
-   "end": 93.392,
+   "start": 92.024,
+   "end": 93.192,
    "who": "TITO",
    "text": "Rafa? Rafa!"
   },
   "TITO_down_4": {
    "file": "V_ROSA",
-   "start": 93.641,
-   "end": 94.38,
+   "start": 93.442,
+   "end": 94.181,
    "who": "TITO",
    "text": "Hey. Talk to me."
   },
   "TITO_empty_1": {
    "file": "V_ROSA",
-   "start": 94.63,
-   "end": 94.954,
+   "start": 94.43,
+   "end": 94.754,
    "who": "TITO",
    "text": "Empty!"
   },
   "TITO_flee_1": {
    "file": "V_ROSA",
-   "start": 95.204,
-   "end": 96.576,
+   "start": 95.005,
+   "end": 96.377,
    "who": "TITO",
    "text": "I'm out. I'm out!"
   },
   "TITO_hit_1": {
    "file": "V_ROSA",
-   "start": 96.826,
-   "end": 97.415,
+   "start": 96.627,
+   "end": 97.216,
    "who": "TITO",
    "text": "Too close!"
   },
   "TITO_lost_1": {
    "file": "V_ROSA",
-   "start": 97.665,
-   "end": 98.443,
+   "start": 97.466,
+   "end": 98.244,
    "who": "TITO",
    "text": "Where is he?"
   },
   "TITO_pin_1": {
    "file": "V_ROSA",
-   "start": 98.694,
-   "end": 99.517,
+   "start": 98.494,
+   "end": 99.317,
    "who": "TITO",
    "text": "Keep him there!"
   },
   "TITO_search_1": {
    "file": "V_ROSA",
-   "start": 99.767,
-   "end": 100.78,
+   "start": 99.567,
+   "end": 100.58,
    "who": "TITO",
    "text": "Check the back."
   },
   "TITO_spot_1": {
    "file": "V_ROSA",
-   "start": 101.03,
-   "end": 102.008,
+   "start": 100.83,
+   "end": 101.808,
    "who": "TITO",
    "text": "There! By the wall!"
   },
   "TITO_won_1": {
    "file": "V_ROSA",
-   "start": 102.258,
-   "end": 103.605,
+   "start": 102.058,
+   "end": 103.405,
    "who": "TITO",
    "text": "That's it. It's over."
   },
   "TITO_lost_2": {
    "file": "V_ROSA",
-   "start": 103.855,
-   "end": 104.673,
+   "start": 103.655,
+   "end": 104.473,
    "who": "TITO",
    "text": "I can't see him."
   },
   "TITO_search_2": {
    "file": "V_ROSA",
-   "start": 104.923,
-   "end": 106.011,
+   "start": 104.724,
+   "end": 105.812,
    "who": "TITO",
    "text": "He's one guy."
   },
   "TITO_spot_2": {
    "file": "V_ROSA",
-   "start": 106.261,
-   "end": 106.89,
+   "start": 106.061,
+   "end": 106.69,
    "who": "TITO",
    "text": "That's him!"
   },
   "FLACO_alarm_2": {
    "file": "V_ROSA",
-   "start": 107.14,
-   "end": 107.874,
+   "start": 106.94,
+   "end": 107.674,
    "who": "FLACO",
    "text": "Call the others!"
   },
   "FLACO_alone_1": {
    "file": "V_ROSA",
-   "start": 108.123,
-   "end": 108.981,
+   "start": 107.924,
+   "end": 108.782,
    "who": "FLACO",
    "text": "Somebody answer me!"
   },
   "FLACO_around_2": {
    "file": "V_ROSA",
-   "start": 109.231,
-   "end": 110.159,
+   "start": 109.032,
+   "end": 109.96,
    "who": "FLACO",
    "text": "I'm going around."
   },
   "FLACO_down_2_Memo": {
    "file": "V_ROSA",
-   "start": 110.409,
-   "end": 111.088,
+   "start": 110.21,
+   "end": 110.889,
    "who": "FLACO",
    "text": "Where's Memo?"
   },
   "FLACO_down_2_Rafa": {
    "file": "V_ROSA",
-   "start": 111.338,
-   "end": 112.101,
+   "start": 111.139,
+   "end": 111.902,
    "who": "FLACO",
    "text": "Where's Rafa?"
   },
   "FLACO_down_2_Tito": {
    "file": "V_ROSA",
-   "start": 112.352,
-   "end": 113.13,
+   "start": 112.152,
+   "end": 112.93,
    "who": "FLACO",
    "text": "Where's Tito?"
   },
   "FLACO_down_4": {
    "file": "V_ROSA",
-   "start": 113.38,
-   "end": 114.064,
+   "start": 113.18,
+   "end": 113.864,
    "who": "FLACO",
    "text": "Hey. Talk to me."
   },
   "FLACO_empty_2": {
    "file": "V_ROSA",
-   "start": 114.314,
-   "end": 114.818,
+   "start": 114.114,
+   "end": 114.618,
    "who": "FLACO",
    "text": "Loading!"
   },
   "FLACO_flee_2": {
    "file": "V_ROSA",
-   "start": 115.068,
-   "end": 115.782,
+   "start": 114.868,
+   "end": 115.582,
    "who": "FLACO",
    "text": "Not for him."
   },
   "FLACO_hit_2": {
    "file": "V_ROSA",
-   "start": 116.031,
-   "end": 116.685,
+   "start": 115.832,
+   "end": 116.486,
    "who": "FLACO",
    "text": "He's right here!"
   },
   "FLACO_lost_2": {
    "file": "V_ROSA",
-   "start": 116.935,
-   "end": 117.674,
+   "start": 116.735,
+   "end": 117.474,
    "who": "FLACO",
    "text": "I can't see him."
   },
   "FLACO_pin_2": {
    "file": "V_ROSA",
-   "start": 117.923,
-   "end": 118.841,
+   "start": 117.724,
+   "end": 118.642,
    "who": "FLACO",
    "text": "Stay on that corner!"
   },
   "FLACO_search_2": {
    "file": "V_ROSA",
-   "start": 119.091,
-   "end": 119.914,
+   "start": 118.892,
+   "end": 119.715,
    "who": "FLACO",
    "text": "He's one guy."
   },
   "FLACO_spot_2": {
    "file": "V_ROSA",
-   "start": 120.165,
-   "end": 120.734,
+   "start": 119.965,
+   "end": 120.534,
    "who": "FLACO",
    "text": "That's him!"
   },
   "FLACO_won_2": {
    "file": "V_ROSA",
-   "start": 120.984,
-   "end": 121.737,
+   "start": 120.784,
+   "end": 121.537,
    "who": "FLACO",
    "text": "Look who it is."
   },
   "M1_FLACO_A2": {
    "file": "V_ROSA",
-   "start": 121.987,
-   "end": 123.025,
+   "start": 121.788,
+   "end": 122.826,
    "who": "FLACO",
    "text": "He's not at the fire."
   },
   "M1_FLACO_A3": {
    "file": "V_ROSA",
-   "start": 123.275,
-   "end": 124.158,
+   "start": 123.075,
+   "end": 123.958,
    "who": "FLACO",
    "text": "Tito. By the fire."
   },
   "M1_FLACO_A6": {
    "file": "V_ROSA",
-   "start": 124.408,
-   "end": 125.112,
+   "start": 124.209,
+   "end": 124.913,
    "who": "FLACO",
    "text": "It's the brother!"
   },
   "FLACO_lost_3": {
    "file": "V_ROSA",
-   "start": 125.362,
-   "end": 126.14,
+   "start": 125.162,
+   "end": 125.94,
    "who": "FLACO",
    "text": "Shut up. Listen."
   },
   "FLACO_search_3": {
    "file": "V_ROSA",
-   "start": 126.39,
-   "end": 127.148,
+   "start": 126.191,
+   "end": 126.949,
    "who": "FLACO",
    "text": "Come out, man."
   },
   "FLACO_spot_3": {
    "file": "V_ROSA",
-   "start": 127.399,
-   "end": 128.038,
+   "start": 127.199,
+   "end": 127.838,
    "who": "FLACO",
    "text": "¡Ahí está!"
   },
   "RAFA_alarm_3": {
    "file": "V_ROSA",
-   "start": 128.287,
-   "end": 129.1,
+   "start": 128.088,
+   "end": 128.851,
    "who": "RAFA",
    "text": "Close the gate!"
   },
   "RAFA_alone_1": {
    "file": "V_ROSA",
-   "start": 129.351,
-   "end": 130.419,
+   "start": 129.101,
+   "end": 130.169,
    "who": "RAFA",
    "text": "Somebody answer me!"
   },
   "RAFA_around_3": {
    "file": "V_ROSA",
-   "start": 130.668,
-   "end": 131.656,
+   "start": 130.419,
+   "end": 131.407,
    "who": "RAFA",
    "text": "Through the back!"
   },
   "RAFA_down_3_Flaco": {
    "file": "V_ROSA",
-   "start": 131.906,
-   "end": 133.093,
+   "start": 131.657,
+   "end": 132.844,
    "who": "RAFA",
    "text": "Flaco, answer me!"
   },
   "RAFA_down_3_Memo": {
    "file": "V_ROSA",
-   "start": 133.344,
-   "end": 134.247,
+   "start": 133.094,
+   "end": 133.997,
    "who": "RAFA",
    "text": "Memo, answer me!"
   },
   "RAFA_down_3_Tito": {
    "file": "V_ROSA",
-   "start": 134.497,
-   "end": 135.35,
+   "start": 134.248,
+   "end": 135.136,
    "who": "RAFA",
    "text": "Tito, answer me!"
   },
   "RAFA_down_4": {
    "file": "V_ROSA",
-   "start": 135.6,
-   "end": 136.339,
+   "start": 135.386,
+   "end": 136.125,
    "who": "RAFA",
    "text": "Hey. Talk to me."
   },
   "RAFA_empty_3": {
    "file": "V_ROSA",
-   "start": 136.589,
-   "end": 137.193,
+   "start": 136.374,
+   "end": 136.978,
    "who": "RAFA",
    "text": "Cover me!"
   },
   "RAFA_flee_1": {
    "file": "V_ROSA",
-   "start": 137.442,
-   "end": 138.58,
+   "start": 137.228,
+   "end": 138.056,
    "who": "RAFA",
    "text": "I'm out. I'm out!"
   },
   "RAFA_hit_1": {
    "file": "V_ROSA",
-   "start": 138.83,
-   "end": 139.708,
+   "start": 138.306,
+   "end": 139.119,
    "who": "RAFA",
    "text": "Too close!"
   },
   "RAFA_lost_3": {
    "file": "V_ROSA",
-   "start": 139.958,
-   "end": 140.886,
+   "start": 139.37,
+   "end": 140.298,
    "who": "RAFA",
    "text": "Shut up. Listen."
   },
   "RAFA_pin_3": {
    "file": "V_ROSA",
-   "start": 141.136,
-   "end": 142.388,
+   "start": 140.548,
+   "end": 141.8,
    "who": "RAFA",
    "text": "If he gets out, it's us."
   },
   "RAFA_search_3": {
    "file": "V_ROSA",
-   "start": 142.639,
-   "end": 143.502,
+   "start": 142.05,
+   "end": 142.913,
    "who": "RAFA",
    "text": "Come out, man."
   },
   "RAFA_spot_3": {
    "file": "V_ROSA",
-   "start": 143.752,
-   "end": 144.186,
+   "start": 143.163,
+   "end": 143.597,
    "who": "RAFA",
    "text": "¡Ahí está!"
   },
   "RAFA_won_1": {
    "file": "V_ROSA",
-   "start": 144.436,
-   "end": 145.803,
+   "start": 143.847,
+   "end": 145.214,
    "who": "RAFA",
    "text": "That's it. It's over."
   },
   "RAFA_lost_1": {
    "file": "V_ROSA",
-   "start": 146.053,
-   "end": 146.772,
+   "start": 145.465,
+   "end": 146.184,
    "who": "RAFA",
    "text": "Where is he?"
   },
   "RAFA_search_1": {
    "file": "V_ROSA",
-   "start": 147.022,
-   "end": 147.98,
+   "start": 146.433,
+   "end": 147.391,
    "who": "RAFA",
    "text": "Check the back."
   },
   "RAFA_spot_1": {
    "file": "V_ROSA",
-   "start": 148.23,
-   "end": 149.223,
+   "start": 147.641,
+   "end": 148.634,
    "who": "RAFA",
    "text": "There! By the wall!"
   },
   "M1_MEMO_M1": {
    "file": "V_ROSA",
-   "start": 149.473,
-   "end": 150.002,
+   "start": 148.884,
+   "end": 149.413,
    "who": "MEMO",
    "text": "Beto?"
   },
   "M1_MEMO_M2": {
    "file": "V_ROSA",
-   "start": 150.252,
-   "end": 152.218,
+   "start": 149.663,
+   "end": 151.629,
    "who": "MEMO",
    "text": "Beto. Pick up your phone."
   },
   "M1_MEMO_M3": {
    "file": "V_ROSA",
-   "start": 152.467,
-   "end": 154.752,
+   "start": 151.879,
+   "end": 154.164,
    "who": "MEMO",
    "text": "Beto. No. No, no."
   },
   "M1_MEMO_M4": {
    "file": "V_ROSA",
-   "start": 155.002,
-   "end": 156.978,
+   "start": 154.414,
+   "end": 156.39,
    "who": "MEMO",
    "text": "Tito? TITO!"
   },
   "M1_MEMO_M5": {
    "file": "V_ROSA",
-   "start": 157.228,
-   "end": 158.246,
+   "start": 156.639,
+   "end": 157.657,
    "who": "MEMO",
    "text": "I can see you!"
   },
   "M1_MEMO_M6": {
    "file": "V_ROSA",
-   "start": 158.496,
-   "end": 159.185,
+   "start": 157.907,
+   "end": 158.596,
    "who": "MEMO",
    "text": "It's him!"
   },
   "M1_MEMO_M7": {
    "file": "V_ROSA",
-   "start": 159.435,
-   "end": 160.682,
+   "start": 158.846,
+   "end": 160.093,
    "who": "MEMO",
    "text": "No. No, I'm out."
   },
   "M1_PHONE_K0": {
    "file": "V_ROSA",
-   "start": 160.932,
-   "end": 162.628,
+   "start": 160.343,
+   "end": 162.039,
    "who": "PHONE",
    "text": "Beto? ...Beto?"
   },
   "MEMO_alarm_1": {
    "file": "V_ROSA",
-   "start": 162.878,
-   "end": 164.395,
+   "start": 162.29,
+   "end": 163.807,
    "who": "MEMO",
    "text": "He's in here! Everybody!"
   },
   "MEMO_alone_1": {
    "file": "V_ROSA",
-   "start": 164.645,
-   "end": 165.658,
+   "start": 164.056,
+   "end": 165.069,
    "who": "MEMO",
    "text": "Somebody answer me!"
   },
   "MEMO_around_1": {
    "file": "V_ROSA",
-   "start": 165.908,
-   "end": 166.991,
+   "start": 165.319,
+   "end": 166.402,
    "who": "MEMO",
    "text": "Go around him!"
   },
   "MEMO_down_1_Flaco": {
    "file": "V_ROSA",
-   "start": 167.241,
-   "end": 168.613,
+   "start": 166.652,
+   "end": 168.024,
    "who": "MEMO",
    "text": "Flaco? Flaco!"
   },
   "MEMO_down_1_Rafa": {
    "file": "V_ROSA",
-   "start": 168.863,
-   "end": 170.28,
+   "start": 168.274,
+   "end": 169.691,
    "who": "MEMO",
    "text": "Rafa? Rafa!"
   },
   "MEMO_down_1_Tito": {
    "file": "V_ROSA",
-   "start": 170.53,
-   "end": 171.703,
+   "start": 169.941,
+   "end": 171.114,
    "who": "MEMO",
    "text": "Tito? Tito!"
   },
   "MEMO_down_4": {
    "file": "V_ROSA",
-   "start": 171.952,
-   "end": 173.09,
+   "start": 171.363,
+   "end": 172.501,
    "who": "MEMO",
    "text": "Hey. Talk to me."
   },
   "MEMO_empty_1": {
    "file": "V_ROSA",
-   "start": 173.34,
-   "end": 173.924,
+   "start": 172.751,
+   "end": 173.335,
    "who": "MEMO",
    "text": "Empty!"
   },
   "MEMO_flee_2": {
    "file": "V_ROSA",
-   "start": 174.174,
-   "end": 175.057,
+   "start": 173.585,
+   "end": 174.468,
    "who": "MEMO",
    "text": "Not for him."
   },
   "MEMO_hit_2": {
    "file": "V_ROSA",
-   "start": 175.307,
-   "end": 176.12,
+   "start": 174.718,
+   "end": 175.531,
    "who": "MEMO",
    "text": "He's right here!"
   },
   "MEMO_lost_1": {
    "file": "V_ROSA",
-   "start": 176.37,
-   "end": 177.193,
+   "start": 175.781,
+   "end": 176.604,
    "who": "MEMO",
    "text": "Where is he?"
   },
   "MEMO_pin_1": {
    "file": "V_ROSA",
-   "start": 177.443,
-   "end": 178.451,
+   "start": 176.855,
+   "end": 177.863,
    "who": "MEMO",
    "text": "Keep him there!"
   },
   "MEMO_search_1": {
    "file": "V_ROSA",
-   "start": 178.701,
-   "end": 179.669,
+   "start": 178.113,
+   "end": 179.081,
    "who": "MEMO",
    "text": "Check the back."
   },
   "MEMO_spot_1": {
    "file": "V_ROSA",
-   "start": 179.919,
-   "end": 180.952,
+   "start": 179.331,
+   "end": 180.364,
    "who": "MEMO",
    "text": "There! By the wall!"
   },
   "MEMO_won_2": {
    "file": "V_ROSA",
-   "start": 181.202,
-   "end": 182.35,
+   "start": 180.613,
+   "end": 181.761,
    "who": "MEMO",
    "text": "Look who it is."
   },
   "MEMO_lost_2": {
    "file": "V_ROSA",
-   "start": 182.6,
-   "end": 183.558,
+   "start": 182.011,
+   "end": 182.969,
    "who": "MEMO",
    "text": "I can't see him."
   },
   "MEMO_search_2": {
    "file": "V_ROSA",
-   "start": 183.808,
-   "end": 184.841,
+   "start": 183.219,
+   "end": 184.252,
    "who": "MEMO",
    "text": "He's one guy."
   },
   "MEMO_spot_2": {
    "file": "V_ROSA",
-   "start": 185.09,
-   "end": 185.734,
+   "start": 184.502,
+   "end": 185.146,
    "who": "MEMO",
    "text": "That's him!"
   },
   "M4_11_01": {
    "file": "V_ROSA",
-   "start": 185.984,
-   "end": 187.077,
+   "start": 185.396,
+   "end": 186.489,
    "who": "M4_11",
    "text": "Walk him out."
   },
   "M5_10_01": {
    "file": "V_ROSA",
-   "start": 187.327,
-   "end": 189.627,
+   "start": 186.738,
+   "end": 189.038,
    "who": "M5_10",
    "text": "Leave it here. I'll say you ran."
   },
   "M6_10_01": {
    "file": "V_ROSA",
-   "start": 189.877,
-   "end": 190.371,
+   "start": 189.288,
+   "end": 189.782,
    "who": "M6_10",
    "text": "Roof?"
   },
   "M6_10_02": {
    "file": "V_ROSA",
-   "start": 190.621,
-   "end": 191.34,
+   "start": 190.032,
+   "end": 190.751,
    "who": "M6_10",
    "text": "Garden?"
   },
   "M6_10_03": {
    "file": "V_ROSA",
-   "start": 191.589,
-   "end": 192.357,
+   "start": 191.001,
+   "end": 191.769,
    "who": "M6_10",
    "text": "Somebody."
   },
   "M6_10_04": {
    "file": "V_ROSA",
-   "start": 192.608,
-   "end": 193.292,
+   "start": 192.019,
+   "end": 192.703,
    "who": "M6_10",
    "text": "Roof?"
   },
   "M6_10_05": {
    "file": "V_ROSA",
-   "start": 193.541,
-   "end": 194.22,
+   "start": 192.953,
+   "end": 193.632,
    "who": "M6_10",
    "text": "Garden?"
   },
   "M6_10_06": {
    "file": "V_ROSA",
-   "start": 194.47,
-   "end": 195.453,
+   "start": 193.881,
+   "end": 194.864,
    "who": "M6_10",
    "text": "You see the roof?"
   },
   "M6_10_07": {
    "file": "V_ROSA",
-   "start": 195.703,
-   "end": 196.721,
+   "start": 195.114,
+   "end": 196.132,
    "who": "M6_10",
    "text": "Not on the radio."
   },
   "M6_10_08": {
    "file": "V_ROSA",
-   "start": 196.971,
-   "end": 197.615,
+   "start": 196.382,
+   "end": 197.026,
    "who": "M6_10",
    "text": "Kitchen?"
   },
   "M6_10_09": {
    "file": "V_ROSA",
-   "start": 197.865,
-   "end": 198.743,
+   "start": 197.276,
+   "end": 198.154,
    "who": "M6_10",
    "text": "And the switch?"
   },
   "M6_10_10": {
    "file": "V_ROSA",
-   "start": 198.993,
-   "end": 200.669,
+   "start": 198.404,
+   "end": 200.08,
    "who": "M6_10",
    "text": "Down here! All of you!"
   },
   "V7_alarm_1": {
    "file": "V_ROSA",
-   "start": 200.919,
-   "end": 202.047,
+   "start": 200.331,
+   "end": 201.459,
    "who": "V7",
    "text": "Shut the doors."
   },
   "V7_alone_1": {
    "file": "V_ROSA",
-   "start": 202.297,
-   "end": 203.016,
+   "start": 201.708,
+   "end": 202.427,
    "who": "V7",
    "text": "All gone?"
   },
   "V7_around_1": {
    "file": "V_ROSA",
-   "start": 203.265,
-   "end": 204.383,
+   "start": 202.677,
+   "end": 203.795,
    "who": "V7",
    "text": "Push him to me."
   },
   "V7_body_1": {
    "file": "V_ROSA",
-   "start": 204.633,
-   "end": 205.586,
+   "start": 204.044,
+   "end": 204.997,
    "who": "V7",
    "text": "Who left him here."
   },
   "V7_calm_1": {
    "file": "V_ROSA",
-   "start": 205.836,
-   "end": 206.799,
+   "start": 205.247,
+   "end": 206.21,
    "who": "V7",
    "text": "Nobody there."
   },
   "V7_calm_2": {
    "file": "V_ROSA",
-   "start": 207.049,
-   "end": 208.261,
+   "start": 206.46,
+   "end": 207.672,
    "who": "V7",
    "text": "Fine. Go on."
   },
   "V7_camera_1": {
    "file": "V_ROSA",
-   "start": 208.511,
-   "end": 210.118,
+   "start": 207.923,
+   "end": 209.53,
    "who": "V7",
    "text": "On the screen. Him."
   },
   "V7_down_1": {
    "file": "V_ROSA",
-   "start": 210.368,
-   "end": 211.067,
+   "start": 209.779,
+   "end": 210.478,
    "who": "V7",
    "text": "Another one."
   },
   "V7_empty_1": {
    "file": "V_ROSA",
-   "start": 211.317,
-   "end": 212.49,
+   "start": 210.728,
+   "end": 211.901,
    "who": "V7",
    "text": "Loading. Don't move."
   },
   "V7_empty_2": {
    "file": "V_ROSA",
-   "start": 212.739,
-   "end": 213.383,
+   "start": 212.15,
+   "end": 212.794,
    "who": "V7",
    "text": "Two more."
   },
   "V7_flee_1": {
    "file": "V_ROSA",
-   "start": 213.633,
-   "end": 214.621,
+   "start": 213.044,
+   "end": 214.032,
    "who": "V7",
    "text": "I'm out. I'm out!"
   },
   "V7_hit_1": {
    "file": "V_ROSA",
-   "start": 214.871,
-   "end": 215.51,
+   "start": 214.282,
+   "end": 214.921,
    "who": "V7",
    "text": "Felt that."
   },
   "V7_light_1": {
    "file": "V_ROSA",
-   "start": 215.76,
-   "end": 216.628,
+   "start": 215.171,
+   "end": 216.039,
    "who": "V7",
    "text": "Who did that."
   },
   "V7_lost_1": {
    "file": "V_ROSA",
-   "start": 216.878,
-   "end": 217.906,
+   "start": 216.289,
+   "end": 217.317,
    "who": "V7",
    "text": "Come back here."
   },
   "V7_lost_2": {
    "file": "V_ROSA",
-   "start": 218.156,
-   "end": 219.059,
+   "start": 217.567,
+   "end": 218.47,
    "who": "V7",
    "text": "Quiet now?"
   },
   "V7_mumble_1": {
    "file": "V_ROSA",
-   "start": 219.309,
-   "end": 220.816,
+   "start": 218.72,
+   "end": 220.227,
    "who": "V7",
    "text": "Nobody stands next to me."
   },
   "V7_noise_1": {
    "file": "V_ROSA",
-   "start": 221.065,
-   "end": 221.938,
+   "start": 220.477,
+   "end": 221.35,
    "who": "V7",
    "text": "Pick that up."
   },
   "V7_pin_1": {
    "file": "V_ROSA",
-   "start": 222.189,
-   "end": 223.072,
+   "start": 221.6,
+   "end": 222.483,
    "who": "V7",
    "text": "That won't hold."
   },
   "V7_push_1": {
    "file": "V_ROSA",
-   "start": 223.322,
-   "end": 224.24,
+   "start": 222.733,
+   "end": 223.651,
    "who": "V7",
    "text": "I'm coming now."
   },
   "V7_quit_1": {
    "file": "V_ROSA",
-   "start": 224.49,
-   "end": 225.343,
+   "start": 223.901,
+   "end": 224.754,
    "who": "V7",
    "text": "Not tonight."
   },
   "V7_quit_2": {
    "file": "V_ROSA",
-   "start": 225.593,
-   "end": 226.646,
+   "start": 225.004,
+   "end": 226.057,
    "who": "V7",
    "text": "You tell him."
   },
   "V7_search_1": {
    "file": "V_ROSA",
-   "start": 226.896,
-   "end": 228.353,
+   "start": 226.307,
+   "end": 227.764,
    "who": "V7",
    "text": "Smells like oil."
   },
   "V7_search_2": {
    "file": "V_ROSA",
-   "start": 228.603,
-   "end": 229.711,
+   "start": 228.014,
+   "end": 229.122,
    "who": "V7",
    "text": "Come out standing."
   },
   "V7_shots_1": {
    "file": "V_ROSA",
-   "start": 229.96,
-   "end": 230.689,
+   "start": 229.372,
+   "end": 230.101,
    "who": "V7",
    "text": "That's for us."
   },
   "V7_spot_1": {
    "file": "V_ROSA",
-   "start": 230.939,
-   "end": 231.558,
+   "start": 230.35,
+   "end": 230.969,
    "who": "V7",
    "text": "You're him."
   },
   "V7_spot_2": {
    "file": "V_ROSA",
-   "start": 231.808,
-   "end": 232.676,
+   "start": 231.219,
+   "end": 232.087,
    "who": "V7",
    "text": "Come here, then."
   },
   "V7_suspicious_1": {
    "file": "V_ROSA",
-   "start": 232.926,
-   "end": 234.343,
+   "start": 232.337,
+   "end": 233.754,
    "who": "V7",
    "text": "I heard you."
   },
   "V7_suspicious_2": {
    "file": "V_ROSA",
-   "start": 234.593,
-   "end": 235.855,
+   "start": 234.004,
+   "end": 235.266,
    "who": "V7",
    "text": "Stand up straight."
   },
   "V7_won_1": {
    "file": "V_ROSA",
-   "start": 236.105,
-   "end": 237.018,
+   "start": 235.517,
+   "end": 236.43,
    "who": "V7",
    "text": "That was him?"
   },
   "V7_flee_2": {
    "file": "V_ROSA",
-   "start": 237.268,
-   "end": 238.181,
+   "start": 236.68,
+   "end": 237.593,
    "who": "V7",
    "text": "Not for him."
   },
   "B_BODYGUARD_66": {
    "file": "V_ROSA",
-   "start": 238.431,
-   "end": 240.806,
+   "start": 237.843,
+   "end": 240.218,
    "who": "BODYGUARD",
    "text": "Is it you who collects from the diner?"
   },
   "B_BODYGUARD_67": {
    "file": "V_ROSA",
-   "start": 241.056,
-   "end": 242.029,
+   "start": 240.468,
+   "end": 241.441,
    "who": "BODYGUARD",
    "text": "And the shoe man?"
   },
   "M2_7_01": {
    "file": "V_ROSA",
-   "start": 242.279,
-   "end": 243.132,
+   "start": 241.691,
+   "end": 242.544,
    "who": "M2_7",
    "text": "You are early."
   },
   "M2_7_02": {
    "file": "V_ROSA",
-   "start": 243.382,
-   "end": 245.383,
+   "start": 242.794,
+   "end": 244.795,
    "who": "M2_7",
    "text": "He never leaves it dark."
   },
   "M4_7_11": {
    "file": "V_ROSA",
-   "start": 245.633,
-   "end": 246.825,
+   "start": 245.044,
+   "end": 246.236,
    "who": "M4_7",
    "text": "He wants it dark."
   },
   "M4_7_12": {
    "file": "V_ROSA",
-   "start": 247.076,
-   "end": 247.65,
+   "start": 246.487,
+   "end": 247.061,
    "who": "M4_7",
    "text": "Next."
   },
   "M4_7_13": {
    "file": "V_ROSA",
-   "start": 247.899,
-   "end": 248.488,
+   "start": 247.311,
+   "end": 247.9,
    "who": "M4_7",
    "text": "Next."
   },
   "M4_7_14": {
    "file": "V_ROSA",
-   "start": 248.738,
-   "end": 249.551,
+   "start": 248.15,
+   "end": 248.963,
    "who": "M4_7",
    "text": "Last one."
   },
   "M6_16_01": {
    "file": "V_ROSA",
-   "start": 249.802,
-   "end": 250.855,
+   "start": 249.213,
+   "end": 250.266,
    "who": "M6_16",
    "text": "Here. Locked."
   },
   "M6_16_02": {
    "file": "V_ROSA",
-   "start": 251.104,
-   "end": 252.666,
+   "start": 250.516,
+   "end": 252.078,
    "who": "M6_16",
    "text": "Nobody goes down there."
   },
   "V8_alarm_1": {
    "file": "V_ROSA",
-   "start": 252.916,
-   "end": 253.829,
+   "start": 252.327,
+   "end": 253.24,
    "who": "V8",
    "text": "Close the house."
   },
   "V8_alone_1": {
    "file": "V_ROSA",
-   "start": 254.079,
-   "end": 255.331,
+   "start": 253.49,
+   "end": 254.742,
    "who": "V8",
    "text": "I see. I am the last."
   },
   "V8_around_1": {
    "file": "V_ROSA",
-   "start": 255.581,
-   "end": 256.938,
+   "start": 254.993,
+   "end": 256.35,
    "who": "V8",
    "text": "I will take the far side."
   },
   "V8_body_1": {
    "file": "V_ROSA",
-   "start": 257.189,
-   "end": 258.376,
+   "start": 256.6,
+   "end": 257.787,
    "who": "V8",
    "text": "This was done quietly."
   },
   "V8_calm_1": {
    "file": "V_ROSA",
-   "start": 258.626,
-   "end": 260.068,
+   "start": 258.037,
+   "end": 259.479,
    "who": "V8",
    "text": "It is nothing. For now."
   },
   "V8_calm_2": {
    "file": "V_ROSA",
-   "start": 260.318,
-   "end": 261.211,
+   "start": 259.729,
+   "end": 260.622,
    "who": "V8",
    "text": "I was mistaken."
   },
   "V8_camera_1": {
    "file": "V_ROSA",
-   "start": 261.461,
-   "end": 262.813,
+   "start": 260.872,
+   "end": 262.224,
    "who": "V8",
    "text": "He does not belong there."
   },
   "V8_down_1": {
    "file": "V_ROSA",
-   "start": 263.063,
-   "end": 264.255,
+   "start": 262.475,
+   "end": 263.667,
    "who": "V8",
    "text": "That man was careless."
   },
   "V8_empty_1": {
    "file": "V_ROSA",
-   "start": 264.506,
-   "end": 265.813,
+   "start": 263.917,
+   "end": 265.224,
    "who": "V8",
    "text": "Loading. Four seconds."
   },
   "V8_empty_2": {
    "file": "V_ROSA",
-   "start": 266.063,
-   "end": 267.221,
+   "start": 265.474,
+   "end": 266.632,
    "who": "V8",
    "text": "That was thirty."
   },
   "V8_flee_1": {
    "file": "V_ROSA",
-   "start": 267.47,
-   "end": 268.752,
+   "start": 266.882,
+   "end": 268.164,
    "who": "V8",
    "text": "My contract ends here."
   },
   "V8_hit_1": {
    "file": "V_ROSA",
-   "start": 269.003,
-   "end": 269.991,
+   "start": 268.414,
+   "end": 269.402,
    "who": "V8",
    "text": "It is not serious."
   },
   "V8_light_1": {
    "file": "V_ROSA",
-   "start": 270.241,
-   "end": 271.638,
+   "start": 269.652,
+   "end": 271.049,
    "who": "V8",
    "text": "Somebody is at the switch."
   },
   "V8_lost_1": {
    "file": "V_ROSA",
-   "start": 271.888,
-   "end": 273.19,
+   "start": 271.299,
+   "end": 272.601,
    "who": "V8",
    "text": "I have lost him. Stop."
   },
   "V8_lost_2": {
    "file": "V_ROSA",
-   "start": 273.44,
-   "end": 274.707,
+   "start": 272.851,
+   "end": 274.118,
    "who": "V8",
    "text": "He is not far. Listen."
   },
   "V8_mumble_1": {
    "file": "V_ROSA",
-   "start": 274.957,
-   "end": 276.135,
+   "start": 274.369,
+   "end": 275.547,
    "who": "V8",
    "text": "I am paid until six."
   },
   "V8_mumble_2": {
    "file": "V_ROSA",
-   "start": 276.385,
-   "end": 277.792,
+   "start": 275.796,
+   "end": 277.203,
    "who": "V8",
    "text": "He has not eaten today."
   },
   "V8_noise_1": {
    "file": "V_ROSA",
-   "start": 278.042,
-   "end": 279.324,
+   "start": 277.453,
+   "end": 278.735,
    "who": "V8",
    "text": "That was deliberate."
   },
   "V8_pin_1": {
    "file": "V_ROSA",
-   "start": 279.574,
-   "end": 280.976,
+   "start": 278.985,
+   "end": 280.387,
    "who": "V8",
    "text": "Do not let him stand up."
   },
   "V8_push_1": {
    "file": "V_ROSA",
-   "start": 281.226,
-   "end": 282.513,
+   "start": 280.637,
+   "end": 281.924,
    "who": "V8",
    "text": "I will go. Stay here."
   },
   "V8_quit_1": {
    "file": "V_ROSA",
-   "start": 282.763,
-   "end": 284.305,
+   "start": 282.175,
+   "end": 283.717,
    "who": "V8",
    "text": "I will say he got away."
   },
   "V8_quit_2": {
    "file": "V_ROSA",
-   "start": 284.555,
-   "end": 285.867,
+   "start": 283.966,
+   "end": 285.278,
    "who": "V8",
    "text": "He is no longer here."
   },
   "V8_search_1": {
    "file": "V_ROSA",
-   "start": 286.117,
-   "end": 287.589,
+   "start": 285.528,
+   "end": 287.0,
    "who": "V8",
    "text": "You may as well come out."
   },
   "V8_search_2": {
    "file": "V_ROSA",
-   "start": 287.839,
-   "end": 289.131,
+   "start": 287.25,
+   "end": 288.542,
    "who": "V8",
    "text": "He is not here either."
   },
   "V8_shots_1": {
    "file": "V_ROSA",
-   "start": 289.381,
-   "end": 290.254,
+   "start": 288.793,
+   "end": 289.666,
    "who": "V8",
    "text": "Note the time."
   },
   "V8_spot_1": {
    "file": "V_ROSA",
-   "start": 290.504,
-   "end": 291.881,
+   "start": 289.916,
+   "end": 291.293,
    "who": "V8",
    "text": "There. The man in the hood."
   },
   "V8_spot_2": {
    "file": "V_ROSA",
-   "start": 292.131,
-   "end": 293.408,
+   "start": 291.543,
+   "end": 292.82,
    "who": "V8",
    "text": "He is here. Be careful."
   },
   "V8_suspicious_1": {
    "file": "V_ROSA",
-   "start": 293.659,
-   "end": 295.081,
+   "start": 293.07,
+   "end": 294.492,
    "who": "V8",
    "text": "You are not on my list."
   },
   "V8_suspicious_2": {
    "file": "V_ROSA",
-   "start": 295.331,
-   "end": 297.072,
+   "start": 294.742,
+   "end": 296.483,
    "who": "V8",
    "text": "Do not come closer. Speak."
   },
   "V8_won_1": {
    "file": "V_ROSA",
-   "start": 297.322,
-   "end": 298.315,
+   "start": 296.733,
+   "end": 297.726,
    "who": "V8",
    "text": "He came alone."
   },
@@ -5914,903 +5914,903 @@
   "M5_YOU_15": {
    "file": "V_YOU",
    "start": 105.167,
-   "end": 106.315,
+   "end": 106.11,
    "who": "YOU",
    "text": "Get your coats."
   },
   "M5_YOU_16": {
    "file": "V_YOU",
-   "start": 106.565,
-   "end": 107.284,
+   "start": 106.36,
+   "end": 107.079,
    "who": "YOU",
    "text": "I'll pick up."
   },
   "M5_YOU_17": {
    "file": "V_YOU",
-   "start": 107.533,
-   "end": 108.78,
+   "start": 107.329,
+   "end": 108.576,
    "who": "YOU",
    "text": "I can turn it off."
   },
   "M5_YOU_18": {
    "file": "V_YOU",
-   "start": 109.031,
-   "end": 110.124,
+   "start": 108.826,
+   "end": 109.919,
    "who": "YOU",
    "text": "Seventeen."
   },
   "M5_YOU_19": {
    "file": "V_YOU",
-   "start": 110.374,
-   "end": 111.407,
+   "start": 110.169,
+   "end": 111.202,
    "who": "YOU",
    "text": "And the last one?"
   },
   "M5_YOU_20": {
    "file": "V_YOU",
-   "start": 111.656,
-   "end": 112.853,
+   "start": 111.452,
+   "end": 112.649,
    "who": "YOU",
    "text": "Two fourteen."
   },
   "M5_YOU_21": {
    "file": "V_YOU",
-   "start": 113.104,
-   "end": 114.526,
+   "start": 112.899,
+   "end": 114.321,
    "who": "YOU",
    "text": "Two forty-one three."
   },
   "M5_YOU_22": {
    "file": "V_YOU",
-   "start": 114.776,
-   "end": 115.495,
+   "start": 114.571,
+   "end": 115.29,
    "who": "YOU",
    "text": "I'm here."
   },
   "M5_YOU_23": {
    "file": "V_YOU",
-   "start": 115.744,
-   "end": 116.512,
+   "start": 115.54,
+   "end": 116.308,
    "who": "YOU",
    "text": "You too."
   },
   "M6_YOU_01": {
    "file": "V_YOU",
-   "start": 116.763,
-   "end": 117.472,
+   "start": 116.558,
+   "end": 117.267,
    "who": "YOU",
    "text": "Go home."
   },
   "M6_YOU_02": {
    "file": "V_YOU",
-   "start": 117.721,
-   "end": 118.948,
+   "start": 117.517,
+   "end": 118.744,
    "who": "YOU",
    "text": "Lights off."
   },
   "M6_YOU_03": {
    "file": "V_YOU",
-   "start": 119.199,
-   "end": 120.352,
+   "start": 118.994,
+   "end": 120.147,
    "who": "YOU",
    "text": "It's Friday."
   },
   "M6_YOU_04": {
    "file": "V_YOU",
-   "start": 120.601,
-   "end": 121.928,
+   "start": 120.397,
+   "end": 121.724,
    "who": "YOU",
    "text": "It's from the sign."
   },
   "M6_YOU_05": {
    "file": "V_YOU",
-   "start": 122.178,
-   "end": 124.234,
+   "start": 121.974,
+   "end": 124.03,
    "who": "YOU",
    "text": "I hung it. One was left over."
   },
   "M6_YOU_06": {
    "file": "V_YOU",
-   "start": 124.484,
-   "end": 125.088,
+   "start": 124.279,
+   "end": 124.883,
    "who": "YOU",
    "text": "Yeah."
   },
   "M6_YOU_07": {
    "file": "V_YOU",
-   "start": 125.338,
-   "end": 125.902,
+   "start": 125.133,
+   "end": 125.697,
    "who": "YOU",
    "text": "To who?"
   },
   "M6_YOU_08": {
    "file": "V_YOU",
-   "start": 126.152,
-   "end": 129.13,
+   "start": 125.947,
+   "end": 128.925,
    "who": "YOU",
    "text": "You saw me. Behind the tires."
   },
   "M6_YOU_09": {
    "file": "V_YOU",
-   "start": 129.38,
-   "end": 130.059,
+   "start": 129.176,
+   "end": 129.855,
    "who": "YOU",
    "text": "Why?"
   },
   "M6_YOU_10": {
    "file": "V_YOU",
-   "start": 130.309,
-   "end": 131.062,
+   "start": 130.104,
+   "end": 130.857,
    "who": "YOU",
    "text": "Friday."
   },
   "M6_YOU_11": {
    "file": "V_YOU",
-   "start": 131.312,
-   "end": 131.876,
+   "start": 131.108,
+   "end": 131.672,
    "who": "YOU",
    "text": "No."
   },
   "M6_YOU_12": {
    "file": "V_YOU",
-   "start": 132.126,
-   "end": 132.914,
+   "start": 131.922,
+   "end": 132.71,
    "who": "YOU",
    "text": "Who is he?"
   },
   "B_SOLDIER_B_72": {
    "file": "V_YOU",
-   "start": 133.164,
-   "end": 133.893,
+   "start": 132.96,
+   "end": 133.689,
    "who": "SOLDIER_B",
    "text": "From where?"
   },
   "B_SOLDIER_B_73": {
    "file": "V_YOU",
-   "start": 134.143,
-   "end": 135.58,
+   "start": 133.938,
+   "end": 135.375,
    "who": "SOLDIER_B",
    "text": "That man did my brakes."
   },
   "B_SOLDIER_B_74": {
    "file": "V_YOU",
-   "start": 135.83,
-   "end": 137.262,
+   "start": 135.625,
+   "end": 137.057,
    "who": "SOLDIER_B",
    "text": "The man never finished."
   },
   "B_SOLDIER_B_75": {
    "file": "V_YOU",
-   "start": 137.512,
-   "end": 138.55,
+   "start": 137.307,
+   "end": 138.345,
    "who": "SOLDIER_B",
    "text": "Old wires."
   },
   "B_SOLDIER_B_76": {
    "file": "V_YOU",
-   "start": 138.8,
-   "end": 141.145,
+   "start": 138.595,
+   "end": 140.94,
    "who": "SOLDIER_B",
    "text": "I don't know. He buttons his shirt for it."
   },
   "B_SOLDIER_B_77": {
    "file": "V_YOU",
-   "start": 141.395,
-   "end": 143.206,
+   "start": 141.19,
+   "end": 143.001,
    "who": "SOLDIER_B",
    "text": "And tonight he shook my hand."
   },
   "M2_5_01": {
    "file": "V_YOU",
-   "start": 143.456,
-   "end": 144.424,
+   "start": 143.251,
+   "end": 144.219,
    "who": "M2_5",
    "text": "They all stick."
   },
   "M2_5_02": {
    "file": "V_YOU",
-   "start": 144.674,
-   "end": 145.447,
+   "start": 144.469,
+   "end": 145.242,
    "who": "M2_5",
    "text": "Conta knows."
   },
   "M3_1_01": {
    "file": "V_YOU",
-   "start": 145.697,
-   "end": 147.568,
+   "start": 145.492,
+   "end": 147.363,
    "who": "M3_1",
    "text": "He had the docks last night."
   },
   "M3_1_02": {
    "file": "V_YOU",
-   "start": 147.818,
-   "end": 148.911,
+   "start": 147.613,
+   "end": 148.706,
    "who": "M3_1",
    "text": "Then let him sleep."
   },
   "M3_1_03": {
    "file": "V_YOU",
-   "start": 149.161,
-   "end": 150.493,
+   "start": 148.956,
+   "end": 150.288,
    "who": "M3_1",
    "text": "Told you. He overslept."
   },
   "M3_1_04": {
    "file": "V_YOU",
-   "start": 150.743,
-   "end": 152.205,
+   "start": 150.538,
+   "end": 152.0,
    "who": "M3_1",
    "text": "I'm old. I get the shade."
   },
   "M3_1_05": {
    "file": "V_YOU",
-   "start": 152.455,
-   "end": 154.067,
+   "start": 152.25,
+   "end": 153.862,
    "who": "M3_1",
    "text": "Depot. Is the cap there?"
   },
   "M3_1_06": {
    "file": "V_YOU",
-   "start": 154.316,
-   "end": 155.354,
+   "start": 154.112,
+   "end": 155.15,
    "who": "M3_1",
    "text": "Who pays him today?"
   },
   "M3_1_07": {
    "file": "V_YOU",
-   "start": 155.604,
-   "end": 157.625,
+   "start": 155.399,
+   "end": 157.42,
    "who": "M3_1",
    "text": "Bell's coming. Cover your ears."
   },
   "M3_1_08": {
    "file": "V_YOU",
-   "start": 157.875,
-   "end": 158.713,
+   "start": 157.67,
+   "end": 158.508,
    "who": "M3_1",
    "text": "That was Laundry!"
   },
   "M4_2_11": {
    "file": "V_YOU",
-   "start": 158.963,
-   "end": 159.716,
+   "start": 158.758,
+   "end": 159.511,
    "who": "M4_2",
    "text": "Pillar nine."
   },
   "M4_2_12": {
    "file": "V_YOU",
-   "start": 159.966,
-   "end": 161.388,
+   "start": 159.762,
+   "end": 161.184,
    "who": "M4_2",
    "text": "Somebody's sitting in it."
   },
   "M4_2_13": {
    "file": "V_YOU",
-   "start": 161.638,
-   "end": 162.556,
+   "start": 161.434,
+   "end": 162.352,
    "who": "M4_2",
    "text": "Since ten."
   },
   "M4_2_14": {
    "file": "V_YOU",
-   "start": 162.806,
-   "end": 163.669,
+   "start": 162.602,
+   "end": 163.465,
    "who": "M4_2",
    "text": "You'll hear it."
   },
   "M4_2_15": {
    "file": "V_YOU",
-   "start": 163.92,
-   "end": 164.968,
+   "start": 163.715,
+   "end": 164.763,
    "who": "M4_2",
    "text": "Then he goes home."
   },
   "M5_3_01": {
    "file": "V_YOU",
-   "start": 165.217,
-   "end": 167.781,
+   "start": 165.013,
+   "end": 167.577,
    "who": "M5_3",
    "text": "The big one gets the bags tonight. Himself."
   },
   "M5_3_02": {
    "file": "V_YOU",
-   "start": 168.032,
-   "end": 168.576,
+   "start": 167.827,
+   "end": 168.371,
    "who": "M5_3",
    "text": "He doesn't."
   },
   "M5_12_01": {
    "file": "V_YOU",
-   "start": 168.826,
-   "end": 169.834,
+   "start": 168.621,
+   "end": 169.629,
    "who": "M5_12",
    "text": "Who said the number?"
   },
   "M6_7_01": {
    "file": "V_YOU",
-   "start": 170.084,
-   "end": 171.785,
+   "start": 169.879,
+   "end": 171.58,
    "who": "M6_7",
    "text": "Don't run. Not on the marble."
   },
   "M6_7_02": {
    "file": "V_YOU",
-   "start": 172.035,
-   "end": 172.808,
+   "start": 171.83,
+   "end": 172.603,
    "who": "M6_7",
    "text": "He hears it."
   },
   "M6_7_03": {
    "file": "V_YOU",
-   "start": 173.058,
-   "end": 173.931,
+   "start": 172.854,
+   "end": 173.727,
    "who": "M6_7",
    "text": "He's in the house!"
   },
   "M6_7_04": {
    "file": "V_YOU",
-   "start": 174.181,
-   "end": 175.074,
+   "start": 173.977,
+   "end": 174.87,
    "who": "M6_7",
    "text": "They went home!"
   },
   "V5_alarm_1": {
    "file": "V_YOU",
-   "start": 175.325,
-   "end": 176.617,
+   "start": 175.12,
+   "end": 176.412,
    "who": "V5",
    "text": "This is not for two men!"
   },
   "V5_alone_1": {
    "file": "V_YOU",
-   "start": 176.867,
-   "end": 178.114,
+   "start": 176.662,
+   "end": 177.909,
    "who": "V5",
    "text": "Last one. It would be me."
   },
   "V5_around_1": {
    "file": "V_YOU",
-   "start": 178.364,
-   "end": 179.542,
+   "start": 178.16,
+   "end": 179.338,
    "who": "V5",
    "text": "Hold him. I know a way."
   },
   "V5_body_1": {
    "file": "V_YOU",
-   "start": 179.792,
-   "end": 181.259,
+   "start": 179.587,
+   "end": 181.054,
    "who": "V5",
    "text": "Somebody was careful with him."
   },
   "V5_calm_1": {
    "file": "V_YOU",
-   "start": 181.509,
-   "end": 182.941,
+   "start": 181.304,
+   "end": 182.736,
    "who": "V5",
    "text": "It's always nothing first."
   },
   "V5_calm_2": {
    "file": "V_YOU",
-   "start": 183.191,
-   "end": 184.264,
+   "start": 182.986,
+   "end": 184.059,
    "who": "V5",
    "text": "Old ears. Forget it."
   },
   "V5_camera_1": {
    "file": "V_YOU",
-   "start": 184.513,
-   "end": 186.224,
+   "start": 184.309,
+   "end": 186.02,
    "who": "V5",
    "text": "That one walks like a stranger."
   },
   "V5_car_1": {
    "file": "V_YOU",
-   "start": 186.475,
-   "end": 187.677,
+   "start": 186.27,
+   "end": 187.472,
    "who": "V5",
    "text": "He's got the key for it."
   },
   "V5_down_1": {
    "file": "V_YOU",
-   "start": 187.927,
-   "end": 189.02,
+   "start": 187.722,
+   "end": 188.815,
    "who": "V5",
    "text": "Ah, no. Not that one."
   },
   "V5_empty_1": {
    "file": "V_YOU",
-   "start": 189.27,
-   "end": 190.667,
+   "start": 189.065,
+   "end": 190.462,
    "who": "V5",
    "text": "My turn's over. I'm empty."
   },
   "V5_empty_2": {
    "file": "V_YOU",
-   "start": 190.917,
-   "end": 192.558,
+   "start": 190.712,
+   "end": 192.353,
    "who": "V5",
    "text": "It jams. It always jams."
   },
   "V5_flee_1": {
    "file": "V_YOU",
-   "start": 192.808,
-   "end": 194.0,
+   "start": 192.604,
+   "end": 193.796,
    "who": "V5",
    "text": "Let Vargo do it himself."
   },
   "V5_hit_1": {
    "file": "V_YOU",
-   "start": 194.251,
-   "end": 195.872,
+   "start": 194.046,
+   "end": 195.667,
    "who": "V5",
    "text": "He found me. Not badly."
   },
   "V5_light_1": {
    "file": "V_YOU",
-   "start": 196.122,
-   "end": 197.504,
+   "start": 195.918,
+   "end": 197.3,
    "who": "V5",
    "text": "Fuses don't go that often."
   },
   "V5_light_4": {
    "file": "V_YOU",
-   "start": 197.754,
-   "end": 199.166,
+   "start": 197.55,
+   "end": 198.962,
    "who": "V5",
    "text": "Only the clock's still going."
   },
   "V5_lost_1": {
    "file": "V_YOU",
-   "start": 199.416,
-   "end": 200.988,
+   "start": 199.212,
+   "end": 200.784,
    "who": "V5",
    "text": "He takes his time, this one."
   },
   "V5_lost_2": {
    "file": "V_YOU",
-   "start": 201.238,
-   "end": 202.555,
+   "start": 201.033,
+   "end": 202.35,
    "who": "V5",
    "text": "Wait. He's being quiet."
   },
   "V5_lost_4": {
    "file": "V_YOU",
-   "start": 202.805,
-   "end": 203.673,
+   "start": 202.6,
+   "end": 203.468,
    "who": "V5",
    "text": "The fog's got him."
   },
   "V5_mumble_1": {
    "file": "V_YOU",
-   "start": 203.923,
-   "end": 206.313,
+   "start": 203.719,
+   "end": 206.109,
    "who": "V5",
    "text": "Fourteen doors on Fridays. There were more."
   },
   "V5_noise_1": {
    "file": "V_YOU",
-   "start": 206.563,
-   "end": 208.369,
+   "start": 206.358,
+   "end": 208.164,
    "who": "V5",
    "text": "That's bait. I'll look anyway."
   },
   "V5_pin_1": {
    "file": "V_YOU",
-   "start": 208.619,
-   "end": 209.901,
+   "start": 208.414,
+   "end": 209.696,
    "who": "V5",
    "text": "Don't rush him. Hold him."
   },
   "V5_quit_1": {
    "file": "V_YOU",
-   "start": 210.151,
-   "end": 211.693,
+   "start": 209.947,
+   "end": 211.489,
    "who": "V5",
    "text": "We tell him it was quiet."
   },
   "V5_quit_2": {
    "file": "V_YOU",
-   "start": 211.943,
-   "end": 213.829,
+   "start": 211.738,
+   "end": 213.624,
    "who": "V5",
    "text": "I saw nothing. You saw nothing."
   },
   "V5_search_1": {
    "file": "V_YOU",
-   "start": 214.079,
-   "end": 215.526,
+   "start": 213.874,
+   "end": 215.321,
    "who": "V5",
    "text": "Where would I sit? There."
   },
   "V5_search_2": {
    "file": "V_YOU",
-   "start": 215.776,
-   "end": 217.437,
+   "start": 215.571,
+   "end": 217.232,
    "who": "V5",
    "text": "No hurry. The doors are shut."
   },
   "V5_search_4": {
    "file": "V_YOU",
-   "start": 217.687,
-   "end": 219.478,
+   "start": 217.483,
+   "end": 219.274,
    "who": "V5",
    "text": "Brother. I know you're listening."
   },
   "V5_shots_1": {
    "file": "V_YOU",
-   "start": 219.728,
-   "end": 220.915,
+   "start": 219.524,
+   "end": 220.711,
    "who": "V5",
    "text": "I knew it'd be tonight."
   },
   "V5_spot_1": {
    "file": "V_YOU",
-   "start": 221.166,
-   "end": 222.563,
+   "start": 220.961,
+   "end": 222.358,
    "who": "V5",
    "text": "There. Slowly. Don't lose him."
   },
   "V5_spot_2": {
    "file": "V_YOU",
-   "start": 222.813,
-   "end": 223.976,
+   "start": 222.608,
+   "end": 223.771,
    "who": "V5",
    "text": "I told you I heard one!"
   },
   "V5_suspicious_1": {
    "file": "V_YOU",
-   "start": 224.225,
-   "end": 225.846,
+   "start": 224.021,
+   "end": 225.642,
    "who": "V5",
    "text": "That's not how Ortiz walks."
   },
   "V5_suspicious_2": {
    "file": "V_YOU",
-   "start": 226.097,
-   "end": 226.935,
+   "start": 225.892,
+   "end": 226.73,
    "who": "V5",
    "text": "I heard a shoe."
   },
   "V5_won_1": {
    "file": "V_YOU",
-   "start": 227.185,
-   "end": 228.672,
+   "start": 226.98,
+   "end": 228.467,
    "who": "V5",
    "text": "He looks like his brother."
   },
   "B_SOLDIER_C_73": {
    "file": "V_YOU",
-   "start": 228.922,
-   "end": 230.284,
+   "start": 228.717,
+   "end": 230.079,
    "who": "SOLDIER_C",
    "text": "I got a drill today. Forty."
   },
   "B_SOLDIER_C_74": {
    "file": "V_YOU",
-   "start": 230.534,
-   "end": 231.926,
+   "start": 230.329,
+   "end": 231.721,
    "who": "SOLDIER_C",
    "text": "That garage. The burnt one."
   },
   "B_SOLDIER_C_75": {
    "file": "V_YOU",
-   "start": 232.176,
-   "end": 233.104,
+   "start": 231.971,
+   "end": 232.899,
    "who": "SOLDIER_C",
    "text": "...It's a good drill."
   },
   "B_SOLDIER_C_76": {
    "file": "V_YOU",
-   "start": 233.354,
-   "end": 234.896,
+   "start": 233.149,
+   "end": 234.691,
    "who": "SOLDIER_C",
    "text": "Who calls him on Fridays? Who?"
   },
   "B_SOLDIER_C_77": {
    "file": "V_YOU",
-   "start": 235.146,
-   "end": 236.653,
+   "start": 234.941,
+   "end": 236.448,
    "who": "SOLDIER_C",
    "text": "For a phone? A phone?"
   },
   "B_SOLDIER_C_78": {
    "file": "V_YOU",
-   "start": 236.902,
-   "end": 237.451,
+   "start": 236.698,
+   "end": 237.247,
    "who": "SOLDIER_C",
    "text": "...Vargo?"
   },
   "M2_3_01": {
    "file": "V_YOU",
-   "start": 237.701,
-   "end": 238.674,
+   "start": 237.497,
+   "end": 238.47,
    "who": "M2_3",
    "text": "Does yours stick, too?"
   },
   "M2_3_02": {
    "file": "V_YOU",
-   "start": 238.924,
-   "end": 239.862,
+   "start": 238.72,
+   "end": 239.658,
    "who": "M2_3",
    "text": "You tell anybody?"
   },
   "M3_4_01": {
    "file": "V_YOU",
-   "start": 240.112,
-   "end": 240.786,
+   "start": 239.908,
+   "end": 240.572,
    "who": "M3_4",
    "text": "¡Ahí está!"
   },
   "M4_5_11": {
    "file": "V_YOU",
-   "start": 241.036,
-   "end": 242.398,
+   "start": 240.822,
+   "end": 242.184,
    "who": "M4_5",
    "text": "He's still on the stairs. Go!"
   },
   "M5_6_01": {
    "file": "V_YOU",
-   "start": 242.648,
-   "end": 243.516,
+   "start": 242.434,
+   "end": 243.302,
    "who": "M5_6",
    "text": "It's quiet in there."
   },
   "M5_6_02": {
    "file": "V_YOU",
-   "start": 243.766,
-   "end": 244.47,
+   "start": 243.552,
+   "end": 244.256,
    "who": "M5_6",
    "text": "He's got a bag!"
   },
   "M6_8_01": {
    "file": "V_YOU",
-   "start": 244.72,
-   "end": 245.059,
+   "start": 244.505,
+   "end": 244.844,
    "who": "M6_8",
    "text": "Why?"
   },
   "M6_8_02": {
    "file": "V_YOU",
-   "start": 245.309,
-   "end": 246.212,
+   "start": 245.095,
+   "end": 245.998,
    "who": "M6_8",
    "text": "Where is everybody?"
   },
   "V6_alarm_1": {
    "file": "V_YOU",
-   "start": 246.462,
-   "end": 247.999,
+   "start": 246.248,
+   "end": 247.785,
    "who": "V6",
    "text": "Come, come, come! Everybody!"
   },
   "V6_alone_1": {
    "file": "V_YOU",
-   "start": 248.249,
-   "end": 249.227,
+   "start": 248.035,
+   "end": 249.013,
    "who": "V6",
    "text": "Somebody talk! Talk!"
   },
   "V6_around_1": {
    "file": "V_YOU",
-   "start": 249.477,
-   "end": 250.929,
+   "start": 249.263,
+   "end": 250.715,
    "who": "V6",
    "text": "Around, around! I go around!"
   },
   "V6_body_1": {
    "file": "V_YOU",
-   "start": 251.179,
-   "end": 252.576,
+   "start": 250.964,
+   "end": 252.361,
    "who": "V6",
    "text": "Here, here. He doesn't move."
   },
   "V6_calm_1": {
    "file": "V_YOU",
-   "start": 252.826,
-   "end": 253.849,
+   "start": 252.611,
+   "end": 253.634,
    "who": "V6",
    "text": "Nobody, nobody. Good."
   },
   "V6_calm_2": {
    "file": "V_YOU",
-   "start": 254.099,
-   "end": 255.247,
+   "start": 253.884,
+   "end": 255.032,
    "who": "V6",
    "text": "Calm down. Calm down."
   },
   "V6_camera_1": {
    "file": "V_YOU",
-   "start": 255.496,
-   "end": 257.028,
+   "start": 255.282,
+   "end": 256.814,
    "who": "V6",
    "text": "Look, look, that's not Ortiz."
   },
   "V6_car_1": {
    "file": "V_YOU",
-   "start": 257.278,
-   "end": 258.401,
+   "start": 257.064,
+   "end": 258.187,
    "who": "V6",
    "text": "The lamps! I can't see!"
   },
   "V6_down_1": {
    "file": "V_YOU",
-   "start": 258.651,
-   "end": 259.534,
+   "start": 258.436,
+   "end": 259.319,
    "who": "V6",
    "text": "He fell, he fell!"
   },
   "V6_empty_1": {
    "file": "V_YOU",
-   "start": 259.784,
-   "end": 260.827,
+   "start": 259.569,
+   "end": 260.612,
    "who": "V6",
    "text": "Wait, wait, it's empty!"
   },
   "V6_empty_2": {
    "file": "V_YOU",
-   "start": 261.077,
-   "end": 262.534,
+   "start": 260.862,
+   "end": 262.319,
    "who": "V6",
    "text": "It's stuck! It's stuck again!"
   },
   "V6_empty_4": {
    "file": "V_YOU",
-   "start": 262.784,
-   "end": 264.061,
+   "start": 262.569,
+   "end": 263.846,
    "who": "V6",
    "text": "Rust, rust! It's all rust!"
   },
   "V6_flee_1": {
    "file": "V_YOU",
-   "start": 264.311,
-   "end": 265.444,
+   "start": 264.096,
+   "end": 265.229,
    "who": "V6",
    "text": "Enough, enough! I'm going!"
   },
   "V6_hit_1": {
    "file": "V_YOU",
-   "start": 265.694,
-   "end": 266.722,
+   "start": 265.479,
+   "end": 266.507,
    "who": "V6",
    "text": "It's okay, it's okay. Go."
   },
   "V6_light_1": {
    "file": "V_YOU",
-   "start": 266.971,
-   "end": 267.979,
+   "start": 266.757,
+   "end": 267.765,
    "who": "V6",
    "text": "Again? Again the light?"
   },
   "V6_lost_1": {
    "file": "V_YOU",
-   "start": 268.229,
-   "end": 269.786,
+   "start": 268.015,
+   "end": 269.572,
    "who": "V6",
    "text": "I had him! I had him!"
   },
   "V6_lost_2": {
    "file": "V_YOU",
-   "start": 270.036,
-   "end": 271.483,
+   "start": 269.821,
+   "end": 271.268,
    "who": "V6",
    "text": "Nobody's that fast. Nobody."
   },
   "V6_mumble_1": {
    "file": "V_YOU",
-   "start": 271.733,
-   "end": 273.35,
+   "start": 271.518,
+   "end": 273.135,
    "who": "V6",
    "text": "One more week. One. Then north."
   },
   "V6_mumble_2": {
    "file": "V_YOU",
-   "start": 273.599,
-   "end": 275.265,
+   "start": 273.385,
+   "end": 275.051,
    "who": "V6",
    "text": "Half of them went home. Half."
   },
   "V6_noise_1": {
    "file": "V_YOU",
-   "start": 275.516,
-   "end": 277.118,
+   "start": 275.301,
+   "end": 276.903,
    "who": "V6",
    "text": "Who dropped that? Who?"
   },
   "V6_pin_1": {
    "file": "V_YOU",
-   "start": 277.367,
-   "end": 278.46,
+   "start": 277.153,
+   "end": 278.246,
    "who": "V6",
    "text": "Down, down, stay down!"
   },
   "V6_quit_1": {
    "file": "V_YOU",
-   "start": 278.71,
-   "end": 280.192,
+   "start": 278.495,
+   "end": 279.977,
    "who": "V6",
    "text": "Okay, okay. Nobody came in."
   },
   "V6_quit_2": {
    "file": "V_YOU",
-   "start": 280.442,
-   "end": 282.093,
+   "start": 280.227,
+   "end": 281.878,
    "who": "V6",
    "text": "I'm not calling him. You call."
   },
   "V6_search_1": {
    "file": "V_YOU",
-   "start": 282.343,
-   "end": 284.219,
+   "start": 282.129,
+   "end": 284.005,
    "who": "V6",
    "text": "Come out, hermano. It's finished."
   },
   "V6_search_2": {
    "file": "V_YOU",
-   "start": 284.469,
-   "end": 285.906,
+   "start": 284.255,
+   "end": 285.692,
    "who": "V6",
    "text": "Listen. ...No. ...Listen."
   },
   "V6_shots_1": {
    "file": "V_YOU",
-   "start": 286.156,
-   "end": 287.264,
+   "start": 285.941,
+   "end": 287.049,
    "who": "V6",
    "text": "You hear? You hear that?"
   },
   "V6_spot_1": {
    "file": "V_YOU",
-   "start": 287.514,
-   "end": 288.532,
+   "start": 287.299,
+   "end": 288.317,
    "who": "V6",
    "text": "Here, here! He's here!"
   },
   "V6_spot_2": {
    "file": "V_YOU",
-   "start": 288.782,
-   "end": 289.945,
+   "start": 288.567,
+   "end": 289.73,
    "who": "V6",
    "text": "¡Mira, mira! That one!"
   },
   "V6_spot_3": {
    "file": "V_YOU",
-   "start": 290.194,
-   "end": 290.733,
+   "start": 289.98,
+   "end": 290.519,
    "who": "V6",
    "text": "¡Ahí está!"
   },
   "V6_spot_4": {
    "file": "V_YOU",
-   "start": 290.983,
-   "end": 292.43,
+   "start": 290.769,
+   "end": 292.216,
    "who": "V6",
    "text": "The brother, the brother! Here!"
   },
   "V6_suspicious_1": {
    "file": "V_YOU",
-   "start": 292.68,
-   "end": 294.461,
+   "start": 292.465,
+   "end": 294.246,
    "who": "V6",
    "text": "Hermano? Hermano, that you?"
   },
   "V6_suspicious_2": {
    "file": "V_YOU",
-   "start": 294.711,
-   "end": 295.908,
+   "start": 294.497,
+   "end": 295.694,
    "who": "V6",
    "text": "Who's that, who's that?"
   },
   "V6_suspicious_4": {
    "file": "V_YOU",
-   "start": 296.159,
-   "end": 297.656,
+   "start": 295.944,
+   "end": 297.441,
    "who": "V6",
    "text": "Señor? ...Señor Vargo?"
   },
   "V6_won_1": {
    "file": "V_YOU",
-   "start": 297.905,
-   "end": 299.262,
+   "start": 297.691,
+   "end": 299.048,
    "who": "V6",
    "text": "It's over? It's over."
   }

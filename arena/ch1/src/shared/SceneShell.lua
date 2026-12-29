@@ -238,6 +238,7 @@ function Shell.open(o)
 	local cam = o.cam
 	self.token = Control.take("scene", o.things or ALL, {
 		tag = o.tag,
+		noStick = true, -- the thumbstick of Roblox stays away from the picture
 		longest = o.longest or 240,
 		cam = cam and function(dt)
 			if self.leaving then

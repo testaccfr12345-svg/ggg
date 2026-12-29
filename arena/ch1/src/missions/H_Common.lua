@@ -49,6 +49,9 @@ end
 function C.open(G, n, time)
 	G.play({ { "fade", "out", 0 }, { "peace", "on", pace = 9 }, { "flag", "time", time } })
 	C.flags(G, require(RS.Look.Map_Hideout).visits["H" .. n])
+	for k, v in string.gmatch(workspace:GetAttribute("TestFacts") or "", "(%w+)=(%w+)") do -- tests/H_run.py only, like the attribute Start: never in the finished place
+		G.play({ { "fact", k, tonumber(v) or v == "true" } })
+	end
 	local carried = { { 2, "cartIn", "orderHung", "newsHung", "calendarHung", "tape1", "photo2" }, { 3, "tape2", "pictures1", "pictures2", "pictures3", "pictures4" }, { 4, "tape3", "notebookPinned", "photo3" },
 		{ 5, "tape4", "newsElena", "capOnHook" }, { 6, "tape5", "dentedYours", "dentedHers" } }
 	for _, row in ipairs(carried) do

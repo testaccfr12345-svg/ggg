@@ -120,12 +120,12 @@ task.spawn(function()
 				if not flag("on_cot") then down() end
 			end
 			local want
-			local stand = ({ H4_stool = "BenchYou", H4_front = "BenchYou", H2_broom = "CurbYou", H5_names = "BenchYou", H5_counter = "CounterYou" })[beat]
-			if stand and os.clock() - since > 8 and flag(beat == "H4_stool" and "capOnHook" or "shutter") then go(stand) end
 			for k, v in map() and map():GetAttributes() or {} do
 				local id = string.match(k, "^F_on_(.+)$")
 				if id and v == true and id ~= "drawer" and id ~= "slat" and (not want or id < want) then want = id end
 			end
+			local stand = ({ H4_stool = "BenchYou", H4_front = "BenchYou", H2_broom = "CurbYou", H5_names = "BenchYou", H5_counter = "CounterYou" })[beat]
+			if stand and not want and os.clock() - since > 8 and (beat ~= "H2_broom" or flag("shutter")) then go(stand) end
 			if beat == "after" then
 				if not want then out("AFTER done") break end
 			end

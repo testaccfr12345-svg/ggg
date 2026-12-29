@@ -150,9 +150,9 @@ def main():
         else: id_, out = a.rest[:2]; mod, opt, secs = 'Stage', 'nil', float(a.rest[2]) if len(a.rest) > 2 else length(a, id_)
         t0 = 1.6; code = PROBE % dict(t0=t0, code='require(RS:WaitForChild("%s")).warm("%s")\nwhile time() < t0 do game:GetService("RunService").Heartbeat:Wait() end\nprint("PREVIEW starts", time())\n' % (mod, id_) + PLAY % dict(mod=mod, id=id_, opt=opt))
         shots = [round(t0 + (i + 1.5) / a.fps, 3) for i in range(int(round(secs * a.fps)))]
-        r = run(a, code, t0 + secs + .1, shots, a.fps if a.fps >= 15 else a.fps * 2, sets=a.what == 'film')
+        r = run(a, code, t0 + secs + .1, shots, a.fps * 2, sets=a.what == 'film')  # twice as many engine frames: with the same number every second picture was missed
         if a.quick: return
-        F = [f for _, f in r['shots']]; play.video(F, out, a.fps)
+        F = [f for _, f in r['shots']]; real = len(F) / secs; play.video(F, out, a.fps if abs(real - a.fps) < .4 else round(real, 3)); print(f'{len(F)} of {len(shots)} pictures')  # never faster than the film is
         n = min(60, len(F)); play.sheet([F[int(i * len(F) / n)] for i in range(n)], str(Path(out).with_suffix('.jpg')), labels=['%.1f' % ((int(i * len(F) / n)) / a.fps + (T0 if a.what == 'film' else 0)) for i in range(n)]); print(out, Path(out).with_suffix('.jpg'))
         if not a.keep: shutil.rmtree(r['folder'], ignore_errors=True)
 

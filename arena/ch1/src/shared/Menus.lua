@@ -41,7 +41,7 @@ local LOOK = {
 	-- the six missions: one week off the calendar in the shop
 	week = { y = 214, w = 171, h = 330, gap = 12, night = 24, day = { 24, 2, 14, 14 }, name = { 30, 1, 14, 40 }, lock = 40, strike = 3, line = { 26, 28 }, best = { 20, 66 } },
 	-- pause, settings, end
-	pause = { title = { 64, 2, 88 }, goal = { 25, 172 }, y = 236, red = 84, row = 84, gap = 10, log = { 690, 246, 18, 24, 44, 116 } },
+	pause = { title = { 64, 2, 88 }, goal = { 25, 172 }, y = 236, red = 84, row = 84, gap = 10, log = { 690, 246, 21, 26, 46, 150 } },
 	set = { y = 128, h = 84, gap = 8, w = 1088, name = { 28, 2, 26 }, value = { 28, 2 }, box = 454, arrow = { 14, 24, 34 }, steps = { 290, 18, 6, 0.14 }, tab = { 26, 3, 40 } },
 	-- css, space, y · line: wide, y · tally: one stroke wide, high, gap, more after five, y
 	finish = { n = { 24.3, 5.2, 103 }, title = { 92, 1.7, 118 }, line = { 456, 254 }, tally = { 5.2, 59, 10.4, 15.6, 285 }, seen = { 38.3, 1.4, 358 }, fact = { 22.6, 2.6, 0.9, 418, 14, 38 }, y = 490, red = 84, row = 64, gap = 14,
@@ -655,7 +655,7 @@ end
 -- ============================================================ settings
 local ON_OFF = { { true, "ON" }, { false, "OFF" } }
 local ROWS = { -- tab = { word, rows { name of the setting, word, its values or nothing for steps } }
-	{ "PLAY", {
+	{ "GAME", {
 		{ "look", "LOOK SPEED", from = 1 }, { "aim", "AIM HELP", ON_OFF }, { "crouch", "CROUCH", { { "hold", "HOLD" }, { "tap", "TAP" } } },
 		{ "shake", "CAMERA SHAKE", { { 0, "OFF" }, { 5, "HALF" }, { 10, "FULL" } } },
 		{ "subs", "SUBTITLES", { { "off", "OFF" }, { "small", "SMALL" }, { "normal", "NORMAL" }, { "large", "LARGE" } } }, { "names", "NAMES", ON_OFF },
@@ -867,7 +867,7 @@ function build.Pause(p)
 	local log = {}
 	for i = 1, 5 do
 		local line = g[2] + 46 + (i - 1) * g[5]
-		log[i] = { text(canvas, "Who" .. i, g[1], line + 9, { text = " ", css = 15, space = 2, weight = "SemiBold", color = C.GREY, caps = true }), text(canvas, "Words" .. i, g[1] + g[6], line, { text = " ", css = g[4], weight = "Regular", color = C.W }) }
+		log[i] = { text(canvas, "Who" .. i, g[1], line + 5, { text = " ", css = 20, space = 2, weight = "SemiBold", color = C.GREY, caps = true }), text(canvas, "Words" .. i, g[1] + g[6], line, { text = " ", css = g[4], weight = "Regular", color = C.W }) }
 	end
 	tapped(resume, function()
 		Menus.pause(false)
@@ -951,7 +951,7 @@ function build.Finish(p)
 	end)
 	p.come = function(o)
 		p.info = o
-		number:set(o.n and "MISSION " .. o.n or " ")
+		number:set(o.head or o.n and "MISSION " .. o.n or " ")
 		name:set(o.title or " ")
 		local people = o.people or {}
 		local n, saw = #people, o.seen or 0
