@@ -975,3 +975,10 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Test round 14 (6 fake players, small AI test, not CTR): clean version (`v3b/v3a`) = tapped by 1 of 6 in orange and 1 of 6 in yellow (same 16 year old, first tap both times) plus 1 third tap; 0 "cheap"; 2 "never" (orange). Live one 2 of 6. All said: smart, not AI, but zombies too tiny, "nothing happens".
 - Test round 15: two big orange zombies behind him (`v6a`) = 1 of 6 (first tap), live one 1 of 6. "Goofy, steal attention". DROPPED. Everybody asked for the scene in the beard to be much bigger.
 - Now `th2/v9.png` (v9.py, K=1.25): zoomed in, one big real zombie (type 2, the stitched green one, no open brain) grabbing towards the hut by the fire, shoulders in shadow. Round 16 running.
+
+### Thumbnail: Samson pose with the bear (user, 2026-12-29)
+- He PASSED on the beard-world picture and on the zombie + spear fight ("idk ill pass"). Do not bring them back.
+- HIS idea now: our character holds a BEAR's mouth with BOTH hands and pulls the jaws apart (like the old Samson and the lion engraving). Not an exact copy: a position that is right for a Roblox character and our own bear, badass, not buggy.
+- Big rule: must not look AI, real effort, like made by professionals.
+- Fake test players for this one: 14 to 21 years old (not under 14).
+- Test results before that (6 AI players each, not real CTR): beard + standing zombie 2/6 taps, beard + fight 0/6 ("fight too tiny, face looks bored"), live picture 1/6 both times.
