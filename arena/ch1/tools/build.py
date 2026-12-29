@@ -234,6 +234,24 @@ def build(out, dev=False, only=None, fresh=False, quiet=False, wait=1200, phone=
         _, back = w.lua(HEAD + (BUILD / "check.lua").read_text())
         report = json.loads(back[0])
         w.lua("game:GetService('ServerStorage').BuildKit:Destroy() _G.BUILD_DATA, _G.BUILD_PROPS = nil, nil")
+        # Roblox only lets a game load what lies in the file as an object. A number that only a script knows is refused ("Requester does not have permission", seen on the owner's phone):
+        # so every picture and sound the scripts name lies here once more
+        _, back = w.lua("""local all, out = {}, {}
+            for _, o in game:GetDescendants() do
+                if o:IsA("LuaSourceContainer") then for n in string.gmatch(o.Source, "%d+") do if #n >= 9 then all[n] = true end end end
+            end
+            for n in all do table.insert(out, n) end
+            return game:GetService("HttpService"):JSONEncode(out)""")
+        kinds = {str(e["id"]): e["kind"] for e in table.values()}
+        said = sorted(i for i in json.loads(back[0]) if kinds.get(i) in ("image", "sound"))
+        w.lua("""local box = Instance.new("Folder") box.Name = "Own" box.Parent = game:GetService("ReplicatedStorage")
+            for _, e in game:GetService("HttpService"):JSONDecode([==[%s]==]) do
+                local o = Instance.new(e[2] == "sound" and "Sound" or "Decal")
+                o.Name = e[1]
+                o[e[2] == "sound" and "SoundId" or "Texture"] = "rbxassetid://" .. e[1]
+                o.Parent = box
+            end""" % json.dumps([[i, kinds[i]] for i in said]))
+        lines.append(f"Own: {len(said)} pictures and sounds that only scripts name lie in the file now")
         if phone:
             import phone as box
             told, bad = box.embed(w, table)
