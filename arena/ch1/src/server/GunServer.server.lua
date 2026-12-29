@@ -114,6 +114,9 @@ remote.OnServerEvent:Connect(function(player, kind, model, zones, from, how)
 		left -= n
 		damage += n * Guns.damage(G, zone, dist)
 	end
+	if tool.Name == "Knife" and model:GetAttribute("Man") == "rookie" and model:GetAttribute("Duel") and not (model:GetAttribute("GunTaken") or model:GetAttribute("NoGun")) then -- he goes for his pistol first: the blade alone does not end it
+		damage = math.clamp(hum.Health - 45, 0, damage)
+	end
 	hum:TakeDamage(damage)
 end)
 Players.PlayerRemoving:Connect(function(p)

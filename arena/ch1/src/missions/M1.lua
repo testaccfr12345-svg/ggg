@@ -180,7 +180,9 @@ local function way(name, other)
 		},
 		tick = function(G, dt)
 			local my = G.my
-			if G.has("USP Compact") and not G.flags.pistol then -- after the struggle the fists have given it to him, with the rounds that are left. One shot was fired there
+			local armed = G.has("USP Compact") and not G.flags.pistol -- out of the struggle, with the rounds that are left
+			my.armed = armed and (my.armed or 0) + dt or 0
+			if armed and (not G.state("NUEVO") or my.armed > 45) then -- first he gets up and comes again. One shot was fired there
 				G.run({ { "flag", "pistol" }, { "flag", "loud" }, { "flag", "windows" }, friends, { "go", "quiet" } })
 			elseif not G.state("NUEVO") then -- he is down and you do not take the gun: they come anyway
 				my.left = (my.left or 0) + dt

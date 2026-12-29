@@ -1,10 +1,11 @@
 --!optimize 2
 -- THE HIT: the struggle for the gun in his hand (ReplicatedStorage.Disarm, only on the client). An extra on top of the fist fight: where it can not run he is simply beaten with the fists and his gun falls beside him.
--- He breaks away, pulls it out of his belt and points it at me. GRAB in time: four hands on it. TWIST in time: it goes off between the two of us, he sinks down, and it is in my hand. Too late: he shoots, the first two miss.
+-- He breaks away, pulls it out of his belt and points it at me. GRAB: four hands on it. TAP many times: it is out of his hand and in mine, and he is kicked down. Not enough: he shoots, the first two miss, GRAB again.
+-- R.getsUp (Nuevo): then he gets up and comes with his fists, and I have the pistol. The others end there.
 -- One clock moves both bodies, the gun and my eyes. The way of everything is in FistKeys (DRAW, DISARM, DISARM_LIFE), the numbers in FightRules.PISTOL.
 --	Disarm.begin(F, Duel) -> true		F = the man of Duel. From here on F.held(dt, eye) moves and draws him, F.quit() ends it at once
 --	Disarm.press() -> true				the red button (also BLOCK, SHOVE, or a tap on the right half of the screen while we struggle). true = it was meant for this, nobody else may use it
---	Disarm.word() -> "GRAB" | "TWIST" | nil		what stands on the red button now
+--	Disarm.word() -> "GRAB" | "TAP" | nil		what stands on the red button now
 --	Disarm.fell(F, Duel)				he is out by the fists: his gun falls beside him and can be taken
 --	Disarm.GUNS							attribute Gun of the man -> his gun (nil = USP). VARGO: Gun = "DEAGLE_GOLD"
 local RS = game:GetService("ReplicatedStorage")
@@ -119,6 +120,33 @@ local function hand(n, i, p)
 	n[i], n[i + 1], n[i + 2] = p.X, p.Y, p.Z
 end
 
+-- ===== how far it is: a thin line that fills with every tap =====
+local bar
+local function meter(u) -- 0..1, nil = gone
+	if u == nil then
+		if bar then
+			bar.top.Visible = false
+		end
+		return
+	end
+	if not bar then
+		local Ui = require(RS:WaitForChild("Ui"))
+		local canvas = Ui.canvas(Ui.gui("HitGrab", 6), "middle")
+		local word = Ui.text(canvas, { name = "Word", text = (UIS.TouchEnabled and "TAP" or "CLICK") .. " FAST TO TAKE THE GUN", css = 22, caps = true, align = "center", shadow = true })
+		word.gui.AnchorPoint, word.gui.Position = Vector2.new(0.5, 0.5), UDim2.fromOffset(640, 150)
+		local function line(parent, color, clear, size)
+			local f = Instance.new("Frame")
+			f.BorderSizePixel, f.BackgroundColor3, f.BackgroundTransparency, f.Size, f.Parent = 0, color, clear, size, parent
+			return f
+		end
+		local back = line(canvas, Color3.new(0, 0, 0), 0.45, UDim2.fromOffset(300, 8))
+		back.Name, back.AnchorPoint, back.Position = "Back", Vector2.new(0.5, 0.5), UDim2.fromOffset(640, 180)
+		bar = { top = canvas, fill = line(back, Ui.C.RED, 0, UDim2.fromScale(0, 1)) }
+	end
+	bar.top.Visible = true
+	bar.fill.Size = UDim2.fromScale(u, 1)
+end
+
 -- ===== the end, in every way it can come =====
 local function stop(keep) -- keep = the gun stays (it lies there, or he still has it)
 	local s = S
@@ -126,6 +154,7 @@ local function stop(keep) -- keep = the gun stays (it lies there, or he still ha
 	if not s then
 		return
 	end
+	meter(nil)
 	if s.touch then
 		s.touch:Disconnect()
 	end
@@ -242,8 +271,10 @@ local function grab()
 	if not token then
 		return false
 	end
-	S.token, S.dir, S.phase, S.t, S.wait, S.twist, S.pressed = token, d, "grab", 0, 0, false, false
-	S.K = Rules.SWITCH.GUN_KILLS and Keys.DISARM or Keys.DISARM_LIFE
+	S.token, S.dir, S.phase, S.t, S.wait, S.twist = token, d, "grab", 0, 0, false
+	S.kills = Rules.SWITCH.GUN_KILLS and not F.R.getsUp
+	S.K = S.kills and Keys.DISARM or Keys.DISARM_LIFE
+	S.pull, S.phi, S.jerk = 0, nil, 0 -- how much of it is mine · where the swaying is · the last tap
 	S.heard = {}
 	S.view = workspace.CurrentCamera.CFrame
 	S.from = S.view
@@ -269,7 +300,7 @@ function Disarm.word()
 	if not S then
 		return nil
 	elseif S.phase == "grab" then
-		return S.t >= P.show and not S.twist and not S.pressed and "TWIST" or nil
+		return S.t >= P.mash.from and not S.twist and (UIS.TouchEnabled and "TAP" or "CLICK") or nil
 	end
 	return S.can and not S.asked and "GRAB" or nil
 end
@@ -277,8 +308,16 @@ function Disarm.press()
 	if not S then
 		return false
 	elseif S.phase == "grab" then
-		if S.t >= P.show and not S.twist then -- kept: also a hand that hammers gets there
-			S.pressed = true
+		local t = os.clock()
+		if S.t >= P.mash.from and not S.twist and t - (S.tapAt or 0) > 0.045 then -- (one tap can come two ways: the button and the screen)
+			local last = UIS:GetLastInputType()
+			S.tapAt = t
+			local need = UIS.TouchEnabled and P.mash.touch or last == Enum.UserInputType.Gamepad1 and P.mash.pad or P.mash.pc
+			S.pull = min(1, S.pull + 1 / max(3, need - P.mash.easier * (S.F.tries or 0)))
+			S.jerk, S.taps = 1, (S.taps or 0) + 1
+			if S.taps % 3 == 1 then
+				S.Duel.sound("cloth_struggle", nil, 0.5)
+			end
 		end
 		return true
 	elseif S.can then
@@ -320,33 +359,34 @@ local function struggle(dt)
 	local root = myRoot()
 	-- ===== the clock =====
 	local before = S.t
-	if S.back0 then -- it did not work: he drags it round once more
-		S.back0 += dt / 0.15
-		S.t = 1.70 + (K.loop0 - 1.70) * smooth(S.back0)
-		if S.back0 >= 1 then
-			S.back0, S.t, S.pressed, S.wait = nil, K.loop0, false, 0
-			S.heard.pull = nil
-		end
-	elseif S.twist and S.t < K.press then
+	if S.twist and S.t < K.press then
 		S.t = min(K.press, S.t + dt * S.run)
 	elseif S.t < K.press then
-		S.t = min(1.70, S.t + dt)
-		local ready = S.t >= (S.misses > 0 and P.show or P.yankAt)
-		if S.t >= P.yankAt then
-			S.wait += dt
+		if S.phi then -- it goes to and fro between us, every tap pulls it a bit
+			S.phi += dt * (5 + 6 * S.jerk)
+			S.t = K.loop0 + (K.loop1 - K.loop0) * (0.5 + 0.5 * math.cos(S.phi))
+		else
+			S.t += dt
+			if S.t >= K.loop1 then
+				S.t, S.phi = K.loop1, 0
+			end
 		end
-		if S.pressed and ready then
-			twisted()
-		elseif S.wait > (UIS.TouchEnabled and P.window.touch or P.window.pc) then
-			S.misses += 1
-			S.back0 = 0
-			if S.misses >= P.chances then
-				S.phase = "off"
+		if S.t >= P.mash.from then
+			S.wait += dt
+			if S.pull >= 1 and (S.phi or S.t >= K.loop0) then
+				twisted()
+			else
+				S.pull = max(0, S.pull - dt * P.mash.leak / P.mash.touch)
+				if S.wait > P.mash.limit then
+					S.phase = "off"
+				end
 			end
 		end
 	else
 		S.t += dt
 	end
+	S.jerk *= exp(-9 * dt)
+	meter(not S.twist and S.phase == "grab" and S.t >= P.mash.from and S.pull or nil)
 	local t = S.t
 	-- ===== places =====
 	if S.moved < 1 and root then
@@ -362,18 +402,21 @@ local function struggle(dt)
 	if S.moved < 1 or t < 0.3 then
 		view = S.from:Lerp(view, smooth(min(1, t / 0.26)))
 	end
+	local pulls = S.jerk * (1 - S.jerk) * 4 -- a tap: up and gone again
+	view *= CFrame.Angles(rad(-1.1) * pulls, rad((S.taps or 0) % 2 == 0 and 0.8 or -0.8) * pulls, rad(-1.2) * pulls)
 	S.view = view
 	-- ===== the gun, as my eyes see it =====
 	local g = at(K.gunTurn, t)
-	if S.misses > 0 and t > K.loop0 - 0.02 and t < K.press then
-		local yaw = max(183, g.Y - P.closer * S.misses)
+	local near = 3 * clamp(S.wait / P.mash.limit - S.pull, 0, 1) -- he wins: it turns to me
+	if near > 0 and t > K.loop0 - 0.02 and t < K.press then
+		local yaw = max(183, g.Y - P.closer * near)
 		g = V3(g.X, yaw + (g.Y - yaw) * smooth((t - 1.62) / 0.13), g.Z)
 	end
 	local shake = (t > K.loop0 - 0.1 and t < K.press) and 1 or 0
 	local clock = os.clock()
 	local tremble = V3(sin(clock * 56) * 0.012, sin(clock * 81 + 1) * 0.012, sin(clock * 47 + 2) * 0.008) * shake
 	local real = workspace.CurrentCamera.CFrame -- what is on the screen now: hands and gun belong to this picture
-	local gun = real * CF(at(K.gun, t) + tremble) * turn(g)
+	local gun = real * CF(at(K.gun, t) + tremble + V3(0.03, -0.02, 0.10) * pulls) * turn(g)
 	local came = smooth(t / 0.2)
 	if came < 1 then
 		gun = S.old.gun:Lerp(gun, came)
@@ -470,7 +513,7 @@ local function struggle(dt)
 		Duel.hold(0.10)
 		Duel.send("shot", F.model, 0)
 		Duel.tell("bang", F)
-		if Rules.SWITCH.GUN_KILLS then
+		if S.kills then
 			S.dead = true
 			B:shut(9)
 		end
@@ -481,6 +524,17 @@ local function struggle(dt)
 	if S.dead and not S.wall and t >= 2.53 and not S.fallen then -- nothing behind him: he goes down on the ground
 		S.fallen = true
 		B:fall("torso", B.w.torso.Position, S.dir, 0.4, S.dir * 0.8)
+	end
+	if K.kick then
+		once("kick", K.kick, function()
+			Duel.sound("fight_hit", B.w.torso.Position, 1)
+			Duel.hold(0.05)
+			Duel.tell("free", F)
+		end)
+		if F.R.getsUp and t >= K.kick + 0.12 and not S.fallen then -- away from me, down on his back
+			S.fallen = true
+			B:fall("torso", B.w.torso.Position, S.dir, 0.5, S.dir * 9)
+		end
 	end
 	once("sits", K.sit or K.floor, function()
 		if S.wall or not S.dead then
@@ -505,11 +559,17 @@ local function struggle(dt)
 				player:SetAttribute("Handover", nil)
 			end)
 			Duel.tell("given", F)
-			Duel.over(F, dead and "shot" or "beaten")
+			if F.R.getsUp then -- he is not done: think() lets him get up, and he comes with his fists
+				F.empty, F.life, F.poise = true, F.R.getsUp * F.R.life, F.R.poise
+				F.stun, F.away, F.blow, F.want = 0, 0, nil, nil
+			else
+				Duel.over(F, dead and "shot" or "beaten")
+			end
 		end
 		return
 	end
 	if before < K.press and S.phase == "off" then -- the third time it does not work: it goes off at me, and he tears himself loose
+		F.tries = (F.tries or 0) + 1
 		local token = S.token
 		S.token = nil
 		bang(S.gun, 1)
@@ -519,7 +579,8 @@ local function struggle(dt)
 		token:free({ look = S.dir, blend = 0.12 })
 		Duel.shove(S.dir * -1, 2.5, F)
 		B:blend(0.2)
-		S.phase, S.t, S.next, S.misses, S.back0, S.shots, S.low, S.can = "shoots", 0, 1.1, 0, nil, 1, nil, false
+		S.phase, S.t, S.next, S.shots, S.low, S.can = "shoots", 0, 1.1, 1, nil, false
+		meter(nil)
 		B.pos = V3(base.X, 0, base.Z)
 	end
 end
@@ -602,6 +663,7 @@ local function draws(dt, eye)
 			local gun, cf = S.gun, S.gun.cf
 			stop(true)
 			F.empty = true
+			Duel.send("tell", F.model, "empty")
 			down(gun, cf, F, Duel)
 			B.mode = "fight"
 			B:blend(0.25)
@@ -620,14 +682,14 @@ local function draws(dt, eye)
 		end
 	end
 	-- can I reach it?
-	local open = S.phase == "draw" and t >= P.press[1] and t <= P.press[2] or S.phase == "shoots" and S.low ~= nil
+	local open = S.phase == "draw" and t >= P.press[1] and t <= P.press[2] or S.phase == "shoots"
 	local look = workspace.CurrentCamera.CFrame.LookVector * FLAT
 	if S.asked and t >= P.out then
 		S.asked = nil
 		grab()
 		return
 	end
-	S.can = open and gap <= P.gap and look.Magnitude > 0.1 and look.Unit:Dot(S.dir) > 0.76 and Control.free("act") and Control.free("arms")
+	S.can = open and gap <= P.gap and look.Magnitude > 0.1 and look.Unit:Dot(S.dir) > P.look and Control.free("act") and Control.free("arms")
 end
 
 function Disarm.begin(F, Duel)
@@ -652,7 +714,7 @@ function Disarm.begin(F, Duel)
 		end
 	end
 	local gap = ((B.pos - root.Position) * FLAT).Magnitude
-	S = { F = F, Duel = Duel, gun = gun, phase = "away", t = 0, dir = dir, misses = 0, shots = 0, rounds = kind.rounds, goal = B.pos + best * min(far - 0.9, max(0.3, (P.room[1] + P.room[2]) / 2 - gap)) }
+	S = { F = F, Duel = Duel, gun = gun, phase = "away", t = 0, dir = dir, shots = 0, rounds = kind.rounds, goal = B.pos + best * min(far - 0.9, max(0.3, (P.room[1] + P.room[2]) / 2 - gap)) }
 	S.touch = touches()
 	F.rounds = nil
 	F.held = function(dt, eye)
@@ -669,6 +731,7 @@ function Disarm.begin(F, Duel)
 				stop()
 				B.mode = "fight"
 				B:blend(0.2)
+				F.reached, F.since = nil, Duel.now() -- he still has it: he tries again
 			end
 		elseif S.phase == "grab" or S.phase == "off" then
 			struggle(dt)

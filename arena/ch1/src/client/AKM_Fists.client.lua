@@ -551,7 +551,7 @@ local function push(p, cam, base) -- how much bigger and farther away the hand i
 	if t <= c + 1e-4 then
 		goal = Duel.spot(p.name, cam, p.F and Duel.of(p.F.model) or nil)
 		local _, gap = Duel.target()
-		if goal and gap > Rules.PUNCH[p.name].reach + 0.35 then
+		if goal and gap and gap > Rules.PUNCH[p.name].reach + 0.35 then
 			goal = nil
 		end
 		if not goal then -- nobody there: is it a wall?

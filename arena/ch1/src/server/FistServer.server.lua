@@ -207,6 +207,9 @@ function ON.shot(player, m, hit) -- his pistol goes off in the fight
 end
 function ON.tell(_, m, word)
 	if typeof(m) == "Instance" and type(word) == "string" and #word < 12 then
+		if word == "empty" then
+			m:SetAttribute("NoGun", true)
+		end
 		Hub.tell("fist:" .. who(m) .. ":" .. word)
 	end
 end

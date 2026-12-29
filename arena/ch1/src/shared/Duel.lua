@@ -362,7 +362,7 @@ local function release(F, how) -- not mine any more
 	by[F.model] = nil
 	token = token ~= F and token or nil
 	if how ~= "lies" then
-		known[F.model] = { life = F.life, fell = F.fell, reached = F.reached, at = now }
+		known[F.model] = { life = F.life, fell = F.fell, reached = F.empty, empty = F.empty, at = now } -- he still has it: next time he goes for it again
 		F.body:stop()
 		Grabbed.give(F.model, "duel")
 	end
@@ -1007,7 +1007,7 @@ local function think(F, eye)
 	local B = F.body
 	if B.mode ~= "fight" then
 		if B.mode == "lies" then -- he went down once: a moment, then he gets up, and now he means it
-			F.upAt = F.upAt or now + rnd(Rules.DOWN.rest[1], Rules.DOWN.rest[2])
+			F.upAt = F.upAt or now + rnd(Rules.DOWN.rest[1], Rules.DOWN.rest[2]) + (F.empty and 0.6 or 0) -- (I have his gun: time to see it)
 			if now >= F.upAt then
 				F.upAt = nil
 				sound("cloth_grab", B.w.torso.Position, 0.5)
@@ -1069,7 +1069,7 @@ local function think(F, eye)
 	-- the one with the pistol goes for it: beaten far enough, it takes too long, I stay away, or I have a knife
 	if F.R.how == "pistol" and not F.reached and Rules.SWITCH.STRUGGLE then
 		F.farFor = gap > Rules.PISTOL.far and (F.farFor or 0) + F.dt or 0
-		if (F.reach or now - F.since > Rules.PISTOL.after or F.farFor > Rules.PISTOL.farFor or F.life / F.R.life <= Rules.PISTOL.knife and player:GetAttribute("Holding") == "Knife") and not F.blow and now >= F.stun and not quiet then
+		if (F.reach or now - F.since > Rules.PISTOL.after or F.farFor > Rules.PISTOL.farFor or now - F.since > 0.8 and player:GetAttribute("MainWord") == "KNIFE") and not F.blow and now >= F.stun and not quiet then
 			F.reached, F.reach, F.want = true, nil, nil
 			local D = disarm()
 			if D and D.begin(F, Duel) then
@@ -1128,7 +1128,7 @@ local function add(model)
 		life = min(R.life, life + max(0, now - k.at - 60) * 5)
 	end
 	local F = { model = model, body = body, R = R, life = life, poise = R.poise, poiseAt = -9, stun = -9, open = -9, away = -9, nextAt = now + W.start, handsAt = 0, hands = "open", walkAt = 0, walks = false, side = random() < 0.5 and 1 or -1,
-		clean = {}, first = (k and k.life) and {} or table.clone(R.first or {}), told = {}, since = now, fell = k and k.fell, reached = k and k.reached, help = min(Rules.YOU.help.most, workspace:GetAttribute("Falls") or 0), dt = 0, missed = true }
+		clean = {}, first = (k and k.life) and {} or table.clone(R.first or {}), told = {}, since = now, fell = k and k.fell, reached = k and k.reached, empty = k and k.empty, help = min(Rules.YOU.help.most, workspace:GetAttribute("Falls") or 0), dt = 0, missed = true }
 	if #men == 0 then
 		me.stamina, me.wind, me.gassed, me.hurt, me.head, me.sameSide = Rules.STAMINA.full, false, -9, -9, 0.5, 0
 	end
