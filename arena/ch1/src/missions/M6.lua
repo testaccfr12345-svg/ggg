@@ -124,11 +124,13 @@ local hat = hero("VargoHat")
 
 -- ===== the storm: one clock for the flash and the clap =====
 -- one line of help at its moment, each only the first time (times: story/READ_THROUGH.md, Hint times). late = seconds until it comes
+local hinted = {} -- not a flag: a fall sets the flags back, and he has read it already
 local function hint(beat, n, late)
 	return function(G)
 		local id = "hint_" .. beat .. n
-		if not G.flags[id] then
-			G.run({ { "flag", id }, { "wait", late or 0 }, { "hint", W.hints[beat][n] } })
+		if not hinted[id] then
+			hinted[id] = true
+			G.run({ { "wait", late or 0 }, { "hint", W.hints[beat][n] } })
 		end
 	end
 end
@@ -634,7 +636,11 @@ return {
 	},
 	beats = {
 		hill = {
-			enter = { { "checkpoint", "HILL" }, { "objective", false }, { "music", "PLACE" }, { "rain", 1, seconds = 0 }, { "peace", "on", pace = 8 }, hill, { "wait", 10 }, hint("hill", 1) },
+			enter = { function(G)
+				if not G.again then
+					table.clear(hinted)
+				end
+			end, { "checkpoint", "HILL" }, { "objective", false }, { "music", "PLACE" }, { "rain", 1, seconds = 0 }, { "peace", "on", pace = 8 }, hill, { "wait", 10 }, hint("hill", 1) },
 			on = {
 				["use:van"] = { function(G) G.my.photo = true end }, ["away:photo5"] = { function(G) G.my.closed = true end },
 				["use:rifle"] = { rifle },
