@@ -494,3 +494,4 @@ For ALL guns in The Hit:
 - 2026-12-30 05:00: Main menu: the paint was too far left, now half way back (left -38).
 - 2026-12-30 05:05: UI 1 of 17 main menu APPROVED (PLAY, SETTINGS, CREDITS; paint left -38).
 - 2026-12-30 05:10: Chapters page: the yellow paint behind 1. PAYBACK slightly to the left, words stay.
+- 2026-12-30 05:15: UI 2 of 17 chapters APPROVED (yellow paint left 6). Same small shift done for the paint in pause and credits.
