@@ -123,11 +123,24 @@ end
 local hat = hero("VargoHat")
 
 -- ===== the storm: one clock for the flash and the clap =====
+-- one line of help at its moment, each only the first time (times: story/READ_THROUGH.md, Hint times). late = seconds until it comes
+local function hint(beat, n, late)
+	return function(G)
+		local id = "hint_" .. beat .. n
+		if not G.flags[id] then
+			G.run({ { "flag", id }, { "wait", late or 0 }, { "hint", W.hints[beat][n] } })
+		end
+	end
+end
+
 local sky = { t = 0, next = 6, clap = -99, covered = true }
 local PACE = { hill = { 15, 22 }, roof = { 7, 10 }, door = { 13, 20 }, switch = { 18, 26 }, marble = { 11, 17 }, cards = { 15, 24 }, lamps = { 10, 15 }, study = { 9, 13 } } -- seconds between two flashes
 local function flash(G, n)
 	sky.clap, sky.covered = sky.t + 1.3, false
 	G.run({ { "thunder", n or math.random(2, 3) } })
+	if G.beat == "roof" then
+		hint("roof", 1, 1.6)(G)
+	end
 end
 local function weather(G, dt)
 	sky.t += dt
@@ -290,6 +303,7 @@ local function shots(G)
 	end
 	if not G.flags.hillHeard then
 		G.run({ { "flag", "hillHeard" } })
+		hint("roof", 2, 1.5)(G)
 	end
 	if G.my.duck then
 		return
@@ -620,7 +634,7 @@ return {
 	},
 	beats = {
 		hill = {
-			enter = { { "checkpoint", "HILL" }, { "objective", false }, { "music", "PLACE" }, { "rain", 1, seconds = 0 }, { "peace", "on", pace = 8 }, hill },
+			enter = { { "checkpoint", "HILL" }, { "objective", false }, { "music", "PLACE" }, { "rain", 1, seconds = 0 }, { "peace", "on", pace = 8 }, hill, { "wait", 10 }, hint("hill", 1) },
 			on = {
 				["use:van"] = { function(G) G.my.photo = true end }, ["away:photo5"] = { function(G) G.my.closed = true end },
 				["use:rifle"] = { rifle },
@@ -661,6 +675,11 @@ return {
 			tick = function(G, dt)
 				local my = G.my
 				mood(G, "PLACE", "PULSE fast")
+				if not G.flags.gateCut and G.near("GARDEN", 12) then
+					hint("door", 1)(G)
+				elseif not G.flags.kitchenOpen and hunted() and G.near("NUEVO", 8.5) then
+					hint("door", 3)(G)
+				end
 				my.quiet = hunted() and 0 or (my.quiet or 99) + dt
 				if not dead(G) and not my.opened and not G.flags.kitchenOpen and my.quiet >= (my.seen and 10 or 0) and G.near("NUEVO", 8.5) then
 					my.opened = true
@@ -674,6 +693,7 @@ return {
 		switch = {
 			enter = { { "checkpoint", "KITCHEN", least = LEAST }, { "peace", "off" }, { "objective", 3 }, { "music", "QUIET" }, { "order", "NUEVO", "leave", "GARDEN", 4.2 } },
 			on = {
+				["enter:CELLAR"] = { { "wait", 5 }, hint("switch", 1) },
 				["use:switch"] = { { "flag", "leverL" }, { "flag", "leverR" }, { "flag", "dark_house" }, { "music", "SILENCE" }, { "talk", "YOU", { "M6_YOU_02" } }, { "wait", 0.8 },
 					{ "flag", "lamp1", false }, { "flag", "lamp2", false }, { "flag", "lamp3", false }, { "flag", "lamp4", false }, { "clear", "pair" }, { "clear", "M6_6G" }, { "clear", "M6_16" }, { "clear", "home" }, { "clear", "NUEVO" }, { "flag", "frontOpen", false },
 					{ "scene", "dark_house", wait = true }, function(G)
@@ -694,7 +714,8 @@ return {
 				end
 			end },
 			on = {
-				["enter:HALLM"] = { marble }, -- he comes up into the middle of them
+				["after:40"] = { hint("marble", 2) },
+				["enter:HALLM"] = { hint("marble", 1), marble }, -- he comes up into the middle of them
 				["spotted"] = { loudHouse }, ["seen:M6_7"] = FOUND,
 				["enter:FLOOR1"] = { { "go", "cards" } },
 			},
@@ -714,7 +735,7 @@ return {
 				["use:photo6"] = { { "photo", "photo6" }, { "flag", "photo6" } },
 				["seen:M6_13"] = { { "order", "M6_13", "fire", "off" }, { "talk", "M6_13", { "M6_13_01" } }, { "wait", 9 }, { "order", "M6_13", "fire", "on" } }, -- he does not shoot before you do
 				["shot"] = { { "order", "M6_13", "fire", "on" } },
-				["use:longdoor"] = { { "flag", "longOpen" }, { "clear", "pair" }, buzz },
+				["use:longdoor"] = { { "flag", "longOpen" }, { "clear", "pair" }, hint("cards", 2, 1.5), buzz },
 				["enter:LONGROOM"] = { { "go", "lamps" } },
 			},
 			tick = function(G)
@@ -729,7 +750,7 @@ return {
 				G.run({ function()
 					shut(G, "LONGROOM", "longdoor", "longOpen")
 				end })
-				G.play({ { "clear", "floor" }, { "clear", "floor2" }, { "clear", "hall" }, { "clear", "pair" }, { "spawn", "BODYGUARD" }, { "wait", G.again and 0.6 or 1.6 }, { "order", "BODYGUARD", "attack" } })
+				G.play({ { "clear", "floor" }, { "clear", "floor2" }, { "clear", "hall" }, { "clear", "pair" }, { "spawn", "BODYGUARD" }, hint("lamps", 1), { "wait", G.again and 0.6 or 1.6 }, { "order", "BODYGUARD", "attack" } })
 			end },
 			on = {
 				["use:lamp1"] = lamp("lamp1"), ["use:lamp2"] = lamp("lamp2"), ["use:lamp3"] = lamp("lamp3"), ["use:lamp4"] = lamp("lamp4"),
@@ -761,7 +782,11 @@ return {
 				local m = places().man("VARGO")
 				local tap = m and m:GetAttribute("TapAt")
 				if tap and tap ~= G.my.tap then -- his ring on the wood
-					G.my.tap = tap
+					G.my.tap, G.my.taps = tap, (G.my.taps or 0) + 1
+					hint("study", 1, 1.5)(G)
+					if G.my.taps == 3 then
+						hint("study", 2, 4.5)(G) -- after the two shots that follow the third tap
+					end
 					G.run({ { "caption", "tik" } })
 				end
 				G.my.idle = G.state("VARGO") and not hunted() and G.time > 14 and (G.my.idle or 0) + dt or 0
