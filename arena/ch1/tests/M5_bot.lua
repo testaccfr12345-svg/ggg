@@ -212,6 +212,24 @@ local function on(what, a, b)
 		local w = {} for _, v in ipairs(a) do table.insert(w, tostring(v)) end out("DO", table.concat(w, " "))
 	end
 end
+if REAL then -- against real men he defends himself like a slow player: 1.5 s after he sees one who fights, that one is down. loud: whoever he sees
+	task.spawn(function()
+		local ray = RaycastParams.new()
+		while task.wait(1.5) do
+			local you, me = game.Players.LocalPlayer.Character, workspace:GetAttribute("Phase") == "play" and workspace:FindFirstChild("Enemies")
+			local best, near = nil, 70
+			for _, m in me and you and you:FindFirstChild("HumanoidRootPart") and me:GetChildren() or {} do
+				local who, h, state = m:GetAttribute("Who"), m:FindFirstChildOfClass("Humanoid"), m:GetAttribute("State")
+				if who and string.match(who, "^M5_%d+$") and h and h.Health > 0 and state ~= "beaten" and (KIND == "loud" or state == "combat") then
+					local eye, to = you.HumanoidRootPart.Position + Vector3.new(0, 1.4, 0), m:GetPivot().Position + Vector3.new(0, 1, 0)
+					ray.FilterDescendantsInstances = { you, me }
+					if (to - eye).Magnitude < near and not workspace:Raycast(eye, to - eye, ray) then best, near = who, (to - eye).Magnitude end
+				end
+			end
+			if best then out("DEFENDS", best, math.floor(near)) ask:InvokeServer("fall", best, "shot") end
+		end
+	end)
+end
 remote.OnClientEvent:Connect(on)
 T.untilTrue(function() return workspace:GetAttribute("Phase") end, 20, "the director")
 if not workspace:GetAttribute("Start") then
