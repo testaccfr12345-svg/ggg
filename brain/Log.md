@@ -1232,3 +1232,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 
 - 2026-12-29 The Horizon: bear thumbnail now charging, caveman looks up at it. Sent, waiting for approval.
 - 2026-12-30 (night): The Hit: he does not want a file to open himself: "just put it in rustudio in a new place so i test". His phone app can only open files that lie on the phone or places on Roblox, so the way is: upload the 29 UI pictures (asked for his yes), publish, open it for him.
+- 2026-12-30 (night): The Hit: his YES: "publish along with all pics and images but dont make them public". The 29 UI pictures are uploaded (private, his account, numbers in assets/ids.json), VERSION 9 published to testing (universe 10782191196). He gives the game the permission himself: he wants every id + the universe id in ONE block. The 58 new voices are NOT uploaded (he only said pictures). The 353 light copies stay unused.
