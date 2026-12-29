@@ -2,25 +2,24 @@
  "who": "ROSA",
  "about": "45, drives, dry and quick",
  "woman": true,
- "skin": [190, 138, 106],
- "face": {"seed": 4, "iris": [62, 42, 30], "ew": 0.14, "eh": 0.1, "ex": 0.138, "ey": 0.15, "tilt": 0.08, "lid": 0.018, "wing": 0.55, "fold": 1, "brow": 0.024, "bx0": 0.06, "bx1": 0.245, "bin": 0.056, "bmid": 0.09, "bout": 0.062, "bcol": [28, 22, 21], "mouth": 0.17, "lips": [150, 56, 52], "full": 0.036, "mt": 0.007, "bend": 0.004, "nose": 0.6, "shine": 0.4, "mole": [-0.13, -0.15, 0.01]},
- "hair": {"style": "bob", "color": [27, 21, 21], "gloss": 0.8, "part": 0.14},
+ "skin": [184, 132, 100],
+ "face": {"seed": 4, "eh": 0.08, "tilt": 0.09, "brow": 0.026, "bcol": [24, 20, 19], "bin": 0.04, "bmid": 0.07, "bout": 0.06, "mouth": 0.19, "bend": 0.02, "lips": [112, 48, 46], "mole": [-0.15, -0.15, 0.011]},
+ "hair": {"style": "pixie", "color": [27, 23, 23]},
  "wear": [
-  {"type": "tee", "color": [44, 43, 46]},
-  {"type": "leather", "color": [88, 54, 36]}
+  {"type": "tee", "color": [52, 50, 54]},
+  {"type": "leather", "color": [104, 66, 42]}
  ],
  "bottom": {"type": "jeans", "color": [40, 42, 50], "turnup": 0, "worn": 0.3},
  "belt": {"color": [38, 28, 24], "buckle": "brass", "size": [0.24, 0.17]},
  "shoes": {"type": "boots", "color": [58, 42, 32]},
  "extras": [
-  {"type": "gloves", "color": [58, 40, 30], "knuckles": true},
-  {"type": "earrings", "metal": "gold", "r": 0.032}
+  {"type": "gloves", "color": [58, 40, 30], "knuckles": true}
  ],
  "build": {
   "fbx": "ROSA.fbx",
   "textures": {"C": "ROSA_C.png", "N": "ROSA_N.png", "R": "ROSA_R.png", "F": "ROSA_F.png"},
-  "triangles": 1684,
-  "pixels_per_stud": 163,
+  "triangles": 1456,
+  "pixels_per_stud": 165,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
    "Clothes_Torso": {"block": "Torso", "size": [2.028, 2.066, 1.158], "offset": [0.0, 0.033, -0.004], "triangles": 536},
@@ -28,8 +27,7 @@
    "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.06], "offset": [0.012, 0.0, -0.004], "triangles": 124},
    "Clothes_LeftArm": {"block": "Left Arm", "size": [1.045, 2.0304, 1.1039], "offset": [-0.0185, 0.0096, 0.011], "triangles": 154},
    "Clothes_RightArm": {"block": "Right Arm", "size": [1.045, 2.0304, 1.1039], "offset": [0.0185, 0.0096, 0.011], "triangles": 154},
-   "Hair": {"block": "Head", "size": [1.351, 1.1915, 1.3114], "offset": [-0.0034, 0.1003, 0.0494], "triangles": 544},
-   "Extra_Earrings": {"block": "Head", "size": [1.248, 0.0659, 0.0659], "offset": [0.0, -0.13, 0.02], "triangles": 48}
+   "Hair": {"block": "Head", "size": [1.2914, 1.0097, 1.2773], "offset": [0.0006, 0.1979, 0.0263], "triangles": 364}
   }
  }
 }
