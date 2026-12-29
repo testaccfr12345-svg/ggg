@@ -1132,3 +1132,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 03:50: "this approved, now the other ones": the gold objective is approved. Now all other screens get his picks (ring buttons, gold objective, lower phone button), and the missing ones are made (use button, settings, down, credits).
 - 2026-12-30 04:20: Whole new UI sent with his picks, 17 screens one by one (new: use and hold button, YOU FELL, settings, credits; mission done is out). Source arena/ch1/ui/paint/ui.html. Waits: yes to all or what to change, then yes for the upload of about 25 UI pictures.
 - 2026-12-30 04:30: "one by one" means: ONE picture per message, he says yes or what to change, then the next one. Never all in one go. UI review started with 1 of 17 (main menu).
+- 2026-12-30 04:35: UI 1 of 17 main menu APPROVED.
