@@ -1154,3 +1154,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 07:00: UI review: he did not know what to approve on 6 of 17, everything on it was approved before. So 6, 7 and 9 are skipped (same buttons). Only show what is really NEW and say in one line what to look at.
 - 2026-12-30 07:10: Grab the gun screen APPROVED. He wants a NEW talking UI "and shit too" (choices, phone call, thoughts). First idea: gold face + name + one serif line on the black brush, so it is clear who talks (his bug: who is even talking to who).
 - 2026-12-30 07:20: Talking UI: good, but smaller (face 40, name 17, line 15).
+- 2026-12-30 07:25: Talking UI: the face is not gold. Now black and white like the main menu picture (name stays yellow).
