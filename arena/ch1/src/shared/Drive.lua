@@ -556,6 +556,10 @@ function Drive.reset()
 		end
 	end
 end
+function Drive.pivot(car) -- where it really is now (the parts are moved, the model itself does not know)
+	local c = know(car)
+	return c and c.way and c.cf or nil
+end
 function Drive.driving(car)
 	local c = know(car)
 	return c ~= nil and c.way ~= nil
