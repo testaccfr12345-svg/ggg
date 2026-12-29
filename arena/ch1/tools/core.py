@@ -54,7 +54,12 @@ def say(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
+LINUX = os.path.exists("/proc/meminfo")  # else a Mac of GitHub: it does one job alone, nobody has to wait for memory
+
+
 def free_mb():
+    if not LINUX:
+        return 100000
     for line in open("/proc/meminfo"):
         if line.startswith("MemAvailable"):
             return int(line.split()[1]) // 1024
@@ -63,6 +68,8 @@ def free_mb():
 
 def swap_mb():
     """how much lies in the swap file: the safety net, not a place to live"""
+    if not LINUX:
+        return 0
     d = {l.split(":")[0]: int(l.split()[1]) for l in open("/proc/meminfo") if l.startswith("Swap")}
     return (d.get("SwapTotal", 0) - d.get("SwapFree", 0)) // 1024
 
@@ -97,6 +104,8 @@ def peak(name, mb=None):
 
 
 def alive(pid):
+    if not LINUX:
+        return subprocess.run(["ps", "-p", str(pid)], capture_output=True).returncode == 0
     try:
         return open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()[0] != "Z"
     except OSError:
@@ -243,7 +252,7 @@ def env(online=False, extra=None):
 def stop_pid(pid, grace=4):
     """ends one of OUR engines"""
     try:
-        if b"rustudio" not in open(f"/proc/{pid}/cmdline", "rb").read():
+        if LINUX and b"rustudio" not in open(f"/proc/{pid}/cmdline", "rb").read():
             return
         os.kill(pid, signal.SIGCONT)
         os.kill(pid, signal.SIGTERM)
