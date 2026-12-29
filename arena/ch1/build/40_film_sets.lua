@@ -194,7 +194,6 @@ local function shop(clean)
 		add(rest, "Hd_SootCeil", CF(2, 9.98, -13.4))
 		add(rest, "Hd_SootFloor", CF(1.8, 0.02, -10.2))
 		add(rest, "Hd_SootFloor", CF(-4.6, 0.024, -8.2) * A(0, rad(90), 0))
-		box(rest, "Clean", -4.95, -1.85, 0, 0.014, -5.35, -3.45, { 158, 152, 143 }, "Concrete", "M1_ConcreteDry") -- here stood the red cart
 	end
 	m.WorldPivot = CF()
 	m.Parent = sets

@@ -41,7 +41,9 @@ local function toward(from, to) -- at from, +Z runs to the point
 	return CFrame.lookAt(from, from + d, math.abs(d.Unit.Y) > 0.98 and Vector3.zAxis or Vector3.yAxis)
 end
 local function up(from, to) -- at from, +Y runs to the point
-	return toward(from, to) * A(rad(90), 0, 0)
+	local d = (to - from).Unit -- (never by way of the world's up: nearly upright things flipped by 90 degrees from one picture to the next)
+	local side = math.abs(d.Z) < 0.95 and d:Cross(Vector3.zAxis).Unit or d:Cross(Vector3.xAxis).Unit
+	return CFrame.fromMatrix(from, side, d)
 end
 
 -- ===== things that move: a list of parts with their places seen from the pivot
@@ -626,7 +628,7 @@ function SHOT.S10(self, t, T, men)
 	local x = -3 - 1.15 * E(t, 0.9, 2.1)
 	talk(self, T, men, x)
 	if men.marco then
-		wrench(self, V(x + 0.45, CART + 0.11 + 0.5 * (1 - E(t, 0.1, 0.6)), -4.6), hand(men.marco, "r"))
+		wrench(self, V(x + 0.45, CART + 0.11 + 0.95 * (1 - E(t, 1.5, 2.2)), -4.6), hand(men.marco, "r"))
 	end
 end
 function SHOT.S11(self, _, T, men)
@@ -708,7 +710,7 @@ end
 local WAY = { { 0, V(2.4, 2.9, -8.8) }, { 1.4, V(-3.7, 0.03, -4.7) }, { 2.2, V(-3.1, 0.03, -4.2) }, { 3.2, V(-0.7, 0.1, -7.2) }, { 4.2, V(1.5, 0.1, -7.8) }, { 5.2, ASHNUT }, { 9, ASHNUT } }
 function SHOT.S24(self, t, _, _, cam)
 	door(self, 4.5, true)
-	local w = t < 2.2 and t or t + 0.4
+	local w = t + 0.4 * E(t, 2.2, 2.6) -- (it was a jump: the light was somewhere else from one picture to the next)
 	local shake = 0.12 * (1 - E(w, 4.9, 5.6)) -- his hand trembles until he hears the words
 	own(self, cam, path(w, WAY) + V(shake * sin(w * TAU * 4.3), 0, shake * sin(w * TAU * 5.2)), { shade = 0.5 })
 	self:put("ChainLying", CF(ASHNUT))
@@ -718,7 +720,7 @@ function SHOT.S25(self, t)
 	local y = 0.75 + 1.15 * E(t, 0.9, 2.4)
 	local H = V(-1.15, y + 0.25, -6.55)
 	local S = H + V(-1.2, 1.35, 1.4)
-	self.arms = { right = self.space * Arms.block(H, S, 2.7, 0), scale = 2.7, shade = 0.55 }
+	self.arms = { right = self.space * Arms.block(H, S, 1.5, 0), scale = 1.5, shade = 0.55 }
 	local p = H + (H - S).Unit * 0.05 + V(0.1, -0.35, 0)
 	local sway = 0.1 * sin(t * 4.4) * E(t, 0.9, 1.4)
 	local n = p + V(sway, -0.62 * E(t, 0.5, 1.4) - 0.1, 0)
@@ -762,7 +764,7 @@ function SHOT.S26(self, t, _, men)
 		nut(self, n - V(0, 0.12, 0))
 	end
 end
-local HP = V(0, -0.44, -1.4)
+local HP = V(0, -0.17, -1.95) -- the whole message is in the picture
 function SHOT.S28(self, t, _, _, cam)
 	local breath = 0.004 * sin(TAU * 0.25 * t)
 	local grip = 0.02 * (E(t, 5.6, 5.75) - 0.6 * E(t, 5.75, 5.9))
@@ -785,8 +787,9 @@ function SHOT.S29(self, t, _, men)
 		local C = y[1]
 		local a, b = hand(y, "r"), hand(y, "l")
 		local low = mix((a + b) / 2 - V(0, 0.75, 0), C * V(0, 0.3, -0.6), on)
-		self:put("Strand", up(low, t < 1.5 and a or C * V(0.33, 1, -0.44)))
-		self:put("Strand2", up(low, t < 1.5 and b or C * V(-0.33, 1, -0.44)))
+		local over = E(t, 1.3, 1.65) -- out of his hands, around his neck
+		self:put("Strand", up(low, mix(a, C * V(0.33, 1, -0.44), over)))
+		self:put("Strand2", up(low, mix(b, C * V(-0.33, 1, -0.44), over)))
 		nut(self, low - V(0, 0.12, 0))
 	end
 end

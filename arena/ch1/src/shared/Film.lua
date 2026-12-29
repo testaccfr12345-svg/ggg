@@ -26,6 +26,12 @@ local Places = require(here:WaitForChild("Places"))
 
 local Film = {}
 local AWAY = CFrame.new(0, -800, 0)
+local Fix = require(here:WaitForChild("ShotFix"))
+for _, s in Shots do
+	if type(s) == "table" and s.id and Fix.cams[s.id] then
+		s.keys = Fix.cams[s.id]
+	end
+end
 local MEN = { marco = "MARCO", vargo = "VARGO", heavy = "BIGMAN", driver = "BODYGUARD", you = "YOU" }
 local BIG = { heavy = 1.12 } -- the acting is made for a man of this size
 local OFF = { marco = { "Hat", "Extra_Chain" }, you = { "Extra_Chain" } } -- his cap lies on the cart, the chain with the nut is moved by the film. You get it only in the ashes
@@ -364,6 +370,18 @@ function Run:frame(T, dt, still)
 		local track = tracks[who]
 		if track and Core.pose(track, t, m.pose) then
 			men[who] = m.pose
+			if shot.id == "S29" then -- the recorded arms turn over in three pictures: softer
+				local was, k = self.softArms, 1 - math.exp(-dt * 13)
+				if was and t > 0.05 then
+					m.pose[3], m.pose[4] = was[1]:Lerp(m.pose[3], k), was[2]:Lerp(m.pose[4], k)
+				end
+				self.softArms = { m.pose[3], m.pose[4] }
+			end
+			if table.find(Fix.arms[shot.id] or {}, who) then
+				local k = BIG[who] or 1
+				m.pose[3] = m.pose[1] * CFrame.new(1.5 * k, 0, 0) * CFrame.Angles(0.06, 0, 0.05)
+				m.pose[4] = m.pose[1] * CFrame.new(-1.5 * k, 0, 0) * CFrame.Angles(0.06, 0, -0.05)
+			end
 		end
 	end
 	if shot.id == "S30" and (cf.Position - Vector3.new(-4.55, 4.5, 8)).Magnitude < 2.6 then -- the lids are shut: from now on these are his own eyes
@@ -491,7 +509,7 @@ function Film.play(name, o)
 				cf, fov, bar = run:frame(T, dt)
 			end
 			if not cf then
-				shell:close("end", { look = run.lastLook, blend = 0, tool = tool })
+				shell:close("end", { look = run.lastLook, blend = name == "intro" and 0.3 or 0, tool = tool })
 				return run.lastCf, run.lastFov
 			end
 			run.lastCf, run.lastFov, run.lastLook = cf, fov, cf.LookVector
