@@ -53,6 +53,9 @@ end
 local armR, armL = makeArm("RightArm"), makeArm("LeftArm")
 
 local gun = ReplicatedStorage:WaitForChild("Guns"):WaitForChild(G.Model):Clone()
+if not gun.PrimaryPart then
+	gun.WorldPivot = CFrame.identity -- the stored model lies in gun space. Real Roblox made another pivot out of the parts: the gun lay backwards in his hand (29 Dec 2026)
+end
 gun:ScaleTo(SC)
 gun.Parent = folder
 local pivot = gun:GetPivot()

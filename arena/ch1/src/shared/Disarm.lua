@@ -47,6 +47,9 @@ local function make(kind)
 		return nil
 	end
 	local m = src:Clone()
+	if not m.PrimaryPart then
+		m.WorldPivot = CFrame.identity -- see PistolClient
+	end
 	m:ScaleTo(G.View.Scale)
 	for _, p in ipairs(m:GetDescendants()) do
 		if p:IsA("BasePart") then

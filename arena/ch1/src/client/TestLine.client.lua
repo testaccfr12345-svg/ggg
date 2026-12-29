@@ -26,6 +26,9 @@ pad.Parent = line
 local wrong, count = nil, 0 -- what the engine says about something that did not come
 local function hear(text)
 	text = tostring(text)
+	if string.find(text, "PBR textures may not") then -- it says so and shows them all the same
+		return
+	end
 	if string.find(text, "ailed to load") or string.find(text, "not authorized") or string.find(text, "HTTP 4") or string.find(text, "ermission") then
 		count += 1
 		wrong = wrong or string.sub(text, 1, 130)
@@ -38,6 +41,14 @@ pcall(function()
 end)
 LogService.MessageOut:Connect(hear)
 
+local gun = "" -- how the stored pistol lies in this engine: 180 / 0 is right
+pcall(function()
+	local m = RS.Guns.USP_Compact
+	local function turn(cf)
+		return math.round(math.deg(math.acos(math.clamp(-cf.LookVector.Z, -1, 1))))
+	end
+	gun = string.format("   gun %d/%d", turn(m.Slide.CFrame), turn(m:GetPivot()))
+end)
 local frames, quiet = 0, 0
 RunService.RenderStepped:Connect(function()
 	frames += 1
@@ -57,7 +68,7 @@ while true do
 	quiet = (r.open > 0 or queue > 0) and 0 or quiet + 1
 	local first = next(r.lost)
 	line.Visible = quiet < STAY or r.failed > 0 or count > 0
-	line.Text = string.format("TEST v%d   %d fps   %d MB   here %d   on the way %d (%d)%s%s", game.PlaceVersion, math.round(frames / (os.clock() - before)), fine and memory or 0, r.ok, r.open, queue,
+	line.Text = string.format("TEST v%d   %d fps   %d MB   here %d   on the way %d (%d)%s%s%s", game.PlaceVersion, math.round(frames / (os.clock() - before)), fine and memory or 0, r.ok, r.open, queue, gun,
 		r.failed > 0 and string.format("   MISSING %d: %s %s", r.failed, string.match(first, "%d+$") or first, r.lost[first]) or "",
 		wrong and string.format("\n%d x %s", count, wrong) or "")
 end

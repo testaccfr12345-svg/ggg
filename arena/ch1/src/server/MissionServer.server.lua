@@ -1680,6 +1680,13 @@ HEAR["next"] = function() -- NEXT on the end screen
 		end
 	end
 end
+function HEAR.over(from) -- START OVER in the pause: this mission from its first second
+	local id = M and M.id
+	if id and from == run and not loading then
+		quit()
+		HEAR.play(id, false)
+	end
+end
 function HEAR.quit()
 	if workspace:GetAttribute("Phase") ~= "menu" then
 		quit()

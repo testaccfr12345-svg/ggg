@@ -917,6 +917,30 @@ function T.objective(n, done)
 		dutyOff(new and LOOK.fade.cut or LOOK.fade.goal[2])
 	end
 end
+local always -- small, under the buttons at the top left, as long as there is something to do (owner, 29 Dec 2026: "add objectives")
+task.defer(function()
+	always = Ui.text(play, { text = " ", css = 17, weight = "SemiBold", color = C.W, caps = true, space = 1, shadow = true, name = "Always" })
+	local bar = Instance.new("Frame")
+	bar.Name, bar.BackgroundColor3, bar.BorderSizePixel, bar.Parent = "Line", C.RED, 0, play
+	local function place()
+		local x, y = Ui.px(30), Ui.px(72)
+		always.gui.Position, bar.Position, bar.Size = UDim2.fromOffset(x + Ui.px(9), y), UDim2.fromOffset(x, y), UDim2.fromOffset(math.max(2, Ui.px(3)), Ui.px(20))
+	end
+	each(place)
+	place()
+	local was
+	while true do
+		local words = goal and (string.gsub(goal, "%*", "")) or false
+		if words ~= was then
+			was = words
+			if words then
+				always:set(words)
+			end
+			always.gui.Visible, bar.Visible = words ~= false, words ~= false
+		end
+		task.wait(0.2)
+	end
+end)
 function T.goal()
 	return goal and (string.gsub(goal, "%*", "")) or nil
 end

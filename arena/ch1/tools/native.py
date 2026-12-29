@@ -65,6 +65,8 @@ def patch(place):
     b, p, out = place.read_bytes(), 32, []
     out.append(b[:32])
     cls, done = {}, False
+    many = {i: len(t) for i, (c, t) in x.classes.items() if c == "Model"}
+    has = any(q[0] == "Model" and q[2] == "NeedsPivotMigration" for q in x.props)
     while p < len(b):
         name = b[p:p + 4]
         c, u, _ = struct.unpack_from("<III", b, p + 4)
@@ -83,6 +85,11 @@ def patch(place):
                 out.append(b"PROP" + struct.pack("<III", 0, len(d), 0) + d)
                 p, done = end, True
                 continue
+        if name == b"PRNT" and not has:  # every file of Roblox says it: the pivots in here are final. Without it the engine made its own ones (the pistol lay backwards in his hand)
+            for i, k in many.items():
+                d = struct.pack("<I", i) + struct.pack("<I", 19) + b"NeedsPivotMigration" + b"\x02" + bytes(k)
+                out.append(b"PROP" + struct.pack("<III", 0, len(d), 0) + d)
+            has = True
         out.append(b[p:end])
         p = end
     if not done:

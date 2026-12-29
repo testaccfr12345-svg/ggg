@@ -40,7 +40,7 @@ local LOOK = {
 	below = CF(-0.34, -1.75, 0.3), tilt = A(rad(-42), rad(16), rad(12)), -- where it comes from
 	up = { 2.3, 0.86, 1.9, 0.8 }, down = { 3.1, 0.95, 3.4, 0.95 }, -- springs: Hz and damping of the way, Hz and damping of the wrist, which comes a little later
 	quick = 0.13,
-	sway = 0.055, breath = 0.004, step = 0.011,
+	sway = 0.018, breath = 0.004, step = 0.011,
 	canvas = 360, high = 705,
 	screen = {
 		ground = rgb(14, 15, 19), line = rgb(46, 48, 56), text = rgb(240, 240, 243), grey = rgb(150, 154, 164), his = rgb(52, 55, 64), mine = rgb(168, 55, 31), warm = rgb(255, 236, 214),
@@ -394,70 +394,98 @@ local function write(t, side, data, from, to) -- lines from .. to of the paper o
 			r.labels[c] = l
 		end
 	end
-	local size, y, col = look.letters[1], 0, {}
-	while true do -- as big as it fits
-		local x = 0
-		table.clear(col)
-		for c = 1, many - 1 do -- the last column takes what is left
-			local w = 0
+	local rules = {}
+	local function layout()
+		for _, r in rules do
+			r:Destroy()
+		end
+		table.clear(rules)
+		local size, y, col = look.letters[1], 0, {}
+		while true do -- as big as it fits
+			local x = 0
+			table.clear(col)
+			for c = 1, many - 1 do -- the last column takes what is left
+				local w = 0
+				for _, r in rows do
+					if #r.cells > c then
+						local l = r.labels[c]
+						l.TextSize, l.Size = math.floor(size * r.by[c]), UDim2.fromOffset(2000, 200)
+						w = math.max(w, l.TextBounds.X)
+					end
+				end
+				col[c] = x
+				x += math.ceil(w) + size * 0.7
+			end
+			col[many] = x
+			y = 0
+			local fits = x < wide * 0.72 or many == 1
 			for _, r in rows do
-				if #r.cells > c then
-					local l = r.labels[c]
-					l.TextSize, l.Size = math.floor(size * r.by[c]), UDim2.fromOffset(2000, 200)
-					w = math.max(w, l.TextBounds.X)
+				local lines = 1
+				table.clear(r.rows)
+				for c, l in r.labels do
+					local s = math.floor(size * r.by[c])
+					local left = #r.cells == 1 and 0 or col[c]
+					local w = c == #r.cells and wide - left or (col[c + 1] or wide) - left
+					l.TextSize, l.Size = s, UDim2.fromOffset(w, 900)
+					local b = l.TextBounds
+					r.rows[c] = math.max(1, math.floor(b.Y / (s * LOOK.pitch) * math.max(1, r.by[c]) + 0.6))
+					lines = math.max(lines, r.rows[c])
+					if b.X > w + 1 then
+						fits = false
+					end
 				end
+				r.y, r.lines = y, r.cells[1] == "" and #r.cells == 1 and 0.6 or lines
+				y += r.lines * size * LOOK.pitch
 			end
-			col[c] = x
-			x += math.ceil(w) + size * 0.7
+			if fits and y <= high or size <= look.letters[2] then
+				break
+			end
+			size -= 2
 		end
-		col[many] = x
-		y = 0
-		local fits = x < wide * 0.72 or many == 1
+		local pitch = size * LOOK.pitch
+		local down = math.floor(math.max(0, (high - y) * (#rows <= 3 and 0.42 or 0.1))) -- few words stand in the middle
 		for _, r in rows do
-			local lines = 1
-			table.clear(r.rows)
 			for c, l in r.labels do
-				local s = math.floor(size * r.by[c])
 				local left = #r.cells == 1 and 0 or col[c]
-				local w = c == #r.cells and wide - left or (col[c + 1] or wide) - left
-				l.TextSize, l.Size = s, UDim2.fromOffset(w, 900)
-				local b = l.TextBounds
-				r.rows[c] = math.max(1, math.floor(b.Y / (s * LOOK.pitch) * math.max(1, r.by[c]) + 0.6))
-				lines = math.max(lines, r.rows[c])
-				if b.X > w + 1 then
-					fits = false
+				local still = l:GetAttribute("Still")
+				local dx, dy = still and 0 or rough(r.n * 7 + c) * size * 0.16, still and 0 or rough(r.n * 3 + c) * size * 0.08
+				l.Size = UDim2.fromOffset(l.Size.X.Offset, math.ceil((#r.cells == 1 and r.lines or r.rows[c]) * pitch)) -- a short word stands beside the first line of a long one
+				l.Position = UDim2.fromOffset(math.floor(room[1] + left + dx), math.floor(room[2] + down + r.y + dy))
+				if not still then
+					l.Rotation = rough(r.n * 5 + c) * (LOOK.inks[font] == "print" and 0.1 or 0.9)
 				end
 			end
-			r.y, r.lines = y, r.cells[1] == "" and #r.cells == 1 and 0.6 or lines
-			y += r.lines * size * LOOK.pitch
 		end
-		if fits and y <= high or size <= look.letters[2] then
-			break
-		end
-		size -= 2
-	end
-	local pitch = size * LOOK.pitch
-	local down = math.floor(math.max(0, (high - y) * (#rows <= 3 and 0.42 or 0.1))) -- few words stand in the middle
-	for _, r in rows do
-		for c, l in r.labels do
-			local left = #r.cells == 1 and 0 or col[c]
-			local still = l:GetAttribute("Still")
-			local dx, dy = still and 0 or rough(r.n * 7 + c) * size * 0.16, still and 0 or rough(r.n * 3 + c) * size * 0.08
-			l.Size = UDim2.fromOffset(l.Size.X.Offset, math.ceil((#r.cells == 1 and r.lines or r.rows[c]) * pitch)) -- a short word stands beside the first line of a long one
-			l.Position = UDim2.fromOffset(math.floor(room[1] + left + dx), math.floor(room[2] + down + r.y + dy))
-			if not still then
-				l.Rotation = rough(r.n * 5 + c) * (LOOK.inks[font] == "print" and 0.1 or 0.9)
+		if LOOK.rule.kinds[t.kind] and not more.font then -- the lines of the paper run under the words
+			for i = 0, math.floor((high - down) / pitch + 0.4) do
+				rules[i + 1] = make("Frame", side, {
+					Name = "Rule", BackgroundColor3 = LOOK.rule.color, BackgroundTransparency = LOOK.rule.clear, BorderSizePixel = 0, ZIndex = 0,
+					Position = UDim2.fromOffset(room[1] - 14, math.floor(room[2] + down + (i + LOOK.rule.at) * pitch)), Size = UDim2.fromOffset(wide + 26, 2),
+				})
 			end
 		end
 	end
-	if LOOK.rule.kinds[t.kind] and not more.font then -- the lines of the paper run under the words
-		for i = 0, math.floor((high - down) / pitch + 0.4) do
-			make("Frame", side, {
-				Name = "Rule", BackgroundColor3 = LOOK.rule.color, BackgroundTransparency = LOOK.rule.clear, BorderSizePixel = 0, ZIndex = 0,
-				Position = UDim2.fromOffset(room[1] - 14, math.floor(room[2] + down + (i + LOOK.rule.at) * pitch)), Size = UDim2.fromOffset(wide + 26, 2),
-			})
+	local function seen() -- a label nobody has drawn yet says it is 0 wide: on his phone the first column was squeezed to one letter
+		local sum = 0
+		for _, r in rows do
+			for _, l in r.labels do
+				sum += l.TextBounds.X
+			end
 		end
+		return sum
 	end
+	layout()
+	task.spawn(function()
+		local was = seen()
+		for _ = 1, 20 do
+			task.wait(0.05)
+			local sum = side.Parent and seen() or was
+			if math.abs(sum - was) > 1 then
+				layout()
+				was = seen()
+			end
+		end
+	end)
 end
 
 -- ============================================================ up and down
@@ -589,11 +617,11 @@ local function put(n, dt, eye) -- where it is in this frame, and his arm on it
 	n.thing.put(turned == 0 and P or P * CF(0, math.sin(turned) * 0.05, math.sin(turned) * 0.1) * A(0, turned, 0))
 	local hand = n.hand or look.hand
 	local E = P * hand
-	local left = Arms.block(E, E + eye:VectorToWorldSpace(look.arm), 1, look.roll)
+	local left = Arms.block(E, E + P:VectorToWorldSpace(look.arm), 1, look.roll) -- the arm turns with what it holds: it never slides on it
 	local right
 	if n.right then
 		local R = P * n.right
-		right = Arms.block(R, R + eye:VectorToWorldSpace(look.arm * V(-1, 1, 1)), 1, -look.roll)
+		right = Arms.block(R, R + P:VectorToWorldSpace(look.arm * V(-1, 1, 1)), 1, -look.roll)
 	end
 	Arms.pose("read", right, left)
 	return u
