@@ -1134,3 +1134,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 04:30: "one by one" means: ONE picture per message, he says yes or what to change, then the next one. Never all in one go. UI review started with 1 of 17 (main menu).
 - 2026-12-30 04:35: UI 1 of 17 main menu APPROVED.
 - 2026-12-30 04:45: Main menu again: CONTINUE and CHAPTERS are confusing, he wants only PLAY, SETTINGS, CREDITS (PLAY opens the chapters page, a tap on Chapter 1 goes on where he stopped). The black paint behind the button a bit to the left.
+- 2026-12-30 04:55: Main menu: the words stay where they were, ONLY the black paint behind PLAY goes left.
