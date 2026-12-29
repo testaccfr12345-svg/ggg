@@ -337,4 +337,5 @@ BRAINS > BASE: seen in the engine, frame by frame, all in /tmp/claude-0/s/397983
 >> MISSION1-EYES > ENGINE: new client word { "pocket" } in MissionClient.SHOW (his phone goes away when men come), used by M1 yard.
 MISSION M2 > MAPS M2: no Use for the night shift board (the mission puts 'shift' at 26, 8.4, -44.3 on the north wall of LOCKER: please give it a paper there); the 'boots' paper at x 20.6 sits inside the thickness of wall LockerW.
 PEOPLE (PeopleLife.lua): hand at the ear (on_phone, answer, hand_ear) is one spot EAR: elbow down and in front, no wing (a spot may set .near = how far the arm block passes the shoulder). Idle arms hang a bit forward and closer; calm men no longer cross their arms on their own.
+HELD + HUDTEXT: while a phone or paper is up, the speech strip stands at the top (one strip only): HudText.raise, Held says it every frame.
 C MAIN > BASE, VOICE: every build ended with exit 1 since the first voice pack: build.py took the lip tables (mouth = "1666...") for asset numbers. It skips them now (1 line in tools/build.py).

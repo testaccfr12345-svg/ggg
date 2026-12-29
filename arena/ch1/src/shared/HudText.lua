@@ -344,6 +344,7 @@ local now = nil -- what else stands there: { kind, card, from, till, item }
 local queue = {} -- what waits
 local restAt = -9 -- until then nothing new
 local top, topMoved = 0, nil -- points from the lower edge of the screen to the upper edge of all that; the help line for fingers stands above it
+local raised = false -- a phone or a paper is up: the speech stands at the top of the screen, one strip only
 local function stack() -- from the bottom up. What is there already moves only when somebody new needs the place under it
 	local y = base("say")
 	local air = Ui.px(LOOK.low.air)
@@ -354,6 +355,31 @@ local function stack() -- from the bottom up. What is there already moves only w
 			c.root.Position = UDim2.new(0.5, 0, 1, -y)
 		end
 		y += c.h + Ui.px(out[2] or 0) + Ui.px(out[4] or 0) + air
+	end
+	if raised then
+		local c = rows[1] and rows[1].card or now and now.card
+		local _, H = Ui.screen()
+		local _, up = Ui.safe()
+		for _, list in cards do
+			for _, o in list do
+				if o.busy and o ~= c and (now and o == now.card or o == (rows[2] and rows[2].card)) then
+					o.y, o.root.Position = nil, UDim2.new(0.5, 0, 0, -1000)
+				end
+			end
+		end
+		if c then
+			local out = c.strip and c.strip.look.out or NONE
+			local at = math.max(up, Ui.px(8)) + c.h + Ui.px(out[2] or 0) -- its lower edge, from the top
+			c.y = H - at
+			c.root.Position = UDim2.new(0.5, 0, 1, -c.y)
+		end
+		if y ~= top then
+			top = y
+			if topMoved then
+				topMoved()
+			end
+		end
+		return
 	end
 	for _, r in rows do
 		put(r.card)
@@ -380,6 +406,13 @@ local function restack()
 		now.card.y = nil
 	end
 	stack()
+end
+function T.raise(on) -- Held says it every frame
+	on = on and true or false
+	if on ~= raised then
+		raised = on
+		restack()
+	end
 end
 each(function()
 	if now then
