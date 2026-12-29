@@ -10,7 +10,7 @@ def body(a):
         if len(c): mid[x],th[x]=c.mean(),c.max()-c.min()+1
     g=np.exp(-np.linspace(-2,2,31)**2); smooth=lambda v: np.convolve(np.pad(v,15,'edge'),g/g.sum(),'valid')
     m2,t2=smooth(mid),smooth(th); m2[:50],t2[:50]=mid[:50],th[:50]; return m2,t2
-def stroke(col,w,cap=52):
+def stroke(col,w,cap=52,rough=1.0): # rough = how much the end wiggles (small bars need more)
     a=np.asarray(Image.open(D+f'a/line_{col}3.png').convert('RGBA'),float); H,W=a.shape[:2]; mid,th=body(a)
     a[np.abs(np.mgrid[0:H,0:W][0]-np.interp(np.arange(W),[0,350,620],[45,36,28])[None])>22]=0 # the loose spots beside the stroke go
     out=np.zeros((H,w,4)); y=np.arange(H)
@@ -27,7 +27,7 @@ def stroke(col,w,cap=52):
     # the end: cut nearly straight, a little wiggly, 4 times finer than the picture so it stays clean
     big=Image.fromarray(np.uint8(np.clip(out,0,255))).resize((w*3,H*3),Image.LANCZOS); o=np.asarray(big,float).copy(); yy=np.arange(H*3)/3
     r=np.random.default_rng(3); wig=1.5*np.sin(yy/2.9+.6)+.8*np.sin(yy/1.3)+np.interp(yy,np.linspace(0,H,60),r.normal(size=60)*.3)
-    o[...,3]*=np.clip((w-6+wig)[:,None]*3-np.arange(w*3)[None],0,1); return Image.fromarray(np.uint8(np.clip(o,0,255)))
+    o[...,3]*=np.clip((w-6*rough+wig*rough)[:,None]*3-np.arange(w*3)[None],0,1); return Image.fromarray(np.uint8(np.clip(o,0,255)))
 if __name__=='__main__':
     stroke('bone',620).save(D+'a/bar_bone.png'); stroke('gold',620).save(D+'a/bar_gold.png'); stroke('gold',406).save(D+'a/bar_gold_part.png')
     o=Image.new('RGB',(1240,330),(8,8,8))
