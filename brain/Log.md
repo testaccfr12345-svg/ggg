@@ -1142,6 +1142,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 05:15: UI 2 of 17 chapters APPROVED (yellow paint left 6). Same small shift done for the paint in pause and credits.
 - 2026-12-30 05:25: Loading screen: the end of the bar was too thin. New bar with the same thickness from end to end (bar.py), also for the sliders in the settings.
 - 2026-12-30 05:45: Loading: it HAS to be the bar, the FIRST brush bar was good, only its thin end had to be fixed (no picture that paints itself, no straight bar). "Fix X" = change only X, never a new idea.
+- 2026-12-29: The Horizon: he moved on from the leaderboard, asked to see the other new UIs (Daily, Hardcore, menu, day counter); sent.
 - 2026-12-30 05:55: Loading bar: the front of the gold is not round, but cut nearly straight and a little wiggly (same for the end of the whole bar).
 - 2026-12-30 06:00: UI 3 of 17 loading APPROVED.
 - 2026-12-30 06:05: Black screen: only the little yellow line under the words had to be fixed: now one clean stroke like the approved loading bar (also in GRAB IT).
