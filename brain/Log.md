@@ -1184,3 +1184,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 10:55: Pause: CHECKPOINT and START OVER are out, only RESUME, SETTINGS, QUIT (I read it so, told him). NEW: one confirmation window for everything (question, small line, YES and NO that look the same). Picture C1 sent, waits.
 - 2026-12-30 11:00: Pause (RESUME, SETTINGS, QUIT) and the confirmation window APPROVED.
 - 2026-12-30 11:05: Settings APPROVED. Only credits is left.
+- 2026-12-30 11:15: Support window drawn (18b): 25, 100, 500 Robux, same window as the confirmation. FACT: in the game now nothing happens on a tap, the 3 developer products do not exist yet (ProductId 0 in Menus.lua). He has to make them in "testing" and give the numbers. Waits for his yes to credits + support.
