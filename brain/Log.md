@@ -1161,3 +1161,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 07:50: Talking UI: NO stroke or ":" between name and line. Long text: the brush grows with the text, always one line; the longest line in the game (60 letters) fits; longer ones or when buttons are in the way: in two parts, one after the other. Sent, waits.
 - 2026-12-30 07:55: Talking UI APPROVED (small, gold face, yellow name, no stroke, one line, brush grows). Next: choices, phone call.
 - 2026-12-30 08:10: Choices STAY in the game. One yellow and one black was confusing: both answers must look the same (black brush), only the tapped one flashes yellow.
+- 2026-12-30 08:20: Choices APPROVED, new rule: the RIGHT answer is YELLOW, the wrong one is black. A wrong answer has a consequence: he gets killed or something goes wrong. (To build with the new story: every choice needs a right and a wrong answer.)
