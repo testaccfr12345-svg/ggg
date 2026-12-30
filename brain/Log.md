@@ -1353,3 +1353,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): no more video ideas from me. He records himself, I only edit and write captions.
 - 2026-12-30 The Horizon (user): wants video ideas again, not trending. 5 plain gameplay ideas sent.
 - 2026-12-30 The Horizon (user): no spawn / chop tree videos, already done. New idea sent: lead zombies into a bear.
+- 2026-12-30 The Horizon (user): bear idea rejected, he records himself. No more video ideas, only edit and caption.
