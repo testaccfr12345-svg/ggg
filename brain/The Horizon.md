@@ -1011,3 +1011,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 TikTok captions (user): NO capital letters, sound like a real person. He wants #creatorsearchinsights and #likesandviewsontiktok in it.
 - 2026-12-30 TikTok captions (user): ALWAYS include #thehorizon.
 - 2026-12-30 TikTok captions (user): professional, NOT "me and my friends made this game". Still no capitals, still human, always #thehorizon.
+- 2026-12-30 (user): old Daily (3 cards) REJECTED: "tooo much". New Daily sent: campfire page like the leaderboard, no boxes, 3 lines with item picture + count, line, 1 free spin 1/3. Waiting for his yes.
+- 2026-12-30 (user) DECISION: Hardcore is ALWAYS Hard. Picking Hardcore selects Hard and greys out Easy and Medium. When building it, the server must force Hard too. Still open: world gone when one dies or only when everyone is dead.
+  - Sources: `design/new_uis/daily_campfire.luau`, `hardcore.luau`. Lobby file downloaded again 2026-12-30: all scripts are the same as on 2026-12-29.

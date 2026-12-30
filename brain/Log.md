@@ -1257,3 +1257,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: TikTok captions all lower case and human.
 - 2026-12-30 The Horizon: #thehorizon always in the TikTok caption.
 - 2026-12-30 The Horizon: captions professional, no "me and my friends made this".
+- 2026-12-30 The Horizon: Daily with cards rejected (too much), simple campfire Daily sent. Hardcore = always Hard.
