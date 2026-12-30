@@ -12,9 +12,9 @@ data.threads = { thread = { who = "TITO", lines = function(map) -- Nuevo's phone
 	return list
 end } }
 data.loot = { -- what lies beside a fallen man (Loot)
-	pistol = { who = "NUEVO", thing = "Pistol", verb = "TAKE", goal = 3, away = 1.8, at = { 35.4, 0.15, 143.2 }, box = { 3, 60, 110, 160 } },
+	pistol = { who = "NUEVO", thing = "Pistol", verb = "TAKE", goal = 7, away = 1.8, at = { 35.4, 0.15, 143.2 }, box = { 3, 60, 110, 160 } },
 	thread = { who = "NUEVO", thing = "Phone", verb = "READ", side = "left", away = 2, at = { 36.5, 0.15, 141.5 }, box = { 3, 60, 110, 160 }, when = "thread", gone = "threadRead", thread = "thread" },
-	keys = { who = "TITO", thing = "Keys", verb = "TAKE", goal = 4, away = 2, at = { 58, 0.15, 136 }, box = { 3, 59, 118, 158 }, when = "keysLie" },
+	keys = { who = "TITO", thing = "Keys", verb = "TAKE", goal = 10, away = 2, at = { 58, 0.15, 136 }, box = { 3, 59, 118, 158 }, when = "keysLie" },
 }
 local LEAST = { ["USP Compact"] = { 12, 24 } }
 local told = {} -- what he has read once does not come again after a fall. Empty at every new start
@@ -57,6 +57,44 @@ local function goal(n) -- the same one is not shown twice. After a fall the dire
 			goalNow = n
 			G.run({ { "objective", n or false } })
 		end
+	end
+end
+-- one small step after the other (user, 31 Dec 2026: "just make it objective to take down him then shit and that and step by step"). The number says itself from what is done already, in every picture
+local CROSS, LOOKOUT, KNIFE, ROPE, LOADER, GUARD, GUN, HIDE, CREW, KEYS, LAST, BACK, UNLOCK, LIFT, LIGHT, ORDER = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
+local STEP = {
+	call = function(G)
+		local s = G.state("BETO")
+		return G.flags.knife and ROPE or (G.my.near or s == "combat" or s == "search" or s == "warn") and LOOKOUT or CROSS
+	end,
+	knife = function(G)
+		return G.flags.knife and ROPE or KNIFE
+	end,
+	lockup = function(G)
+		return G.fell.LOADER and GUARD or LOADER
+	end,
+	guard = function(G)
+		return G.fell.NUEVO and GUN or GUARD
+	end,
+	yard = function(G)
+		return not G.has("USP Compact") and GUN or G.fell.TITO and G.fell.FLACO and G.fell.RAFA and KEYS or CREW
+	end,
+	keys = function(G)
+		return G.my.last and not G.fell.MEMO and not G.flags.memoRan and LAST or BACK
+	end,
+	home = function(G)
+		return G.flags.light and ORDER or G.flags.shutter and LIGHT or G.flags.lock and LIFT or UNLOCK
+	end,
+}
+local function step(name) -- at the start of a beat: said again after a fall
+	return function(G)
+		goal(STEP[name](G))(G)
+	end
+end
+local function on(name, G) -- all the time: the next one as soon as this one is done
+	local n = STEP[name](G)
+	if goalNow ~= n then
+		goalNow = n
+		G.run({ { "objective", n } })
 	end
 end
 local function both(id, words, after) -- words he reads once, then what follows. Second time only what follows
@@ -164,7 +202,7 @@ local function pistol(G) -- it lies on the ground. Never a second one, never new
 end
 local function way(name, other)
 	return {
-		enter = { { "checkpoint", name }, goal(3) },
+		enter = { { "checkpoint", name }, step("guard") },
 		on = {
 			["enter:LISTEN"] = { listen },
 			["reached:NUEVO:NuevoStory"] = { { "wait", 0.6 }, story },
@@ -179,6 +217,7 @@ local function way(name, other)
 			["enter:" .. other] = { { "go", string.lower(other) } },
 		},
 		tick = function(G, dt)
+			on("guard", G)
 			local my = G.my
 			local armed = G.has("USP Compact") and not G.flags.pistol -- out of the struggle, with the rounds that are left
 			my.armed = armed and (my.armed or 0) + dt or 0
@@ -254,21 +293,22 @@ return {
 					if not G.inside.ROAD then
 						G.run({ { "flag", "kerb" }, { "drive", "PassingCar", "pass" }, { "wait", 2.4 }, { "flag", "kerb", false } }) -- a wall on the kerb while it passes
 					end
-				end, { "wait", 2.6 }, { "mark", "BETO", 3 }, { "text", "U04", "U05", wait = true }, goal(1), { "teach", "walk" }, { "wait", 5 }, { "go", "call" } },
+				end, { "wait", 2.6 }, { "mark", "BETO", 3 }, { "text", "U04", "U05", wait = true }, goal(CROSS), { "teach", "walk" }, { "wait", 5 }, { "go", "call" } },
 				["enter:ROAD"] = { { "go", "call" } },
 			},
 		},
 		call = { -- B2, B3
-			enter = { { "checkpoint", "CORNER" }, { "flag", "kerb", false }, { "rain", 0.7 }, goal(1), function(G) -- his phone rings. After a fall it rings again: it is the chance
+			enter = { { "checkpoint", "CORNER" }, { "flag", "kerb", false }, { "rain", 0.7 }, step("call"), function(G) -- his phone rings. After a fall it rings again: it is the chance
 				G.run({ { "wait", G.again and 6 or 0 }, { "order", "BETO", "phone", "BetoPhone" }, { "wait", 3 }, text(function() return G.pos.Z < -3 and G.state("BETO") == "phone" end, "U07"), { "wait", 2 },
 					{ "talk", "BETO", { "K1", 1.8, "K2", 2.2, "K3", 2.0, "K4", 2.4, "K5", 1.6 }, state = "phone" }, hangUp(4) })
 			end },
 			on = {
-				["enter:MOUTH"] = { goal(2) },
+				["enter:MOUTH"] = { function(G) G.my.near = true end },
 				["down:BETO"] = { { "go", "knife" } },
 				["enter:KNUCKLE"] = { { "go", "lockup" } }, -- took the knife behind his back
 			},
 			tick = function(G)
+				on("call", G)
 				mood(G, "BETO", "CALL", "HUNTED", "HUNTED")
 				local s = G.state("BETO")
 				if not G.crouch and (s == "phone" or s == "calm") and G.time > 3 and near(G, "BetoPhone", 24) and not G.my.low then
@@ -278,7 +318,7 @@ return {
 			end,
 		},
 		knife = { -- B4
-			enter = { { "checkpoint", "KNIFE" }, goal(2), { "music", "QUIET" }, function(G)
+			enter = { { "checkpoint", "KNIFE" }, step("knife"), { "music", "QUIET" }, function(G)
 				if not first("U10") then
 					return
 				end
@@ -299,12 +339,16 @@ return {
 				["event:noblade"] = { { "caption", "rope" }, { "wait", 3 }, { "text", "U13" } }, -- he touches the rope and has no knife
 				["enter:KNUCKLE"] = { { "go", "lockup" } },
 			},
+			tick = function(G)
+				on("knife", G)
+			end,
 		},
 		lockup = { -- B5
-			enter = { { "checkpoint", "ROPE" }, goal(2), { "spawn", "LOADER", "NUEVO" }, both("U15", { { "wait", 1.5 }, { "text", "U15", "U17", wait = true } },
-				{ goal(3), { "wait", 1 }, { "talk", "LOADER", { "G1" }, state = "calm" }, { "chatter", "LOADER", { "G2", "G3", "G4", "G1" }, every = { 3.5, 6 }, state = "calm" } }) },
+			enter = { { "checkpoint", "ROPE" }, step("lockup"), { "spawn", "LOADER", "NUEVO" }, both("U15", { { "wait", 1.5 }, { "text", "U15", "U17", wait = true } },
+				{ { "wait", 1 }, { "talk", "LOADER", { "G1" }, state = "calm" }, { "chatter", "LOADER", { "G2", "G3", "G4", "G1" }, every = { 3.5, 6 }, state = "calm" } }) },
 			on = { ["enter:ABOVE"] = { { "go", "above" } }, ["enter:GANGWAY"] = { { "go", "gangway" } } },
 			tick = function(G)
+				on("lockup", G)
 				mood(G, "LOADER", "WORKSHOP", "HUNTED", "HUNTED")
 			end,
 		},
@@ -314,7 +358,7 @@ return {
 				if G.again and G.flags.loud then
 					friends(G)
 				end
-			end, goal(4), { "rain", 0.85 }, { "music", "SILENCE" }, { "flag", "thread" }, function(G)
+			end, goal(HIDE), { "rain", 0.85 }, { "music", "SILENCE" }, { "flag", "thread" }, function(G)
 				if first("U18") then
 					told.loud = G.flags.loud
 					G.run({ { "caption", "gun" }, { "wait", 3.5 }, { "teach", "gun" }, function() -- a shot in these seconds has said it already
@@ -366,7 +410,7 @@ return {
 				if not G.flags.pistol then -- he left it lying: without this he would have to do Nuevo again
 					G.run({ { "checkpoint", "ABOVE" } })
 				end
-			end, goal(4), function(G) -- after a fall before its lights came it has to drive in again. Later the flag alone puts it there (Props)
+			end, step("yard"), function(G) -- after a fall before its lights came it has to drive in again. Later the flag alone puts it there (Props)
 				if not G.flags.car then
 					G.run({ { "drive", "TitosCar", "tito" } })
 				end
@@ -380,14 +424,15 @@ return {
 				["use:keys"] = { { "go", "keys" } },
 			},
 			tick = function(G)
+				on("yard", G)
 				if G.pos.Z < 39 and G.state("TITO") and first("U32") then -- he goes home without the key
 					G.run({ { "text", "U32" } })
 				end
 			end,
 		},
 		keys = { -- B11
-			enter = { { "checkpoint", "KEYS", least = LEAST }, { "flag", "keys" }, { "rain", 0.6 }, { "spawn", "MEMO" }, { "order", "MEMO", "loop" }, both("Y04", { { "caption", "keys" }, { "wait", 3.5 }, { "text", "Y04", "U19", wait = true }, goal(5), { "wait", 2 }, { "text", "U20" } },
-				{ goal(5), { "music", "LIGHT" } }) },
+			enter = { { "checkpoint", "KEYS", least = LEAST }, { "flag", "keys" }, { "rain", 0.6 }, { "spawn", "MEMO" }, { "order", "MEMO", "loop" }, both("Y04", { { "caption", "keys" }, { "wait", 3.5 }, { "text", "Y04", "U19", wait = true }, { "wait", 2 }, { "text", "U20", wait = true } },
+				{ function(G) G.my.last = true end, { "music", "LIGHT" } }), step("keys") },
 			on = {
 				["down:MEMO"] = { { "music", "HOME" } },
 				["reached:MEMO:MemoTurns"] = { { "flag", "memoRan" } }, -- from here on no bullet touches him: nobody is shot in the back
@@ -395,9 +440,12 @@ return {
 				["enter:HOME"] = { { "go", "home" } },
 				["alarm:MEMO"] = { { "music", "HUNTED" } },
 			},
+			tick = function(G)
+				on("keys", G)
+			end,
 		},
 		home = { -- B12
-			enter = { goal(5), { "rain", 0.4 }, function(G) -- one of three, so his name comes on every way through the mission
+			enter = { step("home"), { "rain", 0.4 }, function(G) -- one of three, so his name comes on every way through the mission
 				local lives, how = false, G.fell.NUEVO
 				for name in pairs(data.men) do
 					lives = lives or name ~= "NUEVO" and G.state(name) ~= nil
@@ -414,9 +462,9 @@ return {
 				["reached:MEMO:MemoTurns"] = { { "flag", "memoRan" } },
 				["reached:MEMO:MemoOut"] = { { "clear", "MEMO" }, { "flag", "memoRan" } },
 				["use:lock"] = { { "flag", "lock" } },
-				["use:shutter"] = { { "flag", "shutter" }, { "clear" }, { "rain", 0.25 }, { "music", "HOME" }, goal(6) }, -- nobody comes any more
-				["use:light"] = { { "flag", "light" }, { "music", "DOOR" }, goal(7) },
-				["event:away:WO"] = { goal(nil), { "wait", 1.2 }, { "text", "Y05", "U22", hand = true, wait = true }, function(G)
+				["use:shutter"] = { { "flag", "shutter" }, { "clear" }, { "rain", 0.25 }, { "music", "HOME" } }, -- nobody comes any more
+				["use:light"] = { { "flag", "light" }, { "music", "DOOR" } },
+				["event:away:WO"] = { function(G) G.my.read = true end, goal(nil), { "wait", 1.2 }, { "text", "Y05", "U22", hand = true, wait = true }, function(G)
 					local n = 0
 					for id in pairs(G.secrets or {}) do
 						n += id ~= "WO" and 1 or 0
@@ -429,6 +477,11 @@ return {
 					G.run(list)
 				end },
 			},
+			tick = function(G)
+				if not G.my.read then
+					on("home", G)
+				end
+			end,
 		},
 	},
 }

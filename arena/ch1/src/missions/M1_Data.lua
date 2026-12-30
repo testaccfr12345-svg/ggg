@@ -287,7 +287,7 @@ return {
 			["heard"] = 3,
 		},
 	},
-	["targets"] = { { 0, 4, 2 }, { 0, 4, 39.5 }, { 35, 3, 146 }, { 61, 3, 134.4 }, { 18.05, 1.2, -60.4 } },
+	["targets"] = { { 0, 4, 2 }, "BETO", { -1.9, 2.4, 16.1 }, { 0, 4, 39.5 }, "LOADER", "NUEVO", { 35, 3, 146 }, false, "TITO", { 58, 1, 136 }, "MEMO", { 18.05, 1.2, -60.4 }, { 18.05, 1.2, -60.4 }, { 18.05, 1.2, -60.4 }, { 14.65, 5.9, -65.2 }, { 17, 3.6, -72 } },
 	["looks"] = {
 		["alley"] = {
 			["at"] = { 0, 6, 4 },
@@ -1243,7 +1243,7 @@ return {
 			["line"] = "Marco's tag is still on the ring.",
 		},
 	},
-	["objectives"] = { "CROSS THE STREET", "FIND THE KEY", "TAKE HIS GUN", "GET THE KEY FROM TITO", "OPEN THE SHOP", "TURN ON THE LIGHT", "READ THE WORK ORDER" },
+	["objectives"] = { "CROSS THE STREET", "TAKE DOWN THE LOOKOUT", "TAKE HIS KNIFE", "CUT THE ROPE", "TAKE DOWN THE LOADER", "TAKE DOWN THE GUARD", "TAKE HIS GUN", "HIDE|Tito is coming.", "TAKE DOWN TITO'S CREW", "TAKE THE SHOP KEYS", "TAKE DOWN THE LAST MAN", "GO BACK TO THE SHOP", "UNLOCK THE SHOP", "LIFT THE SHUTTER", "TURN ON THE LIGHT", "READ THE WORK ORDER" },
 	["hints"] = {
 		["call"] = { "Wait until he turns his back.", "Crouch for the last steps." },
 		["knife"] = { "Let him swing, then hit." },
