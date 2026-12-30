@@ -82,6 +82,10 @@ function BodyFit.fit(neck, rs, ls, s, mem, dt, two)
 	local R = rs.Rotation + rs.Position / s + V3(GAP, 0, 0)
 	local L = ls.Rotation + ls.Position / s - V3(GAP, 0, 0)
 	local R0, L0 = R, L
+	if mem and dt and mem.pushR and mem.pushL then -- he starts from the way out he already has: with two ways equally long the arm hopped between them in every picture (Beto's phone, 31 Dec 2026)
+		local k = 1 - math.exp(-8 * dt)
+		R, L = R0 * mem.pushR:Lerp(CFrame.identity, k), L0 * mem.pushL:Lerp(CFrame.identity, k)
+	end
 	local function out(cf, side)
 		local v = way(cf.Position, cf.RightVector, cf.UpVector, -cf.LookVector, ARM, Vector3.zero, X, Y, Z, CHEST)
 		if v then

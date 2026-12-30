@@ -348,11 +348,12 @@ local function fly(w, on) -- his Humanoid lets go, we lead him ourselves
 	if on then
 		loose(w)
 		w.hum:Move(Vector3.zero)
-		w.hum:ChangeState(Enum.HumanoidStateType.Physics)
+		w.hum.PlatformStand = true -- not the state Physics: Rustudio makes a ragdoll of it, every block falls back into its first pose (31 Dec 2026)
 		ghost(w, true)
 	else
 		ghost(w, false)
 		w.root.AssemblyLinearVelocity = Vector3.zero
+		w.hum.PlatformStand = false
 		w.hum:ChangeState(Enum.HumanoidStateType.Running)
 	end
 end

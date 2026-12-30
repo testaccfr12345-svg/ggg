@@ -342,6 +342,7 @@ function Life.new(who)
 	-- the seven things that are blended
 	self.hip, self.tor, self.head, self.hr, self.er, self.hl, self.el = channel(), channel(), channel(), channel(), channel(), channel(), channel()
 	self.aHip, self.aTor, self.aHead, self.actWas = channel(), channel(), channel(), 0
+	self.reachHip, self.reachTor = channel(), channel()
 	self.srcR, self.srcL, self.rollR, self.rollL = nil, nil, { off = 0 }, { off = 0 }
 	-- eyes
 	self.eye = { y = 0, p = 0, y0 = 0, p0 = 0, y1 = 0, p1 = 0, t = 1, T = 1, dip = 0, wait = 0 }
@@ -1474,8 +1475,10 @@ function Life:body(dt, q, b)
 		jump(aT, torA, T)
 		jump(aN, headA, T)
 	end
+	local actWas = self.actWas
 	self.actWas = actNow
 	hipA, torA, headA = flow(aH, hipA, dt), flow(aT, torA, dt), flow(aN, headA, dt)
+	local bendH, bendT = ZERO, ZERO
 	if act and act.reach then -- he bends as far as his hand needs it: from the hips first, for things on the ground from the knees too
 		local spot = act.r[1][2]
 		local w = smooth(b.at / act.reach[1]) * (1 - smooth((b.at - act.reach[2]) / 0.55))
@@ -1486,11 +1489,19 @@ function Life:body(dt, q, b)
 			if b.fixed then
 				drop *= 0.6
 			else
-				hipA += V3(0, -0.92 * drop ^ 1.25, 0.34 * drop - 0.18 * far) * w
+				bendH = V3(0, -0.92 * drop ^ 1.25, 0.34 * drop - 0.18 * far) * w
 			end
-			torA += V3(-(38 * drop + 17 * far) * RAD * w, 0, 0)
+			bendT = V3(-(38 * drop + 17 * far) * RAD * w, 0, 0)
 		end
 	end
+	local rH, rT = self.reachHip, self.reachTor
+	if self.fresh then
+		rH.p, rT.p, rH.T, rT.T = bendH, bendT, nil, nil
+	elseif actNow ~= actWas then -- the act is over or another one begins while he is still down there: he comes up from where he is, not in one picture
+		jump(rH, bendH, 0.55)
+		jump(rT, bendT, 0.55)
+	end
+	hipA, torA = hipA + flow(rH, bendH, dt), torA + flow(rT, bendT, dt)
 	if b.sayHip then
 		hipA += b.sayHip
 		torA += b.sayTor
