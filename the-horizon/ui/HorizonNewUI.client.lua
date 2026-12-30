@@ -580,6 +580,9 @@ local function boardPart()
 		end)
 	end
 	tap(donate, donateWindow())
+	local function raw()
+		return navTitle:GetAttribute("RawText") or navTitle.Text
+	end
 	local function watch()
 		local now = raw()
 		if now == "Support us" then
