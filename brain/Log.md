@@ -1267,3 +1267,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: Settings goes into the Latest update box where Report was. Design sent with Daily B and C.
 - 2026-12-30 The Horizon: Daily spot C picked, shown without the background box, waiting for yes.
 - 2026-12-30 The Horizon: campfire leaderboard dropped, now in our own UI style: small top 3 + scroll list. A/B/C sent. Lobby Daily C ok.
+- 2026-12-30 The Horizon: leaderboard A + B liked, redone without the AI look (solid podium, real avatars). Waiting for A or B.
