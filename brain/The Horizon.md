@@ -1035,3 +1035,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 (user): picking HARDCORE must show a WARNING. The day counter must look better and have its own ICON.
   - Sent: warning = his own confirm box ("You only get one life. If you die, this world is deleted forever." Cancel / I understand). Day = third row under time + temperature, same icon column. Icons: A cave marks (tally, my pick), B sunrise, C calendar. Waiting for his pick. Icons NOT uploaded.
   - Still open: friends rule in Hardcore, skip price, lobby page yes/no. Files: `design/new_uis/hardcore.luau`, `day_counter.luau`, `day_icons.js`.
+- 2026-12-30 (user): all three first day icons REJECTED ("all ahh": cave marks, sunrise, calendar). DAILY SKIP = 15 ROBUX (decided; shop: 3 spins = 29).
+  - New day counters sent: A half sun half moon, B campfire, C footprint, D "Day 13" big on top with campfire, time + temperature smaller below (my pick). Waiting. Not uploaded.

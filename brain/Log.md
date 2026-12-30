@@ -1272,3 +1272,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: leaderboard shows world age + real hours, top 3 as in-game cavemen on card steps. Sent, waiting.
 - 2026-12-30 The Horizon: LEADERBOARD APPROVED. Shown what is left: Hardcore, lobby, day counter A/B.
 - 2026-12-30 The Horizon: Hardcore warning pop-up + day counter with icon (A cave marks, B sunrise, C calendar) sent, waiting.
+- 2026-12-30 The Horizon: first 3 day icons rejected, 4 new ones sent (A-D). Daily skip = 15 Robux.

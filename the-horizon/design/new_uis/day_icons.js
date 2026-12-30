@@ -1,7 +1,8 @@
 const {chromium}=require('playwright'),fs=require('fs');const C='/tmp/claude-0/s/616169558719/scratchpad/promo/sc/live/cache/assets/';
-const s=(w,c,b)=>`<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${b}</g>`;
-const L=(...a)=>a.map(d=>`<path d="${d}"/>`).join('');
-const I={131:s(26,'#E3CFA0',L('M158 150L152 362','M218 146L222 366','M284 150L280 362','M344 146L350 364','M112 318L396 194')),
-132:s(24,'#F2A65A',L('M104 338H408','M256 128V160','M150 172L172 194','M362 172L340 194','M112 270H140','M372 270H400'))+'<path fill="#F2A65A" d="M170 300a86 86 0 0 1 172 0z"/>',
-133:'<path fill="#E3CFA0" fill-rule="evenodd" d="M164 150h184a34 34 0 0 1 34 34v162a34 34 0 0 1-34 34H164a34 34 0 0 1-34-34V184a34 34 0 0 1 34-34zM158 228v112a14 14 0 0 0 14 14h168a14 14 0 0 0 14-14V228z"/>'+s(24,'#E3CFA0',L('M200 126V160','M312 126V160'))+'<rect x="272" y="270" width="54" height="54" rx="12" fill="#E3CFA0"/>'};
+const Y='#E9B949',B='#A9CDE6',O='#F2925A',S='#E3CFA0';
+let rays='';for(const a of [110,145,180,215,250]){const r=a*Math.PI/180,x=t=>(238+t*Math.cos(r)).toFixed(1),y=t=>(256-t*Math.sin(r)).toFixed(1);rays+=`<path d="M${x(142)} ${y(142)}L${x(176)} ${y(176)}"/>`}
+const toe=(x,y,rx,ry,r)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${x} ${y})"/>`;
+const I={141:`<g transform="translate(36 0)"><path fill="${Y}" d="M238 148a108 108 0 0 0 0 216z"/><g stroke="${Y}" stroke-width="26" stroke-linecap="round">${rays}</g><path fill="${B}" fill-rule="evenodd" d="M270 148a108 108 0 0 1 0 216zM322 196a17 17 0 1 0 .1 0zM300 268a24 24 0 1 0 .1 0z"/></g>`,
+142:`<path fill="#F6CF6B" d="M200 230h118v132h-118z" opacity="0"/><path fill="#F6CF6B" d="M258 240c-10 30-44 40-44 78a43 43 0 0 0 86 0c0-32-28-48-42-78z"/><path fill="${O}" fill-rule="evenodd" d="M262 84c10 58 96 98 96 186a102 102 0 0 1-204 0c0-44 22-74 44-98c4 26 14 40 30 46c-6-54 6-100 34-134zM258 250c-8 26-38 36-38 68a37 37 0 0 0 74 0c0-28-24-42-36-68z"/><g stroke="${S}" stroke-width="30" stroke-linecap="round"><path d="M136 424L376 388"/><path d="M136 388L376 424"/></g>`,
+143:`<g fill="${S}"><path d="M214 188c52-14 104 8 108 62c3 40-26 56-30 92c-4 34 2 84-48 88c-46 3-62-40-56-84c5-36-22-52-24-92c-1-32 16-58 50-66z"/>${toe(196,124,30,38,-8)}${toe(252,110,20,27,4)}${toe(296,124,18,24,14)}${toe(332,150,16,21,24)}${toe(358,184,14,18,34)}</g>`};
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:512,height:512}});for(const k in I){await p.setContent(`<body style="margin:0"><svg width="512" height="512" viewBox="0 0 512 512">${I[k]}</svg>`);const f=`day_${k}.png`;await p.screenshot({path:f,omitBackground:true});fs.copyFileSync(f,C+`99900000000${k}_vlatest.bin`)}await b.close()})()

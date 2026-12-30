@@ -35,7 +35,7 @@ local Q={{75522883477679,"Catch fish","5 / 5",true},{129088461418397,"Collect pl
 local S=L.Main.Second local up=S.UpdatePanel local cur
 local function card(p,x,y,w,h) local c=mk("Frame",{Name="Daily",Position=F(x,y),Size=F(w,h),BackgroundColor3=up.BackgroundColor3,BackgroundTransparency=up.BackgroundTransparency},p) rnd(c,14) cur=c return c end
 local function dot(c,x,y) rnd(mk("Frame",{Position=F(x,y),Size=F(8,8),BackgroundColor3=A,BackgroundTransparency=0},c),2) end
-local function skip(c,pos,w,h,z) local b=rnd(mk("Frame",{AnchorPoint=Vector2.new(1,.5),Position=pos,Size=F(w,h),BackgroundColor3=A,BackgroundTransparency=0},c),10) tx(b,"Skip R$ 9",z,F(0,0),UDim2.fromScale(1,1),{TextXAlignment=M,TextColor3=D}) end
+local function skip(c,pos,w,h,z) local b=rnd(mk("Frame",{AnchorPoint=Vector2.new(1,.5),Position=pos,Size=F(w,h),BackgroundColor3=A,BackgroundTransparency=0},c),10) tx(b,"Skip R$ 15",z,F(0,0),UDim2.fromScale(1,1),{TextXAlignment=M,TextColor3=D}) end
 local function spin(c,x,y,s,z) ic(c,S.MenuButtons.GeneticsButton.Icon.Image,s,x+s/2,y,A) tx(c,"1 free spin",z,F(x+s+10,y-20),F(160,40)) end
 local function rows(c,x,y,w,h,s,z) for i,q in ipairs(Q) do local r=mk("Frame",{Position=F(x,y+(i-1)*h),Size=F(w,h)},c)
  mk("ImageLabel",{Image="rbxassetid://"..q[1],AnchorPoint=Vector2.new(.5,.5),Position=F(s/2,h/2),Size=F(s,s),ScaleType=Enum.ScaleType.Fit},r)
