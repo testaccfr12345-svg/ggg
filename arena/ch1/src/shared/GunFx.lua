@@ -664,6 +664,15 @@ end
 -- Many sounds lie one after the other in one file (few uploads). This plays one of them and stops it in the silence before the next one
 local over = {} -- sound -> when to stop. A newer play of the same sound moves it, so that one is never cut
 function GunFx.piece(s, start, length)
+	if not s.IsLoaded then -- a phone still gets it ready: a moment late instead of not at all
+		local asked = os.clock()
+		s.Loaded:Once(function()
+			if s.Parent and os.clock() - asked < 0.6 then
+				GunFx.piece(s, start, length)
+			end
+		end)
+		return
+	end
 	s.TimePosition = start or 0
 	s:Play()
 	over[s] = length and os.clock() + length / s.PlaybackSpeed + 0.1 or nil -- 0.1: a phone may begin a little late
