@@ -1,6 +1,6 @@
 -- THE HIT: no part of a person goes through another one (ReplicatedStorage.BodyFit, client). The last thing before the joints are set, for everybody: PeopleAnim, SoldierAnim, Film.
 --   BodyFit.fit(neck, rs, ls, s, mem, dt, two) -> neck, rs, ls      places of head and arms seen from the chest, s = size of the man (1). mem, dt = the pushes come and go softly. two = both hands are at one gun: they move together
---   BodyFit.world(pose)                               the same for six blocks in the world { torso, head, right arm, left arm, right leg, left leg }
+--   BodyFit.world(pose, mem, dt)                               the same for six blocks in the world { torso, head, right arm, left arm, right leg, left leg }
 -- How: every pair (arm and chest, arm and head, arm and arm) is two boxes. The shortest way out of each other is looked for (separating axes) and the arm goes that way: it turns around its shoulder,
 -- and where that is not enough the shoulder gives way a little, as it does on a man. An arm lies a hair beside the chest: two faces in one plane flicker ("the armpit is glitched").
 local BodyFit = {}
@@ -128,10 +128,10 @@ function BodyFit.fit(neck, rs, ls, s, mem, dt, two)
 	end
 	return neck, R.Rotation + R.Position * s, L.Rotation + L.Position * s
 end
-function BodyFit.world(pose)
+function BodyFit.world(pose, mem, dt) -- without memory an arm that touches the chest hops between two ways out (the shaking of the opening film, 30 Dec 2026): whoever plays, gives one
 	local t = pose[1]
 	local inv = t:Inverse()
-	local n, r, l = BodyFit.fit(inv * pose[2], inv * pose[3], inv * pose[4], 1)
+	local n, r, l = BodyFit.fit(inv * pose[2], inv * pose[3], inv * pose[4], 1, mem, dt)
 	pose[2], pose[3], pose[4] = t * n, t * r, t * l
 end
 -- BodyFit.calm(memory, name, goal, dt, fast) -> CFrame: a joint of a living man has weight. It starts and stops softly and never jumps from one pose into the next in one picture.
