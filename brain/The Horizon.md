@@ -1046,3 +1046,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 (user): leaderboards must handle EMPTY places (example: only 2 donated). Design sent: empty top 3 step = dark caveman shadow + faded "Nobody yet"; empty list rows 4-10 = rank, empty circle, faded "Nobody yet", no amount. Use on every leaderboard tab (my suggestion). Waiting for his yes.
 - 2026-12-30 (user): empty leaderboard places "nice" = APPROVED. DAY COUNTER: D (day on top) REJECTED: "dont move the clock uis", time + temperature stay exactly where they are, the day goes BELOW.
   - Sent: A campfire row (my pick), B dark pill like the top bar buttons, C small "DAY" + big number like the LEVEL in the hotbar. Waiting.
+- 2026-12-30 (user): DAY COUNTER STYLE = C "very good": small "DAY" + big number like the LEVEL (no icon). Only the PLACE had to change. Campfire icon rejected ("looks so ass"), icon search stopped.
+  - Spots sent: A right of the backpack, mirror of LEVEL (my pick), B left of the clock with a thin line (clock not moved). Waiting. When building: check on a phone that it stays clear of the jump button; the number must have room for 3 digits.

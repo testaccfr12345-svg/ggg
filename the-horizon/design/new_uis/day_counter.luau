@@ -5,17 +5,18 @@ task.spawn(function()
  local cg=pg:WaitForChild("HorizonClockHUD") cg.Enabled=true local ck=cg:FindFirstChild("Clock",true) local tl,ic=ck:FindFirstChild("Time",true),ck:FindFirstChild("TimeIcon",true)
  local tp for _,x in ipairs(ck:GetChildren()) do if x:IsA("TextLabel") and x~=tl then tp=x end end
  print("CL clock",tl.Text,tostring(tl.Position),tl.TextSize,tp and tp.Name,tp and tostring(tp.Position),tp and tp.TextSize)
- local a=tp:Clone() a.Name="Day" a.Text="Day 13" a.Position=tp.Position+UDim2.fromOffset(0,28) a.Parent=ck
- local hz=ck:FindFirstChild("TempHaze") local h2=hz and hz:Clone() if h2 then h2.Position=hz.Position+UDim2.fromOffset(0,28) h2.Parent=ck end
- local th=ck:FindFirstChild("TempIcon",true) local q=ic:Clone() q.Name="DayIcon" q:ClearAllChildren() q.Visible=true q.ImageColor3=Color3.new(1,1,1) q.ImageTransparency=0 q.Size=UDim2.fromOffset(40,40) q.Position=th.Position+UDim2.fromOffset(0,28) q.Parent=ck
- local function I(n,s) q.Image="rbxassetid://99900000000"..n q.Size=UDim2.fromOffset(s,s) end
- a.Position=tp.Position+UDim2.fromOffset(0,30) q.Position=th.Position+UDim2.fromOffset(0,29) if h2 then h2.Position=hz.Position+UDim2.fromOffset(0,30) end
- I(142,38) task.wait(.5)
- while D.T()<ST+.7 do task.wait() end
- local p=Instance.new("Frame") p.AnchorPoint=Vector2.new(1,0) p.Position=UDim2.new(1,-5,0,72) p.Size=UDim2.fromOffset(94,34) p.BackgroundColor3=Color3.fromRGB(16,21,19) p.BackgroundTransparency=.2 p.BorderSizePixel=0 p.Parent=ck local cr=Instance.new("UICorner") cr.CornerRadius=UDim.new(1,0) cr.Parent=p
- if h2 then h2.Visible=false end a.Visible=false q.Parent=p q.AnchorPoint=Vector2.new(.5,.5) q.Position=UDim2.new(0,20,.5,-1) q.Size=UDim2.fromOffset(30,30) q.ZIndex=5
- local a2=a:Clone() a2.Visible=true a2.AnchorPoint=Vector2.new(0,.5) a2.Position=UDim2.new(0,37,.5,0) a2.Size=UDim2.new(1,-38,1,0) a2.TextXAlignment=Enum.TextXAlignment.Left a2.TextSize=25 a2.ZIndex=5 a2.Parent=p
- while D.T()<ST+1.4 do task.wait() end p:Destroy()
- local l=a:Clone() l.Visible=true l.Text="DAY" l.TextSize=17 l.TextTransparency=.15 l.Position=UDim2.new(1,-9,0,68) l.Size=UDim2.fromOffset(100,18) l.Parent=ck
- local n=a:Clone() n.Visible=true n.Text="13" n.TextSize=42 n.Position=UDim2.new(1,-8,0,81) n.Size=UDim2.fromOffset(100,40) n.Parent=ck if h2 then h2.Visible=true h2.Position=UDim2.new(1,-24,0,94) h2.Size=UDim2.fromOffset(80,74) end
+ local lv,nm for _,x in ipairs(pg:GetDescendants()) do if x:IsA("TextLabel") and string.upper(x.Text)=="LEVEL" and x.AbsolutePosition.Y>400 then lv=x end end
+ for _,x in ipairs(lv.Parent:GetChildren()) do if x:IsA("TextLabel") and x~=lv and tonumber(x.Text) then nm=x end end
+ print("CL lv",lv:GetFullName(),lv.AbsolutePosition,lv.AbsoluteSize,lv.TextSize,lv.TextXAlignment,nm and nm.AbsolutePosition,nm and nm.AbsoluteSize,nm and nm.TextSize)
+ local bg for _,x in ipairs(pg:GetDescendants()) do if x:IsA("TextLabel") and x.Text=="TAB" and x.AbsolutePosition.Y>400 then bg=x end end print("CL tab",bg and bg.AbsolutePosition,bg and bg.AbsoluteSize)
+ local gui=Instance.new("ScreenGui") gui.Name="DayUI" gui.IgnoreGuiInset=true gui.DisplayOrder=60 gui.Parent=pg
+ local sc=lv.AbsoluteSize.Y/math.max(1,lv.Size.Y.Offset) if lv.Size.Y.Offset==0 then sc=1 end print("CL sc",sc)
+ local function put(s,x,y,big,right,k) local o=(big and (nm or lv) or lv):Clone() o.Text=s o.Visible=true o.TextSize=(big and (nm or lv).TextSize or lv.TextSize)*sc*k o.AnchorPoint=Vector2.new(right and 1 or 0,.5) o.Position=UDim2.fromOffset(x,y) o.Size=UDim2.fromOffset(120,40) o.TextXAlignment=right and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left o.TextYAlignment=Enum.TextYAlignment.Center o.Parent=gui return o end
+ local ins=game:GetService("GuiService"):GetGuiInset().Y local off=cg.IgnoreGuiInset and 0 or 0
+ local g2=lv:FindFirstAncestorOfClass("ScreenGui") local add=ins local ly=lv.AbsolutePosition.Y+lv.AbsoluteSize.Y/2+add local ny=nm.AbsolutePosition.Y+nm.AbsoluteSize.Y/2+add
+ put("DAY",906,ly,false,false,1) put("13",906,ny,true,false,1)
+ while D.T()<ST+.7 do task.wait() end gui:ClearAllChildren()
+ put("DAY",1100,18,false,true,1) put("13",1100,44,true,true,1.1) local ln=Instance.new("Frame") ln.BorderSizePixel=0 ln.BackgroundColor3=CR ln.BackgroundTransparency=.7 ln.Position=UDim2.fromOffset(1111,12) ln.Size=UDim2.fromOffset(1,48) ln.Parent=gui
+ while D.T()<ST+1.4 do task.wait() end gui:ClearAllChildren()
+ put("DAY",26,522,false,false,1) put("13",26,546,true,false,1.1)
 end)
