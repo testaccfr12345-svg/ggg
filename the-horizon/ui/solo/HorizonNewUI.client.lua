@@ -20,10 +20,10 @@ local lobby = gui:WaitForChild("Lobby")
 local topCanvas = gui:WaitForChild("Top")
 
 local ICON = {
-	clock = "rbxassetid://86418820168342",
-	sun = "rbxassetid://118690308322644",
-	skull = "rbxassetid://92686583521831",
-	heart = "rbxassetid://140276282310400",
+	clock = "rbxassetid://115661349480412",
+	moon = "rbxassetid://74695080113778",
+	skull = "rbxassetid://81255118681840",
+	crown = "rbxassetid://116864781017042",
 	trophy = "rbxassetid://137414274118609",
 	dna = "rbxassetid://73076808998680",
 	robux = "rbxassetid://98526440420710",
@@ -36,13 +36,13 @@ local DAILY = {
 }
 local NAMES = { { "Kova", 156 }, { "mudfoot", 261 }, { "Nilo", 80254 }, { "Brambleroot", 1000001 }, { "saltyraft", 1000002 }, { "Junia", 1000010 }, { "oldspear", 1000020 }, { "Tavi", 1000030 }, { "driftwood", 1000040 }, { "Marlo", 1000003 } }
 local TABS = {
-	{ key = "played", icon = "clock", size = 27, title = "Most played", heads = { "World age", "Real time played" }, you = { "214", "Day 21", "38 hours" },
+	{ key = "played", icon = "clock", size = 31, title = "Most played", heads = { "World age", "Real time played" }, you = { "214", "Day 21", "38 hours" },
 		rows = { { "Day 213", "412 hours" }, { "Day 188", "367 hours" }, { "Day 171", "331 hours" }, { "Day 156", "268 hours" }, { "Day 149", "240 hours" }, { "Day 121", "197 hours" }, { "Day 117", "181 hours" }, { "Day 98", "164 hours" }, { "Day 102", "152 hours" }, { "Day 84", "139 hours" } } },
-	{ key = "days", icon = "sun", size = 29, title = "Most days", heads = { "World age" }, you = { "96", "Day 21" },
+	{ key = "days", icon = "moon", size = 31, title = "Most days", heads = { "World age" }, you = { "96", "Day 21" },
 		rows = { { "Day 213" }, { "Day 188" }, { "Day 171" }, { "Day 156" }, { "Day 149" }, { "Day 121" }, { "Day 117" }, { "Day 102" }, { "Day 98" }, { "Day 84" } } },
-	{ key = "zombies", icon = "skull", size = 29, title = "Zombies killed", heads = { "Zombies" }, you = { "152", "64" },
+	{ key = "zombies", icon = "skull", size = 31, title = "Zombies killed", heads = { "Zombies" }, you = { "152", "64" },
 		rows = { { "4,310" }, { "3,874" }, { "3,102" }, { "2,655" }, { "2,410" }, { "1,987" }, { "1,730" }, { "1,522" }, { "1,308" }, { "1,140" } } },
-	{ key = "donated", icon = "heart", size = 36, title = "Most donated", heads = { "Donated" }, you = { "-", "R$ 0" }, rows = { { "R$ 1,200" }, { "R$ 350" } } },
+	{ key = "donated", icon = "crown", size = 31, title = "Most donated", heads = { "Donated" }, you = { "-", "R$ 0" }, rows = { { "R$ 1,200" }, { "R$ 350" } } },
 }
 local DONATIONS = { { 100, "100" }, { 1000, "1,000" }, { 10000, "10,000" }, { 100000, "100,000" } }
 local DONATED = { 1200, 350 }

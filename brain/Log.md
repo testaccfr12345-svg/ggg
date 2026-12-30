@@ -1419,3 +1419,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): stone clock approved for Most played; all 9 other icons rejected, 12 new ones sent.
 - 2026-12-30 The Horizon (user): moon for Most days, crown without line for Most donated, zombie redone as a face; waiting for his OK.
 - 2026-12-30 The Horizon (user): wants a skull for Zombies killed, 4 skulls sent.
+- 2026-12-30 The Horizon (user): cracked skull picked; 4 leaderboard icons uploaded and put in the UI-only space in Rustudio, no map.
