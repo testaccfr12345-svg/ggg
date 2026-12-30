@@ -22,6 +22,7 @@ local lp = game:GetService("Players").LocalPlayer
 local t0 = %(t0)s
 %(code)s
 ]==]
+while not game:GetService("Players").LocalPlayer do task.wait() end
 s.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerScripts")
 '''
 STILLS = '''local Film = require(RS:WaitForChild("Film"))
@@ -148,7 +149,7 @@ def main():
         if a.what == 'film': out, T0, T1 = a.rest[0], seconds(a.rest[1]), seconds(a.rest[2]); mod, id_, opt, secs = 'Film', 'intro', '{ from = %g, to = %g }' % (T0, T1), T1 - T0
         elif a.rest[0] == 'home': id_, out = a.rest[:2]; a.what = 'film'; mod, opt, secs = 'Film', 'nil', float(a.rest[2]) if len(a.rest) > 2 else 8; T0 = 0
         else: id_, out = a.rest[:2]; mod, opt, secs = 'Stage', 'nil', float(a.rest[2]) if len(a.rest) > 2 else length(a, id_)
-        t0 = 1.6; code = PROBE % dict(t0=t0, code='require(RS:WaitForChild("%s")).warm("%s")\nwhile time() < t0 do game:GetService("RunService").Heartbeat:Wait() end\nprint("PREVIEW starts", time())\n' % (mod, id_) + PLAY % dict(mod=mod, id=id_, opt=opt))
+        t0 = 3; code = PROBE % dict(t0=t0, code='require(RS:WaitForChild("%s")).warm("%s")\nwhile time() < t0 do game:GetService("RunService").Heartbeat:Wait() end\nprint("PREVIEW starts", time())\n' % (mod, id_) + PLAY % dict(mod=mod, id=id_, opt=opt))
         shots = [round(t0 + (i + 1.5) / a.fps, 3) for i in range(int(round(secs * a.fps)))]
         r = run(a, code, t0 + secs + .1, shots, a.fps * 2, sets=a.what == 'film')  # twice as many engine frames: with the same number every second picture was missed
         if a.quick: return

@@ -77,7 +77,7 @@ seen, good, part, since, t0 = set(), False, None, 0, time.time()
 def news(g):
     x = g.log()
     rows = [t for t in x.prints if a.log or "BOT " in t and any(w in t for w in ("WRONG", "DONE", " END"))]
-    rows += [f"{kind}: {e[0]}" for kind, es in (("ERROR", x.errors), ("warning", x.warnings)) for e in es if not any(w in e[0] for w in LATER)]
+    rows += [f"{kind}: {e if isinstance(e, str) else e[0]}" for kind, es in (("ERROR", x.errors), ("warning", x.warnings)) for e in es if not any(w in (e if isinstance(e, str) else e[0]) for w in LATER)]
     for l in rows:
         if l not in seen:
             seen.add(l)
