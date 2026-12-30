@@ -29,7 +29,7 @@ local function on(kind, group, more)
 	end
 	return man
 end
-local ROOF = { gun = "AKM", sees = 240, post = 9, skill = 0.3 } -- he sees the fire of your rifle over the road, and stays up there
+local ROOF = { gun = "AKM", sees = 240, post = 9, skill = 0.45 } -- he sees the fire of your rifle over the road, and stays up there
 local HOME = { "GUARD_B", "GUARD_A", "GUARD_C", "GUARD_A", "GUARD_B", "GUARD_C" }
 
 local men = {
@@ -44,8 +44,8 @@ local men = {
 	M6_6G = on("Gunman", "garden", { gun = "USP", model = "GUARD_B", light = true, mark = "M6_6" }),
 	M6_16 = on("Soldier", "garden", { gun = "AKM", mark = "M6_5S", post = 7 }),
 	-- 6.5
-	M6_7 = on("Soldier", "pair", { gun = "USP", light = true, mark = "HallA3", k = 0.7, skill = 0.5 }), M6_8 = on("Soldier", "pair", { gun = "USP", light = true, k = 0.7, skill = 0.5 }),
-	M6_9S = on("Soldier", "hall", { gun = "USP", light = true, mark = "M6_9", k = 0.7, skill = 0.5 }), M6_10 = on("Heavy", "hall", { gun = "R870", skill = 0.7 }),
+	M6_7 = on("Soldier", "pair", { gun = "USP", light = true, mark = "HallA3", k = 0.7, skill = 0.9 }), M6_8 = on("Soldier", "pair", { gun = "USP", light = true, k = 0.7, skill = 0.9 }),
+	M6_9S = on("Soldier", "hall", { gun = "USP", light = true, mark = "M6_9", k = 0.7, skill = 0.9 }), M6_10 = on("Heavy", "hall", { gun = "R870", skill = 1 }),
 	-- 6.6
 	M6_11 = on("Soldier", "floor", { gun = "AKM" }), M6_12 = on("Soldier", "floor2", { gun = "AKM" }), M6_13 = on("Soldier", "floor2", { gun = "AKM", light = true }),
 	-- 6.7

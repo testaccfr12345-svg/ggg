@@ -46,22 +46,23 @@ local BASE = { -- what every man is without a word
 	react = { 0.28, 0.48 }, call = 1.6, miss = 2, -- until he acts, until he has told the others, how many bullets go past you first
 	keep = 11, knee = { 0.28, 0.40 }, forget = 7, search = 16, patience = { 2, 4.5 }, flinch = 0.35,
 }
+-- The user, 2026-12-30: "make all npcs good and skilled, like the ones at the crates" (Mission 2, dmg 11). So nobody is a bad shot any more: more damage for every gun, shorter pauses, faster hands.
 -- What the gun does in anybody's hands. hit = of all bullets so many hit at the near and the far end of `reach` when you stand (the owner: 50 to 65 of 100 for the soldier)
 local GUN = {
-	AKM = { burst = { 8, 16 }, gap = 0.1, pause = { 0.25, 0.65 }, hit = { 0.65, 0.50 }, reach = { 15, 75 }, mag = 30, reload = 2.6, dmg = 6, limb = 4, head = 12, like = 28, blade = 14 },
-	USP = { burst = { 3, 5 }, gap = 0.28, pause = { 0.6, 1.0 }, hit = { 0.55, 0.42 }, reach = { 15, 75 }, mag = 12, reload = 1.8, dmg = 9, limb = 6, head = 16, like = 26, blade = 6 },
-	UZI = { burst = { 7, 13 }, gap = 0.075, pause = { 0.5, 0.9 }, hit = { 0.56, 0.22 }, reach = { 12, 60 }, mag = 32, reload = 2.0, dmg = 5, limb = 3.5, head = 10, like = 18, blade = 10 },
-	R870 = { burst = { 1, 2 }, gap = 1.15, pause = { 1.3, 1.9 }, hit = { 0.80, 0.30 }, reach = { 9, 48 }, pellets = 8, dmg = 5, limb = 4, head = 7, mag = 6, reload = 0.62, like = 12, blade = 20, miss = 1 },
+	AKM = { burst = { 8, 16 }, gap = 0.1, pause = { 0.25, 0.6 }, hit = { 0.66, 0.52 }, reach = { 15, 75 }, mag = 30, reload = 2.4, dmg = 9, limb = 6, head = 16, like = 28, blade = 14 },
+	USP = { burst = { 4, 7 }, gap = 0.21, pause = { 0.4, 0.75 }, hit = { 0.62, 0.48 }, reach = { 15, 75 }, mag = 12, reload = 1.7, dmg = 11, limb = 8, head = 20, like = 26, blade = 6 },
+	UZI = { burst = { 7, 13 }, gap = 0.075, pause = { 0.35, 0.65 }, hit = { 0.60, 0.32 }, reach = { 12, 60 }, mag = 32, reload = 1.9, dmg = 7, limb = 5, head = 13, like = 18, blade = 10 },
+	R870 = { burst = { 1, 2 }, gap = 1.15, pause = { 1.0, 1.5 }, hit = { 0.82, 0.36 }, reach = { 9, 48 }, pellets = 8, dmg = 6, limb = 5, head = 9, mag = 6, reload = 0.62, like = 12, blade = 20, miss = 1 },
 	DEAGLE = { burst = { 1, 3 }, gap = 0.45, pause = { 0.9, 1.5 }, hit = { 0.50, 0.34 }, reach = { 15, 70 }, mag = 7, reload = 2.2, dmg = 22, limb = 15, head = 32, like = 24, blade = 6, miss = 1 },
 }
 GUN.DEAGLE_GOLD = GUN.DEAGLE
 -- What he is like
 local KIND = {
 	Soldier = {},
-	Gunman = { gun = "USP", body = "GUARD_A", skill = 0.8, k = 0.6, sight = 70, hearWalk = 13, hearRun = 27, react = { 0.5, 0.8 }, pause = { 0.7, 1.2 }, forget = 6, search = 20, call = 1.8, run = 13, stroll = 3 },
-	Uzi = { gun = "UZI", body = "GUARD_B", k = 0.8, sight = 90, react = { 0.35, 0.55 }, run = 13, restless = true },
+	Gunman = { gun = "USP", body = "GUARD_A", skill = 1, k = 0.6, sight = 70, hearWalk = 13, hearRun = 27, react = { 0.3, 0.5 }, forget = 8, search = 20, call = 1.5, run = 13, stroll = 3 },
+	Uzi = { gun = "UZI", body = "GUARD_B", k = 0.8, sight = 90, react = { 0.26, 0.42 }, run = 13, restless = true },
 	Heavy = { -- does not hide. Slow, and the pump tells you how long you have
-		gun = "R870", body = "HEAVY", style = "walker", health = 260, k = 0.8, sight = 90, react = { 0.45, 0.7 }, walk = 3.6, side = 2.4, run = 7, keep = 7, call = 1.2, tough = 75, flinch = 0.25, forget = 10, noGrab = true,
+		gun = "R870", body = "HEAVY", style = "walker", health = 260, k = 0.8, sight = 90, react = { 0.36, 0.55 }, walk = 3.6, side = 2.4, run = 7, keep = 7, call = 1.2, tough = 75, flinch = 0.25, forget = 10, noGrab = true,
 	},
 	Bodyguard = { -- in the dark he comes from behind and strikes without a shot, in the light he shoots and never stands still
 		gun = "USP", body = "BODYGUARD", style = "runner", health = 220, phases = { 0.5 }, skill = 1.2, react = { 0.22, 0.36 }, pause = { 0.35, 0.7 }, blow = 32, run = 14, call = 0.6, tough = 45, forget = 14, noGrab = true,

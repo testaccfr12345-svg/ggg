@@ -189,7 +189,7 @@ P.shots = {
 	}, things = function(kit, set, t)
 		night(kit, set, t)
 		lying(kit, set)
-	end, say = { { 1.55, "M1_YOU_12", "you" } }, face = { { 0, "you", "worry", "o" }, { 0, "marco", "shut", "rest" } }, hit = { { 0.1, "boot_heavy", 0.5 }, { 0.62, "boot_heavy", 0.6 }, { 1.75, "rag", 0.25 }, { 2.3, "rag", 0.22 } } },
+	end, say = { { 1.2, "M1_YOU_12", "you" } }, face = { { 0, "you", "worry", "o" }, { 0, "marco", "shut", "rest" } }, hit = { { 0.1, "boot_heavy", 0.5 }, { 0.62, "boot_heavy", 0.6 }, { 1.75, "rag", 0.25 }, { 2.3, "rag", 0.22 } } },
 	{ id = "WHO", place = "dusk", len = 3.4, hand = 0.35, as = "NIGHT", T = 70, keys = {
 		{ 0, V(2.75, 2.45, -8.3), V(3.25, 3.1, -4.3), 36 }, -- it goes with his head, he does not leave the picture any more
 		{ 1.7, V(2.75, 2.45, -8.2), V(3.3, 3.2, -4.2), 34 },
@@ -209,7 +209,7 @@ P.shots = {
 		else
 			lying(kit, set)
 		end
-	end, say = { { 2.0, "M1_YOU_14", "you" } }, face = { { 0, "you", "narrow", "hard" } }, hit = { { 0.95, "tink", 0.35, SHELL } }, dark = { 0.25, 3.0, 0.5 }, sayLate = { { 0.25, "P_C2", nil, "caption" } } },
+	end, say = { { 1.55, "M1_YOU_14", "you" } }, face = { { 0, "you", "narrow", "hard" } }, hit = { { 0.95, "tink", 0.35, SHELL } }, dark = { 0.25, 3.0, 0.5 }, sayLate = { { 0.25, "P_C2", nil, "caption" } } },
 	{ id = "S26", place = "room", len = 4.5, hit = { { 3.9, "phone_on_wood", 0.7 }, { 3.95, "cup_rattle", 0.3 } } },
 	{ id = "S28", place = "room", len = 7.4, hit = { { 0.4, "buzz_hand", 0.5 }, { 3.9, "buzz_hand", 0.5 } } },
 	{ id = "S29", place = "room", len = 3.2, hit = { { 2.0, "hood", 0.3 } } },

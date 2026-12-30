@@ -55,10 +55,10 @@ local LOOK = {
 	thumbs = { { 124, 35, 56 }, { 196, 112, 74 }, { 280, 122, 58 } }, -- CROUCH, FIRE, BLOCK of HitHUD: right, bottom (their middle), size
 	short = 355, -- lower areas make the round buttons smaller
 	card = {
-		-- strip = kind of Ui.strip, step = from line to line, wide = the longest line (with the name), name = before the words
-		say = { strip = "say", family = "Merriweather", css = 15, step = 24, weight = "Regular", color = C.W, wide = 460, most = 62, name = { color = C.GOLD, css = 17, face = 38, gap = 9 } },
-		text = { strip = "say", family = "Merriweather", css = 15, step = 24, weight = "Regular", color = C.W, wide = 460, most = 62, name = { color = C.GOLD, css = 17, face = 38, gap = 9 }, dots = ". . ." },
-		ghost = { strip = "say", family = "Merriweather", css = 15, step = 24, weight = "Regular", color = Color3.fromRGB(184, 177, 164), wide = 460, most = 62 }, -- a voice only he hears: no name, a little darker
+		-- strip = kind of Ui.strip, step = from line to line, wide = the longest line, name = small above the strip, up = air between them (user, 2026-12-30: like RDR2, the name up there, no head)
+		say = { strip = "talk", family = "Merriweather", css = 17, step = 24, weight = "Regular", color = C.W, wide = 540, most = 62, name = { color = C.GOLD, css = 14, family = "Merriweather", weight = "Regular", up = 3 } },
+		text = { strip = "talk", family = "Merriweather", css = 17, step = 24, weight = "Regular", color = C.W, wide = 540, most = 62, name = { color = C.GOLD, css = 14, family = "Merriweather", weight = "Regular", up = 3 }, dots = ". . ." },
+		ghost = { strip = "talk", family = "Merriweather", css = 17, step = 24, weight = "Regular", color = Color3.fromRGB(184, 177, 164), wide = 540, most = 62 }, -- a voice only he hears: no name, a little darker
 		goal = { strip = "goal", css = 15, weight = "SemiBold", color = C.W, wide = 372, caps = true, space = 1.2 },
 		hint = { strip = "glass", css = 17, step = 24, weight = "Regular", color = C.W, wide = 372 },
 		caption = { strip = "glass", css = 21, weight = "SemiBold", color = C.W, wide = 372, caps = true, under = { css = 14, weight = "Regular", family = "Merriweather", color = C.LABEL, gap = 0 } },
@@ -189,23 +189,11 @@ function Card:fit() -- the parts beside each other, the strip around them
 	local look = self.look
 	local w, h = self.words.width, self.words.height
 	if self.name then
-		local x, on = 0, self.name.words ~= ""
-		local n = self.look.name
-		local face = on and self.face and not self.face.empty and Ui.px(n.face * self.scale) or 0
-		if self.face then
-			self.face.gui.Visible = face > 0
-			self.face.gui.Size, self.face.gui.Position = UDim2.fromOffset(face, face), UDim2.fromOffset(0, round((h - face) / 2) - Ui.px(1))
-		end
-		if on then -- his gold face, his name, one line
-			x = face > 0 and face + Ui.px(7) or 0
-			self.name.gui.Position = UDim2.fromOffset(x, round((h - self.name.height) / 2))
-			x += self.name.width + Ui.px(n.gap)
-		end
-		self.words.gui.Position = UDim2.fromOffset(x, 0)
+		self.name.gui.Position = UDim2.fromOffset(0, -self.name.height - Ui.px(self.look.name.up * self.scale))
+		self.words.gui.Position = UDim2.fromOffset(0, 0)
 		if self.dots then
-			self.dots.gui.Position = UDim2.fromOffset(x, 0)
+			self.dots.gui.Position = UDim2.fromOffset(0, 0)
 		end
-		w += x
 	elseif self.under then
 		local title, on = self.words.words ~= "", self.under.words ~= ""
 		self.words.gui.Visible, self.under.gui.Visible = title, on
@@ -247,9 +235,6 @@ function Card:wrap() -- how long a line may be here
 		local top = self.kind == "film" and 0 or Ui.px(LOOK.low.say + (look.css * 1.06 + (lines - 1) * (look.step or look.css * 1.482)) * scale)
 		local ends = lines == 1 and self.strip and self.strip.look.out * 1.2 or 0 -- torn ends do not lie under CROUCH. The upper corner of two lines may touch FIRE, words never do
 		local px = math.min(look.wide * math.max(1, scale), room(top) * 2 / k - ends)
-		if self.name and self.name.words ~= "" then
-			px -= self.name.width / k + (self.look.name.gap + self.look.name.face + 7) * scale
-		end
 		return math.max(80, math.floor(px))
 	end
 	self.one = limit(1)
@@ -279,9 +264,6 @@ function Card:set(words, name, o)
 	end
 	if self.name then
 		self.name:set(name or "")
-		if o.face then
-			self.face:set(o.face)
-		end
 		self.name.gui.Visible = (name or "") ~= ""
 	end
 	if self.under then
@@ -311,9 +293,7 @@ local function card(kind)
 		self:fit()
 	end
 	if look.name then
-		self.face = Ui.gold(self.root, nil, look.name.face)
-		self.face.empty = true
-		self.name = Ui.text(self.root, { text = "", css = look.name.css, color = look.name.color, caps = true, sized = sized, name = "Who" })
+		self.name = Ui.text(self.root, { text = "", css = look.name.css, family = look.name.family, weight = look.name.weight, color = look.name.color, shadow = true, sized = sized, name = "Who" })
 	end
 	self.words = Ui.text(self.root, {
 		text = "", family = look.family, most = look.most, css = look.css, line = look.step, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, even = true, rich = true, shadow = look.shadow,
@@ -443,6 +423,9 @@ local queue = {} -- what waits
 local restAt = -9 -- until then nothing new
 local top, topMoved = 0, nil -- points from the lower edge of the screen to the upper edge of all that; the help line for fingers stands above it
 local raised = false -- a phone or a paper is up: the speech stands at the top of the screen, one strip only
+local function above(c) -- his name stands over the strip and needs its place too
+	return c.name and c.name.words ~= "" and c.name.height + Ui.px(c.look.name.up * c.scale) or 0
+end
 local function stack() -- from the bottom up. What is there already moves only when somebody new needs the place under it
 	local y = base("say")
 	local air = Ui.px(LOOK.low.air)
@@ -452,7 +435,7 @@ local function stack() -- from the bottom up. What is there already moves only w
 			c.y = y
 			c.root.Position = UDim2.new(0.5, 0, 1, -y)
 		end
-		y += c.h + Ui.px(out[2] or 0) + Ui.px(out[4] or 0) + air
+		y += c.h + above(c) + Ui.px(out[2] or 0) + Ui.px(out[4] or 0) + air
 	end
 	if raised then
 		local c = rows[1] and rows[1].card or now and now.card
@@ -467,7 +450,7 @@ local function stack() -- from the bottom up. What is there already moves only w
 		end
 		if c then
 			local out = NONE
-			local at = math.max(up, Ui.px(8)) + c.h + Ui.px(out[2] or 0) -- its lower edge, from the top
+			local at = math.max(up, Ui.px(8)) + c.h + above(c) + Ui.px(out[2] or 0) -- its lower edge, from the top
 			c.y = H - at
 			c.root.Position = UDim2.new(0.5, 0, 1, -c.y)
 		end
@@ -639,7 +622,7 @@ function T.say(model, who, words, stay, o)
 	local c = free(ghost and "ghost" or "say")
 	local t = Clock.now()
 	local till = t + math.max(stay or 0, 0.4 + letters(words) / LETTERS)
-	c:say(words, not ghost and not own and called(who) or nil, { scale = big(), face = who }, t, till)
+	c:say(words, not ghost and not own and called(who) or nil, { scale = big() }, t, till)
 	local r = {
 		rank = rank, key = key, who = who, id = o.who, model = model, card = c, quiet = quiet, alone = o.alone, from = not ghost and not o.radio and not o.phone and not own and (o.side or model) or nil, side = o.side,
 		shout = o.shout, far = o.shout and FAR.shout or FAR.calm, till = till, shown = nil, next = 0,

@@ -8,7 +8,7 @@ for name in K.ids do
 	end
 end
 for name, e in K.ids do
-	if e.kind == "sound" and (string.match(name, "^Hit%u") or string.match(name, "^V_")) and not cut[name] then
+	if e.kind == "sound" and (string.match(name, "^Hit%u") or string.match(name, "^V_X_")) and not cut[name] then
 		table.insert(names, name)
 	end
 end
