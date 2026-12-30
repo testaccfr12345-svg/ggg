@@ -1318,3 +1318,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: user wants an ARK style spawn map on first join. Design v1 sent (4 places), waiting for OK.
 - 2026-12-30 The Horizon: spawn map v1 = "nice but make it better". v2 sent (map fills the screen), waiting for OK.
 - 2026-12-30 The Horizon: spawn map card must look like the gift window, button text bigger. v3 sent, waiting for OK.
+- 2026-12-30 The Horizon: spawn map must show the WHOLE map. v4 sent, waiting for OK.

@@ -25,22 +25,26 @@ local PLACES={
 }
 local X,W=84,640
 local sel=PLACES[PICK]
-local K=math.max(VW/1540,1.24)
-local midX=(X+W+VW)/2
-local fx,fy=1165*.8+sel.x*.2,(VW>2050 and 1206 or 1252)*.96+sel.y*.04
-local mx=math.clamp(midX-fx*K,VW-1594*K,-48*K)
-local my=math.clamp(540-fy*K,1080-1778*K,-48*K)
-local map=new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000002",Position=UDim2.fromOffset(mx,my),Size=UDim2.fromOffset(1640*K,1826*K)},root)
+local K=1080/1640
+local X0,Y0,IW,IH=52,62,1538,1702
+local mx=(X+W+VW)/2-818*K
+local my=540-908*K
+local map=new("Frame",{BackgroundTransparency=1,Position=UDim2.fromOffset(mx,my),Size=UDim2.fromOffset(1640*K,1826*K)},root)
+new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000002",Position=UDim2.fromOffset((X0-IW-260)*K,Y0*K),Size=UDim2.fromOffset((IW*3+260)*K,IH*K)},map)
+for _,f in ipairs({{"Desert",380,1480},{"Arctic",820,330}}) do
+	text(map,f[1],30,f[2]*K-150,f[3]*K,300,34,{TextXAlignment=CENTER,TextColor3=INK,TextTransparency=.3})
+end
 for i,p in ipairs(PLACES) do
 	local on=i==PICK
-	text(map,p.name,on and 46 or 38,p.side and (p.x+p.r)*K+4 or p.x*K-200,p.side and p.y*K-24 or (p.y+p.r)*K-2,400,48,{TextXAlignment=p.side and LEFT or CENTER,TextColor3=INK})
+	local up=p.side
+	text(map,p.name,on and 40 or 34,up and (p.x-p.r)*K-396 or p.x*K-200,up and 1418*K-22 or (p.y+p.r)*K,400,44,{TextXAlignment=up and RIGHT or CENTER,TextColor3=INK})
 	if on then
-		new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000004",AnchorPoint=Vector2.new(.5,1),Rotation=180,Position=UDim2.fromOffset(p.x*K,(p.y-p.r)*K+8),Size=UDim2.fromOffset(84,84),ImageRectOffset=Vector2.new(256,0),ImageRectSize=Vector2.new(256,256),ImageColor3=Color3.fromRGB(176,40,28)},map)
+		new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000004",AnchorPoint=Vector2.new(.5,1),Rotation=180,Position=UDim2.fromOffset(p.x*K,(p.y-p.r)*K+6),Size=UDim2.fromOffset(68,68),ImageRectOffset=Vector2.new(256,0),ImageRectSize=Vector2.new(256,256),ImageColor3=Color3.fromRGB(176,40,28)},map)
 	end
 end
 local H=104
 local CH=92+4*H+202
-local soft=new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000003",ImageColor3=Color3.fromRGB(255,255,255),Position=UDim2.fromOffset(X,104),Size=UDim2.fromOffset(W,CH),ImageRectOffset=Vector2.new((X-mx)/K,(104-my)/K),ImageRectSize=Vector2.new(W/K,CH/K)},root)
+local soft=new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000003",ImageColor3=Color3.fromRGB(255,255,255),Position=UDim2.fromOffset(X,104),Size=UDim2.fromOffset(W,CH),ImageRectOffset=Vector2.new((X-mx)/K-X0+IW+260,(104-my)/K-Y0),ImageRectSize=Vector2.new(W/K,CH/K)},root)
 new("UICorner",{CornerRadius=UDim.new(0,14)},soft)
 local card=new("Frame",{BackgroundColor3=PANEL,BackgroundTransparency=.32,BorderSizePixel=0,Position=UDim2.fromOffset(X,104),Size=UDim2.fromOffset(W,92+4*H+202)},root)
 new("UICorner",{CornerRadius=UDim.new(0,14)},card)
