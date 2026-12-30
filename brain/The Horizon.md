@@ -1010,3 +1010,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 (user): asked to bring back the new UIs. Leaderboard (campfire, avatars + divider), Daily, Hardcore, Lobby menu, Day counter A/B shown again. Waiting for his yes/no on each; nothing built.
 - 2026-12-30 TikTok captions (user): NO capital letters, sound like a real person. He wants #creatorsearchinsights and #likesandviewsontiktok in it.
 - 2026-12-30 TikTok captions (user): ALWAYS include #thehorizon.
+- 2026-12-30 TikTok captions (user): professional, NOT "me and my friends made this game". Still no capitals, still human, always #thehorizon.
