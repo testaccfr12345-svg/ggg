@@ -1376,3 +1376,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): Uncle Stone says 5 %, not 10 %.
 - 2026-12-30 The Horizon (user): first night = 1 zombie, after the kill 3 more with 5 sec between, then the sleeping mat.
 - 2026-12-30 The Horizon (user): build the new Uncle Stone quests, do NOT publish.
+- 2026-12-30 The Horizon: new Uncle Stone tutorial built and tested, not published, saved in roblox-test pending/uncle_stone.
