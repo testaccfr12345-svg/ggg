@@ -1294,8 +1294,14 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: mountain day counter approved, Hardcore = everyone dead, GO for building all new UIs (no publish yet).
 - 2026-12-30 The Horizon: build in Rustudio on a local copy, NEVER publish until he says so. Team added Verify code to the lobby (v151).
 - 2026-12-30 The Horizon: new UIs = UI ONLY in Rustudio, nothing connected (no server work).
+- 2026-12-30 The Horizon: all approved new UIs built as separate UI scripts in Rustudio copies (example numbers, nothing connected, NOT published). 6 icons uploaded, he must make them public.
 - 2026-12-30 The Hit: VERSION 14 on testing: opening film with the car driving in, Vargo getting out, getting in and driving off, all made in Blender. Waiting for his look.
 - 2026-12-30 The Hit (user, picture of version 14): the pose of Vargo getting back into the car (backwards, bent sideways, arm sticking out) is bad, "make it better cuz whats this". He sent a clip of a fighting game only as an example of how good animations can look, not to copy.
 - 2026-12-30 The Hit, new plan for getting in and out: sideways and upright like real people (faces the front of the car, inner leg first, outer leg last, arms close), hat in his hand while he is in the car, he puts it on when he stands.
 - 2026-12-30 The Hit, how a man gets in or out of a car (`film/lab/car.py`, keys in `car_out.json`): the right hand holds the inner handle of the door and follows it the whole way (his shoulder is always about one arm = 2 studs from it), so the arm never folds over his face. A hand goal nearer than 1 stud to the shoulder makes an R6 arm flip: never do that. `car_fit.py` with `FIT_KEYS="handR handR hip bow"` cleans the last touches.
 - 2026-12-30 The Hit: VERSION 15 on testing: new getting in and out of the car (hand on the door handle, hat in the hand, inner leg first, door pulled shut). No touching, no jumps, mission run 0 errors. Waiting for his look on the phone.
+- 2026-12-30 The Horizon: day counter still has to go into the map copy (Rustudio froze while loading the map).
+- 2026-12-30 RULE: never open or touch The Horizon unless he says open or publish. New UIs go into a new empty place.
+- 2026-12-30 The Horizon: new UIs put into an empty place (NewUIs.rbxl), Horizon not opened. Rustudio had crashed on loading the big map before.
+- 2026-12-30 The Horizon: he asked for the UI scripts as a zip; sent HorizonNewUI + HorizonDayUI (versions for the real lobby/map).
+- 2026-12-30 The Horizon: lobby animations for the new UIs; new Donate design asked (no new tab, like the gift UI), pictures first.

@@ -1062,3 +1062,15 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 fact: the team changed the lobby (version 151): new VerifyCode script + "Verify code" pop-ups in HorizonLobbyUI, AvatarLook changed. Build on THAT version, keep their changes.
 - How: `open_roblox_place {place_id, local_copy:true}` opens the newest version in his Rustudio without touching the live game.
 - 2026-12-30 (user): "only do the ui dont conect shit tg alr?" = in Rustudio build ONLY THE UI with example numbers. No server scripts, no data stores, no products, no hooking into the existing scripts. One separate UI script; the game's own scripts stay untouched.
+
+## New UIs built (2026-12-30, UI only, NOT published)
+- `the-horizon/ui/HorizonNewUI.client.lua` = one LocalScript for the lobby (StarterPlayerScripts): menu, Settings in the update box, small Daily, Leaderboard with 5 tabs, Hardcore + warning. His own scripts are untouched.
+- `the-horizon/ui/HorizonDayUI.client.lua` = day row for the map clock.
+- All numbers and names are examples. Skip and Create world in Hardcore do nothing yet. Connect only when he says so.
+- Icons on his own account (start private, he makes them public): clock 86418820168342, sun 118690308322644, skull 92686583521831, fish 82820657689740, trophy 137414274118609, mountain 99539847280229.
+- Lobby saved on his phone as `HorizonLobbyNewUI.rbxl`. Day counter is tested but NOT in his map copy yet: Rustudio stopped answering while loading the 51 MB map.
+- ‼️ RULE (user, 2026-12-30): **NEVER open or touch The Horizon (lobby or map, also not as a local copy in Rustudio) unless the user says "open" or "publish".** UI work goes into a NEW EMPTY place.
+- 2026-12-30 (user): put the new UIs in a new place with nothing else in it.
+- 2026-12-30 DONE: new UIs are in an EMPTY place on his phone, file `NewUIs.rbxl` (StarterGui HorizonLobby + HorizonClockHUD, ReplicatedStorage Cavemen, scripts HorizonNewUI + HorizonDayUI; code in `the-horizon/ui/solo/`). All 29 icons load there. Night sky only as background. My worlds, Join friends, Customize, Genetics, Shop, Achievements, Settings do nothing there. Day counter is NOT in the map; only put it there when he says open/publish.
+- 2026-12-30 (user): new UIs must use the lobby's OWN open/close animation (page 28 px glide + fade, tabs 12 px, pop-ups 20 px, exact values from HorizonLobbyUI ANIM).
+- 2026-12-30 (user): new design wanted for DONATE ROBUX: click Donate = it shows right there (pop-up or like the gifting UI), NOT a whole new tab. Send pictures of designs, he picks.
