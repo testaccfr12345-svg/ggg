@@ -1326,3 +1326,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: he wants a tiny start island (20-25 % of a baseplate). Map picture v2 sent, waiting for OK.
 - 2026-12-30 The Horizon: he asked how big the new map would be. Answer: about 13K x 9K studs (today about 16K x 19K). Waiting for his choice.
 - 2026-12-30 The Horizon: TikTok study of @dsrstudiorblx finished (252 videos). Tips next to our numbers sent, waiting for his pick.
+- 2026-12-30 The Horizon: he rejected my lobby/loading advice, wants advice about the gameplay. 4 gameplay ideas sent, waiting for his pick.
