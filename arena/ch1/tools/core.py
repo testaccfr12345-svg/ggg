@@ -22,6 +22,9 @@ STORE = Path(os.environ.get("HIT_STORE", SCRATCH / "store"))  # our assets: <id>
 WORK = Path(os.environ.get("HIT_WORK", SCRATCH / "hit"))  # the unpacked work zip of the private repo
 LUAU = Path(os.environ.get("HIT_LUAU", SCRATCH / "luau"))
 RUNS = Path(os.environ.get("HIT_RUNS", SCRATCH / "runs"))  # logs, pictures
+import signal
+if __import__("threading").current_thread() is __import__("threading").main_thread():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # stopped by a clock (timeout): the engine closes too, it does not run on alone and eat the machine
 SLOTS = Path(os.environ.get("HIT_SLOTS", SCRATCH / "slots"))
 IDS = CH1 / "assets/ids.json"
 # Several computers work on this tree. Each one writes only its own table (assets/ids_b.json ...) and has its own numbers, all read all of them

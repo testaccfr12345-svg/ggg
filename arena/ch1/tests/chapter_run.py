@@ -11,6 +11,7 @@ import M2_run, M4_run
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("--from", dest="first", default="M1"); p.add_argument("--place"); p.add_argument("--log", action="store_true"); p.add_argument("--stuck", type=float, default=600)
+p.add_argument("--film", help="folder: a picture every --every seconds, named by its second, part and beat"); p.add_argument("--every", type=float, default=3); p.add_argument("--look", default="light"); p.add_argument("--device", default="iphone_11"); p.add_argument("--till", help="stops when this part begins")
 a = p.parse_args()
 place = Path(a.place) if a.place else core.SCRATCH / "runs/chapter/ch1.rbxl"
 if not a.place:
@@ -77,7 +78,7 @@ def news(g):
             seen.add(l)
             print(l[:260], flush=True)
 ASK = "local w = workspace return string.format('%s %s %s|%d|%d', tostring(w:GetAttribute('Phase')), tostring(w:GetAttribute('Mission')), tostring(w:GetAttribute('Beat')), #w:GetDescendants(), gcinfo())"
-with Game(place, quick=True, name="chapter") as g:
+with Game(place, quick=not a.film, name="chapter", look=a.look, device=a.device, scale=0.55) as g:
     g.play()
     g.run(2)
     g.lua(SERVER_MAKE, "server")
@@ -87,13 +88,23 @@ with Game(place, quick=True, name="chapter") as g:
     g.lua(f'game:GetService("ReplicatedStorage").Mission:FireServer("play", "{a.first}")', "client")
     clock = 0
     while True:
-        g.run(5)
-        clock += 5
+        if a.film:
+            for _ in range(round(6 / a.every)):
+                g.run(a.every)
+                where = g.lua("return tostring(workspace:GetAttribute('Mission')) .. '_' .. tostring(workspace:GetAttribute('Beat')) .. '_' .. tostring(workspace:GetAttribute('Phase'))", "client")
+                clock += a.every
+                g.shot(f"{a.film}/{clock:07.1f}_{where}.png")
+        else:
+            g.run(5)
+            clock += 5
         news(g)
         now, things, mem = g.lua(ASK, "client").split("|")
         if now.split()[1] != part and now.split()[0] == "play":
             part, since = now.split()[1], clock
             print(f"PART {part} at {clock} s, {things} things, {mem} KB", flush=True)
+        if a.till and part == a.till:
+            good = True
+            break
         if part == "H6" and now.startswith("menu"):  # no pages between the parts and none at the end
             good = True
             g.run(5)

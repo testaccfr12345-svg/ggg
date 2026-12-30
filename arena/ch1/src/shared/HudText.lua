@@ -1519,6 +1519,8 @@ local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 		if Ui.touch() and sx > hw * 0.6 then -- his right hand lies there
 			local top, low = Ui.px(look.right[1]) - cy, Ui.px(look.right[2]) - cy
 			sy = math.clamp(sy, top, low)
+		elseif Ui.touch() and cx + sx < Ui.px(LOOK.stick) + Ui.px(40) then -- and his left thumb there: never on the stick
+			sy = math.min(sy, H - Ui.px(190) - cy)
 		end
 	end
 	x.root.Position = UDim2.fromOffset(round(cx + sx), round(cy + sy))
