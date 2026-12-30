@@ -1416,3 +1416,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit: how a new version is made WITHOUT my own Rustudio: `arena/ch1/tools/patch.py OLD NEW` (lune). Only scripts, numbers, pictures, sounds. ‼️ `upload.py take` also writes old light pictures over 367 numbers: afterwards keep only the new names.
 - 2026-12-30 The Horizon (user): Join group for 2 spins already lives in Genetics, nothing to move.
 - 2026-12-30 The Horizon (user): in Rustudio show only the UI in an empty space, never the lobby/map. New icons wanted for the 4 leaderboards, 3 options each sent, waiting for his pick.
+- 2026-12-30 The Horizon (user): stone clock approved for Most played; all 9 other icons rejected, 12 new ones sent.
