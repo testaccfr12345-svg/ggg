@@ -1373,3 +1373,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): tutorial has no water, only eat berries. Clean water stays a normal quest.
 - 2026-12-30 The Horizon (user): Uncle Stone does the WHOLE start: up to clean water, hunting, raft, then "only told you 10 %, discover the rest". New list of 13 steps saved.
 - 2026-12-30 The Horizon (user): sleeping mat after the wave; not slept by daytime = skip to clean water.
+- 2026-12-30 The Horizon (user): Uncle Stone says 5 %, not 10 %.

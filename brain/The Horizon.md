@@ -1157,3 +1157,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Asked: after him no quests at all, or keep the later ones (pirate camp, iron, horde...) as optional? Not built.
 - 2026-12-30 QUESTS (user): sleeping mat comes AFTER the zombie wave is survived. If the player does not sleep before daytime, the sleep step is skipped and it goes straight to clean water and the rest.
   - Note: the first night has no real wave today (hordes only every 2-3 nights, normal nights up to 3 zombies near you). My idea: a small wave of 3 zombies on the first night. Not answered yet, as is "optional quests after him?".
+- 2026-12-30 QUESTS (user): last line says 5 % instead of 10 % ("Me only told you 5%").
