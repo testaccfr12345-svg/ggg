@@ -1436,3 +1436,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): "+1" reward rejected as just text; reward now shown as the real spin wheel, small.
 - 2026-12-30 The Horizon (user): reward as small spin wheel rejected; only the gold SPIN ball sent.
 - 2026-12-30 The Horizon (user): Daily tasks window ok; asked for better tasks, list recommended.
+- 2026-12-30 The Horizon (user): 9 daily tasks ok, number 4 swapped to wooden spikes; NOT ingame, NOT published until he says so.

@@ -20,14 +20,28 @@ N='''local function dailyPart()
 	local card = round(make("Frame", { Name = "DailyWindow", AnchorPoint = MIDDLE, Position = dim2(0.5, 0, 0, 372), Size = at(900, 444), BackgroundColor3 = PANEL, BackgroundTransparency = PANEL_T, Active = true, ZIndex = 20 }, gui:WaitForChild("Top"), f), 14)
 	label(card, "Daily tasks", 45, at(24, 17), at(500, 44), f, Z)
 	label(card, "Finish all 3 and the free spin is yours.", 27, at(24, 58), at(540, 28), f, { TextTransparency = 0.4, ZIndex = 22 })
-	for i, q in ipairs(list) do
-		local done = have[i] >= q.need
-		local c = round(make("Frame", { Position = at(24 + (i - 1) * 188, 104), Size = at(180, 222), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, ZIndex = 21 }, card, f), 12)
-		if done then creamFade(c, true, 12, f).ZIndex = 21 end
-		picture(c, "rbxassetid://" .. q.image, 88, 90, 60, WHITE, f, Z)
-		label(c, (string.gsub(q.text, "pieces of a base", "base pieces")), 27, at(12, 114), at(156, 56), f, { TextXAlignment = CENTER, TextWrapped = true, LineHeight = 0.9, ZIndex = 22 })
-		label(c, done and "Done" or have[i] .. " / " .. q.need, 35, at(0, 174), at(180, 36), f, { TextXAlignment = CENTER, TextColor3 = done and ACCENT or TEXT, ZIndex = 22 })
+	local SETS = {
+		{ { 75522883477679, "Catch 3 fish", 3, 1 }, { 76829177863171, "Place 3 wooden spikes", 3, 2 }, { 92686583521831, "Kill 5 zombies", 5, 5 } },
+		{ { 121214031929295, "Eat 3 cooked meals", 3, 3 }, { 122804890575974, "Mine 30 stone", 30, 12 }, { 110725796272024, "Survive 1 night", 1, 0 } },
+		{ { 77236087233843, "Grow 3 plants", 3, 1 }, { 99462309959366, "Sail to another island", 1, 1 }, { 129362312634283, "Hunt a bear", 1, 0 } },
+	}
+	local groups = {}
+	for g, set in ipairs(SETS) do
+		local G = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 21, Visible = g == 1 }, card)
+		groups[g] = G
+		for i, q in ipairs(set) do
+			local done = q[4] >= q[3]
+			local c = round(make("Frame", { Position = at(24 + (i - 1) * 188, 104), Size = at(180, 222), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, ZIndex = 21 }, G, f), 12)
+			if done then creamFade(c, true, 12, f).ZIndex = 21 end
+			picture(c, "rbxassetid://" .. q[1], q[1] == 110725796272024 and 134 or q[1] == 92686583521831 and 78 or 88, 90, 60, q[1] == 92686583521831 and TEXT or WHITE, f, Z)
+			label(c, q[2], 27, at(6, 114), at(168, 56), f, { TextXAlignment = CENTER, TextWrapped = true, LineHeight = 0.9, ZIndex = 22 })
+			label(c, done and "Done" or q[4] .. " / " .. q[3], 35, at(0, 174), at(180, 36), f, { TextXAlignment = CENTER, TextColor3 = done and ACCENT or TEXT, ZIndex = 22 })
+		end
 	end
+	game:GetService("RunService").RenderStepped:Connect(function()
+		local n = time() < 29.5 and 1 or time() < 30.5 and 2 or 3
+		for g, G in ipairs(groups) do G.Visible = g == n end
+	end)
 	make("Frame", { Position = at(601, 24), Size = at(2, 302), BackgroundColor3 = TEXT, BackgroundTransparency = 0.88, ZIndex = 21 }, card, f)
 	local prize = make("Frame", { Name = "Reward", Position = at(624, 14), Size = at(252, 312), BackgroundTransparency = 1, ZIndex = 21 }, card)
 	local CX, CY = 126, 129
@@ -58,4 +72,4 @@ end
 s=s[:i]+N+s[j:]
 # the page that is blurred behind is the main menu here
 s=s.replace('c.Name ~= "Pages" then','c.Name ~= (lobby.Pages.Visible and "Pages" or "Main") then').replace('behind.hide(lobby.Pages)','behind.hide(lobby.Pages.Visible and lobby.Pages or lobby.Main)')
-P.patch('new3.rbxl','dJ.rbxl',{int(k):s}); open('dJ.lua','w').write(s)
+P.patch('new3.rbxl','dK.rbxl',{int(k):s}); open('dK.lua','w').write(s)
