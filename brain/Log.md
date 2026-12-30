@@ -1430,3 +1430,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): no 1 / 3 on the Daily tasks button.
 - 2026-12-30 The Horizon (user): Codes icon A (key) approved; waiting for his go to upload both icons and build.
 - 2026-12-30 The Horizon (user): Daily window must show the reward clearly; new version with a big reward card sent.
+- 2026-12-30 The Horizon (user): "+1" reward rejected as just text; reward now shown as the real spin wheel, small.
