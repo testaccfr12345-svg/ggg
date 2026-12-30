@@ -28,16 +28,27 @@ function Home()
  at("PlayButton",5,-76) at("CustomizeButton",5,-10) at("GeneticsButton",5,56) at("ShopButton",179,56) at("SettingsButton",5,122) at("SupportButton",179,122) at("AchievementsButton",5,188)
  local b=m.AchievementsButton:Clone() b.Name="LB" b.Position=F(5,254) b.Icon.Image=I(105) b.Icon.Size=F(30,30) b.Label.Text="Leaderboard" b.Parent=m
  print("UIW",m.CustomizeButton.Size,m.PlayButton.Size,m.AbsolutePosition,m.AbsoluteSize,m.ClipsDescendants)
- local d=mk("Frame",{Name="Daily",Position=F(5,-292),Size=F(340,200)},m)
- tx(d,"Daily",38,F(2,0),F(120,40)) tx(d,"1 / 3",28,F(0,2),U(1,-2,0,40),{TextXAlignment=R,TextTransparency=.15})
- for i,q in ipairs({{75522883477679,"Catch fish","5 / 5",true},{129088461418397,"Collect planks","26 / 40"},{121214031929295,"Cook steaks","0 / 3"}}) do
-  local r=mk("Frame",{Position=F(0,42+(i-1)*37),Size=F(340,37)},d)
-  mk("ImageLabel",{Image="rbxassetid://"..q[1],AnchorPoint=Vector2.new(.5,.5),Position=F(18,18),Size=F(33,33),ScaleType=Enum.ScaleType.Fit},r)
-  tx(r,q[2],28,F(46,0),F(170,37),{TextTransparency=q[4] and .4 or 0}) tx(r,q[4] and "Done" or q[3],28,F(0,0),U(1,-2,1,0),{TextXAlignment=R,TextColor3=q[4] and A or T,TextTransparency=q[4] and 0 or .15}) end
- local r=mk("Frame",{Position=F(0,157),Size=F(340,40)},d) ic(r,m.GeneticsButton.Icon.Image,34,18,20,A) tx(r,"1 free spin",28,F(46,0),F(150,40),{TextColor3=A})
- local b=rnd(mk("Frame",{AnchorPoint=Vector2.new(1,.5),Position=U(1,0,.5,0),Size=F(88,36),BackgroundColor3=P,BackgroundTransparency=.3},r),10) stroke(b,T,.84)
- tx(b,"Skip",26,F(12,0),F(44,36)) ic(b,I(120),20,60,18,A) tx(b,"9",26,F(0,0),U(1,-9,1,0),{TextXAlignment=R,TextColor3=A}) end
+ end
+local Q={{75522883477679,"Catch fish","5 / 5",true},{129088461418397,"Collect planks","26 / 40"},{121214031929295,"Cook steaks","0 / 3"}}
+local S=L.Main.Second local up=S.UpdatePanel local cur
+local function card(p,x,y,w,h) local c=mk("Frame",{Name="Daily",Position=F(x,y),Size=F(w,h),BackgroundColor3=up.BackgroundColor3,BackgroundTransparency=up.BackgroundTransparency},p) rnd(c,14) cur=c return c end
+local function dot(c,x,y) rnd(mk("Frame",{Position=F(x,y),Size=F(8,8),BackgroundColor3=A,BackgroundTransparency=0},c),2) end
+local function skip(c,pos,w,h,z) local b=rnd(mk("Frame",{AnchorPoint=Vector2.new(1,.5),Position=pos,Size=F(w,h),BackgroundColor3=A,BackgroundTransparency=0},c),10) tx(b,"Skip R$ 9",z,F(0,0),UDim2.fromScale(1,1),{TextXAlignment=M,TextColor3=D}) end
+local function spin(c,x,y,s,z) ic(c,S.MenuButtons.GeneticsButton.Icon.Image,s,x+s/2,y,A) tx(c,"1 free spin",z,F(x+s+10,y-20),F(160,40)) end
+local function rows(c,x,y,w,h,s,z) for i,q in ipairs(Q) do local r=mk("Frame",{Position=F(x,y+(i-1)*h),Size=F(w,h)},c)
+ mk("ImageLabel",{Image="rbxassetid://"..q[1],AnchorPoint=Vector2.new(.5,.5),Position=F(s/2,h/2),Size=F(s,s),ScaleType=Enum.ScaleType.Fit},r)
+ tx(r,q[2],z,F(s+12,0),F(200,h),{TextTransparency=q[4] and .45 or 0}) tx(r,q[4] and "Done" or q[3],z,F(0,0),UDim2.fromScale(1,1),{TextXAlignment=R,TextColor3=q[4] and A or T,TextTransparency=q[4] and 0 or .2}) end end
+function One() up.Visible=false local c=card(S,up.Position.X.Offset,664-up.Size.Y.Offset,420,up.Size.Y.Offset)
+ dot(c,20,27.5) tx(c,"Daily",25,F(36,19),F(80,23),{TextColor3=A}) tx(c,"Latest update",25,F(104,19),F(160,23),{TextTransparency=.45}) tx(c,"7 hours left",23,F(20,20),F(380,23),{TextXAlignment=R,TextTransparency=.3})
+ rows(c,20,60,380,54,44,31) mk("Frame",{Position=F(20,238),Size=F(380,1),BackgroundColor3=T,BackgroundTransparency=.9},c) spin(c,22,281,40,33) skip(c,F(400,281),116,46,30) end
+function Two() cur:Destroy() up.Visible=true local c=card(S.MenuButtons,5,-296,340,208)
+ dot(c,18,23.5) tx(c,"Daily",25,F(34,15),F(80,23),{TextColor3=A}) tx(c,"7 hours left",22,F(18,16),F(304,23),{TextXAlignment=R,TextTransparency=.3})
+ rows(c,18,44,304,35,32,27) mk("Frame",{Position=F(18,154),Size=F(304,1),BackgroundColor3=T,BackgroundTransparency=.9},c) spin(c,18,181,31,28) skip(c,F(322,181),96,37,26) end
+function Three() cur:Destroy() local c=card(S,up.Position.X.Offset,226,420,100)
+ dot(c,20,20.5) tx(c,"Daily",25,F(36,12),F(80,23),{TextColor3=A}) ic(c,S.MenuButtons.GeneticsButton.Icon.Image,26,298,24,A) tx(c,"1 free spin",24,F(20,12),F(380,24),{TextXAlignment=R})
+ local x=20 for i,q in ipairs(Q) do mk("ImageLabel",{Image="rbxassetid://"..q[1],AnchorPoint=Vector2.new(0,.5),Position=F(x,67),Size=F(32,32),ScaleType=Enum.ScaleType.Fit},c) tx(c,q[4] and "Done" or q[3],25,F(x+38,47),F(70,40),{TextColor3=q[4] and A or T}) x=x+({92,104,0})[i] end
+ skip(c,F(400,67),96,38,26) end
 local function at(t,f) task.delay(t,function() local ok,e=pcall(f) print("UI",t,ok,e) end) end
 local hold=mk("Frame",{Size=F(2,2),ClipsDescendants=true},g) for _,n in ipairs({101,102,104,105,112,113,120}) do mk("ImageLabel",{Image=I(n),Size=F(2,2),ImageTransparency=.98},hold) end for _,n in ipairs({75522883477679,129088461418397,121214031929295,98526440420710}) do mk("ImageLabel",{Image="rbxassetid://"..n,Size=F(2,2),ImageTransparency=.98},hold) end
 local function pl() for _,x in ipairs(g:GetDescendants()) do if x:IsA("ImageLabel") then if x.Image=="rbxassetid://78321346624602" then x.Image=I(109) elseif x.Image=="rbxassetid://140045288233909" then x.Image=I(106) end end end end pl()
-at(.3,Home)
+at(.3,Home) at(1,One) at(8,Two) at(12,Three)
