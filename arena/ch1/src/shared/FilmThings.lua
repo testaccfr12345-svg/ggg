@@ -318,6 +318,13 @@ local function daylight(self, on)
 	else
 		self.map:SetAttribute("F_dark_all", self.power[1])
 	end
+	local air = workspace:FindFirstChild("LookFx") -- the steam of the street is made for the night: by day it was a white spot on the houses (his video, 30 Dec 2026)
+	air = air and air:FindFirstChild("Anchor")
+	for _, e in air and air:GetDescendants() or {} do
+		if e:IsA("ParticleEmitter") then
+			e.LocalTransparencyModifier = on and 1 or 0
+		end
+	end
 	for _, w in self.panes do
 		w[1].Material = on and Enum.Material.Glass or Enum.Material.Neon
 		w[1].Color = on and PANE or w[2]

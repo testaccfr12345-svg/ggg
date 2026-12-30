@@ -153,7 +153,7 @@ do
 	end
 end
 local function filmOf(name) -- a line of the film: its own table, else any sound of the game (ElevenLabs ones, 30 Dec 2026)
-	local Data = sound.Data
+	local Data = sound.D -- (was sound.Data, a name nobody sets: the whole film had no bang, no door and no step, his video of 30 Dec 2026)
 	local d = Data and Data.film and Data.film[name]
 	if not d and Data and Data.pack then
 		local own = name == "cloth" and "crouch" or name
@@ -167,12 +167,8 @@ function sound.hit(name, loud, at)
 	local shot = string.match(name, "^gun:(.+)$")
 	if shot then -- a sound of the guns
 		pcall(function()
-			local G = require(here.GunSounds)
-			if shot == "eagle" then
-				G.eagle()
-			else
-				G.play(shot, loud)
-			end
+			local eagle = shot == "eagle" -- (G.eagle() goes into the group of the guns, and that is shut while the film runs: no shot was heard)
+			require(here.GunSounds).film(eagle and "de_in_1" or shot, loud * (eagle and 0.8 or 1), sound.M.G.Scene)
 		end)
 		return
 	end
@@ -250,6 +246,9 @@ local function begin(name)
 			face(m, "open", "rest")
 		end
 	end
+	pcall(function()
+		require(here.GunSounds).holds(self.folder)
+	end)
 	self.folder.Parent = workspace
 	self.things = Things.new(map)
 	self.lamps = Lamps.new()
@@ -311,7 +310,11 @@ function Run:words(T)
 				HudText.caption(w[3])
 			else
 				local m = w[4] and self.men[w[4]]
-				Voice.play(w[3], w[5] == "head" and "head" or m and m.model or "head", { ghost = w[5] == "head", film = true })
+				local from = m and m.model
+				if m and not m.on then -- he stands beside the picture: his voice comes from there and not from 800 studs under the map
+					from = (workspace.CurrentCamera.CFrame * CFrame.new(1, 0, -3)).Position
+				end
+				Voice.play(w[3], w[5] == "head" and "head" or from or "head", { ghost = w[5] == "head", film = true })
 				self.speaks = m and w[5] ~= "head" and { m = m, till = w[2] } or nil
 			end
 		end
