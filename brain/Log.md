@@ -1300,3 +1300,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 RULE: never open or touch The Horizon unless he says open or publish. New UIs go into a new empty place.
 - 2026-12-30 The Horizon: new UIs put into an empty place (NewUIs.rbxl), Horizon not opened. Rustudio had crashed on loading the big map before.
 - 2026-12-30 The Horizon: he asked for the UI scripts as a zip; sent HorizonNewUI + HorizonDayUI (versions for the real lobby/map).
+- 2026-12-30 The Horizon: lobby animations for the new UIs; new Donate design asked (no new tab, like the gift UI), pictures first.
