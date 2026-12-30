@@ -1339,5 +1339,10 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: plan for the new start (first 10 minutes) sent, waiting for OK / "open".
 - 2026-12-30 The Horizon: he wants places/people that push unique games. Sent: small YouTubers + Troll menu (my pick), Roblox Jumpstart, own TikToks; paid clip sites too expensive now.
 - 2026-12-30 The Horizon: he wants to connect TikTok + Instagram. Connectors can post, read stats and answer comments; I found none that DMs new people. Waiting for him to connect one.
+- 2026-12-30 The Hit (user, version 20): the sounds STILL do not play for him. He wants a prompt for his other Claude, which has access to his Roblox account: check and give the game the permission for all 65 sounds, read the error report of the game.
 - 2026-12-30 The Horizon: social tools must be FREE. Suggested Metricool instead of Windsor.
 - 2026-12-30 The Horizon: stuck at 10-20 online. Told him one thing: build the new start, waiting for "open".
+- 2026-12-30 The Hit (user): redo the game icon with the new avatars (soft R6 rigs) while his other Claude checks the sounds.
+- 2026-12-30 The Hit: new icon with the new Vargo (soft R6, gun really in the fist, only the gold gun and the nut in colour) sent, NOT uploaded, waits for his yes. Source `arena/ch1/ui/icon/`.
+- 2026-12-30 The Hit: report of his other Claude: all 65 sounds approved, same owner, the 3 tested ones already have permission for the game, no permission or script errors in the error report (version 20 had no data yet). Wish: tell the exact cause BEFORE fixing, change nothing else, ask short questions first.
+- 2026-12-30 The Hit: the published version 20 checked on the 4 points of the other Claude (my engine, phone layout): groups not stuck at 0, Loader finishes, sounds play and are heard, ids right. NO cause found in the game, nothing changed. Only thing that would make everything silent without an error: SOUND and VOICES at 0 (they are saved on his account). Asked him: settings, other games, a short clip of version 20.
