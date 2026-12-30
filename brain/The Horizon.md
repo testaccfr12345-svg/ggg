@@ -1014,3 +1014,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 (user): old Daily (3 cards) REJECTED: "tooo much". New Daily sent: campfire page like the leaderboard, no boxes, 3 lines with item picture + count, line, 1 free spin 1/3. Waiting for his yes.
 - 2026-12-30 (user) DECISION: Hardcore is ALWAYS Hard. Picking Hardcore selects Hard and greys out Easy and Medium. When building it, the server must force Hard too. Still open: world gone when one dies or only when everyone is dead.
   - Sources: `design/new_uis/daily_campfire.luau`, `hardcore.luau`. Lobby file downloaded again 2026-12-30: all scripts are the same as on 2026-12-29.
+- 2026-12-30 (user) DECISION: Daily must show SMALL on the lobby itself (not only a separate page), with ONE small Robux skip button that skips the WHOLE daily and gives the free spin (not one skip per task).
+  - Design sent: small Daily above Play (3 tasks, count, 1 free spin + Skip), no Daily button in the menu. Source `design/new_uis/lobby_daily_small.luau`. Price 9 Robux is MY suggestion (3 spins cost 29). Waiting for his yes.
+  - When building: needs a new developer product; spin is random, so the skip must be hidden where paid random items are not allowed (the game already checks this for spins).
