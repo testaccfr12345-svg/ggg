@@ -1259,6 +1259,9 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: #thehorizon always in the TikTok caption.
 - 2026-12-30 The Horizon: captions professional, no "me and my friends made this".
 - 2026-12-30 The Horizon: Daily with cards rejected (too much), simple campfire Daily sent. Hardcore = always Hard.
+- 2026-12-30 (user): "now all those u found fix them all" = fix all 25 bugs of the opening film.
+- 2026-12-30 The Hit (user): arms and body edges of all characters and NPCs are too sharp. Make them soft like the Roblox default R6 body and put the same avatars (clothes, looks) back on. Nothing else changes, must look right from every side. Cause: our clothes have edges of 0.011, Roblox R6 has 0.065. Needs new model uploads = ask first.
+- 2026-12-30 The Hit (user): Rustudio is open on his iPhone 8, use it. Connection checked, works. He stopped the work on the edges halfway (tool people/kit/round.py, 3 people tried, nothing in the game yet).
 - 2026-12-30 The Horizon: Daily goes small on the lobby with ONE Robux skip for the whole daily. Design sent.
 - 2026-12-30 The Horizon: small Daily redone as his dark card with the yellow R$ button, 3 spots A/B/C sent.
 - 2026-12-30 The Horizon: Settings goes into the Latest update box where Report was. Design sent with Daily B and C.

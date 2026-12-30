@@ -67,7 +67,7 @@ def seconds(x):
 
 def run(a, code, secs, shots, fps, out=None, sets=True, lead=None):
     P = a.place or place.make(quiet=True, map_=a.map, sets=sets)
-    r = play.run(P, secs=secs, device='none', size=a.size, shots=shots, fps=fps, client=[code + '@0.35'], server=other(a), look=a.look, quick=a.quick, out=out, limit=3000, lead=lead)
+    r = play.run(P, secs=secs, device='none', size=a.size, shots=shots, fps=fps, client=[code + '@0.35'] + ([os.environ['FILM_EXTRA'] + '@0.4'] if os.environ.get('FILM_EXTRA') else []), server=other(a), look=a.look, quick=a.quick, out=out, limit=3000, lead=lead)
     for l in r['prints']:
         if 'PREVIEW' in l or a.all: print('  |', l[:300])
     for k in ('errors', 'warnings'):

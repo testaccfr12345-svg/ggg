@@ -110,9 +110,17 @@ local function build(d, plates)
 			a.ColorMap, a.NormalMap, a.RoughnessMap = url(who .. "_C"), url(who .. "_N"), url(who .. "_R")
 			a.Parent = p
 		end
+		if name == "Hair" and (d.hair.style == "crop" or d.hair.style == "shaved") and (who == "MARCO" or not b.pieces.Hat) then -- short hair lay so close that the skull came through at the back
+			p.Size *= V3(1.045, 1.027, 1.045)
+		end
 		p.CastShadow = not (name == "Extra_Glasses" or name == "Dial")
 		p.Parent = m
 		weld(block[e.block], p, vec(e.offset))
+	end
+	for _, n in { "Left Arm", "Right Arm", "Left Leg", "Right Leg" } do -- the skin under a sleeve lay only 0.02 under the cloth: on a real phone it flickered through (his video, 30 Dec 2026). The hand is a little slimmer than the cuff
+		if block[n].Transparency < 1 and m:FindFirstChild("Clothes_" .. string.gsub(n, " ", "")) then
+			block[n].Size = V3(0.93, 2, 0.93)
+		end
 	end
 	if d.hair and d.hair.style == "roblox" then -- a hair of the Roblox catalogue
 		local a = d.hair.asset

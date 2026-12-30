@@ -236,6 +236,20 @@ function GunSounds.at(parent, name, loud, near, far)
 	Fx.piece(s, d[5], d[6])
 	Debris:AddItem(s, 5)
 end
+-- for the opening film: the group of the guns is shut while it runs, so these go into the group of the film. holds(parent) = both files, for the loading picture
+function GunSounds.film(name, loud, group)
+	local d = LIST[name]
+	if d then
+		local s = new(name, SoundService)
+		s.PlaybackSpeed, s.Volume, s.SoundGroup = d[7] or 1, d[2] * (loud or 1), group
+		Fx.piece(s, d[5], d[6])
+		Debris:AddItem(s, 6)
+	end
+end
+function GunSounds.holds(parent)
+	new("de_in_1", parent)
+	new("de_grip", parent)
+end
 -- a magazine that falls: heard when it reaches something solid (ignore = whoever threw it)
 function GunSounds.lands(part, name, ignore)
 	part.CanTouch = true
