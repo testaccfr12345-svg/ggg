@@ -1445,3 +1445,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): the 3 Daily icons (key, gift, zombie) are public now.
 - 2026-12-30 The Horizon: Daily UI installed and saved in NewUIs.rbxl on his phone.
 - 2026-12-30 The Horizon (user): make all other buttons work in the UI space, no background map.
+- 2026-12-30 The Horizon: all lobby buttons work in the UI space on his phone (fake server, no map). Donate/LEGEND overlap fixed there, not in the game yet.
