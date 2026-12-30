@@ -1270,3 +1270,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: campfire leaderboard dropped, now in our own UI style: small top 3 + scroll list. A/B/C sent. Lobby Daily C ok.
 - 2026-12-30 The Horizon: leaderboard A + B liked, redone without the AI look (solid podium, real avatars). Waiting for A or B.
 - 2026-12-30 The Horizon: leaderboard shows world age + real hours, top 3 as in-game cavemen on card steps. Sent, waiting.
+- 2026-12-30 The Horizon: LEADERBOARD APPROVED. Shown what is left: Hardcore, lobby, day counter A/B.
