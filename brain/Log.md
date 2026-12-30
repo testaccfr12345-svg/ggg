@@ -1367,3 +1367,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): Uncle Stone must always show, and better quests. Picture + new line of 14 quests sent, waits for his yes.
 - 2026-12-30 The Horizon (user): Uncle Stone only for the first tutorial, after that normal quests with the new shorter line. Asked if he should come in every new world.
 - 2026-12-30 The Horizon (user): spear goes into Uncle Stone tutorial, right after the axe.
+- 2026-12-30 The Horizon (user): Uncle Stone gives the spear when night comes, not at the start.
