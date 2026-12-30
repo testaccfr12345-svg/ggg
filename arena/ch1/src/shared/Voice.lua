@@ -26,6 +26,7 @@ local Places = require(RS:WaitForChild("Places"))
 local Data = require(RS:WaitForChild("VoiceData"))
 
 local V = {}
+local Start = require(RS:WaitForChild("Start"))
 local Cuts = require(RS:WaitForChild("Cuts"))
 if not Data.cut then -- the long files lie in pieces of a minute
 	Data.cut = true
@@ -169,7 +170,7 @@ local function close(t, cut)
 		task.defer(humming, t.model)
 	end
 	if t.e then
-		t.e.s:Stop()
+		Start.stop(t.e.s)
 		t.e.busy = false
 	end
 	if t.story then
@@ -250,6 +251,10 @@ local function sound(t, v, o)
 	if not e then
 		return
 	end
+	e.s = Start.fresh(e.s)
+	if not flat then
+		e.eq = e.s:FindFirstChildOfClass("EqualizerSoundEffect") or e.eq
+	end
 	local s = e.s
 	t.e, e.busy = e, true
 	t.volume = (v.volume or 1) * (o.loud or 1) * (o.shout and 1.2 or o.quiet and 0.6 or o.alone and 0.7 or 1)
@@ -262,18 +267,7 @@ local function sound(t, v, o)
 		wall(t)
 	end
 	t.from = v.start - t.early
-	if s.IsLoaded then
-		s.TimePosition = t.from
-		s:Play()
-	else -- the file is still on its way: he comes in at the right word
-		s.Loaded:Once(function()
-			local gone = Clock.now() - t.start
-			if t.e == e and e.busy and gone < t.len and table.find(talks, t) then
-				s.TimePosition = t.from + gone
-				s:Play()
-			end
-		end)
-	end
+	Start.play(s, t.from, t.len or v.len)
 end
 
 local function speak(id, l, where, o, story)

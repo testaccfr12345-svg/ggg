@@ -17,6 +17,7 @@ local SoundService = game:GetService("SoundService")
 local Terrain = workspace.Terrain
 local D = require(RS:WaitForChild("SoundData"))
 local Mix = require(RS:WaitForChild("Mix"))
+local Start = require(RS:WaitForChild("Start"))
 local G = Mix.G
 local V3 = Vector3.new
 
@@ -267,9 +268,11 @@ local function fire(e, name, n, to, loud)
 	n = n and math.clamp(n, 1, #p.at) or math.random(#p.at)
 	e.a.WorldPosition = to
 	e.base = p.volume * (loud or 1)
-	e.s.Volume, e.s.TimePosition = e.base, p.at[n]
-	e.s:Play()
-	e.stop = os.clock() + p.long[n]
+	e.s.Volume = e.base
+	e.stop = os.clock() + p.long[n] + 1.5
+	Start.play(e.s, p.at[n], p.long[n], function(late)
+		e.stop = os.clock() + p.long[n] - (late and p.long[n] > 2 and late or 0)
+	end)
 	return true
 end
 function City.thunder(n, near)

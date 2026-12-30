@@ -170,26 +170,25 @@ end
 local HEAR = 200 -- s at most for all sounds the first time, then he plays and the rest comes while he does
 local sounds -- all of them, one job for the whole game (user, 30 Dec 2026: "load all", nothing may load while he plays)
 local heard = false
-local function silent(list, stop, tell) -- every sound runs once at volume 0: then the phone has really unpacked it
-	for i = 1, #list, 8 do
-		local some = table.move(list, i, math.min(i + 7, #list), 1, {})
-		for _, s in some do
-			if s.IsLoaded then
-				s.Volume = 0
-				s:Play()
-			end
+local function silent(list, stop, tell) -- every sound runs at volume 0 until the phone says it has it. Never asks before: Play() first
+	for _, s in list do
+		s.Volume = 0
+		if not s.IsPlaying then
+			s:Play()
 		end
-		local till = os.clock() + 0.15
-		repeat
-			task.wait()
-		until os.clock() > till
-		for _, s in some do
-			s:Stop()
+	end
+	local n = 0
+	while n < #list and os.clock() < stop do
+		n = 0
+		for _, s in list do
+			n += s.IsLoaded and 1 or 0
 		end
-		tell(math.min(1, (i + 7) / #list))
-		if os.clock() > stop then
-			return
-		end
+		tell(n / #list)
+		task.wait(0.1)
+	end
+	task.wait(0.2)
+	for _, s in list do
+		s:Stop()
 	end
 end
 local function pictures(o) -- the addresses this thing needs from the net

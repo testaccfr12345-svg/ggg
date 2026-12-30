@@ -13,6 +13,7 @@ local Mix = require(RS:WaitForChild("Mix"))
 local City = require(RS:WaitForChild("City"))
 
 local Steps = {}
+local Start = require(RS:WaitForChild("Start"))
 -- All of them lie in one file. LIST[kind] = { volume, where its 8 different steps begin in the file }, a new one starts every 0.8 s
 local LIST = {
 	concrete = { 0.50, 0.0 },
@@ -73,6 +74,7 @@ local function sound(parent, kind) -- two for every kind of ground and whoever w
 		mine[kind] = p
 	end
 	p.at = 3 - p.at
+	p[p.at] = Start.fresh(p[p.at])
 	return p[p.at]
 end
 local function over(s, mark) -- before the next step of the file begins
@@ -94,11 +96,12 @@ local function play(parent, kind, loud, slow)
 	last[kind] = n
 	s.Volume = LIST[kind][1] * loud * (0.88 + 0.24 * math.random())
 	s.PlaybackSpeed = (0.95 + 0.10 * math.random()) * (slow and 0.86 or 1)
-	s.TimePosition = LIST[kind][2] + (n - 1) * GRID
-	s:Play()
 	count += 1
-	stamp[s] = count
-	task.delay(LONG / s.PlaybackSpeed, over, s, count)
+	local mine, long = count, LONG / s.PlaybackSpeed
+	stamp[s] = mine
+	Start.play(s, LIST[kind][2] + (n - 1) * GRID, long, function()
+		task.delay(long, over, s, mine)
+	end)
 	return s
 end
 
