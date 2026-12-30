@@ -1,0 +1,3 @@
+import sys; from an import *
+a,names,A,B=load(sys.argv[1]); who,t0,t1=sys.argv[2],float(sys.argv[3]),float(sys.argv[4]); i=[k for k,n in names.items() if n==who][0]; d=a[(a[:,0]==i)&(a[:,1]>=t0)&(a[:,1]<=t1)]; c=a[(a[:,0]==0)]
+for r in d: X=r[3:].reshape(6,6); up=R.from_rotvec(X[0,3:]).apply([0,1,0])[1]; y=np.degrees(np.arctan2(*(-R.from_rotvec(X[0,3:]).as_matrix()[[0,2],2]))); f=[(X[k,:3]+R.from_rotvec(X[k,3:]).apply([0,-1,0])).round(2) for k in (4,5)]; print('%.3f'%r[1],'torso',X[0,:3].round(2),'up %.2f yaw %.0f'%(up,y),'feet',*f,'ra',(X[2,:3]+R.from_rotvec(X[2,3:]).apply([0,-1,0])-X[0,:3]).round(2))

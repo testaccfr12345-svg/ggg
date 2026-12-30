@@ -623,14 +623,14 @@ local pending -- his hands are busy for a moment: it comes as soon as they are f
 local WAIT = 3 -- seconds. Then it is said on the screen, nobody waits for it for ever
 local function bring(n, already, failed)
 	pending = nil
-	if raise(n, already) then
+	if not now and raise(n, already) then
 		return
 	end
 	pending = n
 	task.spawn(function()
 		local t = Clock.now()
 		while pending == n and not now and Clock.now() - t < WAIT do
-			task.wait(0.15)
+			task.wait(0.05)
 			if pending == n and not now and raise(n, already) then
 				pending = nil
 				return
@@ -860,8 +860,10 @@ function Held.phone(thread, o)
 		n.answer, n.asked, n.sent, n.stay = o.answer, nil, nil, o.stay or o.id ~= nil
 		later(n)
 		return
-	elseif now then
+	elseif now and o.now then
 		atOnce(now)
+	elseif now then -- he puts down what he reads, then he takes the phone out (bring waits for it)
+		lower(true)
 	end
 	local t = phoneOf(o.cracked)
 	local s = t.screen
