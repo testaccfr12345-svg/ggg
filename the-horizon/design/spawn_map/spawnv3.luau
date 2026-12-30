@@ -39,7 +39,10 @@ for i,p in ipairs(PLACES) do
 	end
 end
 local H=104
-local card=new("Frame",{BackgroundColor3=PANEL,BackgroundTransparency=.05,BorderSizePixel=0,Position=UDim2.fromOffset(X,104),Size=UDim2.fromOffset(W,92+4*H+202)},root)
+local CH=92+4*H+202
+local soft=new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000003",ImageColor3=Color3.fromRGB(255,255,255),Position=UDim2.fromOffset(X,104),Size=UDim2.fromOffset(W,CH),ImageRectOffset=Vector2.new((X-mx)/K,(104-my)/K),ImageRectSize=Vector2.new(W/K,CH/K)},root)
+new("UICorner",{CornerRadius=UDim.new(0,14)},soft)
+local card=new("Frame",{BackgroundColor3=PANEL,BackgroundTransparency=.32,BorderSizePixel=0,Position=UDim2.fromOffset(X,104),Size=UDim2.fromOffset(W,92+4*H+202)},root)
 new("UICorner",{CornerRadius=UDim.new(0,14)},card)
 text(card,"Where do you wake up?",50,30,8,W-60,80)
 local function line(y) new("Frame",{BackgroundColor3=TEXT,BackgroundTransparency=.88,BorderSizePixel=0,Position=UDim2.fromOffset(28,y),Size=UDim2.fromOffset(W-56,1)},card) end
@@ -50,15 +53,15 @@ for i,p in ipairs(PLACES) do
 		new("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.25,.97),NumberSequenceKeypoint.new(1,.7)})},s)
 	end
 	line(y)
-	new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://99000000"..p.img,Position=UDim2.fromOffset(28,y+12),Size=UDim2.fromOffset(80,80),ImageTransparency=on and 0 or .2},card)
-	text(card,p.name,42,132,y,320,H,{TextTransparency=on and 0 or .2})
-	text(card,p.level,34,W-230,y,200,H,{TextXAlignment=RIGHT,TextTransparency=on and .05 or .4})
+	new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://99000000"..p.img,Position=UDim2.fromOffset(28,y+12),Size=UDim2.fromOffset(80,80),ImageTransparency=on and 0 or .1},card)
+	text(card,p.name,42,132,y,320,H,{TextTransparency=on and 0 or .08})
+	text(card,p.level,34,W-230,y,200,H,{TextXAlignment=RIGHT,TextTransparency=on and 0 or .22})
 end
 local y=92+4*H line(y)
 for i,r in ipairs(sel.rows) do
 	local bad=r[1]=="Danger"
-	text(card,r[1],33,30,y+14+(i-1)*58,140,58,{TextTransparency=.45})
+	text(card,r[1],33,30,y+14+(i-1)*58,140,58,{TextTransparency=.25})
 	text(card,r[2],33,170,y+14+(i-1)*58,W-200,58,{TextColor3=bad and ACCENT or TEXT})
 end
-local b=new("TextButton",{BackgroundColor3=ACCENT,BorderSizePixel=0,AutoButtonColor=false,Font=FONT,Text="Wake up here",TextSize=46,TextColor3=DARK,Position=UDim2.fromOffset(X,104+92+4*H+202+18),Size=UDim2.fromOffset(W,108)},root)
+local b=new("TextButton",{BackgroundColor3=ACCENT,BorderSizePixel=0,AutoButtonColor=false,Font=FONT,Text="Wake up here",TextSize=64,TextColor3=DARK,Position=UDim2.fromOffset(X,104+92+4*H+202+18),Size=UDim2.fromOffset(W,108)},root)
 new("UICorner",{CornerRadius=UDim.new(0,12)},b)

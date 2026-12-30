@@ -1317,3 +1317,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit: VERSION 18 on testing = 17 plus: the wire fence and the gate chain no longer sound like a rope, the safe door has its sound. Left out on purpose: all wind recordings (his rule) and older takes that newer ones replaced. Waiting for his ears on the phone.
 - 2026-12-30 The Horizon: user wants an ARK style spawn map on first join. Design v1 sent (4 places), waiting for OK.
 - 2026-12-30 The Horizon: spawn map v1 = "nice but make it better". v2 sent (map fills the screen), waiting for OK.
+- 2026-12-30 The Horizon: spawn map card must look like the gift window, button text bigger. v3 sent, waiting for OK.
