@@ -1374,3 +1374,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): Uncle Stone does the WHOLE start: up to clean water, hunting, raft, then "only told you 10 %, discover the rest". New list of 13 steps saved.
 - 2026-12-30 The Horizon (user): sleeping mat after the wave; not slept by daytime = skip to clean water.
 - 2026-12-30 The Horizon (user): Uncle Stone says 5 %, not 10 %.
+- 2026-12-30 The Horizon (user): first night = 1 zombie, after the kill 3 more with 5 sec between, then the sleeping mat.
