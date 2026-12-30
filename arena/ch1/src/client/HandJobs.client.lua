@@ -237,7 +237,8 @@ end
 local function place(j) -- where the thing is now
 	local w = j.where
 	if typeof(w) == "Instance" and w.Parent then
-		return w:IsA("Model") and w:GetPivot().Position or w:IsA("Attachment") and w.WorldPosition or w.Position
+		local p = w:IsA("Model") and w:GetPivot().Position or w:IsA("Attachment") and w.WorldPosition or w.Position
+		return typeof(j.last) == "Vector3" and (p - j.last).Magnitude > 2.5 and j.last or p -- an open lock is put away under the map: my hand does not follow it there (31 Dec 2026)
 	end
 	return typeof(w) == "Vector3" and w or j.last
 end
@@ -436,20 +437,20 @@ local function frame(dt)
 			end
 			if j.released or j.cancelled then
 				j.leaving, j.onR, j.onL, j.offR, j.offL, j.turnR, j.turnL = 0, onR, onL, r.off, l.off, r.turn, l.turn
-				j.end_ = target
+				j.end_, j.endK = target, k
 				if j.released and K.rises then
 					sound("cloth_grab", 0.5)
 				end
 			end
 		end
 		if j.leaving and j.end_ then
-			target = j.end_
+			target, k = j.end_, j.endK or k
 		end
 	end
 	j.looked = look
 	local a, ka = arm(j, "R", cam, target, k, onR, r.off, r.turn, gone)
 	local b, kb = arm(j, "L", cam, target, k, onL, l.off, l.turn, gone)
-	out.scale.R, out.scale.L = ka, kb
+	out.scale.R, out.scale.L, out.job = ka, kb, j
 	Arms.pose("pickup", a, b, out)
 	local thing = K.thing or K.brings and "charge"
 	if thing then

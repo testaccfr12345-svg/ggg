@@ -97,6 +97,38 @@ local function put(b, cf, thick, long, shade)
 		b.part.Parent = folder
 	end
 end
+-- one move takes over from another one (a note from the hand that found it, the phone goes away): the hands go there from where they are, they never jump (31 Dec 2026). Kept as the eye sees them, at size 1
+local SWAP = 0.18
+local last = { t = -9, R = {}, L = {} }
+local AWAY = Vector3.new(0, -1.7, 0.25) -- a hand that is not needed any more goes down out of the picture
+local function swap(who, job, right, left, r, l)
+	local eye, now = workspace.CurrentCamera.CFrame, time()
+	if (last.who ~= who or last.job ~= job) and now - last.t < 0.12 then
+		last.from = who ~= "scene" and last.who ~= "scene" and { R = last.R.cf, L = last.L.cf, r = last.R.k, l = last.L.k, t = now - math.min(now - last.t, 0.05) } or nil
+	elseif now - last.t >= 0.12 then
+		last.from = nil
+	end
+	last.who, last.job, last.t = who, job, now
+	local f = last.from
+	local u = f and (now - f.t) / SWAP or 1
+	if u >= 1 then
+		last.from = nil
+	end
+	local function one(cf, k, was, k0, keep)
+		local see = cf and eye:ToObjectSpace(cf)
+		see = see and see.Rotation + see.Position / k
+		if u < 1 and was then
+			local w = u * u * (3 - 2 * u)
+			see, k = was:Lerp(see or was + AWAY, w), see and k0 + (k - k0) * w or k0
+			cf = eye * (see.Rotation + see.Position * k)
+		end
+		keep.cf, keep.k = see, k
+		return cf, k
+	end
+	right, r = one(right, r, f and f.R, f and f.r, last.R)
+	left, l = one(left, l, f and f.L, f and f.l, last.L)
+	return right, left, r, l
+end
 -- every frame at 203. who = "play" (fists, knife), "pickup", "read", "takedown" or "scene": only the one who owns the arms is drawn, nobody else gets an error.
 -- right, left = middle of the block in the world, -Y is the hand. o.scale = number or { R =, L = }, o.extra = a third block, o.extraLength in studs, o.extraScale,
 -- o.shade = 1 as always, down to 0.6 darker (big arms right under a lamp look like foam)
@@ -108,6 +140,7 @@ function Arms.pose(who, right, left, o)
 	local s = o.scale or 1
 	local r, l = type(s) == "table" and (s.R or 1) or s, type(s) == "table" and (s.L or 1) or s
 	local shade = o.shade or 1
+	right, left, r, l = swap(who, o.job, right, left, r, l)
 	put(R, right, r, nil, shade)
 	put(L, left, l, nil, shade)
 	put(X, o.extra, o.extraScale or r, o.extraLength, shade)

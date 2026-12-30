@@ -524,6 +524,9 @@ function Draw:step(now, dt)
 				end
 				s.p += s.v * h + 0.5 * acc * h * h
 				s.v += acc * h
+				if s.p > self.deep + 0.25 then -- out of the picture: there it waits. It fell on and on, and the next move of the hand began a thousand studs under the map (31 Dec 2026)
+					s.p, s.v = self.deep + 0.25, 0
+				end
 			end
 		elseif self.at and self.turn then
 			spring(s, 0, k[2], k[3], dt)
