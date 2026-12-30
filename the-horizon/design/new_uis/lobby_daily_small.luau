@@ -25,7 +25,9 @@ local function nav(title,sub,tabs,sel) local n,c=pages() clear(n) clear(c)
 local DNA="rbxassetid://73076808998680"
 function Home()
  local m=L.Main.Second.MenuButtons local function at(n,x,y) m[n].Position=F(x,y) end
- at("PlayButton",5,-76) at("CustomizeButton",5,-10) at("GeneticsButton",5,56) at("ShopButton",179,56) at("SettingsButton",5,122) at("SupportButton",179,122) at("AchievementsButton",5,188)
+ at("CustomizeButton",5,56) m.CustomizeButton.Size=F(166,56) m.CustomizeButton.Icon.Position=F(30,28) m.CustomizeButton.Label.Position=F(53,12) m.CustomizeButton.Label.Size=F(110,32)
+ at("SupportButton",179,56) at("GeneticsButton",5,122) at("ShopButton",179,122) at("AchievementsButton",5,188) at("PlayButton",5,-10) m.SettingsButton.Visible=false
+ local ft=L.Main.Second.UpdatePanel.Footer local s=rnd(mk("Frame",{Name="Settings",Position=F(0,0),Size=F(48,48),BackgroundColor3=W,BackgroundTransparency=.93},ft),10) for n,y in pairs({Version=1.8,VersionNote=22.6}) do ft[n].Position=F(62,y) end stroke(s,T,.86) ic(s,m.SettingsButton.Icon.Image,29,24,24,T)
  local b=m.AchievementsButton:Clone() b.Name="LB" b.Position=F(5,254) b.Icon.Image=I(105) b.Icon.Size=F(30,30) b.Label.Text="Leaderboard" b.Parent=m
  print("UIW",m.CustomizeButton.Size,m.PlayButton.Size,m.AbsolutePosition,m.AbsoluteSize,m.ClipsDescendants)
  end
@@ -41,7 +43,7 @@ local function rows(c,x,y,w,h,s,z) for i,q in ipairs(Q) do local r=mk("Frame",{P
 function One() up.Visible=false local c=card(S,up.Position.X.Offset,664-up.Size.Y.Offset,420,up.Size.Y.Offset)
  dot(c,20,27.5) tx(c,"Daily",25,F(36,19),F(80,23),{TextColor3=A}) tx(c,"Latest update",25,F(104,19),F(160,23),{TextTransparency=.45}) tx(c,"7 hours left",23,F(20,20),F(380,23),{TextXAlignment=R,TextTransparency=.3})
  rows(c,20,60,380,54,44,31) mk("Frame",{Position=F(20,238),Size=F(380,1),BackgroundColor3=T,BackgroundTransparency=.9},c) spin(c,22,281,40,33) skip(c,F(400,281),116,46,30) end
-function Two() cur:Destroy() up.Visible=true local c=card(S.MenuButtons,5,-296,340,208)
+function Two() local c=card(S.MenuButtons,5,-230,340,208)
  dot(c,18,23.5) tx(c,"Daily",25,F(34,15),F(80,23),{TextColor3=A}) tx(c,"7 hours left",22,F(18,16),F(304,23),{TextXAlignment=R,TextTransparency=.3})
  rows(c,18,44,304,35,32,27) mk("Frame",{Position=F(18,154),Size=F(304,1),BackgroundColor3=T,BackgroundTransparency=.9},c) spin(c,18,181,31,28) skip(c,F(322,181),96,37,26) end
 function Three() cur:Destroy() local c=card(S,up.Position.X.Offset,226,420,100)
@@ -51,4 +53,4 @@ function Three() cur:Destroy() local c=card(S,up.Position.X.Offset,226,420,100)
 local function at(t,f) task.delay(t,function() local ok,e=pcall(f) print("UI",t,ok,e) end) end
 local hold=mk("Frame",{Size=F(2,2),ClipsDescendants=true},g) for _,n in ipairs({101,102,104,105,112,113,120}) do mk("ImageLabel",{Image=I(n),Size=F(2,2),ImageTransparency=.98},hold) end for _,n in ipairs({75522883477679,129088461418397,121214031929295,98526440420710}) do mk("ImageLabel",{Image="rbxassetid://"..n,Size=F(2,2),ImageTransparency=.98},hold) end
 local function pl() for _,x in ipairs(g:GetDescendants()) do if x:IsA("ImageLabel") then if x.Image=="rbxassetid://78321346624602" then x.Image=I(109) elseif x.Image=="rbxassetid://140045288233909" then x.Image=I(106) end end end end pl()
-at(.3,Home) at(1,One) at(8,Two) at(12,Three)
+at(.3,Home) at(1,Two) at(8,Three)
