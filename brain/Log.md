@@ -1427,3 +1427,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): Daily in Genetics is not bad; wants a yellow notification 1 on the Genetics button; picture sent.
 - 2026-12-30 The Horizon (user): yellow 1 on Genetics liked; free spin line inside rejected, now shown as a real button.
 - 2026-12-30 The Horizon (user): Free spin button renamed to Daily tasks; new Codes icon wanted, A/B/C sent.
+- 2026-12-30 The Horizon (user): no 1 / 3 on the Daily tasks button.
