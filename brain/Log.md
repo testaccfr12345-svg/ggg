@@ -1350,3 +1350,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): PvP = 3 servers always there, 10 players max each, no matchmaking. Design 1 rejected, design 2 (3 server cards) sent, waits for his yes.
 - 2026-12-30 The Horizon (user): no players shown on the PvP server page. Design 3 = 3 plain rows with the player count, sent, waits for his yes.
 - 2026-12-30 The Horizon (user): PvP page parked, now videos and posting. 6 new video ideas sent, waits for his number.
+- 2026-12-30 The Horizon (user): no more video ideas from me. He records himself, I only edit and write captions.
