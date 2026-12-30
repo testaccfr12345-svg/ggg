@@ -72,7 +72,7 @@ for i in range(34):
     z=rr.uniform(1.8,6.8);p=F0+V((rr.gauss(0,.35+.13*z)+.05*z,rr.gauss(0,.5),z));bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=rr.uniform(.010,.022),location=p);o=bpy.context.object;o.scale=(1,1,rr.uniform(1,3.2));o.rotation_euler=(rr.uniform(-.6,.6),rr.uniform(-.6,.6),0);o.data.materials.append(em);o.visible_shadow=False;o.visible_diffuse=False
 for z,e,s in((1.0,.45,.45),(2.1,.38,.5),(3.4,.17,.6)):light('POINT',F0+V((0,-.1,z)),(0,0,0),v['fl']*e,tuple(v.get('fc',(1,.46,.15))),s)
 # ---------- ship
-if v['only']!='man':
+if v['only']!='man' and v.get('shipon',1):
     sx,sy,sz=v['ship'];SH=TR((sx,sy,SEA+sz))@RZ(v['srz'])@MX.Scale(v['ss'],4);O=model('ServerStorage/PirateShip',SH,origin=(80,63.5,-1040))
     seen=set()
     for o in O:
@@ -96,7 +96,8 @@ light('AREA',(1.5,-9,1.2),(1,0,1.2),v.get('fill',90),(1,.62,.38),4)
 light('AREA',(5,7,7.5),(v['cx'],0,3.4),v.get('rim2',900),(.50,.70,1),2)
 light('AREA',(-9,5.5,8),(v['cx'],0,3),v.get('rim',520),(.42,.62,1),3)
 if v['only']!='man':
-    rf=find('ReplicatedStorage/Deployables/Templates/LogRaft');rx,ry,rz_=v.get('raft',(8.6,9.5,28));model(rf,TR((rx,ry,ground_h(rx,ry)+.35))@RZ(rz_)@RY(4)@RX(-5),origin=(89,64.6,-938))
+    rf=find('ReplicatedStorage/Deployables/Templates/LogRaft');rx,ry,rz_=v.get('raft',(8.6,9.5,28));model(rf,TR((rx,ry,v.get('raftz',ground_h(rx,ry)+.35)))@RZ(rz_)@RY(v.get('rt',[4,-5])[0])@RX(v.get('rt',[4,-5])[1]),origin=(89,64.6,-938))
+    if v.get('rl'):light('AREA',(rx+2,ry-9,5),(rx,ry,.5),v['rl'],(1,.52,.22),3)
 if v['palms'] and v['only']!='man':
     T_='ServerStorage/Nature/JungleTemplates/'
     base={'UnderPalm1':(-576,-1,-2),'UnderPalm2':(-598,-1,-2),'JunglePalm1':(-491,-1,-3),'JunglePalm2':(-521,-1,-7),'JunglePalm3':(-550,-1,2)}
