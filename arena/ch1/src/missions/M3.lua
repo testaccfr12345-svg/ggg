@@ -370,7 +370,7 @@ local function roof(n) -- the last one he stood on: there he climbs up again
 end
 run = {
 	enter = {
-		clear("M3_1", "M3_2", "M3_3", "SQUARE", "ELENA"), { "peace", "off" }, { "body", "LongBreath" }, { "safe", "off" }, set("lead", false), { "objective", 4 }, { "music", "PULSE fast" },
+		clear("M3_1", "M3_2", "M3_3", "SQUARE", "ELENA"), { "peace", "off" }, { "body", "LongBreath" }, { "safe", "off" }, set("lead", false), set("eastopen"), { "objective", 4 }, { "music", "PULSE fast" },
 		{ "checkpoint", "RUN", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } },
 		{ "spawn", "M3_4", "M3_5" }, function(G)
 			if G.flags.bellMiss then
@@ -596,10 +596,10 @@ return {
 	people = { "M3_1", "M3_2", "M3_3", "M3_4", "M3_5", "UZI" }, papers = { "posts", "book" }, keep = { "bellMiss", "letGo" },
 	points = { -- workspace attribute Start = "M3:BELL": right there (tests)
 		BELL = { have = { { "Knife", -1, -1 }, { "USP Compact", 12, 36 }, { "AWM", 5, 15 } }, beat = "bell", flags = { casedown = true, case = true, glass = true, rifle = true }, alive = { "M3_1", "M3_2", "M3_3", "SQUARE", "SPY", "ELENA" } },
-		RUN = { have = HAS, beat = "run", flags = { casedown = true, case = true, glass = true, rifle = true }, alive = { "SPY" } },
-		CABLE = { have = HAS, beat = "run", flags = { casedown = true, case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
-		SHELL = { have = HAS, beat = "hold", flags = { casedown = true, case = true, glass = true, rifle = true, half = true }, alive = { "SPY" } },
-		END = { have = HAS, beat = "book", flags = { casedown = true, case = true, glass = true, rifle = true, half = true, edge = true, bookLies = true }, alive = {} },
+		RUN = { have = HAS, beat = "run", flags = { casedown = true, case = true, glass = true, rifle = true, eastopen = true }, alive = { "SPY" } },
+		CABLE = { have = HAS, beat = "run", flags = { casedown = true, case = true, glass = true, rifle = true, eastopen = true, half = true }, alive = { "SPY" } },
+		SHELL = { have = HAS, beat = "hold", flags = { casedown = true, case = true, glass = true, rifle = true, eastopen = true, half = true }, alive = { "SPY" } },
+		END = { have = HAS, beat = "book", flags = { casedown = true, case = true, glass = true, rifle = true, eastopen = true, half = true, edge = true, bookLies = true }, alive = {} },
 	},
 	beats = { case = case, three = three, bell = bell, caps = caps, seen = seen, run = run, hold = hold, book = book },
 }

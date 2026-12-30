@@ -189,6 +189,34 @@ do
 	end
 end
 
+-- the way off LAUNDRY to the east: shut until the chase begins (flag eastopen). Who jumped down to R1 before that could never come back up to the rifle
+do
+	for _, e in { { "EastGateA", 11, 1, 95 }, { "EastGateB", 25, -1, -95 } } do -- two wings of boards, each hangs on its end of the low wall and swings out over the lane
+		local m = K.new("Model", F.Moving, { Name = e[1] })
+		m:SetAttribute("Kind", "door")
+		m:SetAttribute("Flag", "eastopen")
+		m:SetAttribute("Angle", e[4])
+		m:SetAttribute("Seconds", 0.45)
+		if e[3] > 0 then -- one bang for both
+			m:SetAttribute("Sound", "door_bang")
+		end
+		local function piece(a, b, y0, y1, x0, x1, name) -- a, b = studs from the hinge
+			local z0, z1 = e[2] + e[3] * a, e[2] + e[3] * b
+			M:box(x0, x1, y0, y1, math.min(z0, z1), math.max(z0, z1), look(name), m, "Leaf"):SetAttribute("Look", name)
+		end
+		for i = 0, 5 do
+			piece(0.08 + i * 1.15, 0.08 + i * 1.15 + 1.07, 40.2, 45.2 + (i * 7 % 3) * 0.12, 24.55, 24.72, "Plank")
+		end
+		for _, y in { 41, 44 } do
+			piece(0.05, 6.93, y, y + 0.45, 24.4, 24.55, "Wood")
+		end
+		m.WorldPivot = CF(24.64, 40, e[2])
+	end
+	local stop = M:part(V(0.3, 30, 29.2), CF(25.05, 55, 25.4), { 255, 0, 0 }, "SmoothPlastic", "Moving", { Name = "EastStop", Transparency = 1, CanQuery = false }) -- and nobody climbs over the wall beside it
+	stop:SetAttribute("Flag", "eastopen")
+	stop:SetAttribute("On", "open")
+end
+
 -- ===== marks (lower side = ground, looks along -Z), cameras, areas, uses
 for _, m in L.marks do
 	local at = V(table.unpack(m.at))
