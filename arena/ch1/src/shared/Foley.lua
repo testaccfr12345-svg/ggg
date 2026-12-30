@@ -90,6 +90,17 @@ local WORK = {
 function Foley.work(id)
 	return here(WORK, id)
 end
+function Foley.cut(id, seconds) -- not everything is a rope. true = it had its own sound
+	local long = seconds or 1
+	if id == "fence" then -- wire after wire
+		all(nil, { { "fence_cut", 1 }, { "fence_cut", 1, long * 0.36 }, { "fence_cut", 1, long * 0.72 } })
+	elseif id == "chain" then
+		all(nil, { { "hand_metal", 0.8 }, { "chain", 0.8, 0.15, nil, 1 }, { "cutters", 1.1, long * 0.8, nil, 3 } })
+	else
+		return false
+	end
+	return true
+end
 function Foley.verb(id)
 	return workspace:GetAttribute("Mission") == "M2" and string.find(id, "^charge%d") and "PLANT" or nil
 end
@@ -101,6 +112,7 @@ local FLAG = {
 	all = { dark_house = { { "power_out", 0.9 }, { "power_on", 0.9 } } },
 	M4 = { flash2 = { { "car_key", 1, nil, nil, 1 } }, flash5 = { { "car_key", 1, nil, nil, 1 } }, flash8 = { { "car_key", 1, nil, nil, 1 } }, flash11 = { { "car_key", 1, nil, nil, 1 } }, grille_torn = { { "crash", 1 } }, stair_gate = { { "gate_open", 1 } }, fan_off = { { "generator_die", 0.7 } } },
 	M6 = { lamp1 = LAMP, lamp2 = LAMP, lamp3 = LAMP, lamp4 = LAMP },
+	M5 = { safe = { { "safe_door", 1, 1.1, nil, 1 }, { "safe_door", 1, nil, nil, 2 } } },
 	M3 = { capDown = { { "cloth_grab", 0.5 } } },
 	H = { lampHers = LAMP, salLight = LAMP, salClosed = { { "stool", 0.6 } } },
 }

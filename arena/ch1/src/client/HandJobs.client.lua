@@ -312,7 +312,9 @@ local function blade(j, dt, cam, target) -- the two jobs of the knife come from 
 	if last < touch and j.t >= touch and j.name ~= "cut" then
 		arrive(j)
 	elseif j.name == "cut" and last == 0 then
-		sound("rope_cut", 0.9)
+		if not Foley.cut(j.cuts, j.seconds) then
+			sound("rope_cut", 0.9)
+		end
 	end
 	local e = q:at(min(j.t, J_.length))
 	knife = knife or KnifeModel.new()
@@ -509,6 +511,9 @@ local function hooks(id, word)
 				if j and K then
 					j.id, j.own = id, Foley.work(id)
 				else
+					if j then
+						j.cuts = id
+					end
 					Use.reached(id)
 				end
 			end
