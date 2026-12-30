@@ -1370,3 +1370,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): Uncle Stone gives the spear when night comes, not at the start.
 - 2026-12-30 The Horizon (user): spear step before night (about 2 min before dark), not at night.
 - 2026-12-30 The Horizon (user): spear 1 min before night, then survive the zombies, then sleeping mat + sleep, then Uncle Stone leaves and the other quests start.
+- 2026-12-30 The Horizon (user): tutorial has no water, only eat berries. Clean water stays a normal quest.
