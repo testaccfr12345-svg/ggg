@@ -12,7 +12,7 @@ ns={}; exec(open('paint2.py').read().split('\n')[[i for i,l in enumerate(open('p
 for i,PX,PY,RR in ns['PLACE']:
     q=o[i]; b=q['b']; 
     if b not in T: continue
-    sp,r,dk,mn,lt,cl=T[b]; sp*=Q*.86; r*=Q*.86; R=int(RR*1.55+20); cx,cy=PX,PY
+    sp,r,dk,mn,lt,cl=T[b]; tiny=.6 if i==7 else 1; sp*=Q*.86*tiny; r*=Q*.86*tiny; cl=.0 if i==7 else cl; R=int(RR*1.55+20); cx,cy=PX,PY
     x0,y0,x1,y1=max(0,cx-R),max(0,cy-R),min(W,cx+R),min(H,cy+R)
     pts=[]
     for y in np.arange(y0+4,y1-4,sp*.86):
@@ -41,12 +41,12 @@ import glob; F=sorted(glob.glob('/tmp/claude-0/s/616169558719/scratchpad/**/Patr
 lab,_=nd.label(z['land'])
 def low(x,y): m=lab==lab[y,x]; return int(np.where(m.any(1))[0].max()),int(np.where(m.any(0))[0].mean())
 L=[]
-for n,x,y,s_ in [('Grass island',1300,860,60),('Arctic',940,262,52),('Swamp',2110,480,52),('Jungle',2050,1205,52),('Savannah',1310,1400,52),('Desert',560,1265,52)]:
+for n,x,y,s_ in [('Start island',1300,850,54),('Grass island',880,820,52),('Arctic',980,285,52),('Swamp',2110,500,52),('Jungle',2030,1205,52),('Savannah',1300,1375,52),('Desert',590,1260,52)]:
     yy_,xx_=low(x,y); L.append((n,xx_,yy_+s_*.62+8,s_))
-L+=[('Snow',1575,low(1690,300)[0]+38,46),('Sand islands',345,low(225,800)[0]+42,46)]
+L+=[('Snow',1605,low(1725,340)[0]+38,46),('Sand islands',345,low(230,825)[0]+42,46)]
 print([(n,int(x),int(y)) for n,x,y,_ in L],img.size)
 sh=Image.new('L',img.size); d=ImageDraw.Draw(sh)
 for n,x,y,z_ in L: d.text((x,y+2),n,font=ImageFont.truetype(F,z_),fill=150,anchor='mm')
 img.paste(Image.new('RGB',img.size,(12,30,36)),(0,0),sh.filter(ImageFilter.GaussianBlur(5))); d=ImageDraw.Draw(img)
 for n,x,y,z_ in L: d.text((x,y),n,font=ImageFont.truetype(F,z_),fill=(237,232,220),anchor='mm')
-img.save('ring.png'); img.resize((1950,1290),Image.LANCZOS).save('../horizon_island_map.jpg',quality=94)
+img.save('ring.png'); img.resize((1950,1290),Image.LANCZOS).save('../horizon_island_map_v2.jpg',quality=94)

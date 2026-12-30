@@ -3,7 +3,7 @@ from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 o=pickle.load(open('masks.pkl','rb')); rng=np.random.default_rng(7)
 Q=1.75; W,H=2600,1720
-PLACE=[(7,1300,860,104),(9,940,262,166),(5,1470,215,88),(4,1690,300,62),(21,2110,480,178),(22,2425,240,84),(17,2050,1205,205),(18,2440,960,80),(13,1310,1400,168),(16,1660,1480,78),(11,560,1265,188),(0,430,620,94),(1,225,800,66),(2,800,800,122),(8,1690,850,80)]
+PLACE=[(7,1300,850,34),(9,980,285,172),(5,1500,250,92),(4,1725,340,66),(21,2110,500,182),(22,2430,255,86),(17,2030,1205,210),(18,2430,960,82),(13,1300,1375,176),(16,1655,1460,80),(11,590,1260,192),(0,440,640,98),(1,230,825,68),(2,880,820,132),(8,1660,850,88)]
 def noise(h,w,base,oct=5,seed=0):
     r=np.random.default_rng(seed); out=np.zeros((h,w),np.float32); amp=1; tot=0
     for i in range(oct):
@@ -23,7 +23,7 @@ for j,(i,cx,cy,R) in enumerate(PLACE):
     # real hills: light and dark sides taken from the old drawing, tree marks smoothed away
     wt=nd.gaussian_filter(m.astype(np.float32),5*Q); l=nd.gaussian_filter(np.where(m,g,0),5*Q)/np.maximum(wt,1e-3); bw=nd.gaussian_filter(m.astype(np.float32),34*Q); b=nd.gaussian_filter(np.where(m,g,0),34*Q)/np.maximum(bw,1e-3)
     relief[sl]=np.where(m,(l-b)/max(6,float(np.std((l-b)[m]))),relief[sl])
-din=nd.distance_transform_edt(land)/Q; dout=nd.distance_transform_edt(~land)/Q
+din=nd.distance_transform_edt(land)/Q; dout=nd.distance_transform_edt(~land)/Q; din*=np.where(idx==7,2.7,1)
 n1=noise(H,W,60*Q,5,1); n2=noise(H,W,16*Q,4,2); n3=noise(H,W,300*Q,4,3)
 # sea
 deep,mid,shal,foam=C(24,58,68),C(33,80,90),C(72,142,142),C(150,196,184)

@@ -1323,3 +1323,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: spawn map must show the WHOLE map. v4 sent, waiting for OK.
 - 2026-12-30 The Horizon: user wants a new, 10x better, easy to read map. New coloured map sent, waiting for OK.
 - 2026-12-30 The Horizon: map picture with a small island in the middle and islands around it sent, waiting for OK. TikTok study of @dsrstudiorblx half done, stopped by him.
+- 2026-12-30 The Horizon: he wants a tiny start island (20-25 % of a baseplate). Map picture v2 sent, waiting for OK.
