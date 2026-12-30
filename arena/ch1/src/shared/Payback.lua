@@ -61,19 +61,19 @@ P.shots = {
 		kit.onCart(set)
 		kit.ride(set, "ARR", t, true)
 	end, hit = { { 0.05, "car_pass_wet", 0.35, V(20, 1, 24) }, { 2.55, "car_arrive", 0.6, V(-4, 1, 19) } } },
-	{ id = "OUT", place = "day", len = 7.5, hand = 0.2, T = 17, borrow = { driver = { "S06", 0 } }, keys = { -- the door, a boot, the hat under the roof, he stands up, comes toward us and lets the door fall shut behind him
-		{ 0, V(9.6, 2.1, 8.4), V(1.0, 2.0, 16.6), 38 },
-		{ 1.9, V(9.4, 2.0, 8.2), V(1.6, 1.9, 15.8), 36 },
-		{ 3.3, V(9.0, 2.0, 7.4), V(2.2, 3.4, 14.9), 38 },
-		{ 5.0, V(8.4, 2.0, 5.6), V(2.3, 3.5, 13.6), 42 },
-		{ 6.4, V(7.6, 2.0, 3.8), V(2.4, 3.7, 10.8), 44 },
-		{ 7.5, V(7.4, 2.0, 3.6), V(2.4, 3.8, 10.6), 43 },
+	{ id = "OUT", place = "day", len = 7.0, hand = 0.2, T = 17, borrow = { driver = { "S06", 0 } }, keys = { -- the door, a boot, he comes out sideways with his hat in the hand, stands up, puts it on, comes toward us and lets the door fall shut behind him
+		{ 0, V(7.4, 2.2, 6.6), V(0.8, 2.1, 16.8), 38 },
+		{ 1.9, V(7.2, 2.2, 6.6), V(1.3, 2.4, 15.9), 36 },
+		{ 3.2, V(6.6, 2.2, 6.4), V(2.0, 3.5, 14.7), 38 },
+		{ 4.4, V(6.4, 2.1, 5.4), V(2.2, 3.7, 14.2), 38 },
+		{ 5.8, V(6.6, 2.0, 2.6), V(2.3, 3.6, 11.4), 44 },
+		{ 7.0, V(6.6, 2.0, 2.4), V(2.3, 3.7, 10.4), 43 },
 	}, things = function(kit, set, t, T)
 		kit.door(set, kit.HALF)
 		kit.lamp(set, T)
 		kit.onCart(set)
 		kit.ride(set, "OUT", t, false)
-	end, hit = { { 0.2, "car_door_open", 0.8, V(0, 2, 16) }, { 1.1, "cloth", 0.4, V(1, 3, 16) }, { 2.08, "boot_heavy", 0.6, V(2, 0, 15) }, { 2.8, "boot_heel", 0.5, V(2, 0, 14.7) }, { 3.05, "boot_heel", 0.35, V(3, 0, 14.7) }, { 3.35, "cloth", 0.5, V(2.6, 4, 14.6) }, { 4.78, "boot_heel", 0.55, V(3, 0, 13.3) }, { 5.3, "boot_heel", 0.55, V(2, 0, 11.9) }, { 5.8, "boot_heel", 0.5, V(3, 0, 10.6) }, { 6.15, "car_door_shut", 0.9, V(0, 2, 16) }, { 6.26, "boot_heel", 0.4, V(2, 0, 10.5) } } },
+	end, hit = { { 0.22, "car_door_open", 0.8, V(0, 2, 16) }, { 1.1, "cloth", 0.4, V(1, 3, 16) }, { 1.9, "boot_heavy", 0.6, V(2, 0, 15) }, { 2.56, "boot_heel", 0.5, V(1.2, 0, 15) }, { 3.06, "boot_heel", 0.35, V(3, 0, 14.5) }, { 3.4, "boot_heel", 0.3, V(2, 0, 14.5) }, { 3.6, "cloth", 0.5, V(2.3, 4, 14.5) }, { 4.98, "boot_heel", 0.55, V(3, 0, 13) }, { 5.4, "boot_heel", 0.55, V(2, 0, 11.7) }, { 5.9, "boot_heel", 0.5, V(3, 0, 10.5) }, { 6.04, "car_door_shut", 0.9, V(0, 2, 16) }, { 6.28, "boot_heel", 0.4, V(2, 0, 10.4) } } },
 	{ id = "S06", place = "day", len = 3.5, hit = { { 1.12, "rolldoor_bang", 0.5, V(0, 8, -1) }, { 2.75, "boot_heel", 0.4, V(-1, 0, 2.5) }, { 3.0, "boot_heavy", 0.4, V(-5, 0, 2.5) }, { 3.25, "boot_heel", 0.4, V(-1, 0, 2) } } },
 	{ id = "S12", place = "day", len = 3.3, from = 0.1, borrow = { vargo = { "S11", 0.2 }, driver = { "S06", 0 } }, say = { { 0.5, "M1_VARGO_01", "vargo" } } },
 	{ id = "S09", place = "day", len = 3.1, from = 0.3, borrow = { driver = { "S06", 0 } }, hit = { { 0.1, "rag", 0.3 }, { 1.9, "rag", 0.25 } }, say = { { 0.35, "M1_MARCO_04", "marco" } }, face = { { 2.6, "marco", "worry", "hard" } } },
@@ -134,7 +134,7 @@ P.shots = {
 			chainAt(kit, set, fist(men.vargo), t + 0.8, 0.95)
 		end
 	end, say = { { 0.6, "M1_VARGO_06", "vargo" } }, face = { { 0, "vargo", "open", "rest" } }, hit = { { 0.4, "ring_touch", 0.2 }, { 0.1, "necklace_hang", 0.5 }, { 1.6, "necklace_hang", 0.4 } } },
-	{ id = "S15", place = "day", len = 5.0, from = 0, as = "S12", T = 54.5, hide = { "marco" }, borrow = { driver = { "S06", 0 } }, hit = { { 0.2, "boot_heel", 0.5, V(2, 0, 11) }, { 0.7, "boot_heel", 0.5, V(2, 0, 12) }, { 1.2, "boot_heel", 0.5, V(2, 0, 14) }, { 1.65, "boot_heel", 0.45, V(2.6, 0, 14.7) }, { 2.8, "cloth", 0.5, V(1.5, 2, 16) }, { 4.52, "car_door_shut", 0.9, V(0.5, 2, 16) } } },
+	{ id = "S15", place = "day", len = 5.1, from = 0, as = "S12", T = 54.5, hide = { "marco" }, borrow = { driver = { "S06", 0 } }, hit = { { 0.16, "boot_heel", 0.5, V(2, 0, 12) }, { 0.66, "boot_heel", 0.5, V(2, 0, 13) }, { 0.95, "cloth", 0.35, V(2, 4, 14) }, { 1.14, "boot_heel", 0.5, V(2, 0, 14) }, { 1.62, "boot_heel", 0.45, V(2, 0, 14.7) }, { 2.04, "boot_heel", 0.4, V(1.4, 0, 15) }, { 3.1, "cloth", 0.5, V(1, 2, 17) }, { 4.54, "car_door_shut", 0.9, V(0.5, 2, 16) } } },
 	{ id = "GO", place = "day", len = 3.6, hand = 0.25, as = "DRIVE", T = 60, borrow = { driver = { "S06", 0 }, vargo = { "OUT", 0 } }, keys = { -- the wheels turn, its tail goes down, it comes past us and is gone
 		{ 0, V(-25, 1.5, 13.8), V(-6, 2.2, 20.4), 36 },
 		{ 1.2, V(-25, 1.5, 13.8), V(-9, 2.2, 21), 38 },

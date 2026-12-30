@@ -107,22 +107,32 @@ def man(C, t):
         if w > 0: e /= np.linalg.norm(e); e = e if e @ r > 0 else -e; r = r * (1 - w) + e * w; r = r - u * (r @ u); r /= np.linalg.norm(r)
         m = M4(np.stack([r, u, np.cross(r, u)], 1), F + u); low = min((m @ np.array([a * .5, -1, b * .5, 1]))[1] for a in (-1, 1) for b in (-1, 1)); m[1, 3] += max(0, (0 if F[2] < 15.7 else ROAD) - low); out.append(m); GAP[s] = long_
     return out
+GRIP = V(-.76, -.57, -.88)  # his hand under the front of the brim, seen from the middle of the hat
+def turn(A, B, k): return np.array(Matrix(A.tolist()).to_quaternion().slerp(Matrix(B.tolist()).to_quaternion(), k).to_matrix())
+def hat(f, k):
+    """middle of the hat. It never leaves his left hand: 1 = before his belly, the crown away from him · 0.5 = upright before his face · from there it goes down over the hair like a lid · 0 = on his head"""
+    k = min(1, max(0, k)); on = f[1] @ M4(np.eye(3), (0, .59, 0)); H = (f[3] @ np.array([0, -1, 0, 1]))[:3]
+    if k <= 0: return on
+    q = on[:3, :3] @ R("X", -80 * min(1, k * 2)); lid = H - q @ GRIP; w = soft(k, 0, .2); lid = on[:3, 3] * (1 - w) + lid * w
+    if k <= .5: return M4(q, lid)
+    b = f[3] @ M4(R("X", -78), (.12, -1.12, -.62)); w = soft(k, .5, 1); return M4(turn(q, b[:3, :3], w), lid * (1 - w) + b[:3, 3] * w)
 GAP = {}
 BOX = {"torso": (1.0, 1.0, .56), "arm": (.52, 1.0, .54), "leg": (.51, 1.0, .55), "head": (.6, .6, .6)}
 def cube(m, half, at=(0, 0, 0), less=float(os.environ.get('HIT_LESS', .04))):
     P = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float) * (np.array(half) - less) + at; T = [(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)]
     return P @ m[:3, :3].T + m[:3, 3], T
-def bodies(B): # what must not touch the car
+def bodies(B, h=None): # what must not touch the car
     out = {n: cube(B[i], BOX[k]) for i, (n, k) in enumerate((("chest", "torso"), ("head", "head"), ("right arm", "arm"), ("left arm", "arm"), ("right leg", "leg"), ("left leg", "leg")))}
-    out["brim"] = cube(B[1], (.98, .06, 1.16), (0, .42, 0), .02); out["crown"] = cube(B[1], (.52, .22, .6), (0, .62, 0), .02); return out
+    h = hat(B, 0) if h is None else h; out["brim"] = cube(h, (.98, .06, 1.16), (0, -.17, 0), .02); out["crown"] = cube(h, (.52, .22, .6), (0, .03, 0), .02); return out
 MESH = {m["name"]: m["pos"] * K for m in meshes.read_fbx(CAR)}
 def solid(names, m, off=(0, 0, 0)): P = np.concatenate([MESH[n] for n in names]).reshape(-1, 3) - np.array(off); return P @ m[:3, :3].T + m[:3, 3], np.arange(len(P)).reshape(-1, 3).tolist()
 SHELL = [n for n in MESH if n not in ("DoorRR", "WinRR", "Inside", "Plates") and not n.startswith(("Wheel", "Win", "Glass"))] + ["WinQ", "GlassB", "GlassF", "WinRL", "WinFR", "WinFL"]
+HAT = []
 def clip(F, C6, frames, step=1):
     bad = {}
     for i in frames[::step]:
         b = min(i, len(C6) - 1); car = BVHTree.FromPolygons(*solid(SHELL, C6[b][0])); door = BVHTree.FromPolygons(*solid(["DoorRR", "WinRR"], C6[b][1], HINGE)); wheel = BVHTree.FromPolygons(*(lambda q: q)(solid(["WheelRR"], C6[b][5], AX["RR"])))
-        for n, (P, T) in bodies(F[i]).items():
+        for n, (P, T) in bodies(F[i], HAT[i] if len(HAT) == len(F) else None).items():
             t = BVHTree.FromPolygons(P.tolist(), T)
             for w, q in (("car", car), ("door", door), ("wheel", wheel)):
                 c = len(t.overlap(q))
@@ -133,16 +143,21 @@ def clip(F, C6, frames, step=1):
             if n.endswith("leg") and low < edge - .04: bad.setdefault((n, "ground"), []).append(round(i / FPS, 2))
     return bad
 def span(l): a = [l[0]]; o = []; [(a.append(x) if x - a[-1] < .11 else (o.append((a[0], a[-1])), a.__setitem__(slice(None), [x]))) for x in l[1:]]; o.append((a[0], a[-1])); return o
-def outs():
-    C = curves(); W = KEYS["slow"]; T = KEYS["len"] * W; n = int(T * FPS) + 1; D = KEYS["door"]; F, G, gap = [], [], {"R": [], "L": []}; dc = np.array([d[1] for d in D], float); dt = np.array([d[0] for d in D], float)
+def outs(keys=None):
+    global KEYS
+    keep, KEYS = KEYS, keys or KEYS
+    try: return _outs()
+    finally: KEYS = keep
+def _outs():
+    HAT.clear(); C = curves(); W = KEYS["slow"]; T = KEYS["len"] * W; n = int(T * FPS) + 1; D = KEYS["door"]; F, G, gap = [], [], {"R": [], "L": []}; dc = np.array([d[1] for d in D], float); dt = np.array([d[0] for d in D], float)
     door = [hermite(dt, dc, i / FPS / W) for i in range(n)]; imp = [0] * n; w, z = 2 * math.pi * 1.25, .26
     def rock(t):  # the body of the car answers: his weight goes to the edge and off, the door slams
         o = 0.0
         for at, amp in KEYS["rock"]:
             if t > at: o += amp * math.exp(-z * w * (t - at)) * math.sin(w * (t - at))
-        return o + KEYS["load"] * (soft(t, .5, 1.3) - soft(t, 1.7, 2.3))
+        return o + (.45 * soft(t, *KEYS["sits"]) if "sits" in KEYS else 0) + KEYS["load"] * (soft(t, .5, 1.3) - soft(t, 1.7, 2.3))
     for i in range(n):
-        t = i / FPS / W; F.append(man(C, t)); r = rock(t); G.append(blocks(STAND, door[i], (0, -r, -.02 * r))); [gap[s].append(GAP[s]) for s in "RL"]
+        t = i / FPS / W; F.append(man(C, t)); HAT.append(hat(F[-1], C["hat"].evaluate(t * FPS))); r = rock(t); G.append(blocks(STAND, door[i], (0, -r, -.02 * r))); [gap[s].append(GAP[s]) for s in "RL"]
     return F, G, gap
 def hermite(x, y, t):  # through all points without a stop in between, flat at both ends, never beyond its neighbours
     t = min(x[-1], max(x[0], t)); i = int(np.clip(np.searchsorted(x, t, "right") - 1, 0, len(x) - 2)); d = np.diff(y) / np.diff(x); m = np.zeros(len(x))
@@ -164,9 +179,12 @@ def street(C6):  # the car against what stands in the street
     return bad
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = FPS
-    A, qa = arr(); G, qg = go(); F, O, gap = outs(); print("ARR %.2f s, starts at x %.1f with %.0f studs/s, brakes with up to %.1f, dives %.1f deg, steers up to %.0f deg" % (len(A) / FPS, A[0][0][0, 3], qa[0]["v"], -min(q["a"] for q in qa), max(abs(q["body"][0]) for q in qa), max(abs(q["steer"]) for q in qa)), street(A)); print("stands at", {k: np.round(v, 2) for k, v in STAND.items() if k in ("x", "z", "head", "steer")}); print("GO %.2f s, ends at x %.1f" % (len(G) / FPS, G[-1][0][0, 3]), street(G)); bad = report(F, O, gap)
+    A, qa = arr(); G, qg = go(); F, O, gap = outs(); print("ARR %.2f s, starts at x %.1f with %.0f studs/s, brakes with up to %.1f, dives %.1f deg, steers up to %.0f deg" % (len(A) / FPS, A[0][0][0, 3], qa[0]["v"], -min(q["a"] for q in qa), max(abs(q["body"][0]) for q in qa), max(abs(q["steer"]) for q in qa)), street(A)); print("stands at", {k: np.round(v, 2) for k, v in STAND.items() if k in ("x", "z", "head", "steer")}); print("GO %.2f s, ends at x %.1f" % (len(G) / FPS, G[-1][0][0, 3]), street(G)); bad = report(F, O, gap); H = list(HAT); print('--- in'); KI = KEYS['in']; FI, OI, gi = outs(KI); report(FI, OI, gi); HI = list(HAT)
+    if 'in' in sys.argv: F, O = FI, OI
+    else: HAT[:] = H
+    print('IN %.2f s, door shut at %.2f' % (len(FI) / FPS, KI['rock'][0][0]))
     if "write" in sys.argv:
-        import pack3; pack3.write({("ARR", "car"): A, ("OUT", "car"): O, ("OUT", "vargo"): F, ("GO", "car"): G}, HERE + "/../../src/shared/CutData3.lua")
+        import pack3; pack3.write({("ARR", "car"): A, ("OUT", "car"): O, ("OUT", "vargo"): F, ("OUT", "hat"): [[h] * 6 for h in H], ("IN", "car"): OI, ("IN", "vargo"): FI, ("IN", "hat"): [[h] * 6 for h in HI], ("GO", "car"): G}, HERE + "/../../src/shared/CutData3.lua")
     if "--see" in sys.argv:
         import car_scene as S; o = sys.argv[sys.argv.index("--see") + 1]
         if "arr" in sys.argv: S.build(sys.modules[__name__], A, None); S.shots(o, range(0, len(A), 8), (-20, 1.4, 13.6), (2, 1.8, 21.5), 38)

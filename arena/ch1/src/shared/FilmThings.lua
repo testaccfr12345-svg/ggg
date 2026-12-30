@@ -772,7 +772,7 @@ function SHOT.S15(self, t, T, men)
 	door(self, OPEN)
 	lamp(self, T)
 	onCart(self, -4.15)
-	ride(self, "OUT", Fix.back(t), t > 4.7) -- the same way back in, he pulls the door shut himself
+	ride(self, "IN", t, t > 4.8) -- he pulls the door shut himself
 end
 function SHOT.S16(self, t, T, men, cam)
 	door(self, OPEN)
