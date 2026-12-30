@@ -1291,3 +1291,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: mountain day counter approved, Hardcore = everyone dead, GO for building all new UIs (no publish yet).
 - 2026-12-30 The Horizon: build in Rustudio on a local copy, NEVER publish until he says so. Team added Verify code to the lobby (v151).
 - 2026-12-30 The Horizon: new UIs = UI ONLY in Rustudio, nothing connected (no server work).
+- 2026-12-30 The Horizon: all approved new UIs built as separate UI scripts in Rustudio copies (example numbers, nothing connected, NOT published). 6 icons uploaded, he must make them public.

@@ -1062,3 +1062,10 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 fact: the team changed the lobby (version 151): new VerifyCode script + "Verify code" pop-ups in HorizonLobbyUI, AvatarLook changed. Build on THAT version, keep their changes.
 - How: `open_roblox_place {place_id, local_copy:true}` opens the newest version in his Rustudio without touching the live game.
 - 2026-12-30 (user): "only do the ui dont conect shit tg alr?" = in Rustudio build ONLY THE UI with example numbers. No server scripts, no data stores, no products, no hooking into the existing scripts. One separate UI script; the game's own scripts stay untouched.
+
+## New UIs built (2026-12-30, UI only, NOT published)
+- `the-horizon/ui/HorizonNewUI.client.lua` = one LocalScript for the lobby (StarterPlayerScripts): menu, Settings in the update box, small Daily, Leaderboard with 5 tabs, Hardcore + warning. His own scripts are untouched.
+- `the-horizon/ui/HorizonDayUI.client.lua` = day row for the map clock.
+- All numbers and names are examples. Skip and Create world in Hardcore do nothing yet. Connect only when he says so.
+- Icons on his own account (start private, he makes them public): clock 86418820168342, sun 118690308322644, skull 92686583521831, fish 82820657689740, trophy 137414274118609, mountain 99539847280229.
+- Saved on his phone as `HorizonLobbyNewUI.rbxl` (map: `HorizonMapNewUI.rbxl`).
