@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const G=require('../lbi/icons2.json').donated[2][1];
+const A='<circle cx="7.6" cy="16.4" r="4.6"/><path d="M10.9 13.1 20.6 3.4M15.6 8.4l3 3M18.7 5.3l2.4 2.4"/>';
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:512,height:512}});for(const [n,s] of [['Codes_key',A],['Daily_gift',G]]){await p.setContent('<style>*{margin:0}svg{display:block}</style><svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+s+'</svg>');await p.screenshot({path:n+'.png',omitBackground:true})}await b.close()})()

@@ -20,11 +20,10 @@ local lobby = gui:WaitForChild("Lobby")
 local topCanvas = gui:WaitForChild("Top")
 
 local ICON = {
-	clock = "rbxassetid://86418820168342",
-	sun = "rbxassetid://118690308322644",
-	skull = "rbxassetid://92686583521831",
-	fish = "rbxassetid://82820657689740",
-	heart = "rbxassetid://140276282310400",
+	clock = "rbxassetid://115661349480412",
+	moon = "rbxassetid://74695080113778",
+	skull = "rbxassetid://81255118681840",
+	crown = "rbxassetid://116864781017042",
 	trophy = "rbxassetid://137414274118609",
 	dna = "rbxassetid://73076808998680",
 	robux = "rbxassetid://98526440420710",
@@ -37,15 +36,13 @@ local DAILY = {
 }
 local NAMES = { { "Kova", 156 }, { "mudfoot", 261 }, { "Nilo", 80254 }, { "Brambleroot", 1000001 }, { "saltyraft", 1000002 }, { "Junia", 1000010 }, { "oldspear", 1000020 }, { "Tavi", 1000030 }, { "driftwood", 1000040 }, { "Marlo", 1000003 } }
 local TABS = {
-	{ key = "played", icon = "clock", size = 27, title = "Most played", heads = { "World age", "Real time played" }, you = { "214", "Day 21", "38 hours" },
+	{ key = "played", icon = "clock", size = 31, title = "Most played", heads = { "World age", "Real time played" }, you = { "214", "Day 21", "38 hours" },
 		rows = { { "Day 213", "412 hours" }, { "Day 188", "367 hours" }, { "Day 171", "331 hours" }, { "Day 156", "268 hours" }, { "Day 149", "240 hours" }, { "Day 121", "197 hours" }, { "Day 117", "181 hours" }, { "Day 98", "164 hours" }, { "Day 102", "152 hours" }, { "Day 84", "139 hours" } } },
-	{ key = "donated", icon = "heart", size = 36, title = "Most donated", heads = { "Donated" }, you = { "-", "R$ 0" }, rows = { { "R$ 1,200" }, { "R$ 350" } } },
-	{ key = "days", icon = "sun", size = 29, title = "Most days", heads = { "World age" }, you = { "96", "Day 21" },
+	{ key = "days", icon = "moon", size = 31, title = "Most days", heads = { "World age" }, you = { "96", "Day 21" },
 		rows = { { "Day 213" }, { "Day 188" }, { "Day 171" }, { "Day 156" }, { "Day 149" }, { "Day 121" }, { "Day 117" }, { "Day 102" }, { "Day 98" }, { "Day 84" } } },
-	{ key = "zombies", icon = "skull", size = 29, title = "Zombies killed", heads = { "Zombies" }, you = { "152", "64" },
+	{ key = "zombies", icon = "skull", size = 31, title = "Zombies killed", heads = { "Zombies" }, you = { "152", "64" },
 		rows = { { "4,310" }, { "3,874" }, { "3,102" }, { "2,655" }, { "2,410" }, { "1,987" }, { "1,730" }, { "1,522" }, { "1,308" }, { "1,140" } } },
-	{ key = "fish", icon = "fish", size = 30, title = "Fish caught", heads = { "Fish" }, you = { "88", "31" },
-		rows = { { "1,264" }, { "1,020" }, { "873" }, { "740" }, { "655" }, { "590" }, { "512" }, { "468" }, { "401" }, { "377" } } },
+	{ key = "donated", icon = "crown", size = 31, title = "Most donated", heads = { "Donated" }, you = { "-", "R$ 0" }, rows = { { "R$ 1,200" }, { "R$ 350" } } },
 }
 local DONATIONS = { { 100, "100" }, { 1000, "1,000" }, { 10000, "10,000" }, { 100000, "100,000" } }
 local DONATED = { 1200, 350 }
@@ -145,9 +142,9 @@ local ANIM = {
 	pageIn = 0.4, pageRise = 28, pageLate = 0.06, pageOut = 0.16, pageLift = 14,
 	dimIn = 0.18, dimOut = 0.14,
 	tabOut = 0.12, tabLift = 8, tabIn = 0.3, tabRise = 12,
-	popIn = 0.32, popRise = 20, popOut = 0.12,
+	popIn = 0.32, popRise = 20, popOut = 0.12, swapIn = 0.18, swapOut = 0.24,
 }
-local QUAD, QUINT = Enum.EasingStyle.Quad, Enum.EasingStyle.Quint
+local QUAD, QUINT, EVEN = Enum.EasingStyle.Quad, Enum.EasingStyle.Quint, Enum.EasingStyle.Linear
 local OUT, IN = Enum.EasingDirection.Out, Enum.EasingDirection.In
 local slides = {}
 local function slide(inst, from, goal, time, style, dir)
@@ -183,10 +180,10 @@ local function curtain(skip)
 				end
 			end
 		end
-		f.to(0, ANIM.pageOut, QUAD, IN)
+		f.to(0, ANIM.swapIn, EVEN, OUT)
 	end
 	function c.show()
-		f.to(1, ANIM.tabIn, QUAD, OUT)
+		f.to(1, ANIM.swapOut, EVEN, OUT)
 		f.tween.Completed:Connect(function(state)
 			if state == Enum.PlaybackState.Completed then
 				away = false
@@ -250,6 +247,7 @@ end
 local blurred
 local function blurPage()
 	if blurred then
+		blurred.f.to(0.6, ANIM.swapIn, EVEN, OUT)
 		return
 	end
 	local size = gui.AbsoluteSize
@@ -262,9 +260,11 @@ local function blurPage()
 		end
 	end
 	copy.Parent = screen
+	local f = fader()
+	f.set(0)
 	for _, inst in ipairs(copy:GetDescendants()) do
-		for _, name in ipairs(FADES[inst.ClassName] or {}) do
-			inst[name] = 1 - (1 - inst[name]) * 0.6
+		if FADES[inst.ClassName] then
+			f.add(inst)
 		end
 		if inst:IsA("ViewportFrame") then
 			inst.CurrentCamera = inst:FindFirstChildOfClass("Camera")
@@ -278,7 +278,8 @@ local function blurPage()
 	end
 	follow()
 	part.Parent = workspace
-	blurred = { part = part, link = game:GetService("RunService").RenderStepped:Connect(follow) }
+	blurred = { part = part, f = f, link = game:GetService("RunService").RenderStepped:Connect(follow) }
+	f.to(0.6, ANIM.swapIn, EVEN, OUT)
 end
 local function sharpPage()
 	if blurred then
@@ -306,24 +307,18 @@ local function popup(card, popF, spot, skip)
 			shade.Visible = true
 			blurPage()
 			behind.hide(lobby.Pages)
-			task.delay(ANIM.pageOut, function()
-				if mine ~= turn then
-					return
-				end
-				card.Visible = true
-				slide(card, spot - at(0, ANIM.popRise), spot, ANIM.popIn, QUINT, OUT)
-				popF.to(1, ANIM.popIn, QUINT, OUT)
-			end)
+			card.Visible = true
+			slide(card, spot + at(0, ANIM.popRise), spot, ANIM.popIn, QUINT, OUT)
+			popF.to(1, ANIM.popIn, QUAD, OUT)
 		else
-			popF.to(0, ANIM.popOut, QUAD, IN)
-			task.delay(ANIM.popOut + 0.01, function()
-				if mine ~= turn then
-					return
-				end
-				card.Visible = false
-				behind.show()
-				task.wait(ANIM.tabIn)
+			popF.to(0, ANIM.popOut, QUAD, OUT)
+			behind.show()
+			if blurred then
+				blurred.f.to(0, ANIM.swapOut, EVEN, OUT)
+			end
+			task.delay(ANIM.swapOut + 0.05, function()
 				if mine == turn then
+					card.Visible = false
 					shade.Visible = false
 					sharpPage()
 				end
@@ -350,7 +345,26 @@ local function donateWindow()
 	local send = round(make("TextButton", { Name = "Send", Position = at(464, 336), Size = at(272, 56), BackgroundColor3 = ACCENT, BackgroundTransparency = 0, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
 	local sendText = label(send, "", 36, at(0, -1), UDim2.fromScale(1, 1), f, { TextXAlignment = CENTER, TextColor3 = DARK, ZIndex = 22 })
 	local marks = {}
-	local function pick(i)
+	local lights, words = {}, make("NumberValue", {})
+	local picks = 0
+	words.Changed:Connect(function(v)
+		f.look(spot, { TextTransparency = v })
+		f.look(sendText, { TextTransparency = v })
+	end)
+	local function light(m)
+		local v = make("NumberValue", { Value = 1 })
+		local fade = m:FindFirstChildOfClass("UIGradient")
+		v.Changed:Connect(function(t)
+			f.look(m, { BackgroundTransparency = t })
+			fade.Offset = Vector2.new(0, t * 0.45)
+		end)
+		return v
+	end
+	local function glide(v, goal, time)
+		TweenService:Create(v, TweenInfo.new(time, Enum.EasingStyle.Sine, OUT), { Value = goal }):Play()
+	end
+	local chosen = 2
+	local function write(i)
 		local total, above = YOU_DONATED + DONATIONS[i][1], 0
 		for _, n in ipairs(DONATED) do
 			if n > total then
@@ -359,14 +373,35 @@ local function donateWindow()
 		end
 		spot.Text = above + 1 .. (({ "st", "nd", "rd" })[above + 1] or "th") .. " place"
 		sendText.Text = "Donate R$ " .. DONATIONS[i][2]
-		for k, m in ipairs(marks) do
-			f.look(m, { BackgroundTransparency = k == i and 0 or 1 })
+	end
+	local function pick(i, now)
+		if chosen == i and not now then
+			return
 		end
+		chosen = i
+		picks += 1
+		local mine = picks
+		for k, v in ipairs(lights) do
+			glide(v, k == i and 0 or 1, now and 0 or k == i and 0.28 or 0.2)
+		end
+		if now then
+			glide(words, 0, 0)
+			write(i)
+			return
+		end
+		glide(words, 0.6, 0.08)
+		task.delay(0.08, function()
+			if mine == picks then
+				write(i)
+				glide(words, 0, 0.2)
+			end
+		end)
 	end
 	for i, d in ipairs(DONATIONS) do
 		local b = round(make("TextButton", { Name = "Amount" .. i, Position = at(24 + (i - 1) % 2 * 361, 104 + math.floor((i - 1) / 2) * 96), Size = at(351, 86), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
 		marks[i] = creamFade(b, false, 12, f)
 		marks[i].ZIndex = 21
+		lights[i] = light(marks[i])
 		picture(b, ICON.robux, 38, 44, 43, ACCENT, f, Z)
 		label(b, d[2], 42, at(78, 0), dim2(1, -90, 1, -2), f, Z)
 		tap(b, function()
@@ -379,7 +414,7 @@ local function donateWindow()
 	end)
 	tap(send, function() end)
 	return function()
-		pick(2)
+		pick(2, true)
 		pop(true)
 	end
 end
@@ -619,7 +654,12 @@ local function boardPart()
 			show(tab)
 		end)
 	end
-	tap(donate, donateWindow())
+	local give = donateWindow()
+	tap(donate, function()
+		pageF.set(1)
+		place(page, HOME)
+		give()
+	end)
 	local function watch()
 		local now = navTitle.Text
 		if now == "Support us" then

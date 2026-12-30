@@ -1406,6 +1406,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit (user): talking text: "do it EXACTLY like RDR2 but put the name up there" = RDR2 subtitle look, only the name stands above the line. (C2 / C3 are off.)
 - 2026-12-30 The Hit (user): talking text: VERY SIMILAR to RDR2, not an exact copy (copyright): our own drawn strip, our own free font (Merriweather), name above.
 - 2026-12-30 The Hit: talking text in the RDR2 feel sent, all drawn by us (`arena/ch1/ui/words/strip2.py`, `t4.py`): flat black strip, short bristles at the ends, thin white Merriweather, name small above. 1 = grey name, 2 = yellow name (my pick: colour we use everywhere). Waits for 1 or 2 = also his yes to upload that one black strip picture.
+- 2026-12-30 The Horizon (user): leaderboards = Most played, Most days, Zombies killed, Most donated. Old "Support us" section out, Donate must open without flicker. He checks it in Rustudio first.
 - 2026-12-30 The Hit (user): talking text number 2 APPROVED (black strip with short bristles, thin white serif, small YELLOW name above, no head). = yes to upload that one strip picture.
 - 2026-12-30 The Hit (user): YES, upload the 37 new voice files and put them in.
 - 2026-12-30 The Hit (user): RULE NOW: test ONLY in HIS Rustudio, he opens it for me. Do NOT open my own Rustudio. Load the game in, check it FRAME BY FRAME, fix everything.
@@ -1416,3 +1417,19 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit (user): he can not open his Rustudio for now: use MY OWN Rustudio again (or install it). Same order: frame by frame, fix everything.
 - 2026-12-30 The Hit: VERSION 26 (testing), checked in MY Rustudio: opening seen picture by picture at phone size (10 s to the end), all six missions played by the bot to the end, 0 script errors. Fixed on the way: yellow name has a dark edge (readable on white), "3 WEEKS LATER" gone before the next picture, pistol guards twice as strong as they were in v24. Mission 6 marble hall was unfair (57 falls in a row): its men skill 0.5 / 0.7, rifle men upstairs 0.75. Every fall at the same spot now takes 18 % damage off (four times at most). NOT seen in real Roblox / his Rustudio yet.
 - 2026-12-30 The Hit test rule: test scripts that need HudText must run as a LocalScript in PlayerScripts, a --client script has its own copy of the modules (two names showed at once, was no bug).
+- 2026-12-30 The Horizon (user): Join group for 2 spins already lives in Genetics, nothing to move.
+- 2026-12-30 The Horizon (user): in Rustudio show only the UI in an empty space, never the lobby/map. New icons wanted for the 4 leaderboards, 3 options each sent, waiting for his pick.
+- 2026-12-30 The Horizon (user): stone clock approved for Most played; all 9 other icons rejected, 12 new ones sent.
+- 2026-12-30 The Horizon (user): moon for Most days, crown without line for Most donated, zombie redone as a face; waiting for his OK.
+- 2026-12-30 The Horizon (user): wants a skull for Zombies killed, 4 skulls sent.
+- 2026-12-30 The Horizon (user): cracked skull picked; 4 leaderboard icons uploaded and put in the UI-only space in Rustudio, no map.
+- 2026-12-30 The Horizon (user): donate amounts animated, update text cut to 3 lines, 3 new Daily boxes sent as a picture.
+- 2026-12-30 The Horizon (user): all 3 Daily boxes rejected; Daily as menu button + window sent.
+- 2026-12-30 The Horizon (user): Daily window is better, but its button must not be in the menu; 3 spots sent.
+- 2026-12-30 The Horizon (user): all 3 Daily button spots rejected (top right is occupied); Daily inside Genetics sent.
+- 2026-12-30 The Horizon (user): Daily in Genetics is not bad; wants a yellow notification 1 on the Genetics button; picture sent.
+- 2026-12-30 The Horizon (user): yellow 1 on Genetics liked; free spin line inside rejected, now shown as a real button.
+- 2026-12-30 The Horizon (user): Free spin button renamed to Daily tasks; new Codes icon wanted, A/B/C sent.
+- 2026-12-30 The Horizon (user): no 1 / 3 on the Daily tasks button.
+- 2026-12-30 The Horizon (user): Codes icon A (key) approved; waiting for his go to upload both icons and build.
+- 2026-12-30 The Horizon (user): Daily window must show the reward clearly; new version with a big reward card sent.
