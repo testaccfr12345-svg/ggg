@@ -1316,3 +1316,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit, how to check sounds: `SOUND_LOG=1 tools/build.py OUT`, `tests/chapter_run.py --place OUT --from Mx --till My --log > x.log`, `tests/sounds.py x.log` (silent names, actions without sound, recordings never played). Never publish a place built with SOUND_LOG. `Touched` often says nothing for thin falling parts: watch the falling speed instead.
 - 2026-12-30 The Hit: VERSION 18 on testing = 17 plus: the wire fence and the gate chain no longer sound like a rope, the safe door has its sound. Left out on purpose: all wind recordings (his rule) and older takes that newer ones replaced. Waiting for his ears on the phone.
 - 2026-12-30 The Horizon: user wants an ARK style spawn map on first join. Design v1 sent (4 places), waiting for OK.
+- 2026-12-30 The Horizon: spawn map v1 = "nice but make it better". v2 sent (map fills the screen), waiting for OK.
