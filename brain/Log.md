@@ -1282,3 +1282,15 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit (user, video of version 13): first thing now = the car driving up and Vargo getting out of the car in the opening film, with really good animations: study real footage, make it in Blender, show and test it in Rustudio every time.
 - 2026-12-30 The Hit (user): the film car may be made bigger if needed. No bugs, nothing goes through walls or cars, do it really well.
 - 2026-12-30 The Hit, plan for the car scenes: car 1.25 times bigger, parks on the road at the curb (not on the pavement), new shot of it driving in and braking, new shot of Vargo getting out sideways (boot first, lean, rise, second boot, shuts the door), all made in Blender (film/lab/car.py) from measured stand-up motion capture.
+- 2026-12-30 The Horizon: Donate only on the Most donated tab, no heart. 3 button styles sent (A flat, B light bottom, C raised).
+- 2026-12-30 The Horizon: Donate button B, lobby + leaderboard + Hardcore APPROVED. Overview of all new UIs sent. Open: day counter letter, Hardcore friends rule, go for building.
+- 2026-12-30 The Horizon: empty leaderboard places show "Nobody yet" (shadow caveman in the top 3). Sent.
+- 2026-12-30 The Horizon: empty places approved. Day counter must sit BELOW the clock, never move the clock. 3 options sent (A row, B pill, C like Level).
+- 2026-12-30 The Horizon: day counter style picked (DAY + big number like Level). Two spots sent: A next to the backpack, B left of the clock.
+- 2026-12-30 The Horizon: day counter by backpack/clock rejected. New: A top middle, B button in the top row, C big at sunrise then fades.
+- 2026-12-30 The Horizon: day counter = row under the temperature, matching. Icons A day/night, B footprint, C tent, D mountains sent.
+- 2026-12-30 The Horizon: day icons rejected again. One design sent: "Day" + yellow number in the icon column, under the temperature.
+- 2026-12-30 The Horizon: day counter with a better mountain icon (snow top) sent, waiting.
+- 2026-12-30 The Horizon: mountain day counter approved, Hardcore = everyone dead, GO for building all new UIs (no publish yet).
+- 2026-12-30 The Horizon: build in Rustudio on a local copy, NEVER publish until he says so. Team added Verify code to the lobby (v151).
+- 2026-12-30 The Horizon: new UIs = UI ONLY in Rustudio, nothing connected (no server work).

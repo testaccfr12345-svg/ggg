@@ -38,3 +38,6 @@
 {"date": "2026-12-30", "type": "move", "move": "leaderboard: solid joined podium in the menu's own button colours with player avatars standing on it, no medal outlines or crown"}
 {"date": "2026-12-30", "type": "move", "move": "day icon: cave tally marks instead of a calendar"}
 {"date": "2026-12-30", "type": "move", "move": "day counter: day as the headline with a campfire, clock below it"}
+{"date": "2026-12-30", "type": "move", "move": "day counter: mirror of the level number on the other side of the hotbar"}
+{"date": "2026-12-30", "type": "move", "move": "day counter: no permanent counter, big number only at sunrise"}
+{"date": "2026-12-30", "type": "move", "move": "day counter: the number itself takes the icon's place"}
