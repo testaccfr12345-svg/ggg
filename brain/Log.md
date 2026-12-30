@@ -1425,3 +1425,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): Daily window is better, but its button must not be in the menu; 3 spots sent.
 - 2026-12-30 The Horizon (user): all 3 Daily button spots rejected (top right is occupied); Daily inside Genetics sent.
 - 2026-12-30 The Horizon (user): Daily in Genetics is not bad; wants a yellow notification 1 on the Genetics button; picture sent.
+- 2026-12-30 The Horizon (user): yellow 1 on Genetics liked; free spin line inside rejected, now shown as a real button.
