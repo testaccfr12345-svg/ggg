@@ -1360,3 +1360,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit (user, version 21): THE SOUND WORKS on his phone. He asks if we can make new sounds for each one with ElevenLabs. Not started: first the cost and his yes.
 - 2026-12-30 The Horizon (user): he just plays, records and sends it, I make the video from it. No steps from me.
 - 2026-12-30 The Hit (user): "we need new and better sounds". He first wants to know: how many NPCs, and how many sounds each one needs.
+- 2026-12-30 The Hit (user): ElevenLabs voices: do not make anything yet. First find the perfect voice (names) for each character, main people first, he looks them up on ElevenLabs or I pick them myself, no credits wasted.
