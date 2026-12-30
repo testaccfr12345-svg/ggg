@@ -1336,3 +1336,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: flood was 65 -> 100 -> 160 players within about 2 minutes of the unlock.
 - 2026-12-30 The Horizon: about 255 ad plays in the unlock hour (estimate), so the flood was most likely the ad.
 - 2026-12-30 The Horizon: plan for the new start (first 10 minutes) sent, waiting for OK / "open".
+- 2026-12-30 The Horizon: he wants places/people that push unique games. Sent: small YouTubers + Troll menu (my pick), Roblox Jumpstart, own TikToks; paid clip sites too expensive now.
