@@ -1159,3 +1159,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Note: the first night has no real wave today (hordes only every 2-3 nights, normal nights up to 3 zombies near you). My idea: a small wave of 3 zombies on the first night. Not answered yet, as is "optional quests after him?".
 - 2026-12-30 QUESTS (user): last line says 5 % instead of 10 % ("Me only told you 5%").
 - 2026-12-30 FIRST NIGHT WAVE (user): 1 zombie appears first. When the player killed it: 1 comes, 5 sec later 1 more, 5 sec later 1 more (he wrote "2 more" but listed 3, so 4 in total, told him). All dead = sleeping mat step starts. Daytime before that = skip to clean water.
+- 2026-12-30 (user): "build it but dont publish". Building the new Uncle Stone tutorial on the newest map file here (not in Rustudio on his phone, the map crashes it).
