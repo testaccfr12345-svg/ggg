@@ -64,6 +64,8 @@ local FADES = {
 	ViewportFrame = { "BackgroundTransparency", "ImageTransparency" },
 	CanvasGroup = { "GroupTransparency" },
 	UIStroke = { "Transparency" },
+	TextBox = { "BackgroundTransparency", "TextTransparency" },
+	ImageButton = { "BackgroundTransparency", "ImageTransparency" },
 }
 
 local function fader(ref, prop, full)
@@ -131,6 +133,64 @@ local function fader(ref, prop, full)
 		ref:GetPropertyChangedSignal(prop):Connect(refresh)
 	end
 	return f
+end
+
+local ANIM = {
+	pageIn = 0.4, pageRise = 28, pageLate = 0.06, pageOut = 0.16, pageLift = 14,
+	dimIn = 0.18, dimOut = 0.14,
+	tabOut = 0.12, tabLift = 8, tabIn = 0.3, tabRise = 12,
+	popIn = 0.32, popRise = 20, popOut = 0.12,
+}
+local QUAD, QUINT = Enum.EasingStyle.Quad, Enum.EasingStyle.Quint
+local OUT, IN = Enum.EasingDirection.Out, Enum.EasingDirection.In
+local slides = {}
+local function slide(inst, from, goal, time, style, dir)
+	if slides[inst] then
+		slides[inst]:Cancel()
+	end
+	if from then
+		inst.Position = from
+	end
+	slides[inst] = TweenService:Create(inst, TweenInfo.new(time, style, dir), { Position = goal })
+	slides[inst]:Play()
+end
+local function place(inst, pos)
+	if slides[inst] then
+		slides[inst]:Cancel()
+		slides[inst] = nil
+	end
+	inst.Position = pos
+end
+
+local function curtain(skip)
+	local f = fader()
+	local away = false
+	local c = {}
+	function c.hide(root)
+		if not away then
+			away = true
+			f.set(1)
+			f.items = {}
+			for _, inst in ipairs(root:GetDescendants()) do
+				if FADES[inst.ClassName] and not skip[inst] then
+					f.add(inst)
+				end
+			end
+		end
+		f.to(0, ANIM.pageOut, QUAD, IN)
+	end
+	function c.show(root)
+		for _, name in ipairs({ "First", "Second" }) do
+			slide(root[name], at(0, -ANIM.tabRise), at(0, 0), ANIM.tabIn, QUINT, OUT)
+		end
+		f.to(1, ANIM.tabIn, QUAD, OUT)
+		f.tween.Completed:Connect(function(state)
+			if state == Enum.PlaybackState.Completed then
+				away = false
+			end
+		end)
+	end
+	return c
 end
 
 local function make(class, props, parent, f)
@@ -256,7 +316,25 @@ local function boardPart()
 	local hidden = make("Frame", { Name = "OldTabs", Visible = false }, nav)
 	nav:FindFirstChild("SupportTab", true).Parent.Parent = hidden
 	local support = make("Frame", { Name = "SupportHolder", Size = UDim2.fromScale(1, 1), Visible = false }, content)
-	content.SupportUs.Parent = support
+	local veil = make("CanvasGroup", { Name = "SupportFade", Size = UDim2.fromScale(1, 1), GroupTransparency = 1, Visible = false }, content)
+	local supportUs = content.SupportUs
+	supportUs.Parent = support
+	local veilTween
+	local function fadeVeil(to, time, style, dir)
+		if veilTween then
+			veilTween:Cancel()
+		end
+		veilTween = TweenService:Create(veil, TweenInfo.new(time, style, dir), { GroupTransparency = to })
+		veilTween:Play()
+	end
+	local function supportNow(on)
+		if veilTween then
+			veilTween:Cancel()
+		end
+		supportUs.Parent = support
+		support.Visible = on
+		veil.Visible = false
+	end
 
 	local tabs = make("Frame", { Name = "LeaderboardTabs", Position = at(20, 118), Size = dim2(1, -40, 0, 320), Visible = false }, nav)
 	local HOME = at(24, 20)
@@ -282,7 +360,25 @@ local function boardPart()
 		cam.CFrame = CFrame.lookAt(aim + (head.LookVector + head.RightVector * s[4]).Unit * 12.2 + Vector3.new(0, 0.5, 0), aim)
 		v.CurrentCamera = cam
 		men[i] = v
-		task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, { rig })
+		local home, spot = v.Position, v.Size
+		v.AnchorPoint = Vector2.zero
+		v.Position = at(0, 0)
+		v.Parent = gui
+		pageF.look(v, { ImageTransparency = 0 })
+		v.ImageTransparency = 0.99
+		task.spawn(function()
+			pcall(ContentProvider.PreloadAsync, ContentProvider, { rig })
+			local stop = os.clock() + 3
+			while os.clock() < stop and not page.Visible do
+				v.ImageTransparency = 0.99
+				task.wait()
+			end
+			v.AnchorPoint = Vector2.new(0.5, 1)
+			v.Position = home
+			v.Size = spot
+			v.Parent = page
+			pageF.look(v, { ImageColor3 = v.ImageColor3 })
+		end)
 	end
 
 	local function cells(parent, row, y, h, size, f)
@@ -372,30 +468,41 @@ local function boardPart()
 		navTitle.Text = a
 		navSub.Text = b
 	end
+	local function leave()
+		if page.Visible then
+			pageF.to(0, ANIM.tabOut, QUAD, IN)
+			slide(page, nil, HOME - at(0, ANIM.tabLift), ANIM.tabOut, QUAD, IN)
+		else
+			if support.Visible then
+				veil.GroupTransparency = 0
+			end
+			supportUs.Parent = veil
+			support.Visible = false
+			veil.Visible = true
+			fadeVeil(1, ANIM.tabOut, QUAD, IN)
+			slide(veil, nil, at(0, -ANIM.tabLift), ANIM.tabOut, QUAD, IN)
+		end
+	end
 	local function show(tab)
-		turn += 1
-		local mine = turn
 		if shown == tab.key then
 			return
 		end
-		local was = shown
+		turn += 1
+		local mine = turn
 		shown = tab.key
 		paintTabs()
 		setTitle("Leaderboard", "New winners every month.")
-		if was then
-			pageF.to(0, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			task.wait(0.12)
-			if mine ~= turn then
-				return
-			end
+		leave()
+		task.wait(ANIM.tabOut)
+		if mine ~= turn then
+			return
 		end
-		support.Visible = false
+		supportNow(false)
 		page.Visible = true
 		pageF.set(0)
 		draw(tab)
-		page.Position = HOME - at(0, 12)
-		TweenService:Create(page, TweenInfo.new(0.3, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = HOME }):Play()
-		pageF.to(1, 0.3, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		slide(page, HOME - at(0, ANIM.tabRise), HOME, ANIM.tabIn, QUINT, OUT)
+		pageF.to(1, ANIM.tabIn, QUINT, OUT)
 	end
 	for i, tab in ipairs(TABS) do
 		local b = round(make("TextButton", { Name = tab.key, Position = at(0, (i - 1) * 64), Size = dim2(1, 0, 0, 56), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93, AutoButtonColor = false, Text = "" }, tabs, navF), 12)
@@ -407,16 +514,24 @@ local function boardPart()
 	tap(donate, function()
 		turn += 1
 		local mine = turn
-		pageF.to(0, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		task.wait(0.12)
+		leave()
+		task.wait(ANIM.tabOut)
 		if mine ~= turn then
 			return
 		end
 		shown = nil
 		paintTabs()
 		page.Visible = false
-		support.Visible = true
 		setTitle("Support", "Your support helps The Horizon grow.")
+		supportUs.Parent = veil
+		veil.GroupTransparency = 1
+		veil.Visible = true
+		fadeVeil(0, ANIM.tabIn, QUINT, OUT)
+		slide(veil, at(0, -ANIM.tabRise), at(0, 0), ANIM.tabIn, QUINT, OUT)
+		task.wait(ANIM.tabIn)
+		if mine == turn then
+			supportNow(true)
+		end
 	end)
 	local function raw()
 		return navTitle:GetAttribute("RawText") or navTitle.Text
@@ -428,16 +543,17 @@ local function boardPart()
 			tabs.Visible = true
 			shown = "played"
 			paintTabs()
-			support.Visible = false
+			supportNow(false)
 			page.Visible = true
-			page.Position = HOME
+			place(page, HOME)
 			pageF.set(1)
 			draw(TABS[1])
 			setTitle("Leaderboard", "New winners every month.")
 		elseif now ~= "Leaderboard" and now ~= "Support" then
 			tabs.Visible = false
+			turn += 1
 			page.Visible = false
-			support.Visible = false
+			supportNow(false)
 		end
 	end
 	navTitle:GetPropertyChangedSignal("Text"):Connect(function()
@@ -533,30 +649,45 @@ local function hardcorePart()
 
 	local popF = fader()
 	popF.set(0)
-	local shade = make("TextButton", { Name = "HardcoreDim", Position = at(-300, -300), Size = dim2(1, 600, 1, 600), BackgroundColor3 = DIM, BackgroundTransparency = 0.42, Text = "", AutoButtonColor = false, ZIndex = 4, Visible = false }, gui, popF)
+	local behind = curtain(f.items)
+	local shade = make("TextButton", { Name = "HardcoreShade", Position = at(-300, -300), Size = dim2(1, 600, 1, 600), Text = "", AutoButtonColor = false, ZIndex = 4, Visible = false }, gui)
 	local box = makeConfirm({ make = function(class, props, parent)
 		return make(class, props, parent, popF)
 	end, look = popF.look, parent = gui.Top, z = 20, text = TEXT, accent = ACCENT, dark = DARK, panel = PANEL, danger = Color3.fromRGB(196, 85, 63) })
 	box.card.Name = "HardcoreWarning"
+	popF.look(box.card, { BackgroundTransparency = PANEL_T })
 	box.set({ title = "Hardcore", note = "You only get one life. When everyone in your world is dead, it is deleted forever.", yes = "I understand" })
 	local open = false
+	local turn = 0
 	local function pop(on)
 		if open == on then
 			return
 		end
 		open = on
+		turn += 1
+		local mine = turn
 		if on then
 			shade.Visible = true
-			box.card.Visible = true
-			box.card.Position = dim2(0.5, 0, 0.5, -20)
-			TweenService:Create(box.card, TweenInfo.new(0.32, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = UDim2.fromScale(0.5, 0.5) }):Play()
-			popF.to(1, 0.32, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+			behind.hide(pages)
+			task.delay(ANIM.pageOut, function()
+				if mine ~= turn then
+					return
+				end
+				box.card.Visible = true
+				slide(box.card, dim2(0.5, 0, 0.5, -ANIM.popRise), UDim2.fromScale(0.5, 0.5), ANIM.popIn, QUINT, OUT)
+				popF.to(1, ANIM.popIn, QUINT, OUT)
+			end)
 		else
-			popF.to(0, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			task.delay(0.13, function()
-				if not open then
+			popF.to(0, ANIM.popOut, QUAD, IN)
+			task.delay(ANIM.popOut + 0.01, function()
+				if mine ~= turn then
+					return
+				end
+				box.card.Visible = false
+				behind.show(pages)
+				task.wait(ANIM.tabIn)
+				if mine == turn then
 					shade.Visible = false
-					box.card.Visible = false
 				end
 			end)
 		end

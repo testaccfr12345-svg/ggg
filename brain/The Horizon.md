@@ -1074,3 +1074,8 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 DONE: new UIs are in an EMPTY place on his phone, file `NewUIs.rbxl` (StarterGui HorizonLobby + HorizonClockHUD, ReplicatedStorage Cavemen, scripts HorizonNewUI + HorizonDayUI; code in `the-horizon/ui/solo/`). All 29 icons load there. Night sky only as background. My worlds, Join friends, Customize, Genetics, Shop, Achievements, Settings do nothing there. Day counter is NOT in the map; only put it there when he says open/publish.
 - 2026-12-30 (user): new UIs must use the lobby's OWN open/close animation (page 28 px glide + fade, tabs 12 px, pop-ups 20 px, exact values from HorizonLobbyUI ANIM).
 - 2026-12-30 (user): new design wanted for DONATE ROBUX: click Donate = it shows right there (pop-up or like the gifting UI), NOT a whole new tab. Send pictures of designs, he picks.
+
+### Confirm card + donate (2026-12-30)
+- He wants the confirm card (Hardcore warning) to look like the gift window: ONLY background and blur, size stays. Done: panel see-through 0.32, page behind fades away, blurred lobby stays, page comes back after. Do the same for the other confirm cards when he says open/publish.
+- New UIs use the lobby's own open/close animation. Cavemen load before the Leaderboard opens. Tested in the empty place only, not in the real lobby.
+- Donate redesign: picture with A (like gift window), B (pop-up list), C (drops from the button), D (on the page) sent. My pick A. Waiting for his letter. "You will be 2nd place" = my idea.
