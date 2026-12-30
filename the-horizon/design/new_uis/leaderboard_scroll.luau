@@ -49,29 +49,27 @@ local function page() local _,c=pages() local pg=c:FindFirstChild("TopSupporters
 local function row(p,i,x,y,w,h,s) local e=PP[i] local m=MED[i] local r=rnd(mk("Frame",{Position=F(x,y),Size=F(w,h),BackgroundColor3=W,BackgroundTransparency=.94},p),12)
  tx(r,tostring(i),s+4,F(6,0),F(48,h),{TextXAlignment=M,TextColor3=m or T,TextTransparency=m and 0 or .3}) local a=h-12 face(r,e[3],a,60,6,nil) tx(r,e[1],s,F(60+a+14,0),F(260,h),{TextColor3=T}) tx(r,e[2].." hours",s-2,F(0,0),U(1,-18,1,0),{TextXAlignment=R,TextColor3=A}) end
 
-local SHD=Color3.fromRGB(7,10,9)
-local function list(p,y) local h=460-y local c=mk("CanvasGroup",{Position=F(0,y),Size=F(760,h)},p) mk("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(1-50/h,0),NumberSequenceKeypoint.new(1,1)})},c)
- for k=4,10 do local e=PP[k] local r=mk("Frame",{Position=F(0,(k-4)*52),Size=F(756,52)},c) tx(r,tostring(k),30,F(4,0),F(40,52),{TextXAlignment=M,TextTransparency=.4}) face(r,e[3],38,58,7) tx(r,e[1],30,F(112,0),F(320,52)) tx(r,e[2].." hours",28,F(0,0),U(1,-12,1,0),{TextXAlignment=R})
-  mk("Frame",{Position=F(0,51),Size=F(756,1),BackgroundColor3=T,BackgroundTransparency=.9},r) end
- rnd(mk("Frame",{Position=U(1,-4,0,y),Size=F(4,h*h/364),BackgroundColor3=T,BackgroundTransparency=.75},p),2) end
 
-local CROWN="rbxassetid://120466349341485"
+local DAY={213,188,171,156,149,121,117,98,102,84}
+local function cells(r,d,h,y,H,z) tx(r,d,z,F(470,y),F(120,H),{TextXAlignment=R}) tx(r,h,z,F(610,y),F(134,H),{TextXAlignment=R}) end
+local function list(p,y) for _,q in ipairs({{"World age",590},{"Real time played",744}}) do tx(p,q[1],22,F(q[2]-200,y),F(200,24),{TextXAlignment=R,TextTransparency=.45}) end y=y+24 local h=464-y
+ local c=mk("CanvasGroup",{Position=F(0,y),Size=F(760,h)},p) mk("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(1-40/h,0),NumberSequenceKeypoint.new(1,1)})},c)
+ for k=4,10 do local e=PP[k] local r=mk("Frame",{Position=F(0,(k-4)*50),Size=F(756,50)},c) tx(r,tostring(k),30,F(4,0),F(40,50),{TextXAlignment=M,TextTransparency=.4}) face(r,e[3],38,58,6) tx(r,e[1],30,F(112,0),F(320,50)) cells(r,"Day "..DAY[k],e[2].." hours",0,50,28)
+  mk("Frame",{Position=F(0,49),Size=F(756,1),BackgroundColor3=T,BackgroundTransparency=.92},r) end
+ rnd(mk("Frame",{Position=U(1,-4,0,y),Size=F(4,h*h/350),BackgroundColor3=T,BackgroundTransparency=.75},p),2) end
+local LOOK={{Body="Man",Skin=3,Hair=5,Beard=10,Eyebrows=5,Eyes=5,Mouth=5,Clothes=5},{Body="Man",Skin=2,Hair=2,Beard=7,Eyebrows=2,Eyes=1,Mouth=2,Clothes=2},{Body="Woman",Skin=5,Hair=3,Eyebrows=3,Eyes=2,Mouth=2,Clothes=3}}
+local function man(p,i,cx,b,w,h) local v=mk("ViewportFrame",{AnchorPoint=Vector2.new(.5,1),Position=F(cx,b),Size=F(w,h),Ambient=Color3.fromRGB(150,142,132),LightColor=Color3.fromRGB(255,226,188),LightDirection=Vector3.new(-.6,-.7,.7)},p)
+ local wm=mk("WorldModel",{},v) local rig=Look.rig() Look.dress(rig,LOOK[i]) rig.Parent=wm local hd=rig.Head local f=hd.CFrame.LookVector local r=hd.CFrame.RightVector local at=hd.Position+Vector3.new(0,-.72,0)
+ local s=({.12,.3,-.3})[i] local cam=mk("Camera",{FieldOfView=20},v) cam.CFrame=CFrame.lookAt(at+(f+r*s).Unit*12.2+Vector3.new(0,.5,0),at) v.CurrentCamera=cam end
 local function start() local p,pg=page() pg:FindFirstChild("Board",true).Visible=false pg:FindFirstChild("You",true).Visible=false
  for _,x in ipairs(pg:GetDescendants()) do if x:IsA("TextLabel") and string.find(x.Text,"resets") then x.Text="2 days left" end end
- local r=rnd(mk("Frame",{Position=F(0,472),Size=F(772,60),BackgroundColor3=W,BackgroundTransparency=.93},p),12) tx(r,"214",30,F(4,0),F(48,60),{TextXAlignment=M,TextTransparency=.4}) face(r,Pl.UserId>0 and Pl.UserId or 1,40,57,10) tx(r,"You",30,F(112,0),F(300,60)) tx(r,"38 hours",28,F(0,0),U(1,-28,1,0),{TextXAlignment=R}) return p end
-local function bust(p,id,s,cx,b) mk("ImageLabel",{Image="rbxthumb://type=AvatarBust&id="..id.."&w=420&h=420",AnchorPoint=Vector2.new(.5,1),Position=F(cx,b),Size=F(s,s),ScaleType=Enum.ScaleType.Fit},p) end
-local function block(p,i,x,top,w,G) local c=mk("Frame",{Position=F(x,top),Size=F(w,G-top),ClipsDescendants=true,ZIndex=i==1 and 3 or 2},p) local ex=i==1 and 0 or 14
- rnd(mk("Frame",{Position=F(i==3 and -14 or 0,0),Size=F(w+ex,G-top+16),BackgroundColor3=i==1 and A or Color3.fromRGB(62,72,66),BackgroundTransparency=0},c),12) return c end
-function NA() local p=start() local G=290
- for i,v in pairs({[2]={98,70,92},[1]={290,100,100},[3]={482,46,86}}) do local e=PP[i] local top=G-v[2] local c=block(p,i,v[1],top,192,G) tx(c,tostring(i),i==1 and 58 or 44,F(0,0),UDim2.fromScale(1,1),{TextXAlignment=M,TextColor3=i==1 and D or T,ZIndex=4})
-  local cx=v[1]+96 bust(p,e[3],v[3],cx,top) tx(p,e[1],29,F(v[1],top-v[3]-50),F(192,28),{TextXAlignment=M}) tx(p,e[2].." hours",24,F(v[1],top-v[3]-25),F(192,24),{TextXAlignment=M,TextTransparency=.3}) end
- list(p,G+2) end
-function NB() local p=start() local G=252
- for i,v in pairs({[2]={0,86,96},[1]={257,110,104},[3]={515,68,90}}) do local e=PP[i] local w=i==2 and 257 or i==1 and 258 or 257 local top=G-v[2] local c=block(p,i,v[1],top,w,G) local k=i==1 and D or T local y=(v[2]-56)/2
-  tx(c,tostring(i),52,F(22,0),F(40,v[2]),{TextColor3=k,ZIndex=4}) tx(c,e[1],32,F(72,y),F(180,32),{TextColor3=k,ZIndex=4}) tx(c,e[2].." hours",25,F(72,y+31),F(180,25),{TextColor3=k,TextTransparency=.25,ZIndex=4})
-  bust(p,e[3],v[3],v[1]+w/2,top) end
- list(p,G+2) end
-local hold2=mk("Frame",{Size=F(2,2),ClipsDescendants=true},g) mk("ImageLabel",{Image=CROWN,Size=F(2,2),ImageTransparency=.98},hold2) for _,e in ipairs(PP) do face(hold2,e[3],2,0,0) end for k=1,3 do bust(hold2,PP[k][3],2,1,2) end
+ local r=rnd(mk("Frame",{Position=F(0,474),Size=F(772,58),BackgroundColor3=W,BackgroundTransparency=.93},p),12) tx(r,"214",30,F(4,0),F(48,58),{TextXAlignment=M,TextTransparency=.4}) face(r,Pl.UserId>0 and Pl.UserId or 1,40,57,9) tx(r,"You",30,F(112,0),F(300,58)) cells(r,"Day 21","38 hours",0,58,28) return p end
+function NB() local p=start() local G=250
+ for i,v in pairs({[2]={0,82,118},[1]={261,98,130},[3]={522,68,112}}) do local e=PP[i] local top=G-v[2] man(p,i,v[1]+125,top+6,v[3]*1.7,v[3])
+  local c=mk("Frame",{Position=F(v[1],top),Size=F(250,v[2]),ZIndex=3,BackgroundColor3=Color3.fromRGB(44,54,48),BackgroundTransparency=0},p) rnd(c,12) stroke(c,T,.86) if i==1 then fadeUp(c,T,.5,12) end
+  local y=(v[2]-56)/2 tx(c,tostring(i),50,F(18,0),F(40,v[2]-2),{TextColor3=i==1 and A or T,TextTransparency=i==1 and 0 or .35,ZIndex=4}) tx(c,e[1],31,F(62,y),F(176,30),{ZIndex=4}) tx(c,"Day "..DAY[i],25,F(62,y+30),F(80,25),{ZIndex=4,TextTransparency=.15}) tx(c,e[2].." hours",25,F(136,y+30),F(104,25),{ZIndex=4,TextTransparency=.15}) end
+ list(p,G+8) end
+local hold2=mk("Frame",{Size=F(2,2),ClipsDescendants=true},g) mk("ImageLabel",{Image=CROWN,Size=F(2,2),ImageTransparency=.98},hold2) for _,e in ipairs(PP) do face(hold2,e[3],2,0,0) end
 function Daily()
  local f=nav("Daily","3 new tasks every day.",{{I(112),"Today"}},1)
  tx(f,"Today",41,F(0,0),U(1,0,0,40)) tx(f,"New tasks in 7 hours",24,F(0,4),U(1,0,0,36),{TextXAlignment=R,TextTransparency=.3})
@@ -96,4 +94,4 @@ function Hard()
 local function at(t,f) task.delay(t,function() local ok,e=pcall(f) print("UI",t,ok,e) end) end
 local hold=mk("Frame",{Size=F(2,2),ClipsDescendants=true},g) for _,n in ipairs({101,102,104,105,112,113}) do mk("ImageLabel",{Image=I(n),Size=F(2,2),ImageTransparency=.98},hold) end for _,n in ipairs({75522883477679,129088461418397,121214031929295}) do mk("ImageLabel",{Image="rbxassetid://"..n,Size=F(2,2),ImageTransparency=.98},hold) end
 local function pl() for _,x in ipairs(g:GetDescendants()) do if x:IsA("ImageLabel") then if x.Image=="rbxassetid://78321346624602" then x.Image=I(109) elseif x.Image=="rbxassetid://140045288233909" then x.Image=I(106) end end end end pl()
-at(13,Board) at(13.3,NA) at(18,NB)
+at(13,Board) at(1,function() for k=1,3 do man(hold2,k,1,2,2,2) end end) at(13.3,NB)
