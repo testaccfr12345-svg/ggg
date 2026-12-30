@@ -1407,3 +1407,10 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit (user): talking text: VERY SIMILAR to RDR2, not an exact copy (copyright): our own drawn strip, our own free font (Merriweather), name above.
 - 2026-12-30 The Hit: talking text in the RDR2 feel sent, all drawn by us (`arena/ch1/ui/words/strip2.py`, `t4.py`): flat black strip, short bristles at the ends, thin white Merriweather, name small above. 1 = grey name, 2 = yellow name (my pick: colour we use everywhere). Waits for 1 or 2 = also his yes to upload that one black strip picture.
 - 2026-12-30 The Horizon (user): leaderboards = Most played, Most days, Zombies killed, Most donated. Old "Support us" section out, Donate must open without flicker. He checks it in Rustudio first.
+- 2026-12-30 The Hit (user): talking text number 2 APPROVED (black strip with short bristles, thin white serif, small YELLOW name above, no head). = yes to upload that one strip picture.
+- 2026-12-30 The Hit (user): YES, upload the 37 new voice files and put them in.
+- 2026-12-30 The Hit (user): RULE NOW: test ONLY in HIS Rustudio, he opens it for me. Do NOT open my own Rustudio. Load the game in, check it FRAME BY FRAME, fix everything.
+- 2026-12-30 The Hit (user): ALL enemies must be good and skilled, like the ones at the place with the crates: "they do good dmg".
+- 2026-12-30 The Hit: uploaded with his yes: 37 voice files (36 approved, 2 of them still looked at by Roblox at 20:09) and the strip Ui_P_Talk. 198 of 2,000 sounds used.
+- 2026-12-30 The Hit: enemies: every gun hits harder (AKM 6 -> 9, pistol 9 -> 11, Uzi 5 -> 7, shotgun 5 -> 6 a pellet, Mission 2 stays 11), shorter pauses, faster reaction, no bad shots any more (skill of guards 0.8 -> 1, Mission 6 0.5 -> 0.9, its roof men 0.3 -> 0.45: four shoot at once). How well they SEE and HEAR did not change, so sneaking still works.
+- 2026-12-30 The Hit: how a new version is made WITHOUT my own Rustudio: `arena/ch1/tools/patch.py OLD NEW` (lune). Only scripts, numbers, pictures, sounds. ‼️ `upload.py take` also writes old light pictures over 367 numbers: afterwards keep only the new names.

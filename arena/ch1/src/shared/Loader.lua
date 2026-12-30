@@ -38,7 +38,7 @@ local LIMIT, STILL = 330, 45 -- s at most · nothing new has come for so long: t
 local FILM, FILM_LIMIT = { M1 = "intro" }, 6 -- a part that begins with a film: its men and sets are made behind this picture
 local BIG = { HitAir = true, HitPlaces = true, HitHands = true } -- beds and long files: they may come while he plays
 local BEHIND = { ShopBurnt = true, FilmRoom = true } -- sets of the second half of the film: they come while the first half runs
-local SPEAKS = { V_PEOPLE = true, V_NEW = true } -- the files with the lines of Marco and Vargo in the opening film
+local SPEAKS = { V_X_FILM1 = true } -- the files with the lines of Marco and Vargo in the opening film
 local STREET = 55 -- studs around the start that the film shows
 local NEAR, WHOLE = 110, 12 -- studs around the start that have to be there · s he waits for the rest of the map too, then it comes while he plays
 local ALL = { "camera", "look", "move", "act", "arms", "hud" }

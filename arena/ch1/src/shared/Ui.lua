@@ -86,6 +86,7 @@ local LOOK = {
 	show = { 0.20, Enum.EasingStyle.Sine, Enum.EasingDirection.Out },
 	hide = { 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut },
 	strip = { -- out = how far the paint goes over the words, over = how much higher than they it is
+		talk = { out = 26, over = 1.92, side = true, three = { 1024, 272, 130 } }, -- what people say (user, 2026-12-30): a flat black strip, short bristles at both ends. three = its picture, wide, high, and how much of it each end is
 		say = { out = 40, over = 1.85, side = true }, glass = { out = 46, over = 1.7 }, goal = { out = 40, over = 1.8 }, answer = { out = 40, over = 1.72 }, note = { out = 28, over = 1.6 }, gold = { out = 40, over = 1.72, gold = true },
 	},
 	round = {
@@ -1060,8 +1061,19 @@ function Strip:layout()
 	local by = self.hud and k or 1
 	self.gui.Size = UDim2.fromOffset(self.w, self.h)
 	local out, high = round(self.look.out * by), round(self.h * self.look.over)
+	local three = self.look.three
+	if three then -- both ends keep their form, only the middle gets longer
+		local wide, tip = self.w + 2 * out, round(high * three[3] / three[2])
+		self.back.Position, self.back.Size = UDim2.fromOffset(-out, round((self.h - high) / 2)), UDim2.fromOffset(wide, high)
+		for i, o in self.parts do
+			o.Position = UDim2.fromOffset(i == 1 and 0 or i == 2 and tip or wide - tip, 0)
+			o.Size = UDim2.fromOffset(i == 2 and wide - 2 * tip or tip, high)
+		end
+	end
 	local wide = round(math.max(self.w + 2.9 * out, (self.w + 0.5 * out) / 0.76)) -- the torn ends always lie outside of the words
-	self.back.Position, self.back.Size = UDim2.fromOffset(round((self.w - wide) / 2), round((self.h - high) / 2)), UDim2.fromOffset(wide, high)
+	if not three then
+		self.back.Position, self.back.Size = UDim2.fromOffset(round((self.w - wide) / 2), round((self.h - high) / 2)), UDim2.fromOffset(wide, high)
+	end
 	if self.sign then
 		local n = round(9 * by)
 		local right = self.at == "right"
@@ -1077,6 +1089,9 @@ function Strip:fit(w, h)
 	return self
 end
 function Strip:fresh() -- another line: painted once more, the other way round
+	if self.parts then
+		return self
+	end
 	self.back.Rotation = self.back.Rotation == 0 and 180 or 0
 	return self
 end
@@ -1100,7 +1115,9 @@ end
 function Strip:fade(on, seconds)
 	if on then
 		Ui.show(self, seconds)
-		Ui.sweep(self.back, 0.26)
+		if not self.parts then
+			Ui.sweep(self.back, 0.26)
+		end
 	else
 		Ui.hide(self, seconds)
 	end
@@ -1109,9 +1126,18 @@ function Ui.strip(parent, kind)
 	local look = LOOK.strip[kind] or error("Ui.strip: no kind " .. tostring(kind), 2)
 	local self = setmetatable({ look = look, w = 0, h = 0, hud = scaleOf(parent) }, Strip)
 	self.gui = make("Frame", nil, { Name = "Strip_" .. kind, BackgroundTransparency = 1 })
-	self.back = Ui.paint(self.gui, look.gold and "LongGold" or "LongDark", 0, 0, 10, 10, { Name = "Back", ZIndex = 0, ImageTransparency = 1 - BRUSH.dark })
+	if look.three then
+		local p, t = {}, look.three
+		self.back = make("Frame", self.gui, { Name = "Back", BackgroundTransparency = 1, ZIndex = 0 })
+		for i, x in { 0, t[3], t[1] - t[3] } do
+			p[i] = Ui.paint(self.back, "Talk", 0, 0, 10, 10, { Name = "Part" .. i, ZIndex = 0, ImageRectOffset = Vector2.new(x, 0), ImageRectSize = Vector2.new(i == 2 and t[1] - 2 * t[3] or t[3], t[2]) })
+		end
+		self.parts = p
+	else
+		self.back = Ui.paint(self.gui, look.gold and "LongGold" or "LongDark", 0, 0, 10, 10, { Name = "Back", ZIndex = 0, ImageTransparency = 1 - BRUSH.dark })
+	end
 	self:layout()
-	if self.back.Image == "" then -- nobody has the picture: a plain dark ground, words stay readable
+	if (self.parts and self.parts[1] or self.back).Image == "" then -- nobody has the picture: a plain dark ground, words stay readable
 		self.back.BackgroundColor3, self.back.BackgroundTransparency = C.BLACK, 0.2
 	end
 	self.gui.Parent = parent
