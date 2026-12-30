@@ -42,3 +42,12 @@ His own words. Pictures lie only on the work machine (relay/bugs/<id>.png). Noth
 38. [H2/H2_salt 30:58 at 28 3 -81] wait nvm dont remove that one that i said esmove the pic hold (62587-808)
 39. [H2/H2_broom 31:47 at 19 3 -63] theres this buf where ir says do this and i do it and it still shows the objective like gng (62636-678)
 40. [H2/H2_broom 32:31 at 12 3 -53] who is even talking to who here bro whats this nonsense (62679-396)
+
+## Opening film on his phone (his video, 30 Dec 2026, version 12 most likely). OPEN, he said: only tell, do not fix yet
+Sound: (1) "Twelve thousand. Where is it?" (16 s) and "Now we're even." (38 s) have no voice, the mouth moves. Both lie in V_NEW, the three lines one hears lie in V_PEOPLE: V_NEW does not play in the real game, probably no permission. (2) no gunshot, car door, steps, wrench, chain, casing or car to be heard, only a hum.
+Necklace: (3) nut beside his hand, not in it (23 s). (4) Marco's chain stands up beside his cheeks, nut gone (13, 27, 28 s). (5) chain comes up through Vargo's arm (37.5 s). (6) nut hangs from under his hand (38 s), the talking strip covers it (39 s).
+People: (7) skin flickers through the sleeves of Vargo and Marco (12 to 14, 26, 36 to 40 s). (8) hole in Marco's hair at the back (9, 15 to 18 s). (9) gold gun sticks on the front of the hand (26 to 29 s). (10) wrench moves without a hand on it (18 to 20 s). (11) arms of the three men go into each other (5 to 8 s), they stand like statues. (12) one side of Vargo's face too bright (17 s).
+Car: (13) climbs out through roof, door and wheel in one second (3.5 to 4.5 s). (14) gets in through the shut door (42.5 s). (15) windows black first, clear at the end and nobody in the car (43 to 45 s). (16) drives on the pavement. (17) pale patches at the rear window.
+Place: (18) big man walks through the wall (41 to 42 s). (19) tool cart stands in Vargo's belly (10 to 11 s). (20) cart hides the walk to the car (40 to 42 s). (21) pavement grey first, pink at the end. (22) white light blob on the house (4, 9, 13, 27 s). (23) man with sunglasses is gone after 8 s. (24) casing plain yellow, tool box pink (32 s), nuts and zip tie on the cart look unfinished (18 s).
+Text: (25) end of "Where is it?" runs off the black paint (16 s).
+
