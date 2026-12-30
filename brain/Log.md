@@ -1306,3 +1306,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: he asked for the UI scripts as a zip; sent HorizonNewUI + HorizonDayUI (versions for the real lobby/map).
 - 2026-12-30 The Horizon: lobby animations for the new UIs; new Donate design asked (no new tab, like the gift UI), pictures first.
 - 2026-12-30 The Hit: VERSION 16 on testing (15 had his arm and the hat going through his own chest for half a second). Rule: the contact check of `car.py` now also checks him against HIMSELF (`own()`, lines "SELF"); a hand that holds something is keyed relative to his own body (`locL` + `mineL` in `car_out.json`), so turning never pulls it through him. The hat is double-sided now (`build/35_people.lua`). Waiting for his look on the phone.
+- 2026-12-30 The Horizon: confirm card must have the gift window's background and blur, same size (done). Donate designs A to D sent, waiting for his pick.
+- 2026-12-30 The Horizon: he picked donate A, built in NewUIs.rbxl. No X on confirm cards that have Cancel.
+- 2026-12-30 The Horizon: behind donate and confirm the page stays visible and blurred (his wish), built.
+- 2026-12-30 The Horizon: UIs shown, now back to video ideas; new list of 8 sent, waiting for his number.
