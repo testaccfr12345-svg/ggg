@@ -782,6 +782,10 @@ local function stepAlive(r, dt, parts) -- parts: he is worked out in every so ma
 		for n, jt in pairs(r.j) do
 			r.back[n] = jt.C0
 		end
+		if r.lastAt and (r.lastAt.Position - r.hrp.Position).Magnitude < 4 then -- whoever had him moved his root part too: the chest starts where it was seen
+			r.back.root = r.hrp.CFrame:ToObjectSpace(r.lastAt)
+		end
+		r.lastAt, r.weight = nil, nil
 		r.back.held = r.back.rs * r.back.gun -- the gun in front of his chest: it comes up on the short way, whatever his arm does
 		r.life:arrive()
 		showGun(r, not a.Disarmed)
@@ -1120,5 +1124,13 @@ enemyRemote.OnClientEvent:Connect(function(kind, m, a, to, normal, inst, more)
 	mark(to, normal, inst, from)
 	for _, h in ipairs(more or {}) do
 		mark(h[1], h[2], h[3], from)
+	end
+end)
+RunService:BindToRenderStep("ArmedSeen", Enum.RenderPriority.Last.Value - 1, function() -- where the chest of a man is whom somebody else draws, after everybody has drawn
+	for _, r in pairs(rigs) do
+		if r.away then
+			r.lastAt = r.torso.CFrame
+			r.acc = 0 -- (else the first picture he is ours again is a fifth of a second long, and the blend is over before anybody saw it)
+		end
 	end
 end)

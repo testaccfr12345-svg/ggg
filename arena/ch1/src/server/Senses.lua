@@ -765,10 +765,12 @@ function Senses.go(me, goal, speed, onDone, exact, tries) -- (tries: only for st
 	end
 	me.moveToken += 1
 	local token = me.moveToken
+	if not me.moving then -- from standing: he has to get going first (gather)
+		me.hum.WalkSpeed = min(speed, 2)
+	end
 	me.moving, me.running, me.moveGoal = true, speed > 9, goal
-	me.hum.WalkSpeed = speed
 	local here = me.hrp.Position
-	local w = { onDone = onDone, exact = exact, look = look, i = 1, tries = tries or 0, best = 1e9, bestAt = now(), sent = -9 }
+	local w = { onDone = onDone, exact = exact, look = look, speed = speed, i = 1, tries = tries or 0, best = 1e9, bestAt = now(), sent = -9 }
 	if straight(here, goal) then
 		w.points = { goal }
 		me.way = w
@@ -816,12 +818,20 @@ local function loose(me, p) -- pressed against something: the direction in which
 	end
 	return away.Magnitude > 0.05 and away.Unit or me.hrp.CFrame.RightVector * (math.random() < 0.5 and 1 or -1)
 end
+local function gather(me, w, left, dt) -- nobody runs from one picture to the next: half a second until he is that fast, and before he stops he brakes (31 Dec 2026)
+	local want = left and min(w.speed, math.sqrt(44 * math.max(left - 0.6, 0)) + 2.5) or w.speed
+	local is = me.hum.WalkSpeed
+	local new = want > is and min(want, is + (9 + 1.4 * w.speed) * dt) or math.max(want, is - 34 * dt)
+	if math.abs(new - is) > 0.02 then
+		me.hum.WalkSpeed = new
+	end
+end
 local function step(me, t, dt) -- one walking man, every frame
 	local w, p = me.way, me.hrp.Position
 	if w.outUntil then
 		if t > w.outUntil then -- free again: a new way from here
 			local goal = w.look and CFrame.lookAt(me.moveGoal - V3(0, 3, 0), me.moveGoal - V3(0, 3, 0) + w.look) or me.moveGoal
-			Senses.go(me, goal, me.hum.WalkSpeed, w.onDone, w.exact, w.tries)
+			Senses.go(me, goal, w.speed, w.onDone, w.exact, w.tries)
 		end
 		return
 	end
@@ -838,6 +848,7 @@ local function step(me, t, dt) -- one walking man, every frame
 		d = flat(points[i] - p)
 		n = d.Magnitude
 	end
+	gather(me, w, i == #points and n or nil, dt)
 	if i == #points then
 		if w.exact and n < 1.1 then -- the last bit he is put exactly on his mark, slowly, he still makes his step
 			if n > 0.1 then

@@ -59,6 +59,9 @@ local function ray(from, way)
 end
 local function ground(x, z, y) -- q.ground: height of the floor there
 	local hit = ray(V3(x, y + 1.3, z), V3(0, -3.4, 0))
+	if hit and hit.Position.Y > y + 1.05 then -- a crate or a wall beside him, no step: his foot does not climb on it
+		return nil
+	end
 	return hit and hit.Position.Y
 end
 
@@ -1065,6 +1068,10 @@ RunService:BindToRenderStep("People", Enum.RenderPriority.Camera.Value - 1, func
 							for k, jt in pairs(r.j) do
 								b[k] = jt.C0
 							end
+							if r.lastAt and (r.lastAt.Position - r.hrp.Position).Magnitude < 4 then -- whoever had him moved his root part too: the chest starts where it was seen, not where the server has him
+								b.root = r.hrp.CFrame:ToObjectSpace(r.lastAt)
+							end
+							r.lastAt, r.weight = nil, nil -- (the arms start from there, not from where they were before)
 							r.back = b
 							r.life:arrives()
 						end
@@ -1082,6 +1089,14 @@ RunService:BindToRenderStep("People", Enum.RenderPriority.Camera.Value - 1, func
 			stepDead(r, clock, dt)
 		else
 			gone(m)
+		end
+	end
+end)
+RunService:BindToRenderStep("PeopleSeen", Enum.RenderPriority.Last.Value - 1, function() -- where the chest of a man is whom somebody else draws, after everybody has drawn
+	for _, r in pairs(people) do
+		if r.away then
+			r.lastAt = r.torso.CFrame
+			r.acc = 0 -- (else the first picture he is ours again is a fifth of a second long, and the blend is over before anybody saw it)
 		end
 	end
 end)
