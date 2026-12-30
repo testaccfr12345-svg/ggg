@@ -1058,3 +1058,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 (user): "the old D make it better": day row under the temperature with the MOUNTAIN icon (I read D as the last list = mountains).
   - Sent: own drawn mountain, green with a cream snow top + smaller peak behind (`design/new_uis/day_mountain.png`, 512 px), size 25 in the clock layout, row step 29. Checked with Day 5 / 13 / 128. Icon NOT uploaded, waiting for his yes.
 - 2026-12-30 (user): "approved" = DAY COUNTER with the mountain icon APPROVED (row under the temperature) + HARDCORE with friends: world is deleted only when EVERYONE is dead + GO to upload the mountain icon and BUILD ALL approved new UIs into the newest version. NOT publishing: only when he says so.
+- 2026-12-30 (user, IMPORTANT): "js build it in rustudio DO NOT PUBLISH, NEVER UNTIL I TELL U TO". New UIs are built in Rustudio on a LOCAL COPY of the newest lobby/map. No publish before his clear word.
+- 2026-12-30 fact: the team changed the lobby (version 151): new VerifyCode script + "Verify code" pop-ups in HorizonLobbyUI, AvatarLook changed. Build on THAT version, keep their changes.
+- How: `open_roblox_place {place_id, local_copy:true}` opens the newest version in his Rustudio without touching the live game.

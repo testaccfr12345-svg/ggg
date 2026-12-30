@@ -1289,3 +1289,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: day icons rejected again. One design sent: "Day" + yellow number in the icon column, under the temperature.
 - 2026-12-30 The Horizon: day counter with a better mountain icon (snow top) sent, waiting.
 - 2026-12-30 The Horizon: mountain day counter approved, Hardcore = everyone dead, GO for building all new UIs (no publish yet).
+- 2026-12-30 The Horizon: build in Rustudio on a local copy, NEVER publish until he says so. Team added Verify code to the lobby (v151).
