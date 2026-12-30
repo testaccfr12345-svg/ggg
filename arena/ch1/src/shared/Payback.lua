@@ -150,7 +150,7 @@ P.shots = {
 	{ id = "SHOP", place = "dusk", len = 8.5, hand = 0.12, as = "S17", T = 69, keys = {
 		{ 0, V(0.6, 4.4, 46), V(0.6, 6.5, 0), 27 },
 		{ 8.5, V(0.6, 4.5, 30), V(0.6, 6.1, 0), 27 },
-	}, things = night, dark = { 1.1, 3.4, 0.5 }, sayLate = { { 0.6, "P_C1", nil, "caption" } } },
+	}, things = night, dark = { 1.1, 3.4, 0.5 }, sayLate = { { 0.25, "P_C1", nil, "caption" } } },
 	{ id = "WALK", place = "dusk", len = 3.5, hand = 0.4, as = "S17", T = 70, keys = {
 		{ 0, V(4.4, 3.4, 26), V(0.9, 4.0, 8), 37 },
 		{ 3.5, V(3.7, 3.4, 21), V(0.6, 4.1, 2), 37 },
@@ -191,23 +191,25 @@ P.shots = {
 		lying(kit, set)
 	end, say = { { 1.55, "M1_YOU_12", "you" } }, face = { { 0, "you", "worry", "o" }, { 0, "marco", "shut", "rest" } }, hit = { { 0.1, "boot_heavy", 0.5 }, { 0.62, "boot_heavy", 0.6 }, { 1.75, "rag", 0.25 }, { 2.3, "rag", 0.22 } } },
 	{ id = "WHO", place = "dusk", len = 3.4, hand = 0.35, as = "NIGHT", T = 70, keys = {
-		{ 0, V(2.9, 1.75, -7.7), V(3.35, 2.95, -4.3), 38 },
-		{ 3.4, V(2.9, 1.8, -7.3), V(3.2, 3.15, -4.2), 34 },
+		{ 0, V(2.75, 2.45, -8.3), V(3.25, 3.1, -4.3), 36 }, -- it goes with his head, he does not leave the picture any more
+		{ 1.7, V(2.75, 2.45, -8.2), V(3.3, 3.2, -4.2), 34 },
+		{ 2.5, V(2.75, 2.45, -8.2), V(2.9, 3.3, -3.9), 34 },
+		{ 3.4, V(2.75, 2.5, -8.2), V(2.4, 3.4, -4.5), 35 },
 	}, things = night, say = { { 1.9, "M1_YOU_13", "you" } }, face = { { 0, "you", "worry", "rest" }, { 0.6, "you", "worry", "hard" }, { 1.8, "you", "worry", "rest" }, { 3.0, "you", "narrow", "hard" } }, hit = { { 0.5, "breath_out", 0.35 }, { 1.6, "breath_out", 0.25 } } },
 	{ id = "GOLD", place = "dusk", len = 3.6, hand = 0.15, as = "NIGHT", T = 70, keys = {
-		{ 0, V(-1.1, 1.0, -3.9), V(0.6, 0.35, -2.5), 34 },
-		{ 1.2, V(-1.1, 1.1, -3.8), V(0.6, 0.5, -2.5), 34 },
-		{ 2.3, V(-3.0, 2.6, -2.9), V(0.45, 2.75, -2.95), 34 },
-		{ 3.6, V(-2.8, 2.6, -2.9), V(0.45, 2.8, -2.95), 30 },
+		{ 0, V(-0.9, 0.62, -4.0), V(0.5, 0.18, -2.55), 27 },
+		{ 1.3, V(-0.95, 0.66, -4.05), V(0.5, 0.3, -2.55), 29 }, -- his hand closes over it. Cut: the shell and his face
+		{ 1.301, V(1.0, 2.6, -8.5), V(0.1, 2.7, -2.5), 34 },
+		{ 3.6, V(1.0, 2.6, -8.2), V(-0.05, 2.62, -2.5), 32 },
 	}, things = function(kit, set, t, _, men)
 		night(kit, set, t)
-		if men.you and t > 0.95 then -- between two fingers, upright, it turns once in the light
+		if men.you and t > 1.0 then -- between two fingers, upright, it turns once in the light
 			local h = men.you[3]
 			set:put("Shell", CF(h * V(0, -1.08, 0)) * A(0, 1.2 * kit.E(t, 2.0, 3.4), rad(90 * kit.E(t, 0.95, 1.6))))
 		else
 			lying(kit, set)
 		end
-	end, say = { { 2.0, "M1_YOU_14", "you" } }, face = { { 0, "you", "narrow", "hard" } }, hit = { { 0.95, "tink", 0.35, SHELL } }, dark = { 0.25, 3.0, 0.5 }, sayLate = { { 0.5, "P_C2", nil, "caption" } } },
+	end, say = { { 2.0, "M1_YOU_14", "you" } }, face = { { 0, "you", "narrow", "hard" } }, hit = { { 0.95, "tink", 0.35, SHELL } }, dark = { 0.25, 3.0, 0.5 }, sayLate = { { 0.25, "P_C2", nil, "caption" } } },
 	{ id = "S26", place = "room", len = 4.5, hit = { { 3.9, "phone_on_wood", 0.7 }, { 3.95, "cup_rattle", 0.3 } } },
 	{ id = "S28", place = "room", len = 7.4, hit = { { 0.4, "buzz_hand", 0.5 }, { 3.9, "buzz_hand", 0.5 } } },
 	{ id = "S29", place = "room", len = 3.2, hit = { { 2.0, "hood", 0.3 } } },
@@ -240,8 +242,8 @@ for i, s in P.shots do
 	local d = s.dark
 	if d and d[2] > 0 then
 		table.insert(P.black, { T, T + d[2], d[1], d[3] })
-		for _, w in s.sayLate or {} do
-			table.insert(P.words, { T + w[1], T + w[1] + 4, w[2], w[3], w[4] })
+		for _, w in s.sayLate or {} do -- a title stands on the black and is gone before anybody talks (user: words never lie on each other)
+			table.insert(P.words, { T + w[1], T + d[2] - 0.75, w[2], w[3], w[4] })
 		end
 		T += d[2]
 	end

@@ -105,7 +105,7 @@ end
 function Core.actors(tracks, bytes)
 	local out = {}
 	for _, tr in ipairs(tracks) do
-		local shot, who, first, n, p = tr[1], tr[2], tr[3], tr[4], tr[5]
+		local shot, who, first, n, p, k3 = tr[1], tr[2], tr[3], tr[4], tr[5], tr[6] or 256 -- k3 = parts of a stud
 		local num = table.create(n * 36, 0)
 		for row = 1, 36 do
 			local v = 0
@@ -121,21 +121,21 @@ function Core.actors(tracks, bytes)
 			for k = 1, 6 do
 				local turn = Vector3.new(num[o + 4], num[o + 5], num[o + 6]) * (math.pi / 32767)
 				local a = turn.Magnitude
-				local cf = CFrame.new(num[o + 1] / 256, num[o + 2] / 256, num[o + 3] / 256)
+				local cf = CFrame.new(num[o + 1] / k3, num[o + 2] / k3, num[o + 3] / k3)
 				f[k] = a > 1e-5 and cf * CFrame.fromAxisAngle(turn / a, a) or cf
 				o += 6
 			end
 			frames[i + 1] = f
 		end
 		out[shot] = out[shot] or {}
-		out[shot][who] = { first = first, frames = frames }
+		out[shot][who] = { first = first, frames = frames, rate = tr[6] and 60 or 30 } -- CutData4 has 60 pictures a second
 	end
 	return out
 end
 
 -- six block positions of one man at t (seconds inside the shot), nil when he is not in the picture. writes into list
 function Core.pose(track, t, list)
-	local f = t * 30 - track.first
+	local f = t * (track.rate or 30) - track.first
 	local n = #track.frames
 	if f < -0.5 or f > n - 0.5 then
 		return nil

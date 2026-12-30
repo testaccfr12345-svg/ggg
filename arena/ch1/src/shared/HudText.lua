@@ -1068,12 +1068,12 @@ function T.log()
 	return log
 end
 
-function T.caption(id)
+function T.caption(id, stay) -- stay = seconds of a title that has to be gone before the picture opens again
 	local c = word("captions", id)
 	if not c then
 		warn("HudText: no caption " .. tostring(id))
 	elseif type(c) == "string" then
-		insert({ kind = "film", id = id, words = c, stay = STAY.film })
+		insert({ kind = "film", id = id, words = c, stay = stay or STAY.film })
 	else
 		insert({ kind = "caption", id = id, words = c.title or "", under = c.line, stay = math.max(STAY.caption, 1 + letters((c.title or "") .. (c.line or "")) / LETTERS) })
 	end

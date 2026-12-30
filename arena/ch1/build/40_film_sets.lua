@@ -307,9 +307,9 @@ local function bubble(name, text, y, h)
 	K.new("TextLabel", f, { Name = "Text", Text = text, FontFace = SANS, TextSize = 36, Position = UDim2.fromOffset(20, 8), Size = UDim2.new(1, -36, 1, -16), TextColor3 = Color3.fromRGB(240, 240, 243), BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center, TextWrapped = true })
 	return f
 end
-bubble("One", "I know who killed Marco.", 172, 104)
-bubble("Two", "I can help you get him.", 292, 104)
-local dots = bubble("Dots", "", 292, 56)
+bubble("One", "I know who killed Marco.", 164, 148) -- three lines of 36 and air around them: the message was cut off at the edge (30 Dec 2026)
+bubble("Two", "I can help you get him.", 326, 148)
+local dots = bubble("Dots", "", 326, 56)
 dots.Size = UDim2.fromOffset(110, 56)
 dots.Text:Destroy()
 for i = 1, 3 do

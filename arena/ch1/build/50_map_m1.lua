@@ -428,6 +428,11 @@ for _, c in L.cams do -- the 14 eyes of the art job: CFrame = camera
 	M:part(V(0.4, 0.4, 0.8), CFrame.lookAt(v3(c[2]), v3(c[3])), { 180, 80, 220 }, "Neon", "Cams", HIDDEN).Name = c[1]
 end
 
+for _, p in M.map and M.map:GetDescendants() or F.Buildings.Parent:GetDescendants() do -- the TV in the window of the radio shop: an old tube that runs, not a white square (it was the brightest thing of the night)
+	if p.Name == "Screen" and p:IsA("BasePart") and p.Parent.Name == "ShopFront" then
+		p.Color = Color3.fromRGB(38, 52, 74)
+	end
+end
 for _, p in F.Buildings:GetChildren() do -- big walls you see throw a shadow
 	if p.Transparency == 0 and p.Size.Magnitude > 14 then
 		p.CastShadow = true

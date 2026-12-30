@@ -34,7 +34,7 @@ end
 local MEN = { marco = "MARCO", vargo = "VARGO", heavy = "BIGMAN", driver = "BODYGUARD", you = "YOU", rosa = "ROSA" }
 local BIG = { heavy = 1.12 } -- the acting is made for a man of this size
 local OFF = { marco = { "Hat", "Extra_Chain" }, you = { "Extra_Chain" }, vargo = { "Extra_Chain" } } -- his cap lies on the cart, the chain with the nut is moved by the film. You get it only in the ashes
-local NOBODY = {}
+local NOBODY, HAT = {}, {}
 local OLD = {}
 for _, s in Shots do
 	if type(s) == "table" and s.id then
@@ -70,6 +70,10 @@ local function unpack()
 				acting[id] = men
 			end
 		end
+		local D4 = require(here:WaitForChild("CutData4")) -- the opening as it is played: smooth, nothing pushed apart any more (film/lab/calm; user, 30 Dec 2026: "the avatars jiggle like theyre bugged")
+		local calm = Encoding:DecompressBuffer(Encoding:Base64Decode(buffer.fromstring(D4.data)), Enum.CompressionAlgorithm.Zstd)
+		assert(buffer.len(calm) == D4.size, "the calm acting has the wrong length")
+		acting.calm = Core.actors(D4.tracks, calm)
 	end)
 	unpacking = false
 	if not ok then
@@ -336,7 +340,7 @@ function Run:words(T)
 		self.voiceAt += 1
 		if T - w[1] < 0.3 then
 			if w[5] == "caption" then
-				HudText.caption(w[3])
+				HudText.caption(w[3], w[2] - w[1])
 			else
 				local m = w[4] and self.men[w[4]]
 				local from = m and m.model
@@ -442,6 +446,8 @@ function Run:frame(T, dt, still)
 	-- people
 	local men, tracks = self.poses, self.acting[shot.id] or {}
 	local other = shot.borrow or NOBODY
+	local calm = self.name ~= "home" and self.acting.calm[shot.id] or NOBODY
+	local since = t - from
 	table.clear(men)
 	for who, m in self.men do
 		local track, second = tracks[who], t
@@ -456,21 +462,19 @@ function Run:frame(T, dt, still)
 			m.last = m.last or {}
 			Core.pose(track, (track.first + #track.frames - 1) / 30, m.last)
 		end
-		if mine and mine(second, m.pose, m.last, self.acting) or not mine and track and Core.pose(track, second, m.pose) then
+		if calm[who] then
+			if Core.pose(calm[who], since, m.pose) then
+				men[who] = m.pose
+			end
+		elseif mine and mine(second, m.pose, m.last, self.acting) or not mine and track and Core.pose(track, second, m.pose) then
 			men[who] = m.pose
 			local after = Fix.after[shot.id] and Fix.after[shot.id][who]
 			if after then
 				after(t, m.pose)
 			end
 			if not mine then
-				Fit.world(m.pose)
-			end
-			if shot.id == "S29" then -- the recorded arms turn over in three pictures: softer
-				local was, k = self.softArms, 1 - math.exp(-dt * 13)
-				if was and t > 0.05 then
-					m.pose[3], m.pose[4] = was[1]:Lerp(m.pose[3], k), was[2]:Lerp(m.pose[4], k)
-				end
-				self.softArms = { m.pose[3], m.pose[4] }
+				m.push = m.push or {}
+				Fit.world(m.pose, m.push, dt)
 			end
 			if table.find(Fix.arms[shot.id] or {}, who) then
 				local k = BIG[who] or 1
@@ -494,7 +498,7 @@ function Run:frame(T, dt, still)
 		local seen = men[who] ~= nil
 		if seen or m.on then
 			m.on = seen
-			local hat = seen and m.hat and who == "vargo" and Fix.hat[shot.id] and Fix.hat[shot.id](t, m.pose, self.acting) -- in his hand and not on his head
+			local hat = seen and m.hat and who == "vargo" and (calm.hat and Core.pose(calm.hat, since, HAT) and HAT[1] or not calm.hat and Fix.hat[shot.id] and Fix.hat[shot.id](t, m.pose, self.acting)) -- in his hand and not on his head
 			local bare = hat and (m.pose[2]:Inverse() * hat.Position - Vector3.new(0, 0.59, 0)).Magnitude > 0.28
 			for i, p in m.parts do
 				n += 1
