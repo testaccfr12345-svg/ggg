@@ -1298,3 +1298,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit: VERSION 14 on testing: opening film with the car driving in, Vargo getting out, getting in and driving off, all made in Blender. Waiting for his look.
 - 2026-12-30 The Horizon: day counter still has to go into the map copy (Rustudio froze while loading the map).
 - 2026-12-30 RULE: never open or touch The Horizon unless he says open or publish. New UIs go into a new empty place.
+- 2026-12-30 The Horizon: new UIs put into an empty place (NewUIs.rbxl), Horizon not opened. Rustudio had crashed on loading the big map before.

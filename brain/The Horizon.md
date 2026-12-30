@@ -1071,3 +1071,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Lobby saved on his phone as `HorizonLobbyNewUI.rbxl`. Day counter is tested but NOT in his map copy yet: Rustudio stopped answering while loading the 51 MB map.
 - ‼️ RULE (user, 2026-12-30): **NEVER open or touch The Horizon (lobby or map, also not as a local copy in Rustudio) unless the user says "open" or "publish".** UI work goes into a NEW EMPTY place.
 - 2026-12-30 (user): put the new UIs in a new place with nothing else in it.
+- 2026-12-30 DONE: new UIs are in an EMPTY place on his phone, file `NewUIs.rbxl` (StarterGui HorizonLobby + HorizonClockHUD, ReplicatedStorage Cavemen, scripts HorizonNewUI + HorizonDayUI; code in `the-horizon/ui/solo/`). All 29 icons load there. Night sky only as background. My worlds, Join friends, Customize, Genetics, Shop, Achievements, Settings do nothing there. Day counter is NOT in the map; only put it there when he says open/publish.
