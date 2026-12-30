@@ -1340,3 +1340,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: he wants places/people that push unique games. Sent: small YouTubers + Troll menu (my pick), Roblox Jumpstart, own TikToks; paid clip sites too expensive now.
 - 2026-12-30 The Horizon: he wants to connect TikTok + Instagram. Connectors can post, read stats and answer comments; I found none that DMs new people. Waiting for him to connect one.
 - 2026-12-30 The Horizon: social tools must be FREE. Suggested Metricool instead of Windsor.
+- 2026-12-30 The Horizon: stuck at 10-20 online. Told him one thing: build the new start, waiting for "open".
