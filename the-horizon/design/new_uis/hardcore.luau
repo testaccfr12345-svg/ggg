@@ -64,7 +64,13 @@ function Lock()
  local n=L.Pages:FindFirstChild("NewWorld",true)
  for _,x in ipairs(n:GetDescendants()) do if x.Name=="DifficultyIcon" then local c=x.Parent local hard=false for _,t in ipairs(c:GetChildren()) do if t:IsA("TextLabel") and t.Text=="Hard" then hard=true end end
   if not hard then c.BackgroundTransparency=.975 for _,t in ipairs(c:GetChildren()) do if t:IsA("TextLabel") then t.TextTransparency=t.TextSize>30 and .62 or .72 end end local lv=1 for _,t in ipairs(c:GetChildren()) do if t:IsA("TextLabel") and t.Text=="Medium" then lv=2 end end for _,p in ipairs(x:GetChildren()) do local k=tonumber(string.match(p.Name,"%d")) if k then p.BackgroundTransparency=k<=lv and .55 or .88 end end end end end end
+
+local cardW,dimW
+function WarnA() for _,x in ipairs(L.Pages:FindFirstChild("NewWorld",true):GetDescendants()) do if x:IsA("TextLabel") then if string.find(x.Text,"Needs the Creative") then x.Text="You make the rules" elseif x.Text=="Gather, craft and stay alive" then x.Text="Gather, craft, survive" end end end local CF=require(Pl.PlayerScripts:WaitForChild("HorizonLobbyUI").Confirm)
+ dimW=mk("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(),BackgroundTransparency=.45,ZIndex=40},g) local st=mk("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=F(1280,720),ZIndex=41},g)
+ local bx=CF({make=function(c,p,par) local o=Instance.new(c) for k,v in pairs(p) do o[k]=v end o.Parent=par return o end,parent=st,z=42,text=T,accent=A,dark=D,panel=P,danger=RED}) bx.set({title="Hardcore",note="You only get one life. If you die, this world is deleted forever.",yes="I understand"}) bx.card.Visible=true cardW=st end
+function WarnB() if cardW then cardW:Destroy() dimW:Destroy() end local n=L.Pages:FindFirstChild("NewWorld",true) for _,x in ipairs(n:GetDescendants()) do if x:IsA("TextLabel") and x.Position==F(0,472) then x.Text="One life. If you die, this world is deleted forever." x.TextTransparency=0 x.Visible=true print("MSG ok") end end end
 local function at(t,f) task.delay(t,function() local ok,e=pcall(f) print("UI",t,ok,e) end) end
 local hold=mk("Frame",{Size=F(2,2),ClipsDescendants=true},g) for _,n in ipairs({101,102,104,105,112,113}) do mk("ImageLabel",{Image=I(n),Size=F(2,2),ImageTransparency=.98},hold) end for _,n in ipairs({75522883477679,129088461418397,121214031929295}) do mk("ImageLabel",{Image="rbxassetid://"..n,Size=F(2,2),ImageTransparency=.98},hold) end
 local function pl() for _,x in ipairs(g:GetDescendants()) do if x:IsA("ImageLabel") then if x.Image=="rbxassetid://78321346624602" then x.Image=I(109) elseif x.Image=="rbxassetid://140045288233909" then x.Image=I(106) end end end end pl()
-at(7,Hard) at(8.5,Lock)
+at(7,Hard) at(8.5,Lock) at(8.9,Lock) at(9,WarnA) at(13,WarnB)

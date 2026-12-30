@@ -1274,3 +1274,8 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit (user): do NOT use his Rustudio for now, he needs it himself. Use my own engine until he says otherwise.
 - 2026-12-30 The Hit: VERSION 13 on testing. 45 characters with soft R6 edges uploaded (models only), armpit fixed, Vargo one necklace, opening film: sounds, voices and the 25 bugs of his video. Real Roblox not tested by us, he looks at it.
 - 2026-12-30 The Hit, cause of the armpit flicker: vest walls were 0.012 to 0.023 inside the sleeves, and many clothes had two walls in the very same place on the sides. people/kit/round.py now lets them only touch, takes hidden walls out, and skin under sleeves is gone. Checks: no holes from 11 sides, all 45.
+- 2026-12-30 The Horizon: leaderboard shows world age + real hours, top 3 as in-game cavemen on card steps. Sent, waiting.
+- 2026-12-30 The Horizon: LEADERBOARD APPROVED. Shown what is left: Hardcore, lobby, day counter A/B.
+- 2026-12-30 The Horizon: Hardcore warning pop-up + day counter with icon (A cave marks, B sunrise, C calendar) sent, waiting.
+- 2026-12-30 The Horizon: first 3 day icons rejected, 4 new ones sent (A-D). Daily skip = 15 Robux.
+- 2026-12-30 The Horizon: Support moves into the leaderboard as a big Donate button (A top right, B above the tabs) sent.

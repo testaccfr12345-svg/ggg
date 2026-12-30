@@ -25,8 +25,8 @@ local function nav(title,sub,tabs,sel) local n,c=pages() clear(n) clear(c)
 local DNA="rbxassetid://73076808998680"
 function Home()
  local m=L.Main.Second.MenuButtons local function at(n,x,y) m[n].Position=F(x,y) end
- at("CustomizeButton",5,56) m.CustomizeButton.Size=F(166,56) m.CustomizeButton.Icon.Position=F(30,28) m.CustomizeButton.Label.Position=F(53,12) m.CustomizeButton.Label.Size=F(110,32)
- at("SupportButton",179,56) at("GeneticsButton",5,122) at("ShopButton",179,122) at("AchievementsButton",5,188) at("PlayButton",5,-10) m.SettingsButton.Visible=false
+ at("CustomizeButton",5,56) m.CustomizeButton.Size=m.AchievementsButton.Size m.CustomizeButton.Icon.Position=m.AchievementsButton.Icon.Position m.CustomizeButton.Label.Position=m.AchievementsButton.Label.Position m.CustomizeButton.Label.Size=m.AchievementsButton.Label.Size
+ m.SupportButton.Visible=false at("GeneticsButton",5,122) at("ShopButton",179,122) at("AchievementsButton",5,188) at("PlayButton",5,-10) m.SettingsButton.Visible=false
  local ft=L.Main.Second.UpdatePanel.Footer local s=rnd(mk("Frame",{Name="Settings",Position=F(0,0),Size=F(48,48),BackgroundColor3=W,BackgroundTransparency=.93},ft),10) for n,y in pairs({Version=1.8,VersionNote=22.6}) do ft[n].Position=F(62,y) end stroke(s,T,.86) ic(s,m.SettingsButton.Icon.Image,29,24,24,T)
  local b=m.AchievementsButton:Clone() b.Name="LB" b.Position=F(5,254) b.Icon.Image=I(105) b.Icon.Size=F(30,30) b.Label.Text="Leaderboard" b.Parent=m
  print("UIW",m.CustomizeButton.Size,m.PlayButton.Size,m.AbsolutePosition,m.AbsoluteSize,m.ClipsDescendants)
@@ -35,7 +35,7 @@ local Q={{75522883477679,"Catch fish","5 / 5",true},{129088461418397,"Collect pl
 local S=L.Main.Second local up=S.UpdatePanel local cur
 local function card(p,x,y,w,h) local c=mk("Frame",{Name="Daily",Position=F(x,y),Size=F(w,h),BackgroundColor3=up.BackgroundColor3,BackgroundTransparency=up.BackgroundTransparency},p) rnd(c,14) cur=c return c end
 local function dot(c,x,y) rnd(mk("Frame",{Position=F(x,y),Size=F(8,8),BackgroundColor3=A,BackgroundTransparency=0},c),2) end
-local function skip(c,pos,w,h,z) local b=rnd(mk("Frame",{AnchorPoint=Vector2.new(1,.5),Position=pos,Size=F(w,h),BackgroundColor3=A,BackgroundTransparency=0},c),10) tx(b,"Skip R$ 9",z,F(0,0),UDim2.fromScale(1,1),{TextXAlignment=M,TextColor3=D}) end
+local function skip(c,pos,w,h,z) local b=rnd(mk("Frame",{AnchorPoint=Vector2.new(1,.5),Position=pos,Size=F(w,h),BackgroundColor3=A,BackgroundTransparency=0},c),10) tx(b,"Skip R$ 15",z,F(0,0),UDim2.fromScale(1,1),{TextXAlignment=M,TextColor3=D}) end
 local function spin(c,x,y,s,z) ic(c,S.MenuButtons.GeneticsButton.Icon.Image,s,x+s/2,y,A) tx(c,"1 free spin",z,F(x+s+10,y-20),F(160,40)) end
 local function rows(c,x,y,w,h,s,z) for i,q in ipairs(Q) do local r=mk("Frame",{Position=F(x,y+(i-1)*h),Size=F(w,h)},c)
  mk("ImageLabel",{Image="rbxassetid://"..q[1],AnchorPoint=Vector2.new(.5,.5),Position=F(s/2,h/2),Size=F(s,s),ScaleType=Enum.ScaleType.Fit},r)
