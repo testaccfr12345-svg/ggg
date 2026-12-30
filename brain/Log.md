@@ -1309,3 +1309,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: he picked donate A, built in NewUIs.rbxl. No X on confirm cards that have Cancel.
 - 2026-12-30 The Horizon: behind donate and confirm the page stays visible and blurred (his wish), built.
 - 2026-12-30 The Horizon: UIs shown, now back to video ideas; new list of 8 sent, waiting for his number.
+- 2026-12-30 The Horizon: 163 CCU after under 16 unlock, then 20. Checked with badge numbers: 4 of 10 new players leave before the first tree. 4 fixes suggested, waiting for his pick.
