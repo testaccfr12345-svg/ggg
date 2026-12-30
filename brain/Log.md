@@ -1246,3 +1246,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30: learned: real Roblox draws ScaleType.Slice together with ImageRect wrong (stretched). Never use the two together, use plain pieces.
 - 2026-12-29 The Horizon: user wants the showcase video first ("get back to the vid, send me"). v4 = real building, 3 elephants, new zombie part. Thumbnail ideas wait.
 - 2026-12-29 The Horizon: showcase video v4 sent, waiting for feedback.
+- 2026-12-30 The Horizon: showcase video, crafting sound at the end removed (user).

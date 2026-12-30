@@ -1003,3 +1003,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-29 (user): "get back to the vid, send me": showcase video goes first, the 12 thumbnail ideas wait for his number.
 - Showcase v4: build filmed with the game's REAL build tool (blue preview, aim, place) from a new spot for every piece; 3 elephants (1 standing, 2 walking with a clear gap); zombie part re-filmed as one clean take (3 zombies, 1 stab each, bodies stay down). About 32 s. Lesson: hi-res filming needs DT=1/60, else the clip is dropped; the build tool must be opened in the local test copy (BuildingClient), never in the real game.
 - 2026-12-29: Showcase v4 SENT (32.3 s, 15 MB light copy, horizon_showcase_light.mp4 in the scratchpad). Waiting for his feedback. Not posted anywhere.
+- 2026-12-30 (user): remove the crafting sound at the end of the showcase video. Done (v4b): only the deep boom stays on "The Horizon" / "out now!".
