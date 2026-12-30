@@ -16,16 +16,19 @@
  "build": {
   "fbx": "CIV_F2.fbx",
   "textures": {"C": "CIV_F2_C.png", "N": "CIV_F2_N.png", "R": "CIV_F2_R.png", "F": "CIV_F2_F.png"},
-  "triangles": 1379,
+  "triangles": 3966,
   "pixels_per_stud": 84,
   "hide": ["Torso"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.0384, 2.066, 1.171], "offset": [0.0, 0.033, -0.0105], "triangles": 535},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.028, 2.0, 1.052], "offset": [-0.012, 0.0, 0.0], "triangles": 112},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.052], "offset": [0.012, 0.0, 0.0], "triangles": 112},
-   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0189, 1.1151, 1.0378], "offset": [-0.0095, 0.4576, 0.0], "triangles": 38},
-   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0189, 1.1151, 1.0378], "offset": [0.0095, 0.4576, 0.0], "triangles": 38},
-   "Hair": {"block": "Head", "size": [1.351, 1.1865, 1.3104], "offset": [-0.0034, 0.1027, 0.0499], "triangles": 544}
-  }
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.0659, 1.174], "offset": [0.0, 0.0331, -0.009], "triangles": 1678},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0257, 1.9998, 1.052], "offset": [-0.0132, 0.0, 0.0], "triangles": 612},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0257, 1.9998, 1.052], "offset": [0.0132, 0.0, 0.0], "triangles": 612},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0188, 1.1151, 1.0378], "offset": [-0.0095, 0.4576, 0.0], "triangles": 230},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0188, 1.1151, 1.0378], "offset": [0.0095, 0.4576, 0.0], "triangles": 230},
+   "Hair": {"block": "Head", "size": [1.351, 1.1865, 1.3104], "offset": [-0.0034, 0.1027, 0.0499], "triangles": 544},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.956, 0.995], "offset": [0.0, -0.518, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.956, 0.995], "offset": [0.0, -0.518, 0.0], "triangles": 30}
+  },
+  "soft": true
  }
 }

@@ -14,16 +14,19 @@
  "build": {
   "fbx": "CIV_M3.fbx",
   "textures": {"C": "CIV_M3_C.png", "N": "CIV_M3_N.png", "R": "CIV_M3_R.png", "F": "CIV_M3_F.png"},
-  "triangles": 1016,
+  "triangles": 3536,
   "pixels_per_stud": 84,
   "hide": ["Torso"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.044, 1.138], "offset": [0.0, 0.022, 0.0], "triangles": 220},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.028, 2.0, 1.06], "offset": [-0.012, 0.0, -0.004], "triangles": 178},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.06], "offset": [0.012, 0.0, -0.004], "triangles": 178},
-   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0189, 0.9151, 1.0378], "offset": [-0.0095, 0.5576, 0.0], "triangles": 38},
-   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0189, 0.9151, 1.0378], "offset": [0.0095, 0.5576, 0.0], "triangles": 38},
-   "Hair": {"block": "Head", "size": [1.37, 1.0635, 1.3203], "offset": [0.0032, 0.2248, 0.049], "triangles": 364}
-  }
+   "Clothes_Torso": {"block": "Torso", "size": [1.999, 2.0439, 1.132], "offset": [0.0, 0.0221, 0.0], "triangles": 829},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0257, 1.9998, 1.06], "offset": [-0.0132, 0.0, -0.004], "triangles": 911},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0257, 1.9998, 1.06], "offset": [0.0132, 0.0, -0.004], "triangles": 912},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0188, 0.9151, 1.0378], "offset": [-0.0095, 0.5576, 0.0], "triangles": 230},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0188, 0.9151, 1.0378], "offset": [0.0095, 0.5576, 0.0], "triangles": 230},
+   "Hair": {"block": "Head", "size": [1.37, 1.0635, 1.3203], "offset": [0.0032, 0.2248, 0.049], "triangles": 364},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 1.156, 0.995], "offset": [0.0, -0.418, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 1.156, 0.995], "offset": [0.0, -0.418, 0.0], "triangles": 30}
+  },
+  "soft": true
  }
 }

@@ -584,3 +584,5 @@ State before this: story PAYBACK is in "testing" version 8, opening, Vargo and t
 - People in cars: pose `drive` sits 0.6 studs to the middle, R6 is wider than a seat.
 
 - **SOFT EDGES (user, 2026-12-30):** arms and bodies of characters and NPCs get the soft edges of the default Roblox R6 body (0.065 wide), same avatars and clothes on them. Was 0.011 = too sharp. Must not break from any side.
+- After every upload of character models: ch1-upload (kinds=model), take, ch1-meshes, `upload.py meshes DIR`, `native.py read DIR`. `upload.py take` also changes numbers of old pictures: put those lines of ids.json back.
+- New or changed clothes: make.py runs round.py by itself (soft edges, no double walls).

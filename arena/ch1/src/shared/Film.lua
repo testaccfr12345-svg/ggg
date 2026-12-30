@@ -177,7 +177,7 @@ function sound.hit(name, loud, at)
 		return
 	end
 	turnOf[name] = (turnOf[name] or 0) % #d.take + 1 -- one take after the other, never by chance: the film is always the same
-	pcall(M.at, at, d.pack, { take = d.take[turnOf[name]], speed = d.speed, volume = loud * d.k, group = M.G and M.G.Scene, near = at and 14 or nil, far = at and 160 or nil })
+	pcall(M.at, at, d.pack, { take = d.take[turnOf[name]], speed = d.speed, volume = loud * d.k * 2, group = M.G and M.G.Scene, near = at and 14 or nil, far = at and 160 or nil })
 end
 function sound.hits() -- the lines of Cues, each so much earlier as its sound needs until things touch: the bang is there when the door hits the top
 	local list = {}
@@ -427,9 +427,15 @@ function Run:frame(T, dt, still)
 			m.last = m.last or {}
 			Core.pose(track, (track.first + #track.frames - 1) / 30, m.last)
 		end
-		if mine and mine(second, m.pose, m.last) or not mine and track and Core.pose(track, second, m.pose) then
+		if mine and mine(second, m.pose, m.last, self.acting) or not mine and track and Core.pose(track, second, m.pose) then
 			men[who] = m.pose
-			Fit.world(m.pose)
+			local after = Fix.after[shot.id] and Fix.after[shot.id][who]
+			if after then
+				after(t, m.pose)
+			end
+			if not mine then
+				Fit.world(m.pose)
+			end
 			if shot.id == "S29" then -- the recorded arms turn over in three pictures: softer
 				local was, k = self.softArms, 1 - math.exp(-dt * 13)
 				if was and t > 0.05 then

@@ -1269,6 +1269,11 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit (user): soft edges: "show only one and i approve do all" = show ONE character first, after his yes all of them (uploads included).
 - 2026-12-30 The Horizon: campfire leaderboard dropped, now in our own UI style: small top 3 + scroll list. A/B/C sent. Lobby Daily C ok.
 - 2026-12-30 The Horizon: leaderboard A + B liked, redone without the AI look (solid podium, real avatars). Waiting for A or B.
+- 2026-12-30 The Hit (user, picture of Vargo): the clothes flicker / do not show at the armpit where arm and vest meet. Fix it for EVERY character and NPC, then do all ("go work. go" = yes to all characters with soft edges and their model uploads). Do not waste tokens.
+- 2026-12-30 The Hit (user, picture): Vargo wears only ONE necklace. Kept = the nut (he takes it from Marco), the gold medallion goes.
+- 2026-12-30 The Hit (user): do NOT use his Rustudio for now, he needs it himself. Use my own engine until he says otherwise.
+- 2026-12-30 The Hit: VERSION 13 on testing. 45 characters with soft R6 edges uploaded (models only), armpit fixed, Vargo one necklace, opening film: sounds, voices and the 25 bugs of his video. Real Roblox not tested by us, he looks at it.
+- 2026-12-30 The Hit, cause of the armpit flicker: vest walls were 0.012 to 0.023 inside the sleeves, and many clothes had two walls in the very same place on the sides. people/kit/round.py now lets them only touch, takes hidden walls out, and skin under sleeves is gone. Checks: no holes from 11 sides, all 45.
 - 2026-12-30 The Horizon: leaderboard shows world age + real hours, top 3 as in-game cavemen on card steps. Sent, waiting.
 - 2026-12-30 The Horizon: LEADERBOARD APPROVED. Shown what is left: Hardcore, lobby, day counter A/B.
 - 2026-12-30 The Horizon: Hardcore warning pop-up + day counter with icon (A cave marks, B sunrise, C calendar) sent, waiting.

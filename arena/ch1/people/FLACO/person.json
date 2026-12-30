@@ -13,16 +13,19 @@
  "build": {
   "fbx": "FLACO.fbx",
   "textures": {"C": "FLACO_C.png", "N": "FLACO_N.png", "R": "FLACO_R.png", "F": "FLACO_F.png"},
-  "triangles": 1205,
+  "triangles": 4170,
   "pixels_per_stud": 168,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.139, 1.2573], "offset": [0.0, 0.0695, 0.0144], "triangles": 253},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.048, 2.0, 1.088], "offset": [-0.02, 0.0, 0.0], "triangles": 178},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.048, 2.0, 1.088], "offset": [0.02, 0.0, 0.0], "triangles": 178},
-   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0292, 1.7434, 1.0585], "offset": [-0.0146, 0.1517, 0.0], "triangles": 38},
-   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0292, 1.7434, 1.0585], "offset": [0.0146, 0.1517, 0.0], "triangles": 38},
-   "Hair": {"block": "Head", "size": [1.2879, 1.073, 1.5073], "offset": [0.0042, 0.1645, 0.1527], "triangles": 520}
-  }
+   "Clothes_Torso": {"block": "Torso", "size": [1.999, 2.1389, 1.2634], "offset": [0.0, 0.0696, 0.0143], "triangles": 914},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0438, 1.9998, 1.088], "offset": [-0.0221, 0.0, 0.0], "triangles": 1108},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0438, 1.9998, 1.088], "offset": [0.0221, 0.0, 0.0], "triangles": 1108},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0291, 1.7434, 1.0585], "offset": [-0.0147, 0.1517, 0.0], "triangles": 230},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0291, 1.7434, 1.0585], "offset": [0.0147, 0.1517, 0.0], "triangles": 230},
+   "Hair": {"block": "Head", "size": [1.2879, 1.073, 1.5073], "offset": [0.0042, 0.1645, 0.1527], "triangles": 520},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30}
+  },
+  "soft": true
  }
 }

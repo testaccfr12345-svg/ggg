@@ -15,17 +15,20 @@
  "build": {
   "fbx": "RAFA.fbx",
   "textures": {"C": "RAFA_C.png", "N": "RAFA_N.png", "R": "RAFA_R.png", "F": "RAFA_F.png"},
-  "triangles": 2227,
+  "triangles": 6530,
   "pixels_per_stud": 164,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.028, 2.066, 1.158], "offset": [0.0, 0.033, -0.004], "triangles": 726},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.056, 2.0, 1.104], "offset": [-0.024, 0.0, 0.0], "triangles": 178},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.056, 2.0, 1.104], "offset": [0.024, 0.0, 0.0], "triangles": 178},
-   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0432, 1.7474, 1.1005], "offset": [-0.0176, 0.1497, 0.011], "triangles": 116},
-   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0432, 1.7474, 1.1005], "offset": [0.0176, 0.1497, 0.011], "triangles": 116},
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.0659, 1.155], "offset": [0.0, 0.0331, -0.0055], "triangles": 2159},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0518, 1.9998, 1.104], "offset": [-0.0261, 0.0, 0.0], "triangles": 1106},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0518, 1.9998, 1.104], "offset": [0.0261, 0.0, 0.0], "triangles": 1106},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0391, 1.7474, 1.1005], "offset": [-0.0197, 0.1497, 0.011], "triangles": 593},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0391, 1.7474, 1.1005], "offset": [0.0197, 0.1497, 0.011], "triangles": 593},
    "Hair": {"block": "Head", "size": [1.261, 0.7566, 1.2605], "offset": [0.0, 0.0333, 0.0068], "triangles": 272},
-   "Hat": {"block": "Head", "size": [1.3944, 0.6203, 1.8282], "offset": [0.0, 0.4629, -0.2498], "triangles": 641}
-  }
+   "Hat": {"block": "Head", "size": [1.3944, 0.6202, 1.8283], "offset": [0.0, 0.4629, -0.2498], "triangles": 641},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30}
+  },
+  "soft": true
  }
 }

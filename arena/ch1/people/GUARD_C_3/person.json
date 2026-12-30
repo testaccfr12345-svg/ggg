@@ -12,16 +12,19 @@
  "build": {
   "fbx": "GUARD_C_3.fbx",
   "textures": {"C": "GUARD_C_3_C.png", "N": "GUARD_C_3_N.png", "R": "GUARD_C_3_R.png", "F": "GUARD_C_3_F.png"},
-  "triangles": 1114,
+  "triangles": 4060,
   "pixels_per_stud": 168,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.1, 1.2], "offset": [0.0, 0.05, 0.019], "triangles": 298},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.056, 2.0, 1.104], "offset": [-0.024, 0.0, 0.0], "triangles": 178},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.056, 2.0, 1.104], "offset": [0.024, 0.0, 0.0], "triangles": 178},
-   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0292, 1.7434, 1.0585], "offset": [-0.0146, 0.1517, 0.0], "triangles": 38},
-   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0292, 1.7434, 1.0585], "offset": [0.0146, 0.1517, 0.0], "triangles": 38},
-   "Hair": {"block": "Head", "size": [1.2077, 0.8766, 1.1836], "offset": [0.0, 0.1687, 0.012], "triangles": 384}
-  }
+   "Clothes_Torso": {"block": "Torso", "size": [1.999, 2.0999, 1.197], "offset": [0.0, 0.0501, 0.0205], "triangles": 944},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0518, 1.9998, 1.104], "offset": [-0.0261, 0.0, 0.0], "triangles": 1106},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0518, 1.9998, 1.104], "offset": [0.0261, 0.0, 0.0], "triangles": 1106},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0291, 1.7434, 1.0585], "offset": [-0.0147, 0.1517, 0.0], "triangles": 230},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0291, 1.7434, 1.0585], "offset": [0.0147, 0.1517, 0.0], "triangles": 230},
+   "Hair": {"block": "Head", "size": [1.2077, 0.8766, 1.1836], "offset": [0.0, 0.1687, 0.012], "triangles": 384},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30}
+  },
+  "soft": true
  }
 }

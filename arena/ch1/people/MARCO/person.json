@@ -20,18 +20,21 @@
  "build": {
   "fbx": "MARCO.fbx",
   "textures": {"C": "MARCO_C.png", "N": "MARCO_N.png", "R": "MARCO_R.png", "F": "MARCO_F.png"},
-  "triangles": 2418,
+  "triangles": 6413,
   "pixels_per_stud": 165,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.024, 2.066, 1.144], "offset": [0.0, 0.033, 0.003], "triangles": 517},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.056, 2.0, 1.116], "offset": [-0.024, 0.0, 0.006], "triangles": 194},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.056, 2.0, 1.104], "offset": [0.024, 0.0, 0.0], "triangles": 178},
-   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0498, 2.0222, 1.0916], "offset": [-0.0209, 0.0095, 0.0], "triangles": 130},
-   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0498, 2.0222, 1.0916], "offset": [0.0209, 0.0095, 0.0], "triangles": 130},
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.0659, 1.152], "offset": [0.0, 0.0331, 0.002], "triangles": 1270},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0518, 1.9998, 1.116], "offset": [-0.0261, 0.0, 0.006], "triangles": 1122},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0518, 1.9998, 1.104], "offset": [0.0261, 0.0, 0.0], "triangles": 1106},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0457, 2.0222, 1.0916], "offset": [-0.023, 0.0095, 0.0], "triangles": 793},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0457, 2.0222, 1.0916], "offset": [0.023, 0.0095, 0.0], "triangles": 793},
    "Hair": {"block": "Head", "size": [1.2368, 0.983, 1.2226], "offset": [0.0019, 0.1465, 0.0097], "triangles": 460},
-   "Hat": {"block": "Head", "size": [1.3944, 0.6203, 1.8282], "offset": [0.0, 0.4629, 0.2498], "triangles": 641},
-   "Extra_Chain": {"block": "Torso", "size": [0.4641, 0.6862, 0.042], "offset": [0.0, 0.6802, -0.521], "triangles": 168}
-  }
+   "Hat": {"block": "Head", "size": [1.3944, 0.6203, 1.8283], "offset": [0.0, 0.4629, 0.2498], "triangles": 641},
+   "Extra_Chain": {"block": "Torso", "size": [0.4641, 0.6713, 0.0462], "offset": [0.0, 0.6727, -0.5189], "triangles": 168},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.896, 0.995], "offset": [0.0, -0.548, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.896, 0.995], "offset": [0.0, -0.548, 0.0], "triangles": 30}
+  },
+  "soft": true
  }
 }

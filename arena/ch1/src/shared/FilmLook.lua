@@ -23,7 +23,7 @@ end
 -- ===== the air
 local DAY = {
 	ClockTime = 9.4, GeographicLatitude = 86, -- this puts the sun low in front of the big door, direction (.29, .36, .89)
-	Brightness = 7, ColorShift_Top = rgb(255, 232, 200), Ambient = rgb(62, 61, 64), OutdoorAmbient = rgb(196, 182, 162), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0.15,
+	Brightness = 5.2, ColorShift_Top = rgb(255, 232, 200), Ambient = rgb(62, 61, 64), OutdoorAmbient = rgb(196, 182, 162), EnvDiffuse = 0.35, EnvSpecular = 0.6, Exposure = 0.12,
 	AtmoDensity = 0.40, AtmoOffset = 0.25, AtmoHaze = 3, AtmoGlare = 0.3, AtmoColor = rgb(214, 190, 160), AtmoDecay = rgb(150, 122, 98), AtmoStart = 0,
 	CCContrast = 0.05, CCBrightness = 0, CCSaturation = -0.12, CCTint = rgb(255, 244, 228), BloomIntensity = 0.5, BloomSize = 24, BloomThreshold = 1.1,
 }
@@ -51,7 +51,7 @@ local ROOM = {
 	CCContrast = 0.05, CCBrightness = 0, CCSaturation = -0.1, CCTint = rgb(226, 236, 255), BloomIntensity = 0.5, BloomSize = 26, BloomThreshold = 1,
 }
 Look.air = { day = DAY, dusk = DUSK, fire = FIRE, morning = MORNING, ashes = ASHES, room = ROOM } -- tonight and home: the light of the mission itself
-Look.own = {} -- what one shot wants different from the air of its place: { S07 = { Exposure = 0.1 } }
+Look.own = { TAKE1 = { Brightness = 2.2 }, TAKE2 = { Brightness = 2.2 }, S11 = { Brightness = 3.6 }, GUN1 = { Brightness = 3.6 }, GUN3 = { Brightness = 3.6 }, SHELL = { Brightness = 3 }, S10 = { Brightness = 2.2 } } -- what one shot wants different from the air of its place: { S07 = { Exposure = 0.1 } }
 Look.late = { S15 = { 0.45, { Ambient = rgb(24, 25, 30), Exposure = 0.5 } } } -- second in the shot, what changes then
 function Look.of(shot, late) -- the air of a shot, nil = the light of the mission itself
 	local air = Look.air[shot.place]
@@ -151,12 +151,15 @@ Look.lamps = {
 	S07 = { bulb(), fill() },
 	S08 = { bulb() },
 	S09 = { bulb(1.6), fill() },
-	S10 = { bulb() },
-	S11 = { bulb(2.2), fill() },
+	S10 = { bulb(1.1), fill() },
+	S11 = { bulb(1.3), fill() },
+	SHELL = { bulb(1.4), fill() },
+	TAKE = { bulb(1.5), fill() },
 	S12 = { bulb(), fill() },
 	S13 = { bulb(1.6), fill() },
 	S14 = { bulb(2.4), cartBounce, fill() },
-	S15 = { bulb(3, 17, 57.9), r },
+	S15 = { bulb(3, 17, 57.9) },
+	DRIVE = { bulb(2) }, -- (the red point of the tail lamps made the whole pavement pink)
 	S16 = { torch(), bulb(2), late, fill() },
 	S17 = { bulb(4, 22), lamp({ name = "spill", kind = "spot", at = V(0, 6, -6), to = V(0, 2, 16), color = rgb(255, 196, 130), bright = 4, range = 40, angle = 100, shadow = true }), street("street1", 14, 21, 3) },
 	-- the shop at night, seen from inside: his work lamp is still on

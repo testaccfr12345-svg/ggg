@@ -85,6 +85,9 @@ def build(who, out=None, quick=False):
         with open(os.path.join(out, "person.json"), "w") as q:
             q.write(tidy(d))
         log("FBX and person.json written")
+        if out == p.dir:
+            import subprocess
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "round.py"), "--in", who], check=True)  # soft edges like the R6 body of Roblox
     return p
 
 

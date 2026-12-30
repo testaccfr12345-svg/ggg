@@ -6,8 +6,8 @@
 local BodyFit = {}
 local V3 = Vector3.new
 local abs, min, max = math.abs, math.min, math.max
-local GAP = 0.035 -- arm to chest
-local ARM, CHEST, SKULL = V3(0.5, 1, 0.5), V3(1.01, 1.0, 0.53), V3(0.53, 0.50, 0.53) -- half sizes, the clothes with it
+local GAP = 0.004 -- arm to chest. The clothes end at the same planes as the blocks since 30 Dec 2026 (people/kit/round.py), so no wide slit is needed any more
+local ARM, CHEST, SKULL = V3(0.5, 1, 0.5), V3(1.0, 1.0, 0.53), V3(0.53, 0.50, 0.53) -- half sizes, the clothes with it
 
 local function way(ap, ax, ay, az, ah, bp, bx, by, bz, bh) -- shortest way for box a out of box b: direction, depth (nil = they do not touch)
 	local d = ap - bp

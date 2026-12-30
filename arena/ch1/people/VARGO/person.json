@@ -1,4 +1,5 @@
 {
+ "gone": [[-0.352, 0.348, 0.352, 1.024], [-0.1, 0.175, 0.1, 0.375]],
  "who": "VARGO",
  "about": "about 55, very calm, collects on Fridays",
  "skin": [150, 102, 72],
@@ -20,17 +21,20 @@
  "build": {
   "fbx": "VARGO.fbx",
   "textures": {"C": "VARGO_C.png", "N": "VARGO_N.png", "R": "VARGO_R.png", "F": "VARGO_F.png"},
-  "triangles": 2434,
+  "triangles": 5527,
   "pixels_per_stud": 167,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.0384, 2.066, 1.171], "offset": [0.0, 0.033, -0.0105], "triangles": 854},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.028, 2.0, 1.052], "offset": [-0.012, 0.0, 0.0], "triangles": 94},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.028, 2.0, 1.052], "offset": [0.012, 0.0, 0.0], "triangles": 94},
-   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0354, 2.0015, 1.0833], "offset": [-0.0129, 0.0158, 0.011], "triangles": 190},
-   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0346, 1.7405, 1.0833], "offset": [0.0133, 0.1463, 0.011], "triangles": 116},
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.0659, 1.168], "offset": [0.0, 0.0331, -0.012], "triangles": 1780},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0255, 1.9998, 1.052], "offset": [-0.0133, 0.0, 0.0], "triangles": 575},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0255, 1.9998, 1.052], "offset": [0.0133, 0.0, 0.0], "triangles": 574},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0305, 2.0006, 1.0833], "offset": [-0.0154, 0.0162, 0.011], "triangles": 863},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0305, 1.7405, 1.0833], "offset": [0.0154, 0.1463, 0.011], "triangles": 589},
    "Hair": {"block": "Head", "size": [1.261, 0.6963, 1.2563], "offset": [0.0, 0.0635, 0.0088], "triangles": 176},
-   "Hat": {"block": "Head", "size": [1.9703, 0.5093, 2.32], "offset": [0.0, 0.5917, 0.0], "triangles": 910}
-  }
+   "Hat": {"block": "Head", "size": [1.9703, 0.5093, 2.32], "offset": [0.0, 0.5917, -0.0], "triangles": 910},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30}
+  },
+  "soft": true
  }
 }

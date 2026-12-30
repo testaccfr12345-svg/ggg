@@ -16,14 +16,17 @@
  "build": {
   "fbx": "UZI.fbx",
   "textures": {"C": "UZI_C.png", "N": "UZI_N.png", "R": "UZI_R.png", "F": "UZI_F.png"},
-  "triangles": 1084,
+  "triangles": 4150,
   "pixels_per_stud": 169,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.0384, 2.0238, 1.148], "offset": [0.0, 0.0119, -0.022], "triangles": 344},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.056, 2.0, 1.104], "offset": [-0.024, 0.0, 0.0], "triangles": 178},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.056, 2.0, 1.104], "offset": [0.024, 0.0, 0.0], "triangles": 178},
-   "Hair": {"block": "Head", "size": [1.2077, 0.8766, 1.1836], "offset": [0.0, 0.1687, 0.012], "triangles": 384}
-  }
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.0169, 1.148], "offset": [0.0, 0.0086, -0.022], "triangles": 1466},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0518, 1.9998, 1.104], "offset": [-0.0261, 0.0, 0.0], "triangles": 1106},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0518, 1.9998, 1.104], "offset": [0.0261, 0.0, 0.0], "triangles": 1106},
+   "Hair": {"block": "Head", "size": [1.2077, 0.8766, 1.1836], "offset": [0.0, 0.1687, 0.012], "triangles": 384},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 1.992, 0.995], "offset": [0.0, 0.0, 0.0], "triangles": 44},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 1.992, 0.995], "offset": [0.0, 0.0, 0.0], "triangles": 44}
+  },
+  "soft": true
  }
 }
