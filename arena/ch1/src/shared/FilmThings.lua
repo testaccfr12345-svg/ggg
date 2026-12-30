@@ -14,6 +14,7 @@ local Arms = require(script.Parent:WaitForChild("Arms"))
 local FilmFx = require(script.Parent:WaitForChild("FilmFx"))
 local Lines = require(script.Parent:WaitForChild("Lines"))
 local Fix = require(script.Parent:WaitForChild("ShotFix"))
+local Core = require(script.Parent:WaitForChild("CutCore"))
 
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local sin, cos, rad, TAU = math.sin, math.cos, math.rad, 2 * math.pi
@@ -25,7 +26,8 @@ local HOOK, HUNG = V(-3.4, 9.6, -5.2), 2.97 -- hook of the work lamp, how far th
 local NUT = V(1.5, 3.02, -10.15) -- the nut of the engine
 local ASHNUT = V(-0.75, 0.14, -6.9) -- where the chain lies in the ashes
 local OPEN, HALF, SLAT = 8.6, 5.4, 0.43 -- lower edge of the roll door: open, half open; one slat
-local WHEEL = 1.08
+local BIGGER = 1.4 -- the car of the film against its model (owner, 30 Dec 2026: "make car bigger if u need to"): a man fits through its door. film/lab/car.py has the same number
+local WHEEL = 1.08 * BIGGER
 
 local function cl(x)
 	return math.clamp(x, 0, 1)
@@ -169,6 +171,7 @@ function Things.new(map)
 	-- the car: body, wheels, the door toward the shop with its window, the window toward the street
 	local car = take("FilmCar")
 	if car then
+		car:ScaleTo(BIGGER)
 		local at = car:GetPivot()
 		local function piece(name, names, pivot)
 			local g = Instance.new("Folder")
@@ -193,7 +196,7 @@ function Things.new(map)
 				p.Material, p.Transparency, p.Reflectance, p.Color = Enum.Material.SmoothPlastic, 0.3, 0.06, Color3.fromRGB(10, 12, 14)
 			end
 		end
-		piece("carDoor", { "DoorRR", "WinRR" }, CF(2.75, 1.7, 0.66))
+		piece("carDoor", { "DoorRR", "WinRR" }, CF(V(2.75, 1.7, 0.66) * BIGGER))
 		piece("carWindow", { "WinRL" }, CF())
 		for _, w in { "FL", "FR", "RL", "RR" } do
 			local p = car:FindFirstChild("Wheel" .. w)
@@ -308,6 +311,12 @@ function Things.new(map)
 				end
 			end
 		end
+		self.works = {} -- the road works and the covered car were not there yet on that day: the black car needs the lane
+		for _, x in map:GetDescendants() do
+			if (x.Name == "RoadWorks" or x.Name == "CoveredCar") and x:IsA("Model") then
+				table.insert(self.works, { x, x.Parent })
+			end
+		end
 		self.panes = {} -- windows and signs that shine by themselves. By day nobody has the light on
 		for _, p in map:GetDescendants() do
 			if p:IsA("BasePart") and p.Material == Enum.Material.Neon and p.Transparency < 1 and not (lights and p:IsDescendantOf(lights)) then
@@ -410,6 +419,9 @@ function Things:place(name)
 	daylight(self, name == "day" or name == "morning" or name == "ashes")
 	nightly(self, want == nil or name == "home", want == nil)
 	self.fx:place(name, self.sets[want])
+	for _, w in self.works or {} do
+		w[1].Parent = name ~= "day" and w[2] or nil
+	end
 	for _, child in self.gone or {} do
 		child[1].Parent = child[2]
 	end
@@ -489,16 +501,7 @@ local function lamp(self, T, burnt)
 	self:put(burnt and "burntLamp" or "cleanLamp", cf)
 	self.seen.bulb = cf * V(0, -HUNG, 0)
 end
-local function car(self, cf, turn, doorAngle, windowDown, lit) -- turn = how far the wheels have turned (radians)
-	self:put("carBody", cf)
-	self:put("carDoor", cf * CF(2.75, 1.7, 0.66) * A(0, rad(-(doorAngle or 0)), 0))
-	self:put("carWindow", cf * CF(0, -0.95 * (windowDown or 0), 0))
-	for _, w in { "FL", "FR", "RL", "RR" } do
-		local o = self.things["wheel" .. w]
-		if o then
-			self:put("wheel" .. w, cf * CF(o.at) * A(turn, 0, 0))
-		end
-	end
+local function glow(self, cf, lit) -- its lamps
 	self.seen.car, self.seen.carLit = cf, lit
 	if self.lit ~= lit then
 		self.lit = lit
@@ -516,6 +519,35 @@ local function car(self, cf, turn, doorAngle, windowDown, lit) -- turn = how far
 			end
 		end
 	end
+end
+local function car(self, cf, turn, doorAngle, windowDown, lit) -- turn = how far the wheels have turned (radians)
+	self:put("carBody", cf)
+	self:put("carDoor", cf * CF(V(2.75, 1.7, 0.66) * BIGGER) * A(0, rad(doorAngle or 0), 0))
+	self:put("carWindow", cf * CF(0, -0.95 * (windowDown or 0), 0))
+	for _, w in { "FL", "FR", "RL", "RR" } do
+		local o = self.things["wheel" .. w]
+		if o then
+			self:put("wheel" .. w, cf * CF(o.at) * A(turn, 0, 0))
+		end
+	end
+	glow(self, cf, lit)
+end
+local six = {}
+local function ride(self, shot, t, lit) -- the car as it was animated in Blender: body, door, four wheels
+	local track = self.acting and self.acting[shot] and self.acting[shot].car
+	if not (track and Core.pose(track, math.clamp(t, 0, (#track.frames - 1) / 30), six)) then
+		return
+	end
+	self:put("carBody", six[1])
+	self:put("carWindow", six[1])
+	self:put("carDoor", six[2])
+	glow(self, six[1], lit)
+	for i, w in { "FL", "FR", "RL", "RR" } do
+		self:put("wheel" .. w, six[i + 2])
+	end
+end
+local function stands(self) -- it waits at the curb
+	ride(self, "OUT", 0, false)
 end
 local NOSE = A(0, rad(90), 0) -- the car looks to -x
 local function parked(self, x)
@@ -666,13 +698,13 @@ function SHOT.S06(self, t, T)
 	door(self, HALF + (OPEN - HALF) * (1 - (1 - cl((t - 0.7) / 0.42)) ^ 2) + (t > 1.12 and t < 1.37 and 0.04 * sin((t - 1.12) * TAU * 9) * (1.37 - t) / 0.25 or 0))
 	lamp(self, T)
 	onCart(self)
-	car(self, parked(self, -0.5), 0, 0, 0, false)
+	stands(self)
 end
 local function talk(self, T, men, env) -- the shop during the talk at the cart
 	door(self, OPEN)
 	lamp(self, T)
 	onCart(self, env)
-	car(self, parked(self, -0.5), 0, 0, 0, false)
+	stands(self)
 	pendant(self, men.marco, 0)
 end
 function SHOT.S07(self, _, T, men)
@@ -711,7 +743,7 @@ SHOT.S12 = SHOT.S11
 function SHOT.S13(self, t, T, men) -- one finger lifts the nut from his chest, it rests, it slides off
 	door(self, OPEN)
 	lamp(self, T)
-	car(self, parked(self, -0.5), 0, 0, 0, false)
+	stands(self)
 	local m = men.marco
 	if not m then
 		return
@@ -737,8 +769,10 @@ function SHOT.S13(self, t, T, men) -- one finger lifts the nut from his chest, i
 end
 SHOT.S14 = SHOT.S11
 function SHOT.S15(self, t, T, men)
-	talk(self, T, men, -4.15)
-	car(self, parked(self, -0.5), 0, Fix.HOLD * (1 - E(t, 3.2, 3.5)), 0, t > 3.8)
+	door(self, OPEN)
+	lamp(self, T)
+	onCart(self, -4.15)
+	ride(self, "OUT", Fix.back(t), t > 4.7) -- the same way back in, he pulls the door shut himself
 end
 function SHOT.S16(self, t, T, men, cam)
 	door(self, OPEN)
@@ -879,7 +913,7 @@ function SHOT.HOME(self, t) -- picture 5: his door is open again, the lamp swing
 end
 
 -- for the shots of Payback: the same pieces
-Things.kit = { strand = strand, drive = Fix.drive, E = E, cl = cl, mix = mix, up = up, toward = toward, door = door, lamp = lamp, car = car, parked = parked, nut = nut, pendant = pendant, onCart = onCart, flat = flat, own = own, OPEN = OPEN, HALF = HALF, WHEEL = WHEEL }
+Things.kit = { strand = strand, ride = ride, stands = stands, E = E, cl = cl, mix = mix, up = up, toward = toward, door = door, lamp = lamp, car = car, parked = parked, nut = nut, pendant = pendant, onCart = onCart, flat = flat, own = own, OPEN = OPEN, HALF = HALF, WHEEL = WHEEL }
 function Things:frame(shot, t, T, men, cam)
 	self.count += 1
 	self.n = 0

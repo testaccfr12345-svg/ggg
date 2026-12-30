@@ -8,58 +8,6 @@ local function soft(t, a, b)
 	local q = math.clamp((t - a) / (b - a), 0, 1)
 	return q * q * (3 - 2 * q)
 end
--- He gets out of the car (S04). The recording was a statue that slid down in front of the door (owner, 30 Dec 2026: "catch every slightest bug"). Head first out of the dark, one boot on the street, the other, then he stands up and turns
-local OUT = { -- second, middle of the chest, how far he bends forward, how far he has turned to the shop
-	{ 1.72, V(1.75, 2.30, 10.1), 38, 0 },
-	{ 1.98, V(1.75, 2.28, 9.35), 44, 0 },
-	{ 2.28, V(1.78, 2.42, 8.25), 48, 6 },
-	{ 2.60, V(1.82, 2.74, 7.45), 32, 26 },
-	{ 2.92, V(1.83, 3.08, 7.16), 6, 52 },
-	{ 3.12, V(1.83, 3.04, 7.16), 0, 60 },
-}
-local function getsOut(t, pose, last) -- last = how he stands at the end
-	if t < OUT[1][1] then
-		return false
-	end
-	local i = 1
-	while i < #OUT - 1 and t > OUT[i + 1][1] do
-		i += 1
-	end
-	local a, b, n = OUT[i], OUT[i + 1], OUT[math.min(i + 2, #OUT)]
-	local m = OUT[math.max(i - 1, 1)]
-	local q = math.clamp((t - a[1]) / (b[1] - a[1]), 0, 1)
-	local function through(k) -- one curve through all of them, no stop in between
-		local p0, p1, p2, p3 = m[k], a[k], b[k], n[k]
-		return (p1 * 2 + (p2 - p0) * q + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * (q * q) + (p1 * 3 - p0 - p2 * 3 + p3) * (q * q * q)) * 0.5
-	end
-	local chest = CFrame.new(through(2)) * CFrame.Angles(0, rad(through(4)), 0) * CFrame.Angles(-rad(through(3)), 0, 0)
-	local whole = soft(t, 2.75, 3.15)
-	local torso = chest:Lerp(last[1], whole)
-	local bend = rad(through(3))
-	local free = 1 - soft(t, 2.45, 3.05)
-	local function limb(k, side, turn)
-		return (torso * CFrame.new(1.5 * side, 0.5, 0) * CFrame.Angles(turn, 0, rad(6 * side) * free) * CFrame.new(0, -0.5, 0)):Lerp(torso * last[1]:ToObjectSpace(last[k]), whole)
-	end
-	local head = torso * CFrame.new(0, 1, 0) * CFrame.Angles(math.min(bend * 0.5, 0.24), 0, 0) * CFrame.new(0, 0.5, 0)
-	local r, l = limb(3, 1, bend + 0.5 * free), limb(4, -1, bend + 0.15 * free) -- they hang, the right one reaches for the frame
-	local function leg(k, side, from, till) -- a boot goes over the sill to its place on the street and stays there. The leg ends in the hip
-		local down = soft(t, from, till)
-		local foot = last[k] * V(0, -1, 0)
-		local inside = V(1.75 + 0.5 * side, 1.0, 8.6)
-		local at = inside:Lerp(foot, down) + V(0, 0.55 * math.sin(down * math.pi), 0)
-		local hip = torso * V(0.5 * side, -1, 0)
-		local up = hip - at
-		up = up.Magnitude > 0.3 and up.Unit or Vector3.yAxis
-		local look = torso.LookVector
-		local right = look:Cross(up)
-		right = right.Magnitude > 0.05 and right.Unit or torso.RightVector
-		return CFrame.fromMatrix(at + up, right, up):Lerp(last[k], whole)
-	end
-	pose[5], pose[6] = leg(5, 1, 1.85, 2.2), leg(6, -1, 2.15, 2.5)
-	pose[1], pose[2], pose[3], pose[4] = torso, head:Lerp(last[2], whole), r, l
-	return true
-end
-
 -- ===== small pieces for a pose (six blocks: chest, head, right arm, left arm, right leg, left leg)
 local function top(pose, turn) -- everything over the belt turns around the belt
 	local hip = pose[1] * CF(0, -1, 0)
@@ -111,29 +59,44 @@ local function put(pose, at, yaw) -- the same pose at another place, yaw = where
 		pose[i] = r * pose[i]
 	end
 end
-local GONE = CF(0, -400, 0)
-local function seat(pose, car, x, z, low) -- he sits in the car: through the dark glass one sees head and shoulders. Arms and legs of a block man do not fit through a car door, they are put away
-	local c = car * CF(x, 1.95 - low, z) * A(rad(7), 0, 0)
-	pose[1], pose[2] = c, c * CF(0, 1.5, 0) * A(rad(-7), 0, 0)
-	for i = 3, 6 do
-		pose[i] = GONE
+-- ===== men in the car. The car itself is animated in Blender (CutData3: ARR it comes, OUT he gets out, GO it leaves)
+local box, zero, man0 = {}, {}, {}
+local function rides(shot, clock) -- Vargo on the back seat, exactly as he sits when the door opens
+	return function(t, pose, _, acting)
+		local track = acting[shot].car
+		if not (Core.pose(track, math.clamp(clock and clock(t) or t, 0, (#track.frames - 1) / 30), box) and Core.pose(acting.OUT.car, 0, zero) and Core.pose(acting.OUT.vargo, 0, man0)) then
+			return false
+		end
+		local r = box[1] * zero[1]:Inverse()
+		for i = 1, 6 do
+			pose[i] = r * man0[i]
+		end
+		return true
 	end
 end
-
--- ===== the car: where it is at which second. Cars and the men inside read the same numbers
-local NOSE = A(0, rad(90), 0) -- it looks to -x
-local function stop4(t) -- S04: it rolls up and stops
-	return 11 - 11.5 * (1 - (1 - math.clamp((t + 0.4) / 1.5, 0, 1)) ^ 2.2)
-end
-local function drive(t) -- DRIVE: away from the door, down from the pavement and along the street -> place, way it has made
-	local function at(s)
-		local z = 10.2 + 9.4 * soft(s, 0.5, 17)
-		return V(-0.5 - s, -0.6 * soft(z, 13.4, 17.2), z)
+local function drives(shot, clock) -- the man at the wheel: both hands on it, his head goes with the bends
+	return function(t, pose, _, acting)
+		local track = acting[shot].car
+		if not Core.pose(track, math.clamp(clock and clock(t) or t, 0, (#track.frames - 1) / 30), box) then
+			return false
+		end
+		local c = box[1] * CF(-0.95, 3.0, -1.35) * A(rad(9), 0, 0)
+		pose[1], pose[2] = c, c * CF(0, 1, 0) * A(rad(-8 + 1.5 * sin(t * 1.3)), rad(5 * sin(t * 0.7)), 0) * CF(0, 0.5, 0)
+		for i, side in { [3] = 1, [4] = -1 } do
+			pose[i] = c * CF(1.45 * side, 0.5, 0) * A(rad(66), 0, rad(-10 * side)) * CF(0, -0.5, 0)
+		end
+		for i, side in { [5] = 1, [6] = -1 } do
+			pose[i] = c * CF(0.5 * side, -0.95, 0) * A(rad(78), 0, 0) * CF(0, -1, 0)
+		end
+		return true
 	end
-	local s = 2.0 * math.max(0, t - 0.25) ^ 2
-	local p = at(s)
-	local d = at(s + 1.5) - at(s - 1.5)
-	return CFrame.lookAt(p, p + V(d.X, d.Y * 0.8, d.Z)), s
+end
+local function rolled(t) -- GO begins when the engine runs already
+	return t + 0.3
+end
+local STOOD = 3.12 -- second of OUT in which he stands beside the open door
+local function back(t) -- S15: from when on OUT runs backwards, second of the shot -> second of OUT
+	return math.clamp(STOOD - math.max(0, t - 2.05) * 1.18, 0, STOOD)
 end
 local function driver(where) -- the man with the sunglasses waits beside the car as long as they are in the shop
 	return function(t, pose)
@@ -145,60 +108,43 @@ local function driver(where) -- the man with the sunglasses waits beside the car
 	end
 end
 local DOORSTEP = V(3.4, 0, 6.2)
-local END = {}
-local function gotOut(acting) -- how he stands when he is out of the car: the end of S04
-	if not END[1] then
-		local track = acting.S04.vargo
-		Core.pose(track, (track.first + #track.frames - 1) / 30, END)
+local stood, came, went = {}, {}, {}
+local function getsIn(t, pose, _, acting) -- S15: he walks to the open door, turns around in three small steps, ducks and goes in backwards as he came out
+	if t >= 2.05 then
+		return Core.pose(acting.OUT.vargo, back(t), pose) ~= nil
 	end
-	return END
-end
-local function getsIn(t, pose, _, acting) -- S15: he walks to the open door, turns around, ducks and lets himself down into the car, backwards as one gets into a car
-	local out = gotOut(acting)
-	if t < 1.95 then
-		Core.pose(acting.S15.vargo, math.min(t, 1.45), pose)
-		local k = soft(t, 1.25, 1.95)
-		for i = 1, 6 do
-			pose[i] = pose[i]:Lerp(out[i], k)
+	Core.pose(acting.OUT.vargo, STOOD, stood)
+	Core.pose(acting.S15.vargo, math.min(t, 1.42), pose)
+	Core.pose(acting.S15.vargo, 1.42, came)
+	shift(pose, V(stood[1].X - came[1].X, 0, stood[1].Z - came[1].Z - 0.0))
+	local k = soft(t, 1.2, 2.05)
+	if k > 0 then
+		local a, b = pose[1].LookVector, stood[1].LookVector
+		local from, to = math.atan2(-a.X, -a.Z), math.atan2(-b.X, -b.Z)
+		local way = (to - from + math.pi) % (2 * math.pi) - math.pi
+		local now = CF(pose[1].X, 0, pose[1].Z) * A(0, from, 0)
+		local then_ = CF(stood[1].X, 0, stood[1].Z) * A(0, to, 0)
+		local at = CF(now.Position:Lerp(then_.Position, k)) * A(0, from + way * k, 0)
+		for i = 1, 6 do -- seen from himself he goes over into the other pose while he turns
+			went[i] = at * now:ToObjectSpace(pose[i]):Lerp(then_:ToObjectSpace(stood[i]), k)
 		end
-		return true
+		for i, side in { [5] = 1, [6] = -1 } do -- feet are lifted, one after the other
+			went[i] += V(0, 0.16 * math.max(0, sin((k * 3 + (side == 1 and 0 or 1)) * math.pi)) * (k < 1 and 1 or 0), 0)
+		end
+		for i = 1, 6 do
+			pose[i] = went[i]
+		end
 	end
-	local back = 3.12 - (t - 1.95) * 1.2
-	if back > OUT[1][1] then
-		return getsOut(back, pose, out)
-	end
-	seat(pose, CF(-0.5, 0, 10.2) * NOSE, 1.0, 2.2, 0.35)
 	return true
 end
 
 return {
-	stop4 = stop4, drive = drive, HOLD = 78, -- HOLD = how far the car door is open
+	back = back,
 	pose = {
-		S04 = {
-			vargo = function(t, pose, last)
-				local u = 1.72 + (t - 1.55) / 1.12
-				if u >= OUT[1][1] then
-					return getsOut(math.min(u, 3.2), pose, last)
-				end
-				seat(pose, CF(stop4(t), 0, 10.2) * NOSE, 1.0, 2.2, 0.35)
-				return true
-			end,
-			driver = function(t, pose)
-				seat(pose, CF(stop4(t), 0, 10.2) * NOSE, -1.05, -0.75, 0.15)
-				return true
-			end,
-		},
-		S15 = { vargo = getsIn },
-		DRIVE = {
-			vargo = function(t, pose)
-				seat(pose, drive(t), 1.0, 2.2, 0.35)
-				return true
-			end,
-			driver = function(t, pose)
-				seat(pose, drive(t), -1.05, -0.75, 0.15)
-				return true
-			end,
-		},
+		ARR = { vargo = rides("ARR"), driver = drives("ARR") },
+		OUT = { driver = drives("OUT") },
+		S15 = { vargo = getsIn, driver = drives("OUT", back) },
+		GO = { vargo = rides("GO", rolled), driver = drives("GO", rolled) },
 	},
 	after = { -- small changes of what was recorded: after[shot][who] = function(second, pose)
 		S06 = { -- the three stood in each other's arms and did not move at all
@@ -239,13 +185,6 @@ return {
 			heavy = function(_, pose) -- he goes out through the open door and not through the wall beside it
 				shift(pose, V(2.7, 0, 0))
 			end,
-			driver = function(t, pose) -- holds the car door, shuts it behind him
-				put(pose, V(-1.45, 0, 6.0), -90)
-				alive(pose, t, 4)
-				local a = rad(78 * (1 - soft(t, 3.2, 3.5)))
-				aim(pose, 4, V(0.16 + 2.2 * math.cos(a), 3.3, 7.7 - 2.2 * sin(a)), 1 - soft(t, 3.45, 3.8))
-				look(pose, -20)
-			end,
 		},
 	},
 	cams = {
@@ -253,14 +192,6 @@ return {
 			{ 0, V(-0.9, 5.95, -11.3), V(1.0, 3.95, -8.3), 37 },
 			{ 2.7, V(-0.85, 5.9, -11.2), V(1.03, 3.98, -8.3), 36 },
 			{ 4.4, V(-0.8, 5.6, -11.1), V(1.02, 4.2, -8.1), 35 },
-		},
-		S04 = { -- first the wheels, then his boots, then up to his face (he came out through roof, door and wheel in one second)
-			{ 0, V(-0.75, 0.9, -7.378), V(-0.528, 1.5, 4), 19 },
-			{ 1.2, V(-0.75, 0.9, -7.3), V(-0.45, 1.5, 4), 19 }, -- then down to the sill of the door: a boot comes out, the other, he stands up
-			{ 1.7, V(-0.75, 1.0, -7.2), V(0.95, 0.95, 4), 8.5 },
-			{ 2.65, V(-0.75, 1.1, -7.2), V(1.0, 1.05, 4), 8.5 },
-			{ 3.45, V(-0.75, 1.9, -7.2), V(0.85, 3.3, 4), 19 },
-			{ 4.6, V(-0.75, 1.9, -7.2), V(0.85, 3.35, 4), 19 },
 		},
 		S07 = { -- the black door frame filled half of the picture
 			{ 0, V(-4.7, 4.7, -19.5), V(-3.2, 4.1, -4), 27 },
@@ -279,8 +210,9 @@ return {
 			{ 2.6, V(-2.42, 3.95, -7.22), V(-0.98, 3.4, -6.22), 32 },
 		},
 		S15 = { -- the cart does not hide the car any more
-			{ 0, V(-0.3, 4.9, -7.6), V(0.7, 2.9, 8), 33 },
-			{ 4.4, V(-0.2, 4.8, -7.0), V(0.9, 2.7, 8), 30 },
+			{ 0, V(0.6, 4.7, -7.4), V(1.6, 2.7, 14), 30 },
+			{ 2.4, V(0.8, 4.5, -5.6), V(1.6, 2.6, 15), 26 },
+			{ 5.0, V(0.9, 4.4, -4.8), V(0.6, 2.6, 17), 26 },
 		},
 		S14 = {
 			{ 0, V(-4.4, 4.7, -18.5), V(-4.6, 4.45, -3.2), 18 },

@@ -1279,6 +1279,9 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: Hardcore warning pop-up + day counter with icon (A cave marks, B sunrise, C calendar) sent, waiting.
 - 2026-12-30 The Horizon: first 3 day icons rejected, 4 new ones sent (A-D). Daily skip = 15 Robux.
 - 2026-12-30 The Horizon: Support moves into the leaderboard as a big Donate button (A top right, B above the tabs) sent.
+- 2026-12-30 The Hit (user, video of version 13): first thing now = the car driving up and Vargo getting out of the car in the opening film, with really good animations: study real footage, make it in Blender, show and test it in Rustudio every time.
+- 2026-12-30 The Hit (user): the film car may be made bigger if needed. No bugs, nothing goes through walls or cars, do it really well.
+- 2026-12-30 The Hit, plan for the car scenes: car 1.25 times bigger, parks on the road at the curb (not on the pavement), new shot of it driving in and braking, new shot of Vargo getting out sideways (boot first, lean, rise, second boot, shuts the door), all made in Blender (film/lab/car.py) from measured stand-up motion capture.
 - 2026-12-30 The Horizon: Donate only on the Most donated tab, no heart. 3 button styles sent (A flat, B light bottom, C raised).
 - 2026-12-30 The Horizon: Donate button B, lobby + leaderboard + Hardcore APPROVED. Overview of all new UIs sent. Open: day counter letter, Hardcore friends rule, go for building.
 - 2026-12-30 The Horizon: empty leaderboard places show "Nobody yet" (shadow caveman in the top 3). Sent.
@@ -1292,3 +1295,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: build in Rustudio on a local copy, NEVER publish until he says so. Team added Verify code to the lobby (v151).
 - 2026-12-30 The Horizon: new UIs = UI ONLY in Rustudio, nothing connected (no server work).
 - 2026-12-30 The Horizon: all approved new UIs built as separate UI scripts in Rustudio copies (example numbers, nothing connected, NOT published). 6 icons uploaded, he must make them public.
+- 2026-12-30 The Hit: VERSION 14 on testing: opening film with the car driving in, Vargo getting out, getting in and driving off, all made in Blender. Waiting for his look.

@@ -62,11 +62,13 @@ local function unpack()
 		local bytes = Encoding:DecompressBuffer(Encoding:Base64Decode(buffer.fromstring(D.data)), Enum.CompressionAlgorithm.Zstd)
 		assert(buffer.len(bytes) == D.size, "the acting has the wrong length")
 		acting = Core.actors(D.tracks, bytes)
-		local D2 = require(here:WaitForChild("CutData2"))
-		local more = Encoding:DecompressBuffer(Encoding:Base64Decode(buffer.fromstring(D2.data)), Enum.CompressionAlgorithm.Zstd)
-		assert(buffer.len(more) == D2.size, "the new acting has the wrong length")
-		for id, men in Core.actors(D2.tracks, more) do
-			acting[id] = men
+		for _, name in { "CutData2", "CutData3" } do -- 3 = the car and the man who gets out of it, made in Blender (film/lab/car.py)
+			local D2 = require(here:WaitForChild(name))
+			local more = Encoding:DecompressBuffer(Encoding:Base64Decode(buffer.fromstring(D2.data)), Enum.CompressionAlgorithm.Zstd)
+			assert(buffer.len(more) == D2.size, "the new acting has the wrong length")
+			for id, men in Core.actors(D2.tracks, more) do
+				acting[id] = men
+			end
 		end
 	end)
 	unpacking = false
@@ -251,6 +253,7 @@ local function begin(name)
 	end)
 	self.folder.Parent = workspace
 	self.things = Things.new(map)
+	self.things.acting = self.acting
 	self.lamps = Lamps.new()
 	return self
 end
