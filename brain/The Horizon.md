@@ -1032,3 +1032,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - For building: world age = the player's oldest world; characters in a ViewportFrame need their meshes loaded first (use whenLoaded like the Customize page).
 - 2026-12-30 (user): LEADERBOARD APPROVED (v9: cavemen on card steps, world age + real time played, scroll list). World age of the OLDEST world = my suggestion, he did not object. Not built yet.
   - Still waiting for his yes: Hardcore page, lobby (Daily C + Settings in the update box + new menu order), day counter A or B, Hardcore with friends rule, skip price (9 Robux is my suggestion). Shown again in 1 picture.
+- 2026-12-30 (user): picking HARDCORE must show a WARNING. The day counter must look better and have its own ICON.
+  - Sent: warning = his own confirm box ("You only get one life. If you die, this world is deleted forever." Cancel / I understand). Day = third row under time + temperature, same icon column. Icons: A cave marks (tally, my pick), B sunrise, C calendar. Waiting for his pick. Icons NOT uploaded.
+  - Still open: friends rule in Hardcore, skip price, lobby page yes/no. Files: `design/new_uis/hardcore.luau`, `day_counter.luau`, `day_icons.js`.

@@ -7,8 +7,9 @@ task.spawn(function()
  print("CL clock",tl.Text,tostring(tl.Position),tl.TextSize,tp and tp.Name,tp and tostring(tp.Position),tp and tp.TextSize)
  local a=tp:Clone() a.Name="Day" a.Text="Day 13" a.Position=tp.Position+UDim2.fromOffset(0,28) a.Parent=ck
  local hz=ck:FindFirstChild("TempHaze") local h2=hz and hz:Clone() if h2 then h2.Position=hz.Position+UDim2.fromOffset(0,28) h2.Parent=ck end
- local gui=Instance.new("ScreenGui") gui.Name="DayBig" gui.IgnoreGuiInset=true gui.DisplayOrder=50 gui.Parent=pg
- local b=tl:Clone() b.Name="Day2" b.Text="Day 13" b.Position=tl.Position-UDim2.fromOffset(92,0) b.Visible=false b.Parent=ck
- while D.T()<ST+1 do task.wait() end a.Visible=false if h2 then h2.Visible=false end b.Visible=true
- while D.T()<ST+2 do task.wait() end b.Visible=false a.Visible=true if h2 then h2.Visible=true end 
+ local th=ck:FindFirstChild("TempIcon",true) local q=ic:Clone() q.Name="DayIcon" q:ClearAllChildren() q.Visible=true q.ImageColor3=Color3.new(1,1,1) q.ImageTransparency=0 q.Size=UDim2.fromOffset(40,40) q.Position=th.Position+UDim2.fromOffset(0,28) q.Parent=ck
+ local function I(n,s) q.Image="rbxassetid://99900000000"..n q.Size=UDim2.fromOffset(s,s) print("CL icon",n) end
+ I(132,35) task.wait(.4) I(133,36) task.wait(.4) I(131,42)
+ while D.T()<ST+1 do task.wait() end I(132,35)
+ while D.T()<ST+2 do task.wait() end I(133,36)
 end)
