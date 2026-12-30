@@ -235,7 +235,7 @@ local function faceYou(G) -- he turns his chair to where you stand, so you see h
 end
 local function ring()
 	return function(G)
-		G.play({ sound("phone_ring", "receiver"), { "wait", 1.2 } })
+		G.play({ sound("phone_bell", "receiver"), { "wait", 1.2 } })
 	end
 end
 local function talking(G) -- his hand is on the receiver: the rings go on only while it lies there
@@ -289,7 +289,7 @@ local function put(G)
 		G.play({ say("M2_YOU_03"), { "wait", 1.6 }, say("M2_NEPHEW_02"), { "wait", 1.5 }, conta("look", "you"), say("M2_CONTA_03"), { "wait", 1.2 } })
 	end
 	G.play({ conta("pose", "sit_lean"), say("M2_CONTA_04"), say("M2_YOU_04"), conta("pose", "sit_chair"), conta("look", "NEPHEW"), say("M2_CONTA_05"), conta("look", WINDOW), say("M2_CONTA_06"),
-		conta("look", PHONE), say("M2_CONTA_07"), { "wait", 1.2 }, sound("phone_ring", "receiver"), conta("act", "take", 1.6), function()
+		conta("look", PHONE), say("M2_CONTA_07"), { "wait", 1.2 }, sound("phone_bell", "receiver"), conta("act", "take", 1.6), function()
 		S.rings = true
 	end })
 end
@@ -380,7 +380,7 @@ local office = {
 
 -- ===== 2.7 the cage
 local function charge(n)
-	return { set("charge" .. n), sound("charge_stick", "charge" .. n), function(G)
+	return { set("charge" .. n), function(G)
 		S.n = (S.n or 0) + 1
 		if S.n == 1 then
 			G.run({ { "music", "PULSE tone_clock" }, hint("cage", 2) })

@@ -25,13 +25,6 @@ local SoundService = game:GetService("SoundService")
 local Terrain = workspace.Terrain
 local D = require(RS:WaitForChild("SoundData"))
 local Fetch = require(RS:WaitForChild("Fetch"))
-for name, same in { -- names other jobs use for a sound that is there under another name
-	phone_up = "phone_pick", phone_down = "phone_on_wood", phone_put = "phone_on_wood", hang_up = "phone_hang", paper_up = "paper", paper_down = "envelope_down", paper_take = "paper",
-	dog_growl = "dog_door", dog_bark = "dog_door", coin_drop = "coin_down", coin_slide = "coin_push", door_scrape = "table_push", dust_fall = "stone_fall", lock_turn = "key_turn",
-	radio_tap = "tap_mic", safe_bolt = "safe_open", switch_big = "main_switch", visor_drop = "clasp",
-} do
-	D.pack[name] = D.pack[name] or D.pack[same]
-end
 
 local Mix = {}
 local function lin(db)
@@ -157,6 +150,25 @@ for name, piece in table.clone(D.pack) do -- the sounds of 30 Dec 2026 (audio/re
 	if own and (Ids[piece.file] or D.id[piece.file] or 0) ~= 0 then
 		D.pack[own] = piece
 	end
+end
+for name, f in pairs(D.film) do -- the names of the opening films are good everywhere (ring_touch, envelope_down, steps_wet ...)
+	local p = D.pack[f.pack]
+	if not D.pack[name] and p then
+		local x = table.clone(p)
+		x.at, x.long = {}, {}
+		for i, n in ipairs(f.take) do
+			x.at[i], x.long[i] = p.at[n], p.long[n]
+		end
+		x.speed = f.speed
+		D.pack[name] = x
+	end
+end
+for name, same in { -- names other jobs use for a sound that is there under another name
+	phone_up = "phone_pick", phone_down = "phone_on_wood", phone_put = "phone_on_wood", hang_up = "phone_hang", paper_up = "paper", paper_down = "envelope_down", paper_take = "paper",
+	dog_growl = "dog_door", dog_bark = "dog_door", coin_drop = "coin_down", coin_slide = "coin_push", door_scrape = "table_push", dust_fall = "stone_fall", lock_turn = "key_turn",
+	radio_tap = "tap_mic", far_chain = "chain_big", far_drop = "drip", car_leave = "car_start", charge_stick = "charge_set", knife_out_of_wood = "knife_wood_out", safe_bolt = "safe_open", switch_big = "main_switch", visor_drop = "clasp",
+} do
+	D.pack[name] = D.pack[name] or D.pack[same]
 end
 local function url(file) -- address of a file, nil = not there: silent
 	local id = Ids[file] or D.id[file]
@@ -288,6 +300,13 @@ function Mix.lead(name)
 end
 function Mix.at(where, name, o)
 	local p = D.pack[name]
+	if not p and D.loop[name] then -- something that keeps on sounding, asked for like a short one: some seconds of it (o.secs)
+		local h = Mix.loop(where, name, { loud = o and o.loud, group = o and o.group, fade = 0.4 })
+		task.delay(o and o.secs or 6, function()
+			h:stop(0.8)
+		end)
+		return h.sound
+	end
 	if not p or not url(p.file) then
 		return nil
 	end
@@ -326,7 +345,7 @@ function Mix.at(where, name, o)
 			e = q
 		end
 	end
-	local s, speed = e.s, (o.speed or 1) * (1 + p.wobble * (2 * math.random() - 1))
+	local s, speed = e.s, (o.speed or 1) * (p.speed or 1) * (1 + p.wobble * (2 * math.random() - 1))
 	if e.on then
 		s:Stop()
 	end

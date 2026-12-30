@@ -22,6 +22,37 @@ PLACES = {"shared": (["ReplicatedStorage"], "ModuleScript"), "client": (["Starte
           "gui": (["StarterGui", "MainMenu"], "LocalScript")}
 
 
+def listen(name, src):
+    """SOUND_LOG=1: the place writes down every sound: SND second kind name loudness where, and what was asked for and stayed silent (tests/sounds.py reads it). Never for a place that is published"""
+    def wrap(what, fn, body):
+        return f"\ndo local old = {what}.{fn} {what}.{fn} = function(...) local a, r, n = {{ ... }}, old(...) {body} return r, n end end\n"
+    out = lambda text, more: text[: text.rindex("return ")] + more + text[text.rindex("return "):]
+    if name == "Mix":
+        src = out(src, wrap("Mix", "at", """local p = D.pack[a[2]]
+            local where = a[1] == nil and "me" or typeof(a[1]) == "Instance" and a[1].Name or type(a[1]) == "string" and a[1] or "spot"
+            local to = a[1] ~= nil and find(a[1])
+            to = to and spot(to)
+            local far = to and math.floor((to - workspace.CurrentCamera.CFrame.Position).Magnitude) or 0
+            print(string.format("SND %.2f %s %s %.2f %s %d", os.clock(), r and "at" or not p and "NONAME" or not url(p.file) and "NOFILE" or a[1] ~= nil and not to and "NOPLACE" or "far", tostring(a[2]), r and r.Volume or 0, (string.gsub(where, "%s", "_")), far))"""))
+        src = out(src, wrap("Mix", "make", """print(string.format("SND %.2f %s %s", os.clock(), r and "loop" or D.loop[a[1]] and "NOFILE" or "NONAME", tostring(a[1])))"""))
+        src = out(src, wrap("Mix", "music", """print(string.format("SND %.2f music %s", os.clock(), (string.gsub(tostring(a[1]), "%s", "_"))))"""))
+    elif name == "GunSounds":
+        for fn, k in (("play", 1), ("at", 2), ("film", 1), ("shot", 1)):
+            src = out(src, wrap("GunSounds", fn, f"""print(string.format("SND %.2f %s %s", os.clock(), LIST[a[{k}]] and "gun" or "gun?", tostring(a[{k}])))"""))
+    elif name == "Steps":
+        for fn in ("mine", "npc", "at", "shards"):
+            src = out(src, wrap("Steps", fn, f"""print(string.format("SND %.2f step {fn}", os.clock()))"""))
+    elif name == "Voice":
+        src = src.replace("local function sound(t, v, o)\n", """local function sound(t, v, o)\n\tprint(string.format("SND %.2f voice %s %s", os.clock(), tostring(t.id or v.file), url(v.file) and v.file or "NOFILE"))\n""", 1)
+    elif name == "City":
+        src = src.replace("local function fire(e, name, n, to, loud)\n", """local function fire(e, name, n, to, loud)\n\tprint(string.format("SND %.2f %s %s", os.clock(), D.pack[name] and "city" or "NONAME", tostring(name)))\n""", 1)
+    elif name == "MissionClient":
+        src = src.replace("\tlocal fn = SHOW[word]\n", """\tlocal fn = SHOW[word]\n\tprint(string.format("SND %.2f DO %s %s %s", os.clock(), tostring(word), (string.gsub(tostring(a[2]), "%s", "_")), (string.gsub(tostring(a[3]), "%s", "_"))))\n""", 1)
+    elif name == "Use":
+        src = src.replace("function Use.reached(id)", """function Use.reached(id)\n\tprint(string.format("SND %.2f USE %s %s", os.clock(), tostring(id), all[id] and string.gsub(tostring(all[id].word or all[id].verb or all[id].text), "%s", "_") or ""))\n\t""", 1)
+    return src
+
+
 def scripts(dev=False, menu=True):
     """[{file, parent, class, name, source, off}] of src/ (and dev/). Name.lua = ModuleScript, Name.client.lua, Name.server.lua. First line `--@off why` = built in, but switched off, `--@in StarterGui.Name` = put it there"""
     out = []
@@ -41,6 +72,8 @@ def scripts(dev=False, menu=True):
             else:
                 parent = PLACES[kind][0] + list(f.parent.relative_to(top).parts)
             src = f.read_text()
+            if os.environ.get("SOUND_LOG"):
+                src = listen(f.stem.split(".")[0], src)
             home = re.match(r"--@in ([\w.]+)", src)  # first line `--@in StarterGui.BugReport` = put it there
             if home:
                 parent = home[1].split(".")

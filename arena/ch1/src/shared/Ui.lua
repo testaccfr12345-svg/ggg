@@ -1321,9 +1321,9 @@ function Ui.tick(loud) -- loud = part of the normal one (the mouse only passes o
 	SoundService:PlayLocalSound(click)
 end
 local SOUNDS = { open = "paper_fly", close = "paper_turn", page = "page" }
-function Ui.sound(what) -- "open" a page comes, "close" it goes, "page" from one page to the next
+function Ui.sound(what, loud) -- "open" a page comes, "close" it goes, "page" from one page to the next
 	pcall(function()
-		require(ReplicatedStorage.Mix).at(nil, SOUNDS[what] or what)
+		require(ReplicatedStorage.Mix).at(nil, SOUNDS[what] or what, { loud = loud, group = require(ReplicatedStorage.Mix).G.Ui })
 	end)
 end
 
@@ -1335,6 +1335,10 @@ function Flat:brush(on, seconds) -- the yellow stroke behind the word: painted w
 	if on == self.painted then
 		return
 	end
+	if on and self.made and os.clock() - self.made > 0.3 then -- not while the page comes
+		Ui.sound("ui_brush", 0.35)
+	end
+	self.made = self.made or os.clock()
 	self.painted = on
 	self.label:color(on and (self.o.dark and C.W or C.INK) or self.o.color or C.W)
 	if on then

@@ -928,7 +928,7 @@ local function step()
 	end
 	if now > S.look then
 		if not van.hum and Late.has("Mix", "loop") then
-			local ok, h = pcall(Mix.loop, van.model, "van_ride", { fade = 0.5, keep = true })
+			local ok, h = pcall(Mix.loop, van.model, "van_idle", { fade = 0.5, keep = true, speed = 1.35, loud = 1.3 })
 			van.hum = ok and h or nil
 		end
 		if van.hum then

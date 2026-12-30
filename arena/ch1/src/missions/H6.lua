@@ -22,7 +22,7 @@ local function ending(G)
 	end
 	-- the van leaves with both of them, and he may run after it: it is faster
 	G.play({ { "spawn", "ROSA" }, { "wait", 0.1 }, { "order", "ROSA", "ride", "Van", { seat = "SeatDriver", pose = "drive" } } })
-	G.play({ { "peace", "off" }, { "objective", 7 }, { "vehicle", "Van", "van_out" }, { "music", "PULSE" }, { "sound", "car_leave", "VanDoor" }, { "wait", 0.9 } })
+	G.play({ { "peace", "off" }, { "objective", 7 }, { "vehicle", "Van", "van_out" }, { "music", "PULSE" }, { "wait", 0.9 } })
 	G.run({ { "talk", "YOU", { "H6_YOU_08" } } })
 	G.run({ { "sound", "bang_door", "Van" }, { "wait", 1.1 }, { "sound", "bang_door", "Van" }, { "wait", 0.8 }, { "sound", "bang_door", "Van" } }) -- Elena beats on the back doors
 	G.play({ { "wait", 4.6 }, { "objective", false }, { "fade", "out", 0.15, wait = true }, { "peace", "on", pace = 0.01 }, { "clear", "friends" }, { "music", "SILENCE" }, { "wait", 1.8 }, { "card", "chapter2" }, { "wait", 4.5 }, { "fact", "chapterDone" }, { "finish" } })

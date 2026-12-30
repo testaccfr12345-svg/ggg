@@ -315,9 +315,9 @@ THINGS += [
     dict(name="StairDoor", kind="door", attr=dict(Flag="stairdoor", Angle=100, Seconds=.45, Sound="door_open"), b=[67.4, 67.7, S, S + 7.3, 323.9, 328.9], look="PaintGreen", pivot=[67.55, S, 323.9]),
 ]
 THINGS += [
-    dict(name="FlatDoor1", kind="door", attr=dict(Flag="doorshut1", Angle=150, Seconds=.45, Sound="prop_door", Thin=True), b=[66, 69.8, 28, 35.2, 253.98, 254.2], look="PaintGreen", pivot=[66, 28, 254.1], ajar=-150),
-    dict(name="FlatDoor2", kind="door", attr=dict(Flag="doorshut2", Angle=150, Seconds=.45, Sound="prop_door", Thin=True), b=[74, 77.8, 28, 35.2, 253.98, 254.2], look="PaintGreen", pivot=[74, 28, 254.1], ajar=-150),
-    dict(name="FlatDoor3", kind="door", attr=dict(Flag="doorshut3", Angle=150, Seconds=.45, Sound="prop_door", Thin=True), b=[84, 87.8, 28, 35.2, 253.98, 254.2], look="PaintGreen", pivot=[84, 28, 254.1], ajar=-150),
+    dict(name="FlatDoor1", kind="door", attr=dict(Flag="doorshut1", Angle=150, Seconds=.45, Sound="door_bang", Thin=True), b=[66, 69.8, 28, 35.2, 253.98, 254.2], look="PaintGreen", pivot=[66, 28, 254.1], ajar=-150),
+    dict(name="FlatDoor2", kind="door", attr=dict(Flag="doorshut2", Angle=150, Seconds=.45, Sound="door_bang", Thin=True), b=[74, 77.8, 28, 35.2, 253.98, 254.2], look="PaintGreen", pivot=[74, 28, 254.1], ajar=-150),
+    dict(name="FlatDoor3", kind="door", attr=dict(Flag="doorshut3", Angle=150, Seconds=.45, Sound="door_bang", Thin=True), b=[84, 87.8, 28, 35.2, 253.98, 254.2], look="PaintGreen", pivot=[84, 28, 254.1], ajar=-150),
     dict(name="ShedFlap", kind="door", attr=dict(Flag="shedflap", Tip=90, Seconds=.4, Sound="sheet_clang"), b=[121.4, 128.6, 46, 46.25, 240, 248], look="RoofTin", pivot=[125, 46.1, 240.1]),
     dict(name="ShedPost", kind="hide", attr=dict(Flag="shedflap", Thin=True), b=[127.6, 128, 38, 46, 247.2, 247.6], look="Wood"),
 ]

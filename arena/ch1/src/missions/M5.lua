@@ -718,7 +718,7 @@ return {
 					if G.my.up then
 						return
 					end
-					G.run({ { "sound", "phone_ring", "PhoneStand" } })
+					G.run({ { "sound", "phone_bell", "PhoneStand" } })
 					if not G.wait(4) then
 						return
 					end

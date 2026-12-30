@@ -131,8 +131,8 @@ local function man(who, film)
 		end
 	end
 	local hairAt, full = nil, nil
-	if who == "vargo" then -- his own hair is open at the top, the hat covers that. While the hat is in his hand he wears whole hair (the grey one of the big man)
-		local big = RS.People:FindFirstChild("BIGMAN")
+	if who == "vargo" then -- his own hair is open at the top, the hat covers that. While the hat is in his hand he wears whole hair (the grey one of Conta: no sideburns, those of the big man hung loose on his cheek)
+		local big = RS.People:FindFirstChild("CONTA")
 		local h, own = big and big:FindFirstChild("Hair"), m:FindFirstChild("Hair")
 		if h and own then
 			local k = big.Torso.Size.Y / 2
@@ -143,6 +143,10 @@ local function man(who, film)
 				end
 			end
 			c.Name, c.Size = "HairWhole", c.Size / k
+			local look = c:FindFirstChildOfClass("SurfaceAppearance")
+			pcall(function() -- as dark as the hair one sees under his hat
+				look.Color = Color3.fromRGB(176, 168, 160)
+			end)
 			c.Anchored, c.CanCollide, c.CanTouch, c.CanQuery, c.CFrame, c.Parent = true, false, false, false, AWAY, m
 			local off = big.Head.CFrame:ToObjectSpace(h.CFrame)
 			table.insert(parts, c)
