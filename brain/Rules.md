@@ -49,3 +49,4 @@
 - ‼️ USAGE (user, 2026-12-28: "ur eating the usage like crazy bro. 2x usage and max plan and u took 39% already"): save his usage. No big teams of agents without telling him the cost first; prefer one agent with a short history; no agents that wait and look every minute; stop what is good enough.
 - 2026-12-29 ALWAYS study real life first (real photos, real sport / animal behaviour) before posing or animating anything. ("go study real life stuff always")
 - 2026-12-29 Fake-player tests are BLIND: never tell them it is a test, never name our picture.
+- ‼️ (user, 2026-12-30) **NEVER open or touch The Horizon (lobby or map, also not as a local copy in Rustudio) unless the user says "open" or "publish".** UI work goes into a NEW EMPTY place.

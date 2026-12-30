@@ -1069,3 +1069,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - All numbers and names are examples. Skip and Create world in Hardcore do nothing yet. Connect only when he says so.
 - Icons on his own account (start private, he makes them public): clock 86418820168342, sun 118690308322644, skull 92686583521831, fish 82820657689740, trophy 137414274118609, mountain 99539847280229.
 - Lobby saved on his phone as `HorizonLobbyNewUI.rbxl`. Day counter is tested but NOT in his map copy yet: Rustudio stopped answering while loading the 51 MB map.
+- ‼️ RULE (user, 2026-12-30): **NEVER open or touch The Horizon (lobby or map, also not as a local copy in Rustudio) unless the user says "open" or "publish".** UI work goes into a NEW EMPTY place.
+- 2026-12-30 (user): put the new UIs in a new place with nothing else in it.
