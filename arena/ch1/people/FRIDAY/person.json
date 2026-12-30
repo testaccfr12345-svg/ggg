@@ -19,17 +19,18 @@
  "build": {
   "fbx": "FRIDAY.fbx",
   "textures": {"C": "FRIDAY_C.png", "N": "FRIDAY_N.png", "R": "FRIDAY_R.png"},
-  "triangles": 1917,
+  "triangles": 5575,
   "pixels_per_stud": 152,
   "hide": ["Torso", "Left Leg", "Right Leg"],
   "pieces": {
-   "Clothes_Torso": {"block": "Torso", "size": [2.0252, 2.07, 1.163], "offset": [0.0, 0.035, 0.0065], "triangles": 679},
-   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0314, 2.0, 1.084], "offset": [-0.0137, 0.0, 0.0], "triangles": 128},
-   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0314, 2.0, 1.084], "offset": [0.0137, 0.0, 0.0], "triangles": 128},
-   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0389, 2.0345, 1.0722], "offset": [-0.0167, 0.0116, 0.0], "triangles": 112},
-   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0389, 2.0345, 1.0722], "offset": [0.0167, 0.0116, 0.0], "triangles": 112},
+   "Clothes_Torso": {"block": "Torso", "size": [1.999, 2.0699, 1.159], "offset": [0.0, 0.0351, 0.0055], "triangles": 1528},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0274, 1.9998, 1.084], "offset": [-0.0157, 0.0, 0.0], "triangles": 783},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0274, 1.9998, 1.084], "offset": [0.0157, 0.0, 0.0], "triangles": 783},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0361, 2.0345, 1.0722], "offset": [-0.0181, 0.0117, 0.0], "triangles": 861},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0361, 2.0345, 1.0722], "offset": [0.0181, 0.0117, 0.0], "triangles": 862},
    "Hair": {"block": "Head", "size": [1.2787, 0.9872, 1.2566], "offset": [0.0027, 0.1974, 0.0167], "triangles": 364},
    "Prop_Umbrella": {"block": "Right Arm", "size": [3.9, 3.9, 3.3695], "offset": [0.0, -0.86, -1.0953], "triangles": 394}
-  }
+  },
+  "soft": true
  }
 }

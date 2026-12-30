@@ -1060,7 +1060,7 @@ function Strip:layout()
 	local by = self.hud and k or 1
 	self.gui.Size = UDim2.fromOffset(self.w, self.h)
 	local out, high = round(self.look.out * by), round(self.h * self.look.over)
-	local wide = round(math.max(self.w + 2.25 * out, self.w / BRUSH.full)) -- the torn ends always lie outside of the words
+	local wide = round(math.max(self.w + 2.9 * out, (self.w + 0.5 * out) / 0.76)) -- the torn ends always lie outside of the words
 	self.back.Position, self.back.Size = UDim2.fromOffset(round((self.w - wide) / 2), round((self.h - high) / 2)), UDim2.fromOffset(wide, high)
 	if self.sign then
 		local n = round(9 * by)

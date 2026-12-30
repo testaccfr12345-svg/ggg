@@ -13,6 +13,7 @@ local Look = require(script.Parent:WaitForChild("FilmLook"))
 local Arms = require(script.Parent:WaitForChild("Arms"))
 local FilmFx = require(script.Parent:WaitForChild("FilmFx"))
 local Lines = require(script.Parent:WaitForChild("Lines"))
+local Fix = require(script.Parent:WaitForChild("ShotFix"))
 
 local V, CF, A = Vector3.new, CFrame.new, CFrame.Angles
 local sin, cos, rad, TAU = math.sin, math.cos, math.rad, 2 * math.pi
@@ -126,6 +127,14 @@ function Things.new(map)
 	for _, m in self.sets do
 		m:PivotTo(m == self.sets.room and Things.ROOM or Things.SHOP)
 	end
+	local box = self.sets.clean and self.sets.clean:FindFirstChild("Hd_ToolBox", true)
+	for _, a in box and box:GetDescendants() or {} do -- in the low sun its red was pink
+		if a:IsA("SurfaceAppearance") then
+			pcall(function()
+				(a :: any).Color = Color3.fromRGB(168, 58, 48)
+			end)
+		end
+	end
 	-- the moving parts of both shops. Pivots stay in shop space
 	local function split(shop, tag)
 		if not shop then
@@ -178,6 +187,11 @@ function Things.new(map)
 				p.CFrame = AWAY
 			end
 			self.things[name] = o
+		end
+		for _, p in car:GetChildren() do -- dark glass on every side: it was black in one shot and clear in the next
+			if p:IsA("BasePart") and p.Material == Enum.Material.Glass then
+				p.Material, p.Transparency, p.Reflectance, p.Color = Enum.Material.SmoothPlastic, 0.3, 0.06, Color3.fromRGB(10, 12, 14)
+			end
 		end
 		piece("carDoor", { "DoorRR", "WinRR" }, CF(2.75, 1.7, 0.66))
 		piece("carWindow", { "WinRL" }, CF())
@@ -241,9 +255,9 @@ function Things.new(map)
 		self.things.Gold = thing(g)
 	end
 	local brass = Instance.new("Model")
-	for _, p in { { "Case", 0.30, 0.125, 0, Color3.fromRGB(214, 160, 48) }, { "Rim", 0.03, 0.145, -0.15, Color3.fromRGB(226, 176, 70) }, { "Mouth", 0.004, 0.10, 0.1515, Color3.fromRGB(20, 16, 10) } } do
+	for _, p in { { "Case", 0.25, 0.125, 0.02, Color3.fromRGB(158, 112, 44) }, { "Neck", 0.05, 0.112, 0.145, Color3.fromRGB(146, 100, 40) }, { "Groove", 0.03, 0.105, -0.115, Color3.fromRGB(74, 48, 20) }, { "Rim", 0.026, 0.14, -0.14, Color3.fromRGB(168, 122, 52) }, { "Primer", 0.004, 0.05, -0.1535, Color3.fromRGB(150, 146, 136) }, { "Mouth", 0.004, 0.09, 0.1705, Color3.fromRGB(14, 11, 8) } } do
 		local c = Instance.new("Part")
-		c.Name, c.Shape, c.Size, c.Color, c.Material, c.Reflectance = p[1], Enum.PartType.Cylinder, V(p[2], p[3], p[3]), p[5], p[1] == "Mouth" and Enum.Material.SmoothPlastic or Enum.Material.Metal, p[1] == "Mouth" and 0 or 0.12
+		c.Name, c.Shape, c.Size, c.Color, c.Material, c.Reflectance = p[1], Enum.PartType.Cylinder, V(p[2], p[3], p[3]), p[5], p[1] == "Mouth" and Enum.Material.SmoothPlastic or Enum.Material.Metal, p[1] == "Mouth" and 0 or 0.22
 		c.TopSurface, c.BottomSurface, c.CFrame, c.Parent = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth, CF(p[4], 0, 0), brass
 	end
 	brass.WorldPivot, brass.Parent = CF(), self.folder
@@ -510,16 +524,39 @@ end
 local function nut(self, at, turn) -- the brass nut on its chain, flat to +z
 	self:put("Nut", CF(at) * (turn or CF()))
 end
+local function strand(self, name, from, to) -- half a chain, exactly as long as from here to there (it was always 1.4 long: its ends stood up beside his cheeks and came out of Vargo's arm, video of 30 Dec 2026)
+	local o = self.things[name]
+	if not o then
+		return
+	end
+	if not o.size then
+		o.size, o.base = {}, table.clone(o.offs)
+		for i, p in o.parts do
+			o.size[i] = p.Size
+		end
+	end
+	local k = math.clamp((to - from).Magnitude / 1.41, 0.08, 1)
+	if math.abs(k - (o.k or 1)) > 0.01 then
+		o.k = k
+		local w = math.clamp(math.sqrt(k), 0.6, 1)
+		for i, p in o.parts do
+			p.Size = o.size[i] * V(w, k, w)
+			o.offs[i] = CF(o.base[i].Position * V(w, k, w)) * o.base[i].Rotation
+		end
+	end
+	self:put(name, up(from, to))
+end
 local function pendant(self, m, sway) -- hangs out of his collar. Bent over, it swings free in front of him
 	if not m then
 		return nil
 	end
 	local T = m[1]
-	local n = T * V(0, 0.95, -0.5)
-	local bend = math.max(0, -T.ZVector.Y)
-	local p = n + V(sway or 0, -0.62 - 0.25 * bend, -0.02 - 0.55 * bend)
-	self:put("Strand", up(p, T * V(0.33, 1, -0.44)))
-	self:put("Strand2", up(p, T * V(-0.33, 1, -0.44)))
+	local bend = math.max(0, T.ZVector.Y)
+	local lies = T * V((sway or 0) * 0.5, 0.33, -0.6) -- upright or leaning back it lies on his chest, bent over it hangs free
+	local hangs = T * V(0, 0.95, -0.55) + V(sway or 0, -0.62 - 0.1 * bend, 0)
+	local p = mix(lies, hangs, cl(bend * 6))
+	strand(self, "Strand", p, T * V(0.3, 0.97, -0.535))
+	strand(self, "Strand2", p, T * V(-0.3, 0.97, -0.535))
 	nut(self, p - V(0, 0.12, 0), CFrame.lookAt(Vector3.zero, (T.LookVector * V(1, 0, 1)).Unit))
 	return p
 end
@@ -608,15 +645,12 @@ function SHOT.S03(self, t, T, men, cam)
 	onCart(self, nil, true)
 	self.seen.torch = { at = V(-0.95, 3.7, -11.9), to = m and m[2].Position or NUT } -- you still hold it, beside the camera
 end
-local function stop4(t)
-	return 11 - 11.5 * (1 - (1 - cl((t + 0.4) / 1.5)) ^ 2.2)
-end
 function SHOT.S04(self, t, T)
 	door(self, HALF)
 	lamp(self, T)
 	onCart(self)
-	local x = stop4(t)
-	car(self, parked(self, x), -x / WHEEL, 62 * E(t, 1.6, 2.1), 0, false)
+	local x = Fix.stop4(t)
+	car(self, parked(self, x), -x / WHEEL, Fix.HOLD * E(t, 1.2, 1.8), 0, false)
 end
 function SHOT.S05(self, t, T, men, cam)
 	door(self, HALF)
@@ -659,11 +693,16 @@ function SHOT.S09(self, _, T, men)
 	end
 end
 function SHOT.S10(self, t, T, men)
-	local x = -3 - 1.15 * E(t, 0.9, 2.1)
-	talk(self, T, men, x)
-	if men.marco then
-		wrench(self, V(x + 0.45, CART + 0.11 + 0.95 * (1 - E(t, 1.5, 2.2)), -4.6), hand(men.marco, "r"))
+	local x = -3.3
+	if men.marco then -- the wrench comes out of his fist, its jaw pushes the envelope over the steel
+		local H = hand(men.marco, "r")
+		local to = V(-4.7, H.Y, -4.55) - H
+		local down = H.Y - (CART + 0.1)
+		local jaw = H + to.Unit * math.sqrt(math.max(0.2, 1.62 ^ 2 - down ^ 2)) - V(0, down, 0)
+		x = math.min(x, jaw.X - 0.42)
+		wrench(self, jaw, H)
 	end
+	talk(self, T, men, x)
 end
 function SHOT.S11(self, _, T, men)
 	talk(self, T, men, -4.15)
@@ -678,23 +717,28 @@ function SHOT.S13(self, t, T, men) -- one finger lifts the nut from his chest, i
 		return
 	end
 	local C = m[1]
-	local rest, high = C * V(0, 0.33, -0.60), C * V(0, 0.56, -0.86)
+	local rest, high = C * V(0, 0.33, -0.62), C * V(0, 0.52, -0.92)
 	local fall = cl((t - 2.2) / 0.12)
-	local q = E(t, 0.35, 1.05) * (1 - fall * fall)
+	local q = E(t, 0.75, 1.3) * (1 - fall * fall)
 	local after = t > 2.32 and math.exp(-(t - 2.32) * 5) * sin((t - 2.32) * 22) * 0.05 or 0
 	local at = mix(rest, high, q) + C.LookVector * after
-	self:put("Strand", up(at + V(0, 0.12, 0), C * V(0.33, 1, -0.44)))
-	self:put("Strand2", up(at + V(0, 0.12, 0), C * V(-0.33, 1, -0.44)))
-	nut(self, at, CFrame.lookAt(Vector3.zero, C.LookVector) * A(rad(-38 * q + 300 * after), 0, 0))
-	local low, reach = V(-1.75, 2.75, -5.75), V(-0.05, -0.17, 0.02)
-	local tip = t < 2.25 and mix(low, at + reach, E(t, 0, 0.75)) or mix(high + reach, low, E(t, 2.42, 3.2))
-	self:put("HandNear", toward(tip, tip + V(-1.05, -0.55, 0.55))) -- hand and white cuff of the hat, +Z runs up the arm
+	local u = V(-0.86, -0.24, 0.42).Unit -- his arm comes from there, the open side of the hand is up
+	local n = (Vector3.yAxis - u * u.Y).Unit
+	local flat = CFrame.lookAt(Vector3.zero, n, -u)
+	local turn = CFrame.lookAt(Vector3.zero, C.LookVector):Lerp(flat, q)
+	local ring = at + mix(V(0, 0.12, 0), -u * 0.13, q) -- where the chain goes through
+	strand(self, "Strand", ring, C * V(0.3, 0.97, -0.535))
+	strand(self, "Strand2", ring, C * V(-0.3, 0.97, -0.535))
+	nut(self, at, turn)
+	local under = u * mix(0.12, -0.2, q) - n * (0.235 + mix(0.15, 0.05, q)) -- the nut lies in his hand
+	local low = V(-1.9, 2.6, -5.7)
+	local tip = t < 2.2 and mix(low, at + under, E(t, 0, 0.72)) or mix(high + under, low, E(t, 2.2, 2.9))
+	self:put("HandNear", toward(tip, tip + u))
 end
 SHOT.S14 = SHOT.S11
 function SHOT.S15(self, t, T, men)
 	talk(self, T, men, -4.15)
-	local x = -0.5 - 22 * E(t, 3.4, 6.5)
-	car(self, parked(self, x), -x / WHEEL, 62 * (1 - E(t, 2, 2.3)), 0, t > 2.9)
+	car(self, parked(self, -0.5), 0, Fix.HOLD * (1 - E(t, 3.2, 3.5)), 0, t > 3.8)
 end
 function SHOT.S16(self, t, T, men, cam)
 	door(self, OPEN)
@@ -835,7 +879,7 @@ function SHOT.HOME(self, t) -- picture 5: his door is open again, the lamp swing
 end
 
 -- for the shots of Payback: the same pieces
-Things.kit = { E = E, cl = cl, mix = mix, up = up, toward = toward, door = door, lamp = lamp, car = car, parked = parked, nut = nut, pendant = pendant, onCart = onCart, flat = flat, own = own, OPEN = OPEN, HALF = HALF, WHEEL = WHEEL }
+Things.kit = { strand = strand, drive = Fix.drive, E = E, cl = cl, mix = mix, up = up, toward = toward, door = door, lamp = lamp, car = car, parked = parked, nut = nut, pendant = pendant, onCart = onCart, flat = flat, own = own, OPEN = OPEN, HALF = HALF, WHEEL = WHEEL }
 function Things:frame(shot, t, T, men, cam)
 	self.count += 1
 	self.n = 0

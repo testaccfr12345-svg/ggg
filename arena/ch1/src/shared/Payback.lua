@@ -19,7 +19,7 @@ local function gun(kit, set, man)
 	local high = side:Cross(d)
 	local back = arm * V(0, 0, -1) - arm.Position
 	local up = (high * flat + back * (1 - flat)).Unit
-	local at = arm * V(0, -1, 0) + d * 0.36 + up * 0.12
+	local at = arm * V(0, -1, 0) + d * 0.18 + up * 0.38 -- the grip is inside of the fist, the slide lies over it
 	set:put("Gold", CFrame.fromMatrix(at, d:Cross(up).Unit, up))
 end
 local function room(kit, set, T, lampT) -- the shop while they are in it
@@ -31,8 +31,8 @@ end
 local function chainAt(kit, set, fist, t, len) -- the necklace out of a fist, it swings out
 	local s = 0.32 * sin(t * 4.6) * math.exp(-0.55 * math.max(0, t))
 	local low = fist + V(s, -(len or 0.85), 0.06 * sin(t * 3.1))
-	set:put("Strand", kit.up(low, fist + V(0.07, 0, -0.03)))
-	set:put("Strand2", kit.up(low, fist + V(-0.07, 0, 0.03)))
+	kit.strand(set, "Strand", low, fist + V(0.05, 0, -0.02))
+	kit.strand(set, "Strand2", low, fist + V(-0.05, 0, 0.02))
 	kit.nut(set, low - V(0, 0.12, 0), A(0, 0.9 * sin(t * 1.9), 0))
 end
 local function fist(man, side)
@@ -50,12 +50,12 @@ local function night(kit, set, t)
 end
 
 P.shots = {
-	{ id = "S04", place = "day", len = 3.2, dark = { 0, 0, 0 }, hit = { { 1.6, "car_door_open", 0.45, V(1.5, 2, 9) }, { 2.2, "boot_heel", 0.4, V(2, 0, 7) }, { 2.5, "boot_heel", 0.35, V(1.5, 0, 7) }, { 2.85, "cloth", 0.5, V(1.8, 3, 7) } } },
-	{ id = "S06", place = "day", len = 3.5 },
-	{ id = "S12", place = "day", len = 3.3, from = 0.1, say = { { 0.5, "M1_VARGO_01", "vargo" } } },
-	{ id = "S09", place = "day", len = 3.1, from = 0.3, say = { { 0.35, "M1_MARCO_04", "marco" } }, face = { { 2.6, "marco", "worry", "hard" } } },
+	{ id = "S04", place = "day", len = 4.1, borrow = { driver = { "S06", 0 } }, dark = { 0, 0, 0 }, hit = { { 1.05, "car_arrive", 0.4, V(0, 1, 9) }, { 1.25, "car_door_open", 0.6, V(1.5, 2, 9) }, { 2.1, "boot_heel", 0.5, V(2, 0, 7) }, { 2.42, "boot_heel", 0.45, V(1.5, 0, 7) }, { 2.8, "cloth", 0.5, V(1.8, 3, 7) } } },
+	{ id = "S06", place = "day", len = 3.5, hit = { { 1.12, "rolldoor_bang", 0.5, V(0, 8, -1) }, { 2.75, "boot_heel", 0.4, V(-1, 0, 2.5) }, { 3.0, "boot_heavy", 0.4, V(-5, 0, 2.5) }, { 3.25, "boot_heel", 0.4, V(-1, 0, 2) } } },
+	{ id = "S12", place = "day", len = 3.3, from = 0.1, borrow = { vargo = { "S11", 0.2 }, driver = { "S06", 0 } }, say = { { 0.5, "M1_VARGO_01", "vargo" } } },
+	{ id = "S09", place = "day", len = 3.1, from = 0.3, borrow = { driver = { "S06", 0 } }, hit = { { 0.1, "rag", 0.3 }, { 1.9, "rag", 0.25 } }, say = { { 0.35, "M1_MARCO_04", "marco" } }, face = { { 2.6, "marco", "worry", "hard" } } },
 	{ id = "S11", place = "day", len = 3.6, from = 0.2, say = { { 0.4, "M1_VARGO_04", "vargo" } } },
-	{ id = "S10", place = "day", len = 3.4, from = 0.5, say = { { 1.5, "M1_MARCO_05", "marco" } } },
+	{ id = "S10", place = "day", len = 3.4, from = 0.5, say = { { 1.5, "M1_MARCO_05", "marco" } }, hit = { { 0.15, "wrench_rattle", 0.3 }, { 0.45, "steel_slide", 0.5 }, { 1.65, "metal_down", 0.3 } } },
 	{ id = "S13", place = "day", len = 2.6, say = { { 0.35, "M1_VARGO_05", "vargo" } }, hit = { { 0.3, "chain_thin", 0.2, V(-1.8, 4, -5.5) }, { 2.25, "tink", 0.3, V(-1.8, 4, -5.5) } } },
 	{ id = "GUN1", place = "day", len = 2.5, hand = 0.18, as = "S11", T = 47.2, borrow = { marco = { "S11", 0.4 } }, keys = {
 		{ 0, V(0.95, 5.35, -7.2), V(-5.9, 3.95, -4.3), 32 },
@@ -67,9 +67,9 @@ P.shots = {
 			gun(kit, set, men.vargo)
 		end
 	end, face = { { 0, "vargo", "narrow", "hard" } }, hit = { { 0.85, "gun:de_grip", 0.9 }, { 1.95, "gun:de_slide_back", 0.5 } } },
-	{ id = "GUN2", place = "day", len = 1.3, hand = 0.3, as = "S09", T = 49.8, keys = {
-		{ 0, V(-3.9, 4.35, -6.1), V(-0.4, 4.35, -4.8), 30 },
-		{ 1.3, V(-3.75, 4.35, -6.0), V(-0.35, 4.4, -4.8), 27 },
+	{ id = "GUN2", place = "day", len = 1.3, hand = 0.3, as = "S09", T = 49.8, borrow = { driver = { "S06", 0 } }, keys = {
+		{ 0, V(-3.9, 4.35, -6.1), V(-0.4, 4.12, -4.8), 34 },
+		{ 1.3, V(-3.75, 4.35, -6.0), V(-0.35, 4.14, -4.8), 32 },
 	}, things = function(kit, set, t, T, men)
 		room(kit, set, T)
 		kit.pendant(set, men.marco, 0.03 * sin(t * 6))
@@ -81,7 +81,7 @@ P.shots = {
 		room(kit, set, T)
 		gun(kit, set, men.vargo)
 	end, face = { { 0, "vargo", "narrow", "hard" }, { 0.5, "vargo", "narrow", "hard" }, { 0.62, "vargo", "open", "hard" } }, hit = { { 1.5, "gun:eagle", 1 }, { 2.35, "tink", 0.35 }, { 2.62, "tink", 0.22 }, { 2.78, "tink", 0.14 } }, dark = { 0, 1.7, 0 } },
-	{ id = "SHELL", place = "day", len = 2.7, hand = 0.06, as = "S12", T = 52, borrow = { marco = { "LIES", 0 } }, keys = {
+	{ id = "SHELL", place = "day", len = 2.7, hand = 0.06, as = "SHELL", T = 52, borrow = { marco = { "LIES", 0 } }, keys = {
 		{ 0, V(-0.35, 0.42, -0.95), V(0.9, 0.16, -3.0), 27 },
 		{ 2.7, V(-0.3, 0.42, -1.05), V(1.0, 0.16, -3.0), 25 },
 	}, things = function(kit, set, t, T)
@@ -91,36 +91,38 @@ P.shots = {
 		local at = V(-0.55 + 1.10 * u, FLOOR, -1.75 - 0.80 * u + 0.18 * sin(u * 3))
 		set:put("Shell", CF(at) * A(0, rad(80 - 56 * u), 0) * A(-(1 - u) * 16 + rock, 0, 0))
 	end, hit = { { 0.02, "tink", 0.2, V(-0.4, 0, -1.8) }, { 0.5, "steel_slide", 0.10, V(0, 0, -2) } } },
-	{ id = "TAKE1", place = "day", len = 3.4, hand = 0.22, as = "S12", T = 53, keys = {
+	{ id = "TAKE1", place = "day", len = 3.4, hand = 0.22, as = "TAKE", T = 53, keys = {
 		{ 0, V(1.2, 3.0, -0.4), V(4.2, 3.3, -6.0), 50 },
 		{ 1.6, V(1.3, 2.7, -0.6), V(4.1, 2.5, -5.6), 46 },
 		{ 3.4, V(1.45, 2.4, -0.9), V(4.1, 2.5, -5.4), 42 },
 	}, things = function(kit, set, t, T, men)
 		room(kit, set, T)
-		if men.vargo and t > 2.3 then
-			chainAt(kit, set, fist(men.vargo), t - 2.6, 0.55)
+		if men.vargo and t > 2.75 then -- it comes with his hand, only as much of it as is free over Marco
+			local h = fist(men.vargo)
+			chainAt(kit, set, h, t - 2.9, math.min(0.6, h.Y - 1.45))
 		end
 	end, face = { { 0, "vargo", "open", "rest" }, { 0, "marco", "shut", "rest" } }, hit = { { 0.3, "boot_heel", 0.3, V(4.4, 0, -6.4) }, { 1.0, "rag", 0.16, V(4.4, 1, -6) }, { 2.4, "necklace", 0.8, V(4.1, 1, -5) } } },
-	{ id = "TAKE2", place = "day", len = 2.7, hand = 0.2, as = "S13", T = 54, keys = {
-		{ 0, V(5.9, 1.25, -0.9), V(3.7, 2.2, -4.6), 43 },
-		{ 2.7, V(5.75, 1.25, -1.1), V(3.7, 2.2, -4.6), 41 },
+	{ id = "TAKE2", place = "day", len = 2.7, hand = 0.2, as = "TAKE", T = 54, keys = {
+		{ 0, V(5.9, 1.45, -0.7), V(3.7, 2.3, -4.6), 45 },
+		{ 2.7, V(5.75, 1.45, -0.9), V(3.7, 2.35, -4.6), 43 },
 	}, things = function(kit, set, t, T, men)
 		room(kit, set, T)
 		if men.vargo then
-			chainAt(kit, set, fist(men.vargo), t + 0.8, 0.85)
+			chainAt(kit, set, fist(men.vargo), t + 0.8, 0.95)
 		end
 	end, say = { { 0.6, "M1_VARGO_06", "vargo" } }, face = { { 0, "vargo", "open", "rest" } }, hit = { { 0.4, "ring_touch", 0.2 }, { 0.1, "necklace_hang", 0.5 }, { 1.6, "necklace_hang", 0.4 } } },
-	{ id = "S15", place = "day", len = 3.0, from = 0, as = "S12", T = 54.5, hide = { "marco" }, hit = { { 0.2, "boot_heel", 0.35, V(-1, 0, 3) }, { 0.8, "boot_heel", 0.35, V(-1, 0, 3) }, { 1.35, "boot_heel", 0.35, V(-1, 0, 3) }, { 2.2, "car_door_shut", 0.45, V(-0.5, 2, 10.2) } } },
-	{ id = "DRIVE", place = "day", len = 3.6, hand = 0.25, as = "S15", T = 60, keys = {
-		{ 0, V(10.5, 2.4, 20.5), V(-1.5, 2.6, 9.6), 40 },
-		{ 3.6, V(10.2, 2.4, 20.4), V(-9, 3.0, 9.6), 38 },
+	{ id = "S15", place = "day", len = 4.1, from = 0, as = "S12", T = 54.5, hide = { "marco" }, borrow = { driver = { "S06", 0 } }, hit = { { 0.2, "boot_heel", 0.5, V(0, 0, 3) }, { 0.7, "boot_heel", 0.5, V(0, 0, 4) }, { 1.2, "boot_heel", 0.5, V(1, 0, 6) }, { 1.7, "boot_heel", 0.45, V(1.5, 0, 7) }, { 2.4, "cloth", 0.5, V(1.5, 2, 8) }, { 3.48, "car_door_shut", 0.7, V(0.5, 2, 8) } } },
+	{ id = "DRIVE", place = "day", len = 3.6, hand = 0.25, as = "DRIVE", T = 60, borrow = { driver = { "S06", 0 }, vargo = { "S06", 0 } }, keys = {
+		{ 0, V(11.5, 2.6, 24.5), V(-1.0, 2.2, 10.4), 38 },
+		{ 1.6, V(11.4, 2.6, 24.5), V(-3.5, 2.1, 12), 38 },
+		{ 3.6, V(11.2, 2.6, 24.4), V(-16, 2.2, 17.5), 34 },
 	}, things = function(kit, set, t)
 		kit.door(set, kit.OPEN)
 		kit.lamp(set, 60 + t)
 		kit.onCart(set, -4.15)
-		local x = -0.5 - 2.1 * math.max(0, t - 0.25) ^ 2 -- pulls away and is gone to the left
-		kit.car(set, kit.parked(set, x), -x / kit.WHEEL, 0, 0, true)
-	end, hit = { { 0.02, "car_start", 0.3, V(-3, 2, 10) }, { 0.15, "car_leave", 0.7, V(-4, 2, 10.2) } } },
+		local cf, way = kit.drive(t) -- down from the pavement and away along the street
+		kit.car(set, cf, (way + 0.5) / kit.WHEEL, 0, 0, true)
+	end, hit = { { 0.02, "car_start", 0.5, V(-3, 2, 10) }, { 0.15, "car_leave", 1, V(-4, 2, 10.2) } } },
 	{ id = "SHOP", place = "dusk", len = 8.5, hand = 0.12, as = "S17", T = 69, keys = {
 		{ 0, V(0.6, 4.4, 46), V(0.6, 6.5, 0), 27 },
 		{ 8.5, V(0.6, 4.5, 30), V(0.6, 6.1, 0), 27 },
@@ -189,7 +191,7 @@ P.shots = {
 }
 -- loops: name, first shot, last shot, loud, fade in, fade out
 P.beds = {
-	{ "garage", 1, 10, 0.2, 0.1, 0 }, { "garage", 11, 15, 0.14, 0.4, 0.3 }, { "far_engine", 1, 1, 0.16, 0.4, 0.4 }, { "breath", 8, 10, 0.12, 0.6, 0 },
+	{ "garage", 1, 10, 0.08, 0.1, 0 }, { "garage", 11, 15, 0.06, 0.4, 0.3 }, { "far_engine", 1, 1, 0.16, 0.4, 0.4 }, { "breath", 8, 10, 0.12, 0.6, 0 },
 	{ "evening", 17, 22, 0.18, 0.8, 0.3 }, { "rain", 17, 22, 0.16, 3, 0.3 }, { "room", 23, 25, 0.25, 0.3, 0 },
 }
 P.rain = { from = 17, to = 22, k = 0.35 } -- how hard it rains outside from shot 17 to 22

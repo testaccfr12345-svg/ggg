@@ -103,6 +103,8 @@ local function build(d, plates)
 		p.Name = name
 		if e.glow then -- the dial of the bodyguard's watch: plain colour without a picture, so SoldierAnim can let it shine
 			p.Color, p.Material = Color3.fromRGB(e.glow[1], e.glow[2], e.glow[3]), Enum.Material.SmoothPlastic
+		elseif e.skin then
+			p.Color, p.Material = skin, Enum.Material.SmoothPlastic
 		else
 			p.Color, p.Material = Color3.new(1, 1, 1), Enum.Material.SmoothPlastic
 			p.TextureID = url(who .. "_C") -- seen when the SurfaceAppearance is off
@@ -117,9 +119,9 @@ local function build(d, plates)
 		p.Parent = m
 		weld(block[e.block], p, vec(e.offset))
 	end
-	for _, n in { "Left Arm", "Right Arm", "Left Leg", "Right Leg" } do -- the skin under a sleeve lay only 0.02 under the cloth: on a real phone it flickered through (his video, 30 Dec 2026). The hand is a little slimmer than the cuff
-		if block[n].Transparency < 1 and m:FindFirstChild("Clothes_" .. string.gsub(n, " ", "")) then
-			block[n].Size = V3(0.93, 2, 0.93)
+	for _, n in { "Left Arm", "Right Arm" } do -- the skin of an arm is its own piece: only what one sees of it. Under a sleeve there is none, so on a phone nothing flickers through (his video, 30 Dec 2026)
+		if m:FindFirstChild("Skin_" .. (string.gsub(n, " ", ""))) then
+			block[n].Transparency = 1
 		end
 	end
 	if d.hair and d.hair.style == "roblox" then -- a hair of the Roblox catalogue
