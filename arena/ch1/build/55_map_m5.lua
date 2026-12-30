@@ -568,6 +568,27 @@ do
 	end
 end
 
+-- the skylight and the main switch, the same way: the finished ones move, the grey ones of the plan are only felt (30 Dec 2026: he saw a grey pane swing away and the real wing stayed shut)
+for _, q in { { "Skylight", "WingA", "skylight", 1.2 }, { "MainSwitch", "Lever", "dark_house", 0.3 } } do
+	local real, plan = nil, F.Moving:FindFirstChild(q[1])
+	for _, x in M.map:GetDescendants() do
+		if x.Name == q[2] and x:IsA("Model") and x:GetAttribute("Hinge") and x.Parent.Name == q[1] then
+			real = x
+		end
+	end
+	if real and plan then
+		real:SetAttribute("Flag", q[3])
+		real:SetAttribute("Seconds", q[4])
+		for _, p in plan:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Transparency = 1
+			end
+		end
+	else
+		warn("55_map_m5: no " .. q[1])
+	end
+end
+
 M:start(vec(L.start.at), vec(L.start.look))
 M:sky("M1_SkySide", "M1_SkyUp", "M1_SkyDown")
 local C = Color3.fromRGB

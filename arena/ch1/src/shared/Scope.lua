@@ -377,6 +377,7 @@ local function place(p, wide, color) -- the line under him, hidden when he is ou
 		l.BackgroundColor3 = color
 	end
 end
+local sees = {} -- [who] = { asked at, he is not behind something }
 local function lookStep(n, dt)
 	local camera = workspace.CurrentCamera
 	local L, k = LOOK.seen, Ui.k()
@@ -453,7 +454,14 @@ local function lookStep(n, dt)
 	end
 	for _, p in pool do
 		if marks[p.who] and (p.at or p.root.Parent) then
-			place(p, L.mark, Ui.C.RED)
+			local c = sees[p.who]
+			if not c or n.t < c[1] or n.t - c[1] > 0.2 then -- behind a tower there is no line in the air
+				c = { n.t, clear(p, eye.Position) }
+				sees[p.who] = c
+			end
+			if c[2] then
+				place(p, L.mark, Ui.C.RED)
+			end
 		end
 	end
 end

@@ -42,7 +42,7 @@ return {
 	checkpoints = { { name = "FENCE" }, { name = "RAMP" }, { name = "LOCKER" }, { name = "OFFICE" }, { name = "CAGE" }, { name = "QUAY" } },
 
 	men = {
-		ROSA = { kind = "Actor", at = { -4.6, 0, 126.9 }, look = { -6, 0, 60 }, body = "ROSA", pose = "drive" },
+		ROSA = { kind = "Actor", at = { -4.28, 0, 126.9 }, look = { -6, 0, 60 }, body = "ROSA", pose = "drive" },
 		GOYO = { kind = "Street", group = "yard", temper = "GOYO", sees = 10 }, -- an old man bent over his shovel: he hears more than he sees
 		M2_1 = { kind = "Gunman", group = "yard", voice = "V1", light = true, sees = 32, ear = 0.4 }, -- the wind over the salt yard in his ears; fog and salt dust: he sees what his torch reaches, not the whole yard
 		M2_2 = { kind = "Gunman", group = "ramp", voice = "V3", sees = 28, k = 0.4, walk = 2 }, -- tired, under his own lamp: the dark beyond it is black to him, and he drags his feet to the switch

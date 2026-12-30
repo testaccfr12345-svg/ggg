@@ -10,9 +10,11 @@ from studio import Game, BOT
 import M2_run, M4_run
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-p.add_argument("--from", dest="first", default="M1"); p.add_argument("--place"); p.add_argument("--log", action="store_true"); p.add_argument("--stuck", type=float, default=600)
-p.add_argument("--film", help="folder: a picture every --every seconds, named by its second, part and beat"); p.add_argument("--every", type=float, default=3); p.add_argument("--look", default="light"); p.add_argument("--device", default="iphone_11"); p.add_argument("--till", help="stops when this part begins")
+p.add_argument("--from", dest="first", default="M1"); p.add_argument("--place"); p.add_argument("--point", help="M3:CABLE = begins at this checkpoint (M3.points)"); p.add_argument("--log", action="store_true"); p.add_argument("--stuck", type=float, default=600)
+p.add_argument("--film", help="folder: a picture every --every seconds, named by its second, part and beat"); p.add_argument("--every", type=float, default=3); p.add_argument("--prof", type=float, default=0, help="a place built with PROFILE=1: print what each script costs every N seconds"); p.add_argument("--look", default="light"); p.add_argument("--device", default="iphone_11"); p.add_argument("--till", help="stops when this part begins")
 a = p.parse_args()
+if a.point:
+    a.first = a.point[:2]
 place = Path(a.place) if a.place else core.SCRATCH / "runs/chapter/ch1.rbxl"
 if not a.place:
     place.parent.mkdir(parents=True, exist_ok=True)
@@ -65,6 +67,9 @@ def make(kind, name, where, source):
 SERVER_MAKE = 'workspace:SetAttribute("Bot", "real") workspace:SetAttribute("EndPage", false)\n' + "".join(make("Script", "Half_" + k, 'game:GetService("ServerScriptService")', v) for k, v in HALF.items())
 MINE = 'game.Players:GetPlayers()[1]:WaitForChild("PlayerScripts")'
 CLIENT_MAKE = [make("LocalScript", "Bot_" + k, MINE, v) for k, v in CLIENT.items()] + [make("LocalScript", "Next", MINE, NEXT)]
+if a.prof:
+    PROF = f"while true do task.wait({a.prof}) print('PROF at', workspace:GetAttribute('Mission'), workspace:GetAttribute('Beat'), workspace:GetAttribute('Phase')) if _G.PROF then _G.PROF(18) end end"
+    CLIENT_MAKE.append(make("LocalScript", "ProfC", MINE, PROF)); SERVER_MAKE += make("Script", "ProfS", 'game:GetService("ServerScriptService")', PROF)
 
 # what the runners of the single parts pass over, too
 LATER = M2_run.LATER + ("Ui.image: nobody has the picture", "Player died; respawning", "Attempt to connect failed")
@@ -79,13 +84,16 @@ def news(g):
             print(l[:260], flush=True)
 ASK = "local w = workspace return string.format('%s %s %s|%d|%d', tostring(w:GetAttribute('Phase')), tostring(w:GetAttribute('Mission')), tostring(w:GetAttribute('Beat')), #w:GetDescendants(), gcinfo())"
 with Game(place, quick=not a.film, name="chapter", look=a.look, device=a.device, scale=0.55) as g:
+    if a.point:
+        g.lua(f'workspace:SetAttribute("Start", "{a.point}")')
     g.play()
     g.run(2)
     g.lua(SERVER_MAKE, "server")
     for code in CLIENT_MAKE:
         g.lua(code, "client")
     g.run(2)
-    g.lua(f'game:GetService("ReplicatedStorage").Mission:FireServer("play", "{a.first}")', "client")
+    if not a.point:
+        g.lua(f'game:GetService("ReplicatedStorage").Mission:FireServer("play", "{a.first}")', "client")
     clock = 0
     while True:
         if a.film:

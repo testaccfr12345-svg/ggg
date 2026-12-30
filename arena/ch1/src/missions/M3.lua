@@ -404,7 +404,7 @@ run = {
 	end,
 	on = {
 		["use:cable"] = { again = true, set("strap"), { "caption", "strap" }, { "hint" } },
-		["strap:done"] = { again = true, set("strap", false), set("half"), { "checkpoint", "CABLE", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } } },
+		["strap:done"] = { again = true, { "hint" }, set("strap", false), set("half"), { "checkpoint", "CABLE", now = true, least = { ["USP Compact"] = { 12, 12 }, ["USP Compact SD"] = { 12, 12 } } } },
 		["enter:FALL"] = { again = true, function(G)
 			if S.falls then
 				return

@@ -78,7 +78,7 @@ local booth = {
 		end,
 		set("dark_row1"), set("dark_row2"), set("dark_row3"), set("dark_row4"), -- the emergency tubes sleep
 		{ "checkpoint", "BOOTH", now = true }, { "peace", "on", pace = 12 }, { "objective", 1 }, { "music", "PULSE" }, { "rain", 0.8 },
-		{ "spawn", "ROSA" }, { "vehicle", "RosaVanOut", "van_stand", put = true }, { "place", "DropStart", cut = true }, { "order", "ROSA", "ride", "RosaVanOut", { seat = "SeatRosa" } },
+		{ "spawn", "ROSA" }, { "vehicle", "RosaVanOut", "van_stand", put = true }, { "place", "DropStart", cut = true }, { "order", "ROSA", "ride", "RosaVanOut", { seat = "SeatRosa", pose = "drive" } },
 		function(G)
 			G.play(Scenes.list("m4_drop", { done = false, to = 4 }))
 			G.play({ { "vehicle", "RosaVanOut", "van_away" }, { "wait", 2 } })
@@ -394,9 +394,9 @@ local van = {
 				G.play({ set("gunLies") })
 			end
 		end,
-		{ "order", "ROSA", "ride", "RosaVan", { seat = "SeatRosa" } }, { "wait", 0.3 }, { "place", "VAN", cut = true }, { "wait", 0.9 }, { "scene", "m4_van", wait = true }, set("barrier"), set("grille", false), set("grille_torn"), { "wait", 0.3 },
+		{ "order", "ROSA", "ride", "RosaVan", { seat = "SeatRosa", pose = "drive" } }, { "wait", 0.3 }, { "place", "VAN", cut = true }, { "wait", 0.9 }, { "scene", "m4_van", wait = true }, set("barrier"), set("grille", false), set("grille_torn"), { "wait", 0.3 },
 		{ "checkpoint", "VAN", now = true, least = LEAST },
-		{ "lamps", "RosaVan", "on" }, { "objective", 3 }, { "music", "SILENCE" }, { "order", "ROSA", "ride", "RosaVan", { seat = "SeatRosa" } }, set("kick"), { "safe", "off" }, hint("van", 1), Scenes.say("M4_ROSA_01"),
+		{ "lamps", "RosaVan", "on" }, { "objective", 3 }, { "music", "SILENCE" }, { "order", "ROSA", "ride", "RosaVan", { seat = "SeatRosa", pose = "drive" } }, set("kick"), { "safe", "off" }, hint("van", 1), Scenes.say("M4_ROSA_01"),
 		function() -- their rifles are down for three seconds
 			each(WAVE, "fire", false)
 			S.up = true
@@ -436,7 +436,7 @@ local van = {
 			G.play({
 				{ "safe", "on" }, { "door", "RosaVan", "RL", 108, 0.25 }, { "door", "RosaVan", "RR", 108, 0.4 }, { "wait", 0.35 }, { "blink", 0.4 }, { "wait", 0.05 },
 				{ "vehicle", "RosaVan", false }, { "ride", "on", car = "RosaVanOut", seat = "StandBack", stand = true, limit = 60 }, { "vehicle", "RosaVanOut", "van_out" }, { "door", "RosaVanOut", "RL", 108, 0.05 }, { "door", "RosaVanOut", "RR", 108, 0.05 }, { "lamps", "RosaVanOut", "on" },
-				{ "order", "ROSA", "ride", "RosaVanOut", { seat = "SeatRosa" } }, { "wait", 1.5 }, set("flash2"), { "wait", 0.5 }, set("flash2", false), { "wait", 1 }, -- far behind two headlamps go on and off again
+				{ "order", "ROSA", "ride", "RosaVanOut", { seat = "SeatRosa", pose = "drive" } }, { "wait", 1.5 }, set("flash2"), { "wait", 0.5 }, set("flash2", false), { "wait", 1 }, -- far behind two headlamps go on and off again
 				set("kick", false), { "go", "ride" },
 			})
 		end },

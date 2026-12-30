@@ -110,7 +110,7 @@ local function vehicle(d, cf) -- grey, with the names Drive knows: front to -Z
 	for n, x in { TailL = -2.96, TailR = 2.96 } do
 		p(n, V(0.5, 1, 0.2), x, 3.6, 8.95, "red", NO)
 	end
-	for n, s in { SeatDriver = { -1.62, 3.35, -3.6 }, SeatPassenger = { 1.62, 3.35, -3.6 }, StandBack = { 0, 2.35, 7.3 }, SeatBack = { 2.3, 3.95, 5 } } do
+	for n, s in { SeatDriver = { -1.3, 3.35, -3.6 }, SeatPassenger = { 1.62, 3.35, -3.6 }, StandBack = { 0, 2.35, 7.3 }, SeatBack = { 2.3, 3.95, 5 } } do
 		p(n, V(1.4, 0.1, 1.4), s[1], s[2], s[3], "dark", { CanCollide = false, CanQuery = false, Transparency = if n == "StandBack" then 1 else 0 })
 	end
 	m.WorldPivot = cf
@@ -496,6 +496,10 @@ for _, t in D.things do
 	elseif t.n == "DeskLamp" then
 		hide(m.Lamp)
 		put("DeskLamp", at(28.6, 20.92, -34.9, 180), nil, m)
+		local glow = m:FindFirstChild("Glow") -- of the grey stand-in: it hung in the air beside the new lamp
+		if glow then
+			glow.Size, glow.CFrame = V(0.16, 0.1, 0.16), CF(28.56, 23.05, -34.37)
+		end
 	elseif t.n == "WallClock" then
 		hide(m)
 		put("WallClock", at(34.95, 24.6, -38.2, -90), nil, m)
@@ -509,6 +513,7 @@ for _, t in D.things do
 		hide(m)
 		put("It_Phone", at(28.8, 20.92, -39.4, 20), nil, m)
 		put("It_RadioSet", at(28.8, 20.92, -38.5, -90), nil, m)
+		deco(V(0.4, 0.2, 1.56), CF(29.66, 21.02, -38.49), { 34, 38, 32 }, "Metal", nil, m) -- a foot under the cooling ribs: from his side of the desk they ended in torn teeth
 	elseif t.n == "GreyCase" then
 		hide(m)
 		put("It_RifleCase", at(26.6, 18, -44, 0), nil, m)
@@ -663,13 +668,39 @@ for i = 1, 34 do
 end
 put("CoatRow", at(34.6, 8.5, -31.5, 90))
 put("Hd_ToolWall", at(17.2, 21.5, 38.6, 180))
-for _, q in { { 13, 6.9, -39, "It_Torch" }, { 28.9, 5.7, -40, "It_Mug" }, { 27, 20.92, -35.4, "It_Mug" }, { 28.3, 5.7, -39, "It_Keys" }, { 1.8, 7.3, 58.8, "It_Mug" }, { -4.9, 7.3, 16.5, "It_Clipboard" }, { 28.6, 7.3, 17.5, "It_Flask" } } do
+for _, q in { { 16.6, 4.12, -37.2, "It_Torch" }, { 28.9, 5.7, -40, "It_Mug" }, { 27, 20.92, -35.4, "It_Mug" }, { 28.3, 5.6, -39, "It_Keys" }, { -4.9, 7.3, 16.5, "It_Clipboard" }, { 28.6, 7.3, 17.5, "It_Flask" } } do
 	put(q[4], at(q[1], q[2], q[3], rng:NextInteger(0, 359)))
+end
+
+do -- crate 9: the painted lid is the one that opens. It stayed shut under the grey stand-in, nobody ever saw the ten rifles
+	local box, lid
+	for _, d in M.map:GetDescendants() do
+		if d.Name == "NailCrate" and d:FindFirstChild("Lid") then
+			box = d
+		elseif d.Name == "NailLid" and d:IsA("Model") then
+			lid = d
+		end
+	end
+	if box and lid then
+		for _, p in lid:GetChildren() do
+			if p:IsA("BasePart") then
+				p.Transparency = 1
+			end
+		end
+		for _, p in box.Lid:GetChildren() do
+			if p:IsA("BasePart") then
+				p.Name, p.Parent = "Painted", lid
+			end
+		end
+		box.Lid:Destroy()
+	else
+		warn("52_map_m2: no crate 9")
+	end
 end
 
 -- ----- quay: ropes, tyres, ladders, chains, floodlights, small red and green lights
 for _, x in { -30, -6, 22, 38, 108, 138 } do
-	put("TyreFender", at(x, 1.6, -76.3, 180))
+	put("TyreFender", at(x, 1.6, -76.02, 180))
 end
 for _, x in { -44, -14, 17, 45, 122 } do
 	put("MooringRope", at(x, 0.6, -75.6, 180))

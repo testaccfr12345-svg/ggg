@@ -515,6 +515,13 @@ end
 function Film.warm(name)
 	if not (ready or Shell.now()) then
 		ready = begin(name or "intro")
+		local mine = ready
+		task.delay(90, function() -- nobody showed it: its men and its set do not stay in the world
+			if ready == mine then
+				ready:clean()
+				ready = nil
+			end
+		end)
 	end
 end
 function Film.things() -- what the waiting showing needs from the net, for the Loader

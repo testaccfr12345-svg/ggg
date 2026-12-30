@@ -316,9 +316,19 @@ local function gui(part, face, canvas, influence)
 end
 local function thing(parts) -- parts = { { part, place in the thing } }
 	local t = { parts = parts }
-	function t.put(cf)
-		for _, p in parts do
-			p[1].CFrame = cf * p[2]
+	local sizes, small = {}, 1
+	for i, p in parts do
+		sizes[i] = p[1].Size
+	end
+	function t.put(cf, k) -- k < 1: smaller and as much nearer, the eye sees the same
+		k = k or 1
+		local new = k ~= small
+		small = k
+		for i, p in parts do
+			if new then
+				p[1].Size = sizes[i] * k
+			end
+			p[1].CFrame = cf * (k == 1 and p[2] or p[2].Rotation + p[2].Position * k)
 		end
 	end
 	function t.show(on)
@@ -635,6 +645,19 @@ local function bring(n, already, failed)
 		end
 	end)
 end
+local rays = RaycastParams.new()
+local ROOM = { deep = 2.15, least = 0.3, V(0, 0, -1), V(-0.42, 0.1, -1), V(0.42, 0.1, -1), V(-0.2, -0.35, -1), V(0.2, -0.35, -1) }
+local function room(eye) -- a door or a wall right before him: what he holds would stand in it
+	rays.FilterDescendantsInstances = { player.Character or workspace.CurrentCamera, workspace.CurrentCamera }
+	local free = ROOM.deep
+	for _, d in ipairs(ROOM) do
+		local hit = workspace:Raycast(eye.Position, eye:VectorToWorldSpace(d) * ROOM.deep, rays)
+		if hit and (hit.Instance.CanCollide or hit.Instance.Transparency < 0.9) then
+			free = math.min(free, -eye:PointToObjectSpace(hit.Position).Z)
+		end
+	end
+	return math.clamp((free - 0.08) / (ROOM.deep - 0.08), ROOM.least, 1)
+end
 local function put(n, dt, eye) -- where it is in this frame, and his arm on it
 	local look = LOOK[n.kind]
 	local goal = n.falls and 0 or 1
@@ -657,16 +680,21 @@ local function put(n, dt, eye) -- where it is in this frame, and his arm on it
 	local below = CF(LOOK.below.Position * (1 - u))
 	local P = eye * below * rest * CF():Lerp(LOOK.tilt, 1 - w)
 	local turned = n.turn or 0 -- a photo goes round
-	n.thing.put(turned == 0 and P or P * CF(0, math.sin(turned) * 0.05, math.sin(turned) * 0.1) * A(0, turned, 0))
-	local hand = n.hand or look.hand
+	local k = room(eye)
+	n.k = n.k and (k < n.k and k or n.k + (k - n.k) * math.min(1, dt * 6)) or k
+	k = n.k > 0.995 and 1 or n.k
+	P = eye:ToObjectSpace(P)
+	P = eye * (P.Rotation + P.Position * k)
+	n.thing.put(turned == 0 and P or P * CF(0, math.sin(turned) * 0.05 * k, math.sin(turned) * 0.1 * k) * A(0, turned, 0), k)
+	local hand = (n.hand or look.hand) * k
 	local E = P * hand
-	local left = Arms.world(eye, E, E + P:VectorToWorldSpace(look.arm), 1, look.roll) -- the arm turns with what it holds: it never slides on it
+	local left = Arms.world(eye, E, E + P:VectorToWorldSpace(look.arm), k, look.roll) -- the arm turns with what it holds: it never slides on it
 	local right
 	if n.right then
-		local R = P * n.right
-		right = Arms.world(eye, R, R + P:VectorToWorldSpace(look.arm * V(-1, 1, 1)), 1, -look.roll)
+		local R = P * (n.right * k)
+		right = Arms.world(eye, R, R + P:VectorToWorldSpace(look.arm * V(-1, 1, 1)), k, -look.roll)
 	end
-	Arms.pose("read", right, left)
+	Arms.pose("read", right, left, { scale = k })
 	return u
 end
 
