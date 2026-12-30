@@ -1282,3 +1282,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: Donate only on the Most donated tab, no heart. 3 button styles sent (A flat, B light bottom, C raised).
 - 2026-12-30 The Horizon: Donate button B, lobby + leaderboard + Hardcore APPROVED. Overview of all new UIs sent. Open: day counter letter, Hardcore friends rule, go for building.
 - 2026-12-30 The Horizon: empty leaderboard places show "Nobody yet" (shadow caveman in the top 3). Sent.
+- 2026-12-30 The Horizon: empty places approved. Day counter must sit BELOW the clock, never move the clock. 3 options sent (A row, B pill, C like Level).
