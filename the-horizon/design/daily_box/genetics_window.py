@@ -33,7 +33,7 @@ N='''local function dailyPart()
 			local done = q[4] >= q[3]
 			local c = round(make("Frame", { Position = at(24 + (i - 1) * 188, 104), Size = at(180, 222), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, ZIndex = 21 }, G, f), 12)
 			if done then creamFade(c, true, 12, f).ZIndex = 21 end
-			picture(c, "rbxassetid://" .. q[1], q[1] == 110725796272024 and 134 or q[1] == 92686583521831 and 78 or 88, 90, 60, q[1] == 92686583521831 and TEXT or WHITE, f, Z)
+			if q[1] ~= 92686583521831 then picture(c, "rbxassetid://" .. q[1], q[1] == 110725796272024 and 134 or q[1] == 92686583521831 and 78 or 88, 90, 60, q[1] == 92686583521831 and TEXT or WHITE, f, Z) end
 			label(c, q[2], 27, at(6, 114), at(168, 56), f, { TextXAlignment = CENTER, TextWrapped = true, LineHeight = 0.9, ZIndex = 22 })
 			label(c, done and "Done" or q[4] .. " / " .. q[3], 35, at(0, 174), at(180, 36), f, { TextXAlignment = CENTER, TextColor3 = done and ACCENT or TEXT, ZIndex = 22 })
 		end
