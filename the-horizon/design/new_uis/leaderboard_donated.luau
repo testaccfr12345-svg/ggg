@@ -42,7 +42,7 @@ end
 
 
 local MED={A,Color3.fromRGB(201,207,214),Color3.fromRGB(207,136,92)}
-local PP={{"Rook","24,500",156},{"Senna","18,200",261},{"Oakley","11,750",80254},{"Brambleroot","6,400",1000001},{"pinecone","4,900",1000002},{"Tavi","3,250",1000010},{"Junia","2,100",1000020},{"Marlo","1,500",1000030},{"driftwood","900",1000040},{"saltyraft","450",1000003}}
+local HAVE=2 local PP={{"Rook","1,200",156},{"Senna","350",261}} for k=3,10 do PP[k]={"Nobody yet","",0} end
 local function face(par,id,s,x,y,ring) local v=rnd(mk("ImageLabel",{Position=F(x,y),Size=F(s,s),BackgroundColor3=Color3.new(),BackgroundTransparency=.75,Image="rbxthumb://type=AvatarHeadShot&id="..id.."&w=150&h=150"},par),s) if ring then mk("UIStroke",{Color=ring,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},v) end return v end
 local cur
 local function page() local _,c=pages() local pg=c:FindFirstChild("TopSupporters",true) if cur then cur:Destroy() end cur=mk("Frame",{Size=UDim2.fromScale(1,1)},pg) return cur,pg end
@@ -54,20 +54,20 @@ local DAY={213,188,171,156,149,121,117,98,102,84}
 local function cells(r,d,h,y,H,z) tx(r,h,z,F(544,y),F(200,H),{TextXAlignment=R}) end
 local function list(p,y) for _,q in ipairs({{"Donated",744}}) do tx(p,q[1],22,F(q[2]-200,y),F(200,24),{TextXAlignment=R,TextTransparency=.45}) end y=y+24 local h=464-y
  local c=mk("CanvasGroup",{Position=F(0,y),Size=F(760,h)},p) mk("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(1-40/h,0),NumberSequenceKeypoint.new(1,1)})},c)
- for k=4,10 do local e=PP[k] local r=mk("Frame",{Position=F(0,(k-4)*50),Size=F(756,50)},c) tx(r,tostring(k),30,F(4,0),F(40,50),{TextXAlignment=M,TextTransparency=.4}) face(r,e[3],38,58,6) tx(r,e[1],30,F(112,0),F(320,50)) cells(r,"Day "..DAY[k],"R$ "..e[2],0,50,28)
+ for k=4,10 do local e=PP[k] local r=mk("Frame",{Position=F(0,(k-4)*50),Size=F(756,50)},c) tx(r,tostring(k),30,F(4,0),F(40,50),{TextXAlignment=M,TextTransparency=.4}) if k<=HAVE then face(r,e[3],38,58,6) cells(r,"","R$ "..e[2],0,50,28) else local v=rnd(mk("Frame",{Position=F(58,6),Size=F(38,38),BackgroundColor3=Color3.new(),BackgroundTransparency=.75},r),38) stroke(v,T,.88) end tx(r,e[1],30,F(112,0),F(320,50),{TextTransparency=k<=HAVE and 0 or .6})
   mk("Frame",{Position=F(0,49),Size=F(756,1),BackgroundColor3=T,BackgroundTransparency=.92},r) end
  rnd(mk("Frame",{Position=U(1,-4,0,y),Size=F(4,h*h/350),BackgroundColor3=T,BackgroundTransparency=.75},p),2) end
 local LOOK={{Body="Man",Skin=3,Hair=5,Beard=10,Eyebrows=5,Eyes=5,Mouth=5,Clothes=5},{Body="Man",Skin=2,Hair=2,Beard=7,Eyebrows=2,Eyes=1,Mouth=2,Clothes=2},{Body="Woman",Skin=5,Hair=3,Eyebrows=3,Eyes=2,Mouth=2,Clothes=3}}
 local function man(p,i,cx,b,w,h) local v=mk("ViewportFrame",{AnchorPoint=Vector2.new(.5,1),Position=F(cx,b),Size=F(w,h),Ambient=Color3.fromRGB(150,142,132),LightColor=Color3.fromRGB(255,226,188),LightDirection=Vector3.new(-.6,-.7,.7)},p)
  local wm=mk("WorldModel",{},v) local rig=Look.rig() Look.dress(rig,LOOK[i]) rig.Parent=wm local hd=rig.Head local f=hd.CFrame.LookVector local r=hd.CFrame.RightVector local at=hd.Position+Vector3.new(0,-.72,0)
- local s=({.12,.3,-.3})[i] local cam=mk("Camera",{FieldOfView=20},v) cam.CFrame=CFrame.lookAt(at+(f+r*s).Unit*12.2+Vector3.new(0,.5,0),at) v.CurrentCamera=cam end
+ local s=({.12,.3,-.3})[i] local cam=mk("Camera",{FieldOfView=20},v) cam.CFrame=CFrame.lookAt(at+(f+r*s).Unit*12.2+Vector3.new(0,.5,0),at) v.CurrentCamera=cam if i>HAVE then v.ImageColor3=Color3.new(0,0,0) v.ImageTransparency=.45 end end
 local function start() local p,pg=page() pg:FindFirstChild("Board",true).Visible=false pg:FindFirstChild("You",true).Visible=false
  for _,x in ipairs(pg:GetDescendants()) do if x:IsA("TextLabel") and string.find(x.Text,"resets") then x.Text="2 days left" end end
  local r=rnd(mk("Frame",{Position=F(0,474),Size=F(772,58),BackgroundColor3=W,BackgroundTransparency=.93},p),12) tx(r,"-",30,F(4,0),F(48,58),{TextXAlignment=M,TextTransparency=.4}) face(r,Pl.UserId>0 and Pl.UserId or 1,40,57,9) tx(r,"You",30,F(112,0),F(300,58)) cells(r,"","R$ 0",0,58,28) return p end
 function NB() local p=start() local G=250
  for i,v in pairs({[2]={0,82,118},[1]={261,98,130},[3]={522,68,112}}) do local e=PP[i] local top=G-v[2] man(p,i,v[1]+125,top+6,v[3]*1.7,v[3])
   local c=mk("Frame",{Position=F(v[1],top),Size=F(250,v[2]),ZIndex=3,BackgroundColor3=Color3.fromRGB(44,54,48),BackgroundTransparency=0},p) rnd(c,12) stroke(c,T,.86) if i==1 then fadeUp(c,T,.5,12) end
-  local y=(v[2]-56)/2 tx(c,tostring(i),50,F(18,0),F(40,v[2]-2),{TextColor3=i==1 and A or T,TextTransparency=i==1 and 0 or .35,ZIndex=4}) tx(c,e[1],31,F(62,y),F(176,30),{ZIndex=4}) tx(c,"R$ "..e[2],26,F(62,y+30),F(176,26),{ZIndex=4,TextTransparency=.1}) end
+  local y=(v[2]-56)/2 tx(c,tostring(i),50,F(18,0),F(40,v[2]-2),{TextColor3=i==1 and A or T,TextTransparency=i==1 and 0 or .35,ZIndex=4}) if i>HAVE then tx(c,e[1],28,F(62,0),F(176,v[2]-2),{ZIndex=4,TextTransparency=.5}) continue end tx(c,e[1],31,F(62,y),F(176,30),{ZIndex=4}) tx(c,"R$ "..e[2],26,F(62,y+30),F(176,26),{ZIndex=4,TextTransparency=.1}) end
  list(p,G+8) end
 local hold2=mk("Frame",{Size=F(2,2),ClipsDescendants=true},g) mk("ImageLabel",{Image=CROWN,Size=F(2,2),ImageTransparency=.98},hold2) for _,e in ipairs(PP) do face(hold2,e[3],2,0,0) end
 function Daily()
@@ -102,4 +102,4 @@ function S3() local b=base() b.BackgroundColor3=Color3.fromRGB(168,122,38) b.Siz
 local function at(t,f) task.delay(t,function() local ok,e=pcall(f) print("UI",t,ok,e) end) end
 local hold=mk("Frame",{Size=F(2,2),ClipsDescendants=true},g) for _,n in ipairs({101,102,104,105,112,113}) do mk("ImageLabel",{Image=I(n),Size=F(2,2),ImageTransparency=.98},hold) end for _,n in ipairs({75522883477679,129088461418397,121214031929295}) do mk("ImageLabel",{Image="rbxassetid://"..n,Size=F(2,2),ImageTransparency=.98},hold) end
 local function pl() for _,x in ipairs(g:GetDescendants()) do if x:IsA("ImageLabel") then if x.Image=="rbxassetid://78321346624602" then x.Image=I(109) elseif x.Image=="rbxassetid://140045288233909" then x.Image=I(106) end end end end pl()
-at(13,Board) at(1,function() for k=1,3 do man(hold2,k,1,2,2,2) end end) at(13.3,S1) at(23.5,S2) at(25.5,S3)
+at(13,Board) at(1,function() for k=1,3 do man(hold2,k,1,2,2,2) end end) at(13.3,S1) at(13.5,S2)
