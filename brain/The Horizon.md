@@ -1061,3 +1061,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 (user, IMPORTANT): "js build it in rustudio DO NOT PUBLISH, NEVER UNTIL I TELL U TO". New UIs are built in Rustudio on a LOCAL COPY of the newest lobby/map. No publish before his clear word.
 - 2026-12-30 fact: the team changed the lobby (version 151): new VerifyCode script + "Verify code" pop-ups in HorizonLobbyUI, AvatarLook changed. Build on THAT version, keep their changes.
 - How: `open_roblox_place {place_id, local_copy:true}` opens the newest version in his Rustudio without touching the live game.
+- 2026-12-30 (user): "only do the ui dont conect shit tg alr?" = in Rustudio build ONLY THE UI with example numbers. No server scripts, no data stores, no products, no hooking into the existing scripts. One separate UI script; the game's own scripts stay untouched.
