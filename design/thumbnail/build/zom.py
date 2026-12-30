@@ -9,9 +9,16 @@ def aim(root,side,target,reach=1.25):
         R=V((0,-1,0)).rotation_difference(q.normalized()).to_matrix();h=R@V((sx*.5,-reach,0));q=q+(t-j-h)*.6
     return R.to_4x4()
 # hero, seen from behind, holds the zombie off with the shaft
-hr=TR((v['hx'],0,-v['hy_']))@fwd(v['hd'])@TR((0,2,0))@RX(-9)@TR((0,1,0))
-B,G=V(v['tip']),V(v['grip']);u=(B-G).normalized()
-person('StarterPlayer/StarterCharacter',hr,{'Head':(v.get('hhx',3),v.get('hhy',10),0),'Right Arm':aim(hr,'Right Arm',G),'Left Arm':aim(hr,'Left Arm',V(v.get('ha',(-.2,2.6,3.9)))),'Left Leg':(26,0,-4),'Right Leg':(-26,0,4)},'1928771830')
+hr=TR((v['hx'],0,-v['hy_']))@fwd(v['hd'])@TR((0,2,0))@RX(v.get('hl',-9))@TR((0,1,0))
+B,G=V(v['tip']),V(v['grip'])
+if v.get('armdir'):
+    dl=((R2B@hr).inverted().to_3x3()@V(v['armdir'])).normalized();Rm=V((0,-1,0)).rotation_difference(dl).to_matrix();G=(R2B@hr)@(V((1,.5,0))+Rm@V((.5,-1.22,0)));print('GRIP',[round(q,2) for q in G])
+ARM_=None
+if v.get('keeparm'):
+    ARM_=aim(hr,'Right Arm',V(v['keeparm']));ax3=(ARM_.to_3x3()@V((0,-1,0)));pv=ax3.cross(V((0,1,0))).normalized();ARM_=MX.Rotation(math.radians(v.get('atilt',0)),4,pv)@ARM_
+    G=(R2B@hr)@(V((1,.5,0))+ARM_.to_3x3()@V((.5,-1.3+v.get('gb',0),0)));print('FIST',[round(q,2) for q in G],'TAIL',[round(q,2) for q in B-(B-G).normalized()*7.65])
+u=(B-G).normalized()
+person('StarterPlayer/StarterCharacter',hr,{'Head':(v.get('hhx',3),v.get('hhy',10),0),'Right Arm':ARM_ if ARM_ is not None else aim(hr,'Right Arm',G if not v.get('lefty') else V(v['ra'])),'Left Arm':aim(hr,'Left Arm',V(v.get('ha',(-.2,2.6,3.9))) if not v.get('lefty') else G),'Left Leg':tuple(v.get('hll',(26,0,-4))),'Right Leg':tuple(v.get('hrl',(-26,0,4)))},'1928771830')
 b4=set(bpy.data.objects);bpy.ops.import_scene.fbx(filepath=D+'../ns/spear.fbx');sp=[o for o in bpy.data.objects if o not in b4 and o.type=='MESH'];k=7.65/1.54;Ms=TR(B-u*7.65)@u.to_track_quat('Z','Y').to_matrix().to_4x4()@RZ(v.get('sr',95))@MX.Scale(k,4)@TR((0,0,.7143))
 for o in sp:o.matrix_world=Ms@o.matrix_world
 # the zombie
@@ -23,6 +30,8 @@ for n_ in('Left Leg','Right Leg'):
 MAIN=[o for o in bpy.data.objects if o.type=='MESH']
 for n,x,y,d,la,ra,ln in v.get('crowd',[(1,5.6,10.5,-14,(120,0,14),(95,0,-10),-10),(3,-4.4,12.5,14,(100,0,16),(130,0,-14),-12),(2,9.2,15.5,-24,(110,0,10),(140,0,-12),-8),(3,.3,17,-4,(130,0,18),(90,0,-10),-10),(1,-8.5,18,20,(100,0,10),(120,0,-10),-10)]):
     q=TR((x,0,-y))@fwd(d)@TR((0,2,0))@RX(ln)@TR((0,1,0));person(Z%n,q,{'Left Arm':la,'Right Arm':ra,'Head':(8,4,6),'Left Leg':(28,0,0),'Right Leg':(-24,0,0)},fid(Z%n),hat=False)
+if v.get('fire'):
+    fx_,fy_,fs_,fh_=v['fire']
 # jungle edge in the fog, his wall and torches behind him
 def gh(x,y):return .10*fbm(x,y,.16,3,1)+.03*fbm(x,y,.8,2,3)
 xs=np.linspace(-45,45,300);ys=-7+97*np.linspace(0,1,260)**1.9;co=[(x,y,gh(x,y)) for y in ys for x in xs];q_=np.arange(300*260).reshape(260,300);f_=np.stack([q_[:-1,:-1],q_[:-1,1:],q_[1:,1:],q_[1:,:-1]],-1).reshape(-1,4)
@@ -41,12 +50,18 @@ def flame(FT,i,off,st,H=2.2):
     Wd=H*136/(180*1.35)*1.15;n=(V(v['cam'])-FT);n.z=0;n.normalize();x=V((0,0,1)).cross(n);c=FT+n*off+V((0,0,-.42));co=[c-x*Wd/2,c+x*Wd/2,c+x*Wd/2+V((0,0,H)),c-x*Wd/2+V((0,0,H))]
     m=bpy.data.materials.new('fl');m.use_nodes=True;t=m.node_tree;t.nodes.clear();o=nd(t,'OutputMaterial');a=nd(t,'AddShader');q=nd(t,'BsdfTransparent');e=nd(t,'Emission',i1=st);im=nd(t,'TexImage',extension='CLIP');im.image=bpy.data.images.load(f'{D}fire/lay{i}.png');L=t.links.new;L(im.outputs[0],e.inputs[0]);se=nd(t,'SeparateColor');L(im.outputs[0],se.inputs[0]);iv=nd(t,'MapRange',i1=0.,i2=.22,i3=1.,i4=.10);L(se.outputs[0],iv.inputs[0]);L(iv.outputs[0],q.inputs[0]);L(q.outputs[0],a.inputs[0]);L(e.outputs[0],a.inputs[1]);L(a.outputs[0],o.inputs[0]);p=mesh('fl',co,[(0,1,2,3)],m,np.array([(0,0),(1,0),(1,1),(0,1)]),False);p.visible_shadow=False;p.visible_diffuse=False
 
+if v.get('fire'):
+    model('ReplicatedStorage/Deployables/Templates/Campfire',TR((fx_,fy_,-.05))@RZ(25)@MX.Scale(fs_,4),origin=(0,0,0));FF=V((fx_,fy_,.35));flame(FF,1,-.3,5.,fh_);flame(FF,0,.5,4.,fh_)
+    for z,e in((1.2,.5),(2.6,.5)):light('POINT',FF+V((0,-.2,z)),(0,0,0),v.get('fp',3500)*e,(1,.42,.12),.5)
+    rr=random.Random(5);em,t,b=nmat('ember');b.inputs['Emission Color'].default_value=(1,.27,.03,1);b.inputs['Emission Strength'].default_value=3.;b.inputs['Base Color'].default_value=(0,0,0,1)
+    for i in range(70):
+        p=FF+V((rr.gauss(0,2.4),rr.gauss(-1.5,1.6),rr.uniform(.8,6.5)));bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=rr.uniform(.010,.026),location=p);o=bpy.context.object;o.scale=(1,1,rr.uniform(1,3.5));o.rotation_euler=(rr.uniform(-.9,.9),rr.uniform(-.9,.9),0);o.data.materials.append(em);o.visible_shadow=False
 for x,y in v.get('torches',[(-5.4,8.6),(-12.4,4.4)]):
     O_=put(DT+'GroundTorch',x,y,-.05,30);bpy.context.view_layer.update();tz=max((o.matrix_world@V(c)).z for o in O_ for c in o.bound_box);F_=V((x,y,tz-.25));flame(F_,1,-.1,5.);flame(F_,0,.2,4.);light('POINT',F_+V((0,-.4,.8)),(0,0,0),v.get('tl',900),(1,.42,.12),.4)
 for n,x,y,z,rz,s in v.get('pl',[('JungleTree1',9,21,-.5,40,.9),('JungleTree2',-6,26,-.5,120,.9),('JunglePalm1',15,18,-.8,10,.7),('JungleTree3',21,32,-.5,200,1.),('JunglePalm3',3.2,30,-.8,80,.8),('JungleTree1',-16,34,-.5,10,1.),('JungleShrub1',7.8,9.5,-.2,30,1.),('JungleShrub2',12,12,-.2,90,1.1),('UnderPalm3',-3.6,15,-.3,60,.7),('JungleTree2',30,44,-.5,0,1.1),('JungleTree3',9,48,-.5,80,1.1)]):
     try:put(T_+n,x,y,z,rz,s)
     except Exception as e_:print('SKIP',n,e_)
-w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;t=w.node_tree;bg=t.nodes['Background'];g=nd(t,'TexCoord');sp_=nd(t,'SeparateXYZ');t.links.new(g.outputs['Generated'],sp_.inputs[0]);r=nd(t,'ValToRGB');e=r.color_ramp.elements;FC=v.get('fog',(.40,.50,.51));e[0].position=0;e[0].color=(*FC,1);e[1].position=.75;e[1].color=(.10,.14,.17,1);q=e.new(.22);q.color=(.27,.35,.38,1);t.links.new(sp_.outputs[2],r.inputs[0]);mp=nd(t,'Mapping');mp.inputs['Scale'].default_value=(1.6,1.6,4.);t.links.new(g.outputs['Generated'],mp.inputs[0]);n=nd(t,'TexNoise',i2=1.5,i3=8.,i4=.6);t.links.new(mp.outputs[0],n.inputs[0]);mr_=nd(t,'MapRange',i1=.3,i2=.7,i3=.62,i4=1.35);t.links.new(n.outputs[0],mr_.inputs[0]);mm=nd(t,'VectorMath',operation='SCALE');t.links.new(r.outputs[0],mm.inputs[0]);t.links.new(mr_.outputs[0],mm.inputs['Scale']);t.links.new(mm.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=v.get('sky',.95)
+w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;t=w.node_tree;bg=t.nodes['Background'];g=nd(t,'TexCoord');sp_=nd(t,'SeparateXYZ');t.links.new(g.outputs['Generated'],sp_.inputs[0]);r=nd(t,'ValToRGB');e=r.color_ramp.elements;FC=v.get('fog',(.40,.50,.51));e[0].position=0;e[0].color=(*FC,1);e[1].position=.75;e[1].color=(*v.get('top',(.10,.14,.17)),1);q=e.new(.22);q.color=(*v.get('mid',(.27,.35,.38)),1);t.links.new(sp_.outputs[2],r.inputs[0]);mp=nd(t,'Mapping');mp.inputs['Scale'].default_value=(1.6,1.6,4.);t.links.new(g.outputs['Generated'],mp.inputs[0]);n=nd(t,'TexNoise',i2=1.5,i3=8.,i4=.6);t.links.new(mp.outputs[0],n.inputs[0]);mr_=nd(t,'MapRange',i1=.3,i2=.7,i3=.62,i4=1.35);t.links.new(n.outputs[0],mr_.inputs[0]);mm=nd(t,'VectorMath',operation='SCALE');t.links.new(r.outputs[0],mm.inputs[0]);t.links.new(mr_.outputs[0],mm.inputs['Scale']);t.links.new(mm.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=v.get('sky',.95)
 def fogall(col,dens,start):
     for m in bpy.data.materials:
         if not m.node_tree or m.name.startswith(('fl','ember')):continue
@@ -59,10 +74,10 @@ def fogall(col,dens,start):
         if al:tr=nd(t,'BsdfTransparent');m2=nd(t,'MixShader');L(al,m2.inputs[0]);L(tr.outputs[0],m2.inputs[1]);L(fin,m2.inputs[2]);fin=m2.outputs[0]
         L(fin,ou[0].inputs[0])
 fogall(v.get('fog',(.40,.50,.51)),v.get('fd',.048),v.get('fs',12.5))
-zh=V((v['zx']-.1,v['zy']-.8,4.4));light('AREA',(-1.0,-5.5,5.6),zh,v['key'],(1,.94,.86),1.6);light('AREA',(.4,-1.8,5.2),zh,v['face'],(1,.90,.78),.7);light('AREA',(-4.6,2.8,6.4),(v['hx'],0,4.4),v['rimw'],(1,.62,.32),1.2);light('AREA',(5.4,5.2,7.0),zh,v['rimw']*v.get('r2',1.),(.80,.92,1),1.4)
+zh=V((v['zx']-.1,v['zy']-.8,4.4));light('AREA',tuple(v.get('kp',(-1.0,-5.5,5.6))),V(v.get('kt',zh)),v['key'],tuple(v.get('kc',(1,.94,.86))),1.6);light('AREA',(.4,-1.8,5.2),zh,v['face'],(1,.90,.78),.7);light('AREA',(-4.6,2.8,6.4),(v['hx'],0,4.4),v['rimw'],tuple(v.get('r1c',(1,.62,.32))),1.2);light('AREA',(5.4,5.2,7.0),zh,v['rimw']*v.get('r2',1.),(.80,.92,1),1.4)
 rc=bpy.data.collections.new('main')
 for o in MAIN:
     if not o.get('norim'):rc.objects.link(o)
 for o in bpy.data.objects:
     if o.type=='LIGHT' and o.data.type=='AREA' and min(abs(o.data.energy-v['rimw']),abs(o.data.energy-v['rimw']*v.get('r2',1.)))<1:o.light_linking.receiver_collection=rc
-c=V(v['cam']);camera(c,v['to'],v['lens'],focus=(zh-c).length,f=v['fst']);render(D+v['out'],v['w'],v['h'],v['spp'],v['exp'])
+c=V(v['cam']);camera(c,v['to'],v['lens'],roll=v.get('roll',0),focus=(zh-c).length,f=v['fst']);render(D+v['out'],v['w'],v['h'],v['spp'],v['exp'])
