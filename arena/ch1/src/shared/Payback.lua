@@ -60,7 +60,7 @@ P.shots = {
 		kit.lamp(set, T)
 		kit.onCart(set)
 		kit.ride(set, "ARR", t, true)
-	end, hit = { { 0.05, "car_pass_wet", 0.35, V(20, 1, 24) }, { 3.3, "car_arrive", 0.8, V(-4, 1, 19) } } },
+	end, hit = { { 0.05, "car_pass_wet", 0.35, V(20, 1, 24) }, { 2.55, "car_arrive", 0.6, V(-4, 1, 19) } } },
 	{ id = "OUT", place = "day", len = 7.5, hand = 0.2, T = 17, borrow = { driver = { "S06", 0 } }, keys = { -- the door, a boot, the hat under the roof, he stands up, comes toward us and lets the door fall shut behind him
 		{ 0, V(9.6, 2.1, 8.4), V(1.0, 2.0, 16.6), 38 },
 		{ 1.9, V(9.4, 2.0, 8.2), V(1.6, 1.9, 15.8), 36 },
