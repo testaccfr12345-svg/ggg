@@ -1048,3 +1048,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Sent: A campfire row (my pick), B dark pill like the top bar buttons, C small "DAY" + big number like the LEVEL in the hotbar. Waiting.
 - 2026-12-30 (user): DAY COUNTER STYLE = C "very good": small "DAY" + big number like the LEVEL (no icon). Only the PLACE had to change. Campfire icon rejected ("looks so ass"), icon search stopped.
   - Spots sent: A right of the backpack, mirror of LEVEL (my pick), B left of the clock with a thin line (clock not moved). Waiting. When building: check on a phone that it stays clear of the jump button; the number must have room for 3 digits.
+- 2026-12-30 (user): day counter next to the backpack and left of the clock REJECTED ("ts so ahh").
+  - 3 new ways sent: A top middle, small DAY + number; B dark button "Day 13" next to the settings/players buttons (same colours as his PlayersButton); C only at sunrise: big DAY 13 in the middle, then fades away (my pick, screen stays clean). Waiting.

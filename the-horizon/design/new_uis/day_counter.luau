@@ -14,9 +14,12 @@ task.spawn(function()
  local function put(s,x,y,big,right,k) local o=(big and (nm or lv) or lv):Clone() o.Text=s o.Visible=true o.TextSize=(big and (nm or lv).TextSize or lv.TextSize)*sc*k o.AnchorPoint=Vector2.new(right and 1 or 0,.5) o.Position=UDim2.fromOffset(x,y) o.Size=UDim2.fromOffset(120,40) o.TextXAlignment=right and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left o.TextYAlignment=Enum.TextYAlignment.Center o.Parent=gui return o end
  local ins=game:GetService("GuiService"):GetGuiInset().Y local off=cg.IgnoreGuiInset and 0 or 0
  local g2=lv:FindFirstAncestorOfClass("ScreenGui") local add=ins local ly=lv.AbsolutePosition.Y+lv.AbsoluteSize.Y/2+add local ny=nm.AbsolutePosition.Y+nm.AbsoluteSize.Y/2+add
- put("DAY",906,ly,false,false,1) put("13",906,ny,true,false,1)
+ for _,x in ipairs(pg:GetDescendants()) do if x:IsA("GuiObject") and x.Visible and math.abs(x.AbsolutePosition.X-224)<6 and x.AbsoluteSize.X>50 and x.AbsoluteSize.X<90 then print("CL pill",x:GetFullName(),x.ClassName,x.AbsolutePosition,x.AbsoluteSize,x.BackgroundColor3,x.BackgroundTransparency) for _,c in ipairs(x:GetDescendants()) do if c:IsA("GuiObject") then print("CL in",c.Name,c.ClassName,c.AbsolutePosition,c.AbsoluteSize,c:IsA("TextLabel") and c.TextSize) end end PILL=x end end
+ local function mid(s,y,z,t) local o=(lv):Clone() o.Text=s o.TextSize=z o.AnchorPoint=Vector2.new(.5,.5) o.Position=UDim2.new(.5,0,0,y) o.Size=UDim2.fromOffset(500,z+10) o.TextXAlignment=Enum.TextXAlignment.Center o.TextYAlignment=Enum.TextYAlignment.Center o.TextTransparency=t or 0 o.Parent=gui return o end
+ mid("DAY",18,19) mid("13",44,46)
  while D.T()<ST+.7 do task.wait() end gui:ClearAllChildren()
- put("DAY",1100,18,false,true,1) put("13",1100,44,true,true,1.1) local ln=Instance.new("Frame") ln.BorderSizePixel=0 ln.BackgroundColor3=CR ln.BackgroundTransparency=.7 ln.Position=UDim2.fromOffset(1111,12) ln.Size=UDim2.fromOffset(1,48) ln.Parent=gui
+ local b=Instance.new("Frame") b.BorderSizePixel=0 b.BackgroundColor3=PILL and PILL.BackgroundTransparency<1 and PILL.BackgroundColor3 or Color3.fromRGB(18,18,21) b.BackgroundTransparency=PILL and PILL.BackgroundTransparency<1 and PILL.BackgroundTransparency or .08 b.Size=UDim2.fromOffset(96,44) b.Position=UDim2.fromOffset(301,12) b.Parent=gui local uc=Instance.new("UICorner") uc.CornerRadius=UDim.new(1,0) uc.Parent=b
+ local o=lv:Clone() o.Text="Day 13" o.TextSize=27 o.TextTransparency=0 o.AnchorPoint=Vector2.new(0,0) o.Position=UDim2.new() o.Size=UDim2.fromScale(1,1) o.TextXAlignment=Enum.TextXAlignment.Center o.TextYAlignment=Enum.TextYAlignment.Center o.Parent=b
  while D.T()<ST+1.4 do task.wait() end gui:ClearAllChildren()
- put("DAY",26,522,false,false,1) put("13",26,546,true,false,1.1)
+ mid("DAY",186,34) mid("13",246,120)
 end)
