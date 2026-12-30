@@ -9,10 +9,12 @@ def aim(root,side,target,reach=1.25):
         R=V((0,-1,0)).rotation_difference(q.normalized()).to_matrix();h=R@V((sx*.5,-reach,0));q=q+(t-j-h)*.6
     return R.to_4x4()
 # hero, seen from behind, holds the zombie off with the shaft
-hr=TR((v['hx'],0,-v['hy_']))@fwd(v['hd'])@TR((0,2,0))@RX(v.get('hl',-9))@TR((0,1,0))
+hr=TR((v['hx'],0,-v['hy_']))@fwd(v['hd'])@TR((0,2,0))@RZ(v.get('hroll',0))@RX(v.get('hl',-9))@TR((0,1,0))
 B,G=V(v['tip']),V(v['grip'])
 if v.get('armdir'):
     dl=((R2B@hr).inverted().to_3x3()@V(v['armdir'])).normalized();Rm=V((0,-1,0)).rotation_difference(dl).to_matrix();G=(R2B@hr)@(V((1,.5,0))+Rm@V((.5,-1.22,0)));print('GRIP',[round(q,2) for q in G])
+if v.get('armdirL'):
+    dl=((R2B@hr).inverted().to_3x3()@V(v['armdirL'])).normalized();Rm=V((0,-1,0)).rotation_difference(dl).to_matrix();G=(R2B@hr)@(V((-1,.5,0))+Rm@V((-.5,-1.22,0)));u=(B-G).normalized();hc=(R2B@hr)@V((0,1.5,0));q=G+u*(hc-G).dot(u);print('GRIP',[round(x,2) for x in G],'HEAD',[round(x,2) for x in hc],'NEAREST',round((q-hc).length,2),[round(x,2) for x in q])
 ARM_=None
 if v.get('keeparm'):
     ARM_=aim(hr,'Right Arm',V(v['keeparm']));ax3=(ARM_.to_3x3()@V((0,-1,0)));pv=ax3.cross(V((0,1,0))).normalized();ARM_=MX.Rotation(math.radians(v.get('atilt',0)),4,pv)@ARM_
