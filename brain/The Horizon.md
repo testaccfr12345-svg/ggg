@@ -1197,3 +1197,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30: built in `the-horizon/ui/solo/HorizonNewUI.client.lua` (old Daily box removed; small Genetics page only for showing; each opening of the window shows the next of the 3 days). Icons uploaded on his own account, private until he makes them public: key 98837176553982, gift 77281045327656, zombie 116914755824625. Tested on the server here; NOT on his phone yet, Rustudio did not answer.
 - 2026-12-30 (user): he made the 3 Daily icons PUBLIC (key 98837176553982, gift 77281045327656, zombie 116914755824625).
 - 2026-12-30 DONE: the approved Daily UI is INSTALLED + SAVED in `NewUIs.rbxl` on his phone (UI space only). Lobby, map and publish not touched. Waiting for his look.
+- 2026-12-30 (user): in the UI space (`NewUIs.rbxl`) ALL the other buttons must work too (Customize, Shop, Achievements, Settings, Codes, Play tabs...), but WITHOUT the background map.
