@@ -116,6 +116,7 @@ local function build(d, plates)
 			p.Size *= V3(1.045, 1.027, 1.045)
 		end
 		p.CastShadow = not (name == "Extra_Glasses" or name == "Dial")
+		p.DoubleSided = name == "Hat" -- in the opening film Vargo holds it in his hand: seen from below it had no inside
 		p.Parent = m
 		weld(block[e.block], p, vec(e.offset))
 	end

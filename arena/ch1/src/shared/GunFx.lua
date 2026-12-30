@@ -340,6 +340,7 @@ end
 -- ===== shells: thrown out of the port, bounce twice, lie on the floor for a few seconds, then make room =====
 local SHELL_STAY, SHELL_PULL = 6, 80 -- seconds on the floor, gravity (slower than Roblox: they fly right in front of the eye)
 local shells, pool = {}, {}
+local foley -- asked for when the first shell lands or the first bullet hits
 local rays = RaycastParams.new()
 rays.FilterType = Enum.RaycastFilterType.Exclude
 rays.IgnoreWater = true
@@ -443,6 +444,10 @@ local function stepShells(dt)
 			s.rot = CFrame.fromAxisAngle(s.axis, s.spin * dt) * s.rot
 			if s.floor and p.Y <= s.floor + s.r and s.vel.Y < 0 then
 				s.hits += 1
+				if s.hits == 1 then
+					foley = foley or require(ReplicatedStorage:WaitForChild("Foley"))
+					foley.shell(p, string.find(s.kind, "Shell12") or string.find(s.kind, "338"))
+				end
 				p = V3(p.X, s.floor + s.r, p.Z)
 				if s.hits >= 3 or s.vel.Y > -3 then
 					-- it lies down: long side flat on the floor
@@ -530,6 +535,10 @@ function GunFx.hit(hit, small, dir)
 	end
 	local kind = KIND[hit.Material.Name] or "soft" -- plastic, cloth, carpet, rubber
 	local h, tint = HIT[kind], wallColour(hit)
+	if not small then
+		foley = foley or require(ReplicatedStorage:WaitForChild("Foley"))
+		foley.bullet(kind, inst, pos)
+	end
 	local up = math.abs(n.Y) > 0.95 and Vector3.xAxis or UP -- floors and ceilings need another "up"
 	burstAt = burstAt % 8 + 1
 	local b = bursts[burstAt]

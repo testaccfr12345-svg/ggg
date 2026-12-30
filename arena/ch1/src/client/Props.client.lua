@@ -45,6 +45,7 @@ end
 local Struck = bindable("Struck") -- instance, "bullet" "fist" "blade" "slam" "step" "sneak", point, direction: guns, fists, steps ring it
 local Late = require(RS:WaitForChild("Late"))
 Late.wait({ "Mix", "Graphics", "Debris" }, 0)
+local Foley = require(RS:WaitForChild("Foley"))
 local function sound(where, name, o)
 	if name and name ~= "" and Late.has("Mix", "at") then
 		pcall(Late.get("Mix").at, where, name, o)
@@ -266,6 +267,10 @@ local function flagged(name)
 end
 local function flag(name, animate)
 	local on = flagged(name)
+	if animate then
+		local first = movers[name] and movers[name][1]
+		Foley.flag(name, on, first and first.parts[1] or nil)
+	end
 	for _, e in ipairs(movers[name] or {}) do
 		local want = on ~= e.turned
 		if animate then
@@ -319,7 +324,7 @@ RunService:BindToRenderStep("Props", Enum.RenderPriority.Camera.Value - 2, step)
 
 local function mover(x, kind, name)
 	local e = { x = x, kind = kind, parts = partsOf(x), rel = {}, pivot = x:GetPivot(), k = 0, goal = 0, from = 0, delay = x:GetAttribute("Delay") or 0, seconds = x:GetAttribute("Seconds") or TIME[kind] or 0.6,
-		sound = x:GetAttribute("Sound"), done = x:GetAttribute("SoundEnd"), shut = x:GetAttribute("SoundShut"), grip = x:GetAttribute("Grip"), turned = string.sub(name, 1, 1) == "!" }
+		sound = x:GetAttribute("Sound"), done = x:GetAttribute("SoundEnd"), shut = x:GetAttribute("SoundShut") or x:GetAttribute("Sound") and Foley.SHUT[x:GetAttribute("Sound")], grip = x:GetAttribute("Grip"), turned = string.sub(name, 1, 1) == "!" }
 	if #e.parts == 0 then
 		return
 	end
@@ -941,11 +946,18 @@ local function prompt(id, u)
 		end or nil,
 		press = function()
 			if not fits(u) then
+				if u.verb == "OPEN" or u.verb == "SLIDE" then
+					Foley.locked(u.part or u.at)
+				end
 				event(u.without)
 				return
 			end
 			pressed[id] = os.clock()
-			sound(u.part or u.at, u.sound)
+			if u.sound then
+				sound(u.part or u.at, u.sound)
+			else
+				Foley.used(id, u.verb, u.part or u.at)
+			end
 			if reads(id, u) then
 				open(id, u)
 			end

@@ -642,7 +642,7 @@ def hall():
         put("DiningChair", x, 0, -31.7, (3, -4, 2, 5, -2, 4)[i])
         if i != 3:
             put("DiningChair", x, 3.32, -31.5, (178, 4, 175, 0, 5, 181)[i], solid=False, roll=180)
-    put("GrandfatherClock", 24.1, 0, -24.6, -90, attr=dict(Noise="spot_clock"), name="TallClock")
+    put("GrandfatherClock", 24.1, 0, -24.6, -90, attr=dict(Noise="spot_clock_tall"), name="TallClock")
     put("SofaLeather", 9, 0, -5, 180)
     put("PlasticCover", 9.2, -.1, -5, 178, (1.22, .86, .72), solid=False)  # it still wears the plastic of the shop
     put("MarbleConsole", 24, 0, -32.6, -90)

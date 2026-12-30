@@ -5,6 +5,7 @@
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
+local RunService = game:GetService("RunService")
 local Fetch = require(game:GetService("ReplicatedStorage"):WaitForChild("Fetch"))
 local Fx = require(game:GetService("ReplicatedStorage"):WaitForChild("GunFx"))
 
@@ -251,24 +252,18 @@ function GunSounds.holds(parent)
 	new("de_grip", parent)
 end
 -- a magazine that falls: heard when it reaches something solid (ignore = whoever threw it)
-function GunSounds.lands(part, name, ignore)
-	part.CanTouch = true
-	local touch
-	touch = part.Touched:Connect(function(hit)
-		local ch = Players.LocalPlayer.Character
-		if hit.CanCollide and hit.Name ~= "Casing" and not (ch and hit:IsDescendantOf(ch)) and not (ignore and hit:IsDescendantOf(ignore)) and part.Parent then
-			touch:Disconnect()
-			GunSounds.at(part, name)
+function GunSounds.lands(part, name)
+	task.spawn(function() -- its fall is stopped by something. Not by Touched: a thin magazine often says nothing there
+		local till, before = os.clock() + 4, 0
+		while part.Parent and os.clock() < till do
+			local v = part.AssemblyLinearVelocity.Y
+			if before < -4 and v > before * 0.4 then
+				GunSounds.at(part, name)
+				return
+			end
+			before = v
+			RunService.Heartbeat:Wait()
 		end
 	end)
 end
-
-task.spawn(function() -- load all of them once, or the first reload is silent
-	local all = {}
-	for name in pairs(LIST) do
-		all[#all + 1] = hand(name)[1]
-	end
-	Fetch.job(all, 5) -- after the picture he looks at
-end)
-
 return GunSounds

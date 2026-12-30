@@ -212,8 +212,10 @@ local Late = require(RS:WaitForChild("Late"))
 Late.wait({ "Mix", "Graphics" }, 0)
 local function noise(where, name, o)
 	if Late.has("Mix", "at") then
-		pcall(Late.get("Mix").at, where, name, o)
+		local fine, s = pcall(Late.get("Mix").at, where, name, o)
+		return s or not fine
 	end
+	return true
 end
 local cars = {} -- model -> what we know about it
 local running = {} -- those that move, turn a door or rock on their springs
@@ -466,7 +468,7 @@ local function nearest(c, W, o) -- the second of its way in which it is nearest 
 	return at
 end
 local function engine(c, W, o) -- one long sound for the whole way. Its moment (it stands, it is nearest) comes in the same picture
-	local name = o.sound or W.stop and "car_arrive" or W.info.start and (c.van and "van_leave" or "car_start") or "car_pass"
+	local name = type(o.sound) == "string" and o.sound or W.stop and "car_arrive" or W.info.start and (c.van and "van_leave" or "car_start") or "car_pass"
 	local moment = W.stop and W.time or name == "car_pass" and not W.loop and nearest(c, W, o) or nil
 	local mine = {}
 	c.engine = mine
@@ -478,7 +480,12 @@ local function engine(c, W, o) -- one long sound for the whole way. Its moment (
 			end
 		end
 		if c.engine == mine and c.way == W then
-			noise(c.model.PrimaryPart or c.parts[1], name, moment and { hits = math.max(0, c.t0 + moment - Clock.now()) } or nil)
+			while c.engine == mine and c.way == W do -- a car that is still too far away: it is heard as soon as it comes near (Tito's car started 246 studs away and stayed silent)
+				if noise(c.model.PrimaryPart or c.parts[1], name, moment and { hits = math.max(0, c.t0 + moment - Clock.now()) } or nil) or moment and Clock.now() > c.t0 + moment then
+					break
+				end
+				task.wait(0.15)
+			end
 		end
 	end)
 end

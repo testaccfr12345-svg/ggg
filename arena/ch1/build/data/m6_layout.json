@@ -1379,7 +1379,7 @@
 {"m":"DiningChair","at":[0.2,3.32,-31.5],"yaw":5,"roll":180},
 {"m":"DiningChair","at":[2.9,0,-31.7],"yaw":4,"solid":true},
 {"m":"DiningChair","at":[2.9,3.32,-31.5],"yaw":181,"roll":180},
-{"m":"GrandfatherClock","at":[24.1,0,-24.6],"yaw":-90,"solid":true,"attr":{"Noise":"spot_clock"},"name":"TallClock"},
+{"m":"GrandfatherClock","at":[24.1,0,-24.6],"yaw":-90,"solid":true,"attr":{"Noise":"spot_clock_tall"},"name":"TallClock"},
 {"m":"SofaLeather","at":[9,0,-5],"yaw":180,"solid":true},
 {"m":"PlasticCover","at":[9.2,-0.1,-5],"yaw":178,"s":[1.22,0.86,0.72]},
 {"m":"MarbleConsole","at":[24,0,-32.6],"yaw":-90,"solid":true},

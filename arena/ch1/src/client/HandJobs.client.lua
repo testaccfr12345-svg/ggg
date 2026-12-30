@@ -15,6 +15,7 @@ local Places = require(RS:WaitForChild("Places"))
 local Duel = require(RS:WaitForChild("Duel"))
 local KnifeJobs = require(RS:WaitForChild("KnifeJobs"))
 local KnifeModel = require(RS:WaitForChild("KnifeModel"))
+local Foley = require(RS:WaitForChild("Foley"))
 
 local player = Players.LocalPlayer
 local V3, CF, ZERO, FLAT = Vector3.new, CFrame.new, Vector3.zero, Vector3.new(1, 0, 1)
@@ -311,7 +312,9 @@ local function blade(j, dt, cam, target) -- the two jobs of the knife come from 
 	if last < touch and j.t >= touch and j.name ~= "cut" then
 		arrive(j)
 	elseif j.name == "cut" and last == 0 then
-		sound("rope_cut", 0.9)
+		if not Foley.cut(j.cuts, j.seconds) then
+			sound("rope_cut", 0.9)
+		end
 	end
 	local e = q:at(min(j.t, J_.length))
 	knife = knife or KnifeModel.new()
@@ -420,7 +423,7 @@ local function frame(dt)
 			look = K.look and at(K.look, t) or ZERO
 			if t >= K.hold then
 				local was, q = (before - K.hold) / (T - K.hold), (t - K.hold) / (T - K.hold)
-				for _, n in K.noises or {} do
+				for _, n in j.own or K.noises or {} do
 					if was < n[1] and q >= n[1] then
 						sound(n[2], n[3], spot)
 					end
@@ -488,7 +491,8 @@ local function spotOf(id)
 end
 local known = {}
 local function hooks(id, word)
-	local pair = VERB[word]
+	local other = Foley.verb(id)
+	local pair = VERB[other or word]
 	if not pair or known[id] == word then
 		return
 	end
@@ -499,14 +503,17 @@ local function hooks(id, word)
 	known[id] = word
 	Use.hook(id, {
 		begin = function(T) -- the finger is down
-			local w = VERB[select(2, Use.shown()) or word] or pair
+			local w = VERB[other or select(2, Use.shown()) or word] or pair
 			local job = w[2]
 			if job == "cut" or job and JOB[job] and JOB[job].held then
 				local K = JOB[job]
 				local j = begin(job, (spotOf(id)), { seconds = K and T + K.hold or T })
 				if j and K then
-					j.id = id
+					j.id, j.own = id, Foley.work(id)
 				else
+					if j then
+						j.cuts = id
+					end
 					Use.reached(id)
 				end
 			end

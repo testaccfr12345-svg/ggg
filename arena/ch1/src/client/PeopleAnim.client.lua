@@ -709,6 +709,10 @@ local function stepDead(r, now, dt)
 	end
 	if not r.rest then
 		r.rest = r.fall:step(math.min(dt, 1 / 20))
+		if r.fall.landed and r.thud ~= r.fall then
+			r.thud = r.fall
+			Mix.at(r.torso or r.hrp, "fight_fall", { loud = 0.9 })
+		end
 		showFall(r)
 	end
 	if now - r.fellAt > 1.5 and not r.a.Dead and not r.kept and r.hum and r.hum.Health > 0 then -- the server counted differently: he lives

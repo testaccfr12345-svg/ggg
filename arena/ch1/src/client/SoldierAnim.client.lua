@@ -9,6 +9,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Moves = require(RS:WaitForChild("SoldierMoves"))
 local Fx = require(RS:WaitForChild("GunFx"))
 local Sounds = require(RS:WaitForChild("GunSounds"))
+local Foley = require(RS:WaitForChild("Foley"))
 local Life = require(RS:WaitForChild("SoldierLife"))
 local Fit = require(RS:WaitForChild("BodyFit"))
 local Fall = require(RS:WaitForChild("SoldierFall"))
@@ -504,6 +505,7 @@ local function dropGun(r, push) -- the gun leaves his hands: a copy that really 
 	r.drop = g
 	local aside = Vector3.yAxis:Cross(push) * (math.random() < 0.5 and 1 or -1) -- beside him, not under him
 	loose(g.PrimaryPart, aside * (4.5 + math.random() * 2) + push * 1.5 + r.vel + V3(0, 3, 0), V3(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 9, nil)
+	Foley.drops(g, r.G.kit ~= "pistol")
 	litterAt(g, 60)
 	takeable(r, g)
 	clear(g)
@@ -608,6 +610,10 @@ local function stepDead(r, now, dt)
 	if not r.rest then
 		r.rest = r.fall:step(math.min(dt, 1 / 20))
 		showFall(r)
+		if r.fall.landed and r.thud ~= r.fall then -- his weight on the ground, in the same picture
+			r.thud = r.fall
+			Foley.body(r.torso)
+		end
 	end
 	if t > BODY_STAYS and not workspace:GetAttribute("Mission") then
 		local k = math.clamp((t - BODY_STAYS) / 0.9, 0, 1)
@@ -1108,6 +1114,9 @@ enemyRemote.OnClientEvent:Connect(function(kind, m, a, to, normal, inst, more)
 		end
 	end
 	tracer(from, to)
+	if not (inst and Players:GetPlayerFromCharacter(inst:FindFirstAncestorOfClass("Model"))) then
+		Foley.near(from, to)
+	end
 	mark(to, normal, inst, from)
 	for _, h in ipairs(more or {}) do
 		mark(h[1], h[2], h[3], from)

@@ -74,18 +74,30 @@ local MAP = {
 			{ "drip", 18, 0, -70, every = { 3, 8 }, inside = true }, { "drip", 24, 0, -78, every = { 4, 10 }, inside = true },
 		},
 	},
-	Map_Hideout = { out = "street", into = "shop", town = { bed_city = -14 }, low = "tone_mains", beat = "tone_train", -- your own street, with a church somewhere behind it
+	Map_Hideout = { out = "street", into = "shop", town = { bed_city = -14 }, low = "tone_mains", beat = "tone_train", more = {
+			{ "spot_clock", 12, 3, -78, inside = true, loud = 0.6 }, { "spot_laptop", 26, 4, -77, flag = "herThings", inside = true }, { "keys_laptop", 26, 4, -77, flag = "herThings", every = { 5, 16 }, inside = true, loud = 0.6 },
+			{ "spot_fridge", -16, 2, 18, inside = true }, { "spot_fan", -20, 8, 6, inside = true, loud = 0.35 }, { "spot_neon", -22, 9, 0, loud = 0.8 }, { "spot_gutter", 29.6, 1, -59.3, rain = true }, { "spot_drain", -22, -0.5, -15.6, rain = true }, { "spot_canvas", 20, 9, -55.5, rain = true },
+		}, -- your own street, with a church somewhere behind it
 		far = { { "far_car", 3, dir = V3(1, 0, -0.4) }, { "far_dog", 3, dir = V3(-0.5, 0.1, 1) }, { "far_bell", 2, dir = V3(0.3, 0.2, 1), most = 2 }, { "far_train", 1, dir = V3(-1, 0.1, 0), most = 1 }, } },
-	Map_M2 = { out = "quay", into = "hall", town = { bed_harbour = 0, bed_city = -7 }, low = "tone_ship", beat = "tone_screw", -- a ship lies there with its engine on
+	Map_M2 = { out = "quay", into = "hall", town = { bed_harbour = 0, bed_city = -7 }, low = "tone_ship", beat = "tone_screw", more = {
+			{ "spot_water", -22, -4, -80 }, { "spot_water", 64, -4, -80 }, { "spot_pontoon", 8, -4, -80 }, { "spot_pump", -112, -2, -84 }, { "spot_chain", 24, 12, -70, loud = 0.8 }, { "spot_mains", 8, 9, -45 }, { "spot_mains", -24, 4, 46 },
+			{ "spot_gutter", -43, 1, -58, rain = true }, { "spot_drain", 0, -0.5, -54, rain = true }, { "spot_metal", 51, 8, -71, rain = true }, { "spot_metal", -29, 8, -70, rain = true }, { "spot_camera", 27, 13, -29, inside = true },
+			{ "spot_clock", 35, 25, -38, inside = true }, { "drip", -14, 1, 2, every = { 4, 11 }, inside = true }, { "drip", 10, 1, 22, every = { 5, 12 }, inside = true }, { "wood_creak", -9, 6, 20, every = { 20, 45 }, inside = true },
+			{ "spot_timer", 21.6, 19.9, 23.8, flag = "charge1", loud = 0.7, inside = true }, { "spot_timer", 30.4, 19.9, 28, flag = "charge2", loud = 0.7, inside = true }, { "spot_timer", 24.2, 19.9, 34, flag = "charge3", loud = 0.7, inside = true },
+		}, -- a ship lies there with its engine on
 		far = { { "far_horn", 3, dir = V3(-0.6, 0, 1), most = 3 }, { "far_dog", 2, dir = V3(1, 0.1, -0.4) }, { "far_train", 1, dir = V3(1, 0, 0.3), most = 1 }, { "far_chain", 3, dir = V3(-1, 0.2, 0.2) } } },
-	Map_M3 = { out = "roof", into = "room", town = { bed_day = 0, bed_square = -5 }, low = "tone_mains", beat = "tone_mast", -- wind in the cables, a rope beats on its mast. No far bell here: the bell is a part of the mission
+	Map_M3 = { out = "roof", into = "room", town = { bed_day = 0, bed_square = -5 }, low = "tone_mains", beat = "tone_mast", more = { { "spot_dryer", 38, 38, 98 } }, -- wind in the cables, a rope beats on its mast. No far bell here: the bell is a part of the mission
 		far = { { "far_wings", 4, dir = V3(1, 0.3, 0.5) }, { "far_dog", 2, dir = V3(-1, -0.2, 0.7) }, { "far_plane", 1, dir = V3(0, 1, 0.2), most = 1 }, } },
 	Map_M4 = { out = "garage", town = { bed_city = -14 }, low = "tone_fan", beat = "tone_blades", far = { { "far_siren", 1, dir = V3(1, 0, 0), most = 1, quiet = true }, { "far_drop", 4, dir = V3(-1, 0.5, 0.4) }, { "far_train", 1, dir = V3(0, 0, 1), most = 1 } } }, -- the big fan of the garage
 	Map_M4b = { out = "van", town = { bed_city = -14 } }, -- the engine of the van is loud enough
 	Map_Church = { out = "church", into = "church", town = { bed_city = -14 }, low = "tone_mains", far = { { "far_dog", 1, dir = V3(-1, 0, 1), most = 1 } } },
-	Map_M5 = { out = "street", into = "room", town = { bed_city = -14 }, low = "tone_hum", beat = "tone_press", -- the old printing press
+	Map_M5 = { out = "street", into = "room", town = { bed_city = -14 }, low = "tone_hum", beat = "tone_press", more = {
+			{ "spot_counter", 2, 8, -17, flag = "-counted", inside = true }, { "spot_press", -5, 9, -44, flag = "press", inside = true }, { "spot_ac", 5, 20, -20 }, { "spot_fan", -17, 19, -6 }, { "spot_mains", 7, 10, -25, flag = "-dark_house", inside = true },
+			{ "spot_camera", -23, 15, -44, flag = "-hack_cam1", inside = true }, { "spot_camera", -26, 15, -68, flag = "-hack_cam2", inside = true }, { "spot_clock", 2, 13, -24, inside = true }, { "spot_alarm", 12, 16, -26, flag = "alarm", loud = 0.3, inside = true },
+			{ "spot_gutter", 19, 1, 2, rain = true }, { "spot_gutter", -21, 6, 1, rain = true }, { "spot_drain", 24, -0.5, 14, rain = true }, { "spot_metal", -17, 18, -6, rain = true }, { "drip", -12, 7, -50, every = { 5, 12 }, inside = true },
+		}, -- the old printing press
 		far = { { "far_car", 3, dir = V3(1, 0, 0) }, { "far_dog", 3, dir = V3(-1, 0.1, 0.4) }, { "far_siren", 1, dir = V3(0, 0, -1), most = 1, quiet = true }, { "far_train", 1, dir = V3(-1, 0, -1), most = 1 } } },
-	Map_M6 = { out = "garden", into = "room", town = { bed_city = -14 }, storm = true, low = "tone_mains", beat = "tone_shutter", -- a shutter of the house beats in the storm
+	Map_M6 = { out = "garden", into = "room", town = { bed_city = -14 }, storm = true, low = "tone_mains", beat = "tone_shutter", more = { { "clock_strike", 24, 8, -25, every = { 70, 130 }, inside = true, loud = 0.8 }, { "spot_clock", -27, 15, -62, inside = true, loud = 0.7 }, { "spot_clock", 51, 18, -62, inside = true, loud = 0.7 } }, -- a shutter of the house beats in the storm
 		far = { { "far_dog", 1, dir = V3(-1, 0, 0.6), most = 1 } } },
 }
 local PLAIN = { out = "street", into = "room", town = { bed_city = -14 }, low = "tone_mains", far = {} }
@@ -205,6 +217,9 @@ function City.start(which)
 		if hum and l.pos and not (plan.places and not told) then
 			add(hum, V3(l.pos[1], l.pos[2], l.pos[3]), { lamp = l.id, inside = true })
 		end
+	end
+	for _, p in ipairs(plan.more or {}) do -- small machines and water nobody has built a mark for
+		add(p[1], V3(p[2], p[3], p[4]), { rain = p.rain, lamp = p.lamp, flag = p.flag, inside = p.inside, every = p.every, loud = p.loud })
 	end
 	Mix.tones(plan.low, plan.beat)
 	City.rain = rainGoal

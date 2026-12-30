@@ -23,7 +23,7 @@ local function call(name, fn, ...) -- a function that the module may not have
 	end
 	return nil
 end
-Late.wait({ "Mix", "City", "Graphics", "GunFx", "Flames" }, 0) -- sound, light and smoke come when they are ready
+Late.wait({ "Mix", "City", "Graphics", "GunFx", "Flames", "Foley" }, 0) -- sound, light and smoke come when they are ready
 
 local session = 0 -- new with every start, fall and end: what belongs to an older one stops
 local now = { phase = "menu", n = 0 }
@@ -282,6 +282,7 @@ function SHOW.lamps(a)
 	Drive.lamps(Places.thing(a[2]), a[3] ~= "off" and a[3] ~= false)
 end
 function SHOW.ride(a, o)
+	call("Foley", "ride", a[2] ~= "off" and a[2] ~= false)
 	if seat then
 		seat()
 		seat = nil

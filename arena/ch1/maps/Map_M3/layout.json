@@ -11659,7 +11659,7 @@ false
 "Flag":"doorshut1",
 "Angle":150,
 "Seconds":0.45,
-"Sound":"prop_door",
+"Sound":"door_bang",
 "Thin":true
 },
 "b":[
@@ -11685,7 +11685,7 @@ false
 "Flag":"doorshut2",
 "Angle":150,
 "Seconds":0.45,
-"Sound":"prop_door",
+"Sound":"door_bang",
 "Thin":true
 },
 "b":[
@@ -11711,7 +11711,7 @@ false
 "Flag":"doorshut3",
 "Angle":150,
 "Seconds":0.45,
-"Sound":"prop_door",
+"Sound":"door_bang",
 "Thin":true
 },
 "b":[

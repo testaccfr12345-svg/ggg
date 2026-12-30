@@ -5,7 +5,7 @@ local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Mix = require(RS:WaitForChild("Mix"))
 local Steps = require(RS:WaitForChild("Steps"))
-require(RS:WaitForChild("City"))
+local City = require(RS:WaitForChild("City"))
 
 local player = Players.LocalPlayer
 local function rate(v) -- steps per second, the same rhythm as the camera and the gun (PlayerController)
@@ -42,6 +42,9 @@ RunService.Heartbeat:Connect(function(dt)
 		if fall > 12 then
 			Steps.mine(ground, math.clamp(0.6 + fall / 60, 0.7, 1.7), true, floor(c, root))
 			phase = 0.4
+			if City.wet > 0.4 then -- both boots into the wet
+				Mix.at(nil, "splash", { take = math.random(2), loud = math.clamp(fall / 90, 0.2, 0.6), now = true })
+			end
 			if fall > 24 and fall <= 52 then
 				Mix.at(nil, "land_soft", { loud = 0.8, now = true })
 			end
