@@ -26,6 +26,27 @@ local Places = require(RS:WaitForChild("Places"))
 local Data = require(RS:WaitForChild("VoiceData"))
 
 local V = {}
+local Cuts = require(RS:WaitForChild("Cuts"))
+if not Data.cut then -- the long files lie in pieces of a minute
+	Data.cut = true
+	for _, v in Data do
+		if type(v) == "table" and v.file and v.start then
+			local file, from = Cuts.find(v.file, v.start)
+			v.file, v.start = file, v.start - from
+		end
+	end
+	for _, files in Data.PARTS or {} do
+		for i = #files, 1, -1 do
+			local pieces = Cuts.list[files[i]]
+			if pieces then
+				table.remove(files, i)
+				for _, piece in pieces do
+					table.insert(files, piece[1])
+				end
+			end
+		end
+	end
+end
 local NONE = {}
 local TABLE = 12 -- loudness values a second
 local SMALL = { radio = "Radio", phone = "Phone", head = "Head" } -- groups of Mix with a small loudspeaker in it
@@ -509,15 +530,7 @@ local function part()
 	if #own == 0 then
 		return
 	end
-	local old = {}
-	for key in pairs(pool) do
-		local f = string.gsub(key, " flat$", "")
-		if not table.find(own, f) and not table.find(old, f) then
-			table.insert(old, f)
-		end
-	end
-	V.cool(old)
-	V.warm(own)
+	V.warm(own) -- nothing is thrown away any more: all voices stay ready (user, 30 Dec 2026)
 end
 workspace:GetAttributeChangedSignal("Mission"):Connect(part)
 task.defer(part)

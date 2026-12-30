@@ -14,7 +14,6 @@ local City = require(RS:WaitForChild("City"))
 
 local Steps = {}
 -- All of them lie in one file. LIST[kind] = { volume, where its 8 different steps begin in the file }, a new one starts every 0.8 s
-local PACK = "rbxassetid://137459509372459"
 local LIST = {
 	concrete = { 0.50, 0.0 },
 	tile = { 0.42, 6.4 },
@@ -30,6 +29,11 @@ local LIST = {
 	gear = { 0.60, 70.4 },
 }
 Steps.LIST = LIST
+local Cuts = require(RS:WaitForChild("Cuts"))
+for _, d in LIST do -- which of the two files, and where in it
+	local file, from = Cuts.find("HitSteps", d[2])
+	d[2], d[3] = d[2] - from, Mix.url(file)
+end
 local TAKES, GRID, LONG = 8, 0.8, 0.6
 local M = Enum.Material
 local KIND = {
@@ -61,7 +65,7 @@ local function sound(parent, kind) -- two for every kind of ground and whoever w
 		p = { at = 1 }
 		for i = 1, 2 do
 			local s = Instance.new("Sound")
-			s.Name, s.SoundId, s.SoundGroup = "Step", PACK, Mix.G.World
+			s.Name, s.SoundId, s.SoundGroup = "Step", LIST[kind][3] or "", Mix.G.World
 			s.RollOffMode, s.RollOffMinDistance, s.RollOffMaxDistance = Enum.RollOffMode.InverseTapered, 7, 70
 			s.Parent = parent
 			p[i] = s
@@ -193,7 +197,7 @@ end
 
 task.spawn(function()
 	local s = Instance.new("Sound")
-	s.SoundId = PACK
+	s.SoundId = LIST.concrete[3] or ""
 	ContentProvider:PreloadAsync({ s })
 end)
 
