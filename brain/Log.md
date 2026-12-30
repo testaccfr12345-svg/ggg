@@ -1422,3 +1422,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): cracked skull picked; 4 leaderboard icons uploaded and put in the UI-only space in Rustudio, no map.
 - 2026-12-30 The Horizon (user): donate amounts animated, update text cut to 3 lines, 3 new Daily boxes sent as a picture.
 - 2026-12-30 The Horizon (user): all 3 Daily boxes rejected; Daily as menu button + window sent.
+- 2026-12-30 The Horizon (user): Daily window is better, but its button must not be in the menu; 3 spots sent.
