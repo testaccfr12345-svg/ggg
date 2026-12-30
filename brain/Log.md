@@ -1308,3 +1308,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: confirm card must have the gift window's background and blur, same size (done). Donate designs A to D sent, waiting for his pick.
 - 2026-12-30 The Horizon: he picked donate A, built in NewUIs.rbxl. No X on confirm cards that have Cancel.
 - 2026-12-30 The Horizon: behind donate and confirm the page stays visible and blurred (his wish), built.
+- 2026-12-30 The Horizon: UIs shown, now back to video ideas; new list of 8 sent, waiting for his number.
