@@ -25,8 +25,8 @@ local function nav(title,sub,tabs,sel) local n,c=pages() clear(n) clear(c)
 local DNA="rbxassetid://73076808998680"
 function Home()
  local m=L.Main.Second.MenuButtons local function at(n,x,y) m[n].Position=F(x,y) end
- at("CustomizeButton",5,56) m.CustomizeButton.Size=F(166,56) m.CustomizeButton.Icon.Position=F(30,28) m.CustomizeButton.Label.Position=F(53,12) m.CustomizeButton.Label.Size=F(110,32)
- at("SupportButton",179,56) at("GeneticsButton",5,122) at("ShopButton",179,122) at("AchievementsButton",5,188) at("PlayButton",5,-10) m.SettingsButton.Visible=false
+ at("CustomizeButton",5,56) m.CustomizeButton.Size=m.AchievementsButton.Size m.CustomizeButton.Icon.Position=m.AchievementsButton.Icon.Position m.CustomizeButton.Label.Position=m.AchievementsButton.Label.Position m.CustomizeButton.Label.Size=m.AchievementsButton.Label.Size
+ m.SupportButton.Visible=false at("GeneticsButton",5,122) at("ShopButton",179,122) at("AchievementsButton",5,188) at("PlayButton",5,-10) m.SettingsButton.Visible=false
  local ft=L.Main.Second.UpdatePanel.Footer local s=rnd(mk("Frame",{Name="Settings",Position=F(0,0),Size=F(48,48),BackgroundColor3=W,BackgroundTransparency=.93},ft),10) for n,y in pairs({Version=1.8,VersionNote=22.6}) do ft[n].Position=F(62,y) end stroke(s,T,.86) ic(s,m.SettingsButton.Icon.Image,29,24,24,T)
  local b=m.AchievementsButton:Clone() b.Name="LB" b.Position=F(5,254) b.Icon.Image=I(105) b.Icon.Size=F(30,30) b.Label.Text="Leaderboard" b.Parent=m
  print("UIW",m.CustomizeButton.Size,m.PlayButton.Size,m.AbsolutePosition,m.AbsoluteSize,m.ClipsDescendants)

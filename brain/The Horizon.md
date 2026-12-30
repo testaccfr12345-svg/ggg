@@ -1037,3 +1037,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Still open: friends rule in Hardcore, skip price, lobby page yes/no. Files: `design/new_uis/hardcore.luau`, `day_counter.luau`, `day_icons.js`.
 - 2026-12-30 (user): all three first day icons REJECTED ("all ahh": cave marks, sunrise, calendar). DAILY SKIP = 15 ROBUX (decided; shop: 3 spins = 29).
   - New day counters sent: A half sun half moon, B campfire, C footprint, D "Day 13" big on top with campfire, time + temperature smaller below (my pick). Waiting. Not uploaded.
+- 2026-12-30 (user): SUPPORT goes into the LEADERBOARD page, up top, not taking much space. Small "Support" button / heart icon = REJECTED: must be BIGGER, "Donate" or "Support", visible but not annoying.
+  - Sent: A big yellow "Donate" top right (my pick, stays on every tab), B full-width cream "Donate" above the tabs. "2 days left" moves next to the title in A. Lobby menu without Support: Customize full width, Genetics | Shop, Achievements, Leaderboard. Waiting.
