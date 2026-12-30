@@ -1285,3 +1285,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: empty places approved. Day counter must sit BELOW the clock, never move the clock. 3 options sent (A row, B pill, C like Level).
 - 2026-12-30 The Horizon: day counter style picked (DAY + big number like Level). Two spots sent: A next to the backpack, B left of the clock.
 - 2026-12-30 The Horizon: day counter by backpack/clock rejected. New: A top middle, B button in the top row, C big at sunrise then fades.
+- 2026-12-30 The Horizon: day counter = row under the temperature, matching. Icons A day/night, B footprint, C tent, D mountains sent.

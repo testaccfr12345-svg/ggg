@@ -1050,3 +1050,6 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Spots sent: A right of the backpack, mirror of LEVEL (my pick), B left of the clock with a thin line (clock not moved). Waiting. When building: check on a phone that it stays clear of the jump button; the number must have room for 3 digits.
 - 2026-12-30 (user): day counter next to the backpack and left of the clock REJECTED ("ts so ahh").
   - 3 new ways sent: A top middle, small DAY + number; B dark button "Day 13" next to the settings/players buttons (same colours as his PlayersButton); C only at sunrise: big DAY 13 in the middle, then fades away (my pick, screen stays clean). Waiting.
+- 2026-12-30 (user): DAY COUNTER goes BELOW THE TEMPERATURE and must MATCH the clock rows. (Top middle, top row button and sunrise-only not picked.)
+  - Sent: row 3 = same text size as the temperature, same 28 px row step, icon as big as the sun/heat icons and in the game's own icon colours. Icons (`design/new_uis/day_icons/`): 171 half his own sun + half moon (my pick), 172 footprint, 173 tent, 174 mountains (173/174 from Phosphor icons, MIT licence). Waiting for the letter. Not uploaded.
+  - Lesson: clock icons are only 18-22 px of visible drawing; new icons must be measured to that size or they look wrong.
