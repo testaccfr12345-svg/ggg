@@ -1358,3 +1358,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): bear idea rejected, he records himself. No more video ideas, only edit and caption.
 - 2026-12-30 The Horizon (user): I tell him the exact steps in game, he records, I edit. First steps = horde night at the house, sent.
 - 2026-12-30 The Horizon (user): he just plays, records and sends it, I make the video from it. No steps from me.
+- 2026-12-30 The Horizon (user): asked for the first quests, newest file read (nothing changed). The game was updated today by his side: daily quests, hardcore, scores, day counter are in it.
