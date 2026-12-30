@@ -3,7 +3,7 @@ local W = {}
 W.id, W.title = "M6", "VARGO"
 W.lines = {
 	["M6_6_11"] = { who = "M6_6", text = "He didn't pay us tonight.", mood = "tired, quiet, a little bitter", fx = "dry", gap = 0.5 },
-	["M6_ROSA_02"] = { who = "ROSA", text = "No.", mood = "dry, flat, eyes on the road", fx = "dry", gap = 0.6 },
+	["M6_ROSA_02"] = { who = "ROSA", text = "No", say = "No.", mood = "dry, flat, eyes on the road", fx = "dry", gap = 0.6 },
 	["M6_6_02"] = { who = "M6_6", text = "Then we're going home.", mood = "flat, tired, already leaving", fx = "dry", gap = 0.8 },
 	["M6_ROSA_03"] = { who = "ROSA", text = "The bags go in at the kitchen.", mood = "dry, plain, like giving directions", fx = "dry", gap = 0.9 },
 	["M6_ELENA_01"] = { who = "ELENA", text = "Before you go in...", mood = "careful, nervous, breaks off", fx = "radio", gap = 1 },

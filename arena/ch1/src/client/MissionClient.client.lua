@@ -338,6 +338,10 @@ function SHOW.choice(a, o) -- none = seconds: he may also say nothing, then n = 
 		warn("MissionClient: no choice " .. tostring(id))
 		list = { "..." }
 	end
+	local begun, mine = os.clock(), session
+	while Held.up() == "paper" and os.clock() - begun < 40 and session == mine do -- he still reads: the answer does not lie on his page
+		task.wait(0.1)
+	end
 	event("chose:" .. id .. ":" .. (HudText.choice(list, (function()
 		o = o or {}
 		o.right = o.right or RIGHT[id]

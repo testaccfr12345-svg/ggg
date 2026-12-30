@@ -952,7 +952,7 @@ task.defer(function()
 		one:set(big_)
 		two:set(line)
 		thing:set(icon ~= "" and icon or "none")
-		arrow.Visible, thing.gui.Visible = thing.empty == true and icon ~= "x", thing.empty ~= true
+		arrow.Visible, thing.gui.Visible = thing.empty == true, thing.empty ~= true
 		if icon ~= "" and Ui.image("P_Obj_" .. string.lower(icon), true) ~= "" then
 			arrow.Visible, thing.gui.Visible = false, true
 		end
@@ -1543,6 +1543,14 @@ local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 	x.root.Position = UDim2.fromOffset(round(cx + sx), round(cy + sy))
 	-- he stands there: the word of the thing itself says the rest. And never over his phone or a paper
 	x.root.Visible = not held() and (x.goal ~= WAY or workspace:GetAttribute("LootAt") ~= nil or (p - cam.Position).Magnitude > look.gone) -- a small thing keeps its pointer to the end
+	if x.goal == WAY and x.root.Visible then -- a second pointer to the same thing: one is enough
+		for _, y in marks do
+			if y ~= x and y.on and y.at and (y.at - x.at).Magnitude < 14 then
+				x.root.Visible = false
+				break
+			end
+		end
+	end
 	if x.sign.Rotation ~= turn then
 		x.sign.Rotation = turn
 	end

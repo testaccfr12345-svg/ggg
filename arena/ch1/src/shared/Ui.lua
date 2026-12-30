@@ -713,6 +713,12 @@ function Text:layout()
 			real = math.max(real, l.TextBounds.X * big)
 			n = r
 		end
+		if real > 0 and not self.hud then -- in a canvas the engine may answer in points of the screen: then the gold brush was too long on every big screen and TRY AGAIN stood left on it
+			local s = fitOf(self.gui)
+			if s > 0 and math.abs(real / s - widest) < math.abs(real - widest) then
+				real /= s
+			end
+		end
 		widest = real > 0 and real or widest
 	end
 	local pitch = o.line and o.line * css / o.css or css * high
