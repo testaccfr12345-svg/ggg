@@ -146,6 +146,7 @@ end
 local Ids = RS:FindFirstChild("SoundIds") -- numbers of the files, made by the build out of assets/ids.json
 Ids = Ids and require(Ids) or {}
 local Cuts = require(RS:WaitForChild("Cuts"))
+local Start = require(RS:WaitForChild("Start"))
 if not D.cut then -- the long files lie in pieces of a minute: every sound learns in which one, and where in it
 	D.cut = true
 	for _, p in D.pack do
@@ -270,6 +271,7 @@ function Mix.list()
 	for _, file in Ids do
 		local s = Instance.new("Sound")
 		s.Name, s.SoundId, s.Volume, s.Parent = tostring(file), type(file) == "number" and "rbxassetid://" .. string.format("%d", file) or tostring(file), 0, box
+		s:Play() -- silent: some phones only fetch what is played
 		table.insert(ready, s)
 	end
 	return ready
@@ -385,6 +387,8 @@ function Mix.at(where, name, o)
 	if e.on then
 		s:Stop()
 	end
+	s = Start.fresh(s)
+	e.s = s
 	local volume = o.volume or p.volume * (o.loud or 1)
 	s.SoundGroup, s.PlaybackSpeed = o.group or G.World, speed
 	if to then
@@ -398,23 +402,13 @@ function Mix.at(where, name, o)
 	e.follow = typeof(where) == "Instance" and where or nil
 	local skip = o.now and math.max(0, p.contact - 0.01) or o.hits and math.max(0, p.contact - o.hits) or 0
 	local from, long, asked = p.at[n] + skip, (p.long[n] - skip) / speed, os.clock()
-	e.stop, e.ask = asked + long + 0.05, asked
-	if s.IsLoaded then
-		s.TimePosition = from
-		s:Play()
-	else -- a phone still gets it ready: it comes a moment late instead of not at all. Much too late = never
-		e.stop = asked + math.max(long, 0.6) + 0.6
-		s.Loaded:Once(function()
-			local late = os.clock() - asked
-			if e.ask ~= asked or not e.on or late > math.max(0.6, long * 0.5) then
-				return
-			end
-			local into = long > 2 and late * speed or 0
-			s.TimePosition = from + into
-			s:Play()
-			e.stop = os.clock() + long - into / speed + 0.05
-		end)
-	end
+	e.ask = asked
+	e.stop = asked + long + (Start.loaded(s) and 0.05 or 1.5) -- while a phone still gets it ready it is not cut off
+	Start.play(s, from, long, function(late)
+		if late and e.ask == asked and e.on then
+			e.stop = os.clock() + long - (long > 2 and late or 0) + 0.05
+		end
+	end)
 	if not e.on then
 		e.on = true
 		table.insert(live, e)
@@ -427,8 +421,7 @@ function Mix.region(s, d) -- plays only its own stretch of the file, round and r
 	s.PlaybackRegionsEnabled, s.PlaybackRegion, s.LoopRegion, s.Looped = true, NumberRange.new(d.from, d.to), NumberRange.new(d.from, d.to), true
 end
 function Mix.start(s, d) -- from somewhere in the middle, so two of a kind are never in step
-	s.TimePosition = d.from + math.random() * (d.to - d.from) * 0.9
-	s:Play()
+	Start.play(s, d.from + math.random() * (d.to - d.from) * 0.9, 1)
 end
 function Mix.make(name, parent, grp) -- the player of a loop, silent. nil if there is no such file
 	local d = D.loop[name]
@@ -666,7 +659,7 @@ function Mix.step(dt)
 		local e = live[i]
 		if t >= e.stop then
 			if e.stop >= 0 then
-				e.s:Stop()
+				Start.stop(e.s)
 			end
 			e.on, e.follow = false, nil
 			live[i] = live[#live]
@@ -699,4 +692,19 @@ function Mix.step(dt)
 end
 RunService.Heartbeat:Connect(Mix.step)
 task.defer(Mix.warm)
+task.spawn(function() -- one line in the error report of the game when a phone has trouble with the sounds: nobody sees it while he plays
+	repeat
+		task.wait(1)
+	until workspace:GetAttribute("Phase") == "play"
+	task.wait(75)
+	local n, all = 0, Mix.list()
+	for _, s in all do
+		n += s.IsLoaded and 1 or 0
+	end
+	local c = Start.count
+	Mix.check = string.format("SOUND CHECK: files ready %d of %d, started %d, came late %d, never said loaded %d", n, #all, c.asked, c.late, c.never)
+	if (n < #all or c.never > 0) and not RunService:IsStudio() then
+		error(Mix.check, 0)
+	end
+end)
 return Mix

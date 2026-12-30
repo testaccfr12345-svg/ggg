@@ -10,6 +10,7 @@ local Fetch = require(game:GetService("ReplicatedStorage"):WaitForChild("Fetch")
 local Fx = require(game:GetService("ReplicatedStorage"):WaitForChild("GunFx"))
 
 local GunSounds = {}
+local Start = require(game:GetService("ReplicatedStorage"):WaitForChild("Start"))
 local HANDLING, SHOTS, LOUD = 138773039946323, 97647817655256, 91967186502364
 local LIST = {
 	-- AKM
@@ -150,6 +151,7 @@ function GunSounds.play(name, loud)
 	end
 	local v = hand(name)
 	v.n = 3 - v.n
+	v[v.n] = Start.fresh(v[v.n])
 	local s = v[v.n]
 	s.PlaybackSpeed, s.Volume = speed(d), d[2] * (loud or 1)
 	Fx.piece(s, d[5], d[6])

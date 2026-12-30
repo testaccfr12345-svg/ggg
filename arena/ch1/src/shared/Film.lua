@@ -234,8 +234,7 @@ function sound.long(row, T)
 	if not (ok and s) then
 		return nil
 	end
-	s.TimePosition = loop.from + (T - row.from) % (loop.to - loop.from)
-	s:Play()
+	require(here.Start).play(s, loop.from + (T - row.from) % (loop.to - loop.from), 1)
 	return { s = s, row = row, k = d[2] }
 end
 local function loudness(row, T) -- comes in, goes out, steps back, 0 to 1
