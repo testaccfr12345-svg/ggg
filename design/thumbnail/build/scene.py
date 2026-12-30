@@ -87,6 +87,9 @@ if v['only']!='man' and v.get('shipon',1):
         q='ServerStorage/PirateCrew/'+who;hr=[c for c in CH[find(q)] if nm(c)=='Head'][0];fd=[c for c in CH[hr] if K[c]=='Decal'][0];person(q,R2B.inverted()@SH@TR(-(R2B@V((80,63.5,-1040))))@R2B@TR((x,y+3,z))@RY(ry),{'Right Arm':ra,'Left Arm':la,'Head':hd},idn(P_[fd].get('TextureContent')),bev=.06)
     for x,y,z,e in((91,82,-1003,.75),(98,80,-1019,.8),(103,80,-1040,.8),(100,74,-1062,.6)):light('POINT',dk(x,y,z),(0,0,0),v.get('hl',7000)*e,(1,.50,.17),1.).data.specular_factor=.12
     fc=SH@V((0,0,42));light('AREA',fc+V((-70,-95,20)),fc,v.get('sf',90000),(.62,.78,1),40).data.specular_factor=.1
+for who,x,y,d,ra,la,hd in v.get('shore',[]):
+    q='ServerStorage/PirateCrew/'+who;hr=[c for c in CH[find(q)] if nm(c)=='Head'][0];fd=[c for c in CH[hr] if K[c]=='Decal'][0];zz=max(ground_h(x,y),SEA-.8);person(q,TR((x,zz+3,-y))@fwd(d),{'Right Arm':ra,'Left Arm':la,'Head':hd},idn(P_[fd].get('TextureContent')),bev=.08)
+    light('AREA',(x+3.2,y-5,zz+5),(x,y,zz+4),v.get('shl',420),(1,.55,.25),1.5);light('AREA',(x-2.5,y+4,zz+8),(x,y,zz+4.5),v.get('shr',500),(.5,.7,1),1.5)
 # ---------- beach, sea, sky
 foot=[]
 for i in range(9):foot.append((v['cx']-2.2-i*1.05,2.2+i*1.5+(.42 if i%2 else -.42),.42,.10))
@@ -95,7 +98,7 @@ MO=V(v['moon']);k_=v.get('sky',.42);sky(MO,v['mr'],*[tuple(x*k_ for x in c) for 
 light('AREA',(1.5,-9,1.2),(1,0,1.2),v.get('fill',90),(1,.62,.38),4)
 light('AREA',(5,7,7.5),(v['cx'],0,3.4),v.get('rim2',900),(.50,.70,1),2)
 light('AREA',(-9,5.5,8),(v['cx'],0,3),v.get('rim',520),(.42,.62,1),3)
-if v['only']!='man':
+if v['only']!='man' and v.get('rafton',1):
     rf=find('ReplicatedStorage/Deployables/Templates/LogRaft');rx,ry,rz_=v.get('raft',(8.6,9.5,28));model(rf,TR((rx,ry,v.get('raftz',ground_h(rx,ry)+.35)))@RZ(rz_)@RY(v.get('rt',[4,-5])[0])@RX(v.get('rt',[4,-5])[1]),origin=(89,64.6,-938))
     if v.get('rl'):light('AREA',(rx+2,ry-9,5),(rx,ry,.5),v['rl'],(1,.52,.22),3)
 if v['palms'] and v['only']!='man':
