@@ -1335,3 +1335,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: user says the flood came the moment under 16 was unlocked, then fell back. Source (ad or Home) to check tomorrow.
 - 2026-12-30 The Horizon: flood was 65 -> 100 -> 160 players within about 2 minutes of the unlock.
 - 2026-12-30 The Horizon: about 255 ad plays in the unlock hour (estimate), so the flood was most likely the ad.
+- 2026-12-30 The Hit: VERSION 20 on testing: 54 new sound pieces uploaded (all Approved, 161 of 2,000 used until 11 Jan), every sound loads in front of the pictures and runs once at volume 0 before he plays. V_ROSA still one file of 5 minutes. Waiting for his ears on the phone.
