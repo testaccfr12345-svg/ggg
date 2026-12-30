@@ -94,9 +94,15 @@ end
 local function rolled(t) -- GO begins when the engine runs already
 	return t + 0.3
 end
-local STOOD = 3.12 -- second of OUT in which he stands beside the open door
-local function back(t) -- S15: from when on OUT runs backwards, second of the shot -> second of OUT
-	return math.clamp(STOOD - math.max(0, t - 2.05) * 1.18, 0, STOOD)
+local six = {}
+local function hatOf(shot) -- where the hat is in OUT and IN (made in Blender): on his lap, in his hand, on his head
+	return function(t, _, acting)
+		local track = acting[shot].hat
+		return Core.pose(track, math.clamp(t, 0, (#track.frames - 1) / 30), six) and six[1]
+	end
+end
+local function hatRides(_, pose, acting) -- while the car moves it lies in his hand as at the beginning of OUT
+	return Core.pose(acting.OUT.hat, 0, six) and Core.pose(acting.OUT.vargo, 0, man0) and pose[4] * man0[4]:ToObjectSpace(six[1])
 end
 local function driver(where) -- the man with the sunglasses waits beside the car as long as they are in the shop
 	return function(t, pose)
@@ -108,42 +114,17 @@ local function driver(where) -- the man with the sunglasses waits beside the car
 	end
 end
 local DOORSTEP = V(3.4, 0, 6.2)
-local stood, came, went = {}, {}, {}
-local function getsIn(t, pose, _, acting) -- S15: he walks to the open door, turns around in three small steps, ducks and goes in backwards as he came out
-	if t >= 2.05 then
-		return Core.pose(acting.OUT.vargo, back(t), pose) ~= nil
-	end
-	Core.pose(acting.OUT.vargo, STOOD, stood)
-	Core.pose(acting.S15.vargo, math.min(t, 1.42), pose)
-	Core.pose(acting.S15.vargo, 1.42, came)
-	shift(pose, V(stood[1].X - came[1].X, 0, stood[1].Z - came[1].Z - 0.0))
-	local k = soft(t, 1.2, 2.05)
-	if k > 0 then
-		local a, b = pose[1].LookVector, stood[1].LookVector
-		local from, to = math.atan2(-a.X, -a.Z), math.atan2(-b.X, -b.Z)
-		local way = (to - from + math.pi) % (2 * math.pi) - math.pi
-		local now = CF(pose[1].X, 0, pose[1].Z) * A(0, from, 0)
-		local then_ = CF(stood[1].X, 0, stood[1].Z) * A(0, to, 0)
-		local at = CF(now.Position:Lerp(then_.Position, k)) * A(0, from + way * k, 0)
-		for i = 1, 6 do -- seen from himself he goes over into the other pose while he turns
-			went[i] = at * now:ToObjectSpace(pose[i]):Lerp(then_:ToObjectSpace(stood[i]), k)
-		end
-		for i, side in { [5] = 1, [6] = -1 } do -- feet are lifted, one after the other
-			went[i] += V(0, 0.16 * math.max(0, sin((k * 3 + (side == 1 and 0 or 1)) * math.pi)) * (k < 1 and 1 or 0), 0)
-		end
-		for i = 1, 6 do
-			pose[i] = went[i]
-		end
-	end
-	return true
+local function getsIn(t, pose, _, acting) -- S15: he walks up, takes his hat off, inner leg first, sits down, the other leg, the door
+	local track = acting.IN.vargo
+	return Core.pose(track, math.clamp(t, 0, (#track.frames - 1) / 30), pose) ~= nil
 end
 
 return {
-	back = back,
+	hat = { ARR = hatRides, OUT = hatOf("OUT"), S15 = hatOf("IN"), GO = hatRides },
 	pose = {
 		ARR = { vargo = rides("ARR"), driver = drives("ARR") },
 		OUT = { driver = drives("OUT") },
-		S15 = { vargo = getsIn, driver = drives("OUT", back) },
+		S15 = { vargo = getsIn, driver = drives("IN") },
 		GO = { vargo = rides("GO", rolled), driver = drives("GO", rolled) },
 	},
 	after = { -- small changes of what was recorded: after[shot][who] = function(second, pose)
@@ -209,10 +190,11 @@ return {
 			{ 0, V(-2.45, 3.95, -7.25), V(-0.98, 3.36, -6.22), 33 },
 			{ 2.6, V(-2.42, 3.95, -7.22), V(-0.98, 3.4, -6.22), 32 },
 		},
-		S15 = { -- the cart does not hide the car any more
-			{ 0, V(0.6, 4.7, -7.4), V(1.6, 2.7, 14), 30 },
-			{ 2.4, V(0.8, 4.5, -5.6), V(1.6, 2.6, 15), 26 },
-			{ 5.0, V(0.9, 4.4, -4.8), V(0.6, 2.6, 17), 26 },
+		S15 = { -- beside the car, a little from above: one sees every step of it
+			{ 0, V(6.4, 4.6, 5.2), V(2.0, 2.9, 12.6), 48 },
+			{ 1.8, V(6.6, 4.6, 6.0), V(1.7, 2.6, 15.0), 42 },
+			{ 3.2, V(6.6, 4.4, 6.4), V(1.0, 2.4, 16.4), 38 },
+			{ 5.2, V(6.8, 4.2, 6.2), V(0.4, 2.4, 17.2), 40 },
 		},
 		S14 = {
 			{ 0, V(-4.4, 4.7, -18.5), V(-4.6, 4.45, -3.2), 18 },

@@ -7,6 +7,7 @@ def mat(n, c, a=1):
     m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = .5; b.inputs["Alpha"].default_value = a; return m
 def obj(n, P, T, m): me = bpy.data.meshes.new(n); me.from_pydata((np.asarray(P) @ TO.T).tolist(), [], [list(t) for t in T]); me.materials.append(m); o = bpy.data.objects.new(n, me); bpy.context.scene.collection.objects.link(o); o.rotation_mode = "QUATERNION"; return o
 def build(C, car, F, tag=""):
+    H = [f + [h] for f, h in zip(F, C.HAT)] if F else None; F = H
     """car = pictures of six blocks, F = of the man (or None). returns nothing: everything has keys"""
     blk, gls, tyre, inn = mat("paint", (.02, .02, .025)), mat("glass", (.02, .03, .04), .35), mat("tyre", (.05, .05, .05)), mat("inside", (.12, .09, .07)); O = []
     parts = [([n for n in C.MESH if n not in ("DoorRR", "WinRR", "Inside", "Plates") and not n.startswith(("Wheel", "Win", "Glass"))], 0, (0, 0, 0), blk), (["WinQ", "GlassB", "GlassF", "WinRL", "WinFR", "WinFL"], 0, (0, 0, 0), gls), (["Inside"], 0, (0, 0, 0), inn), (["DoorRR"], 1, C.HINGE, blk), (["WinRR"], 1, C.HINGE, gls)] + [(["Wheel" + w], 2 + i, C.AX[w], tyre) for i, w in enumerate(("FL", "FR", "RL", "RR"))]
@@ -14,7 +15,7 @@ def build(C, car, F, tag=""):
     if F:
         cols = [(.06, .06, .07), (.5, .3, .2), (.8, .78, .74), (.8, .78, .74), (.2, .2, .22), (.2, .2, .22)]
         for i, (n, k) in enumerate((("chest", "torso"), ("head", "head"), ("armR", "arm"), ("armL", "arm"), ("legR", "leg"), ("legL", "leg"))): P, T = C.cube(np.eye(4), C.BOX[k], less=0); O.append((obj("man_" + n, P, T, mat(n, cols[i])), F, i))
-        P, T = C.cube(np.eye(4), (.98, .06, 1.16), (0, .42, 0), 0); O.append((obj("man_brim", P, T, mat("hat", (.7, .62, .48))), F, 1)); P, T = C.cube(np.eye(4), (.5, .24, .6), (0, .66, 0), 0); O.append((obj("man_crown", P, T, mat("hat2", (.7, .62, .48))), F, 1)); P, T = C.cube(np.eye(4), (.3, .06, .05), (0, .12, -.6), 0); O.append((obj("man_eyes", P, T, mat("eyes", (0, 0, 0))), F, 1))
+        P, T = C.cube(np.eye(4), (.98, .06, 1.16), (0, -.17, 0), 0); O.append((obj("man_brim", P, T, mat("hat", (.7, .62, .48))), F, 6)); P, T = C.cube(np.eye(4), (.5, .24, .6), (0, .07, 0), 0); O.append((obj("man_crown", P, T, mat("hat2", (.7, .62, .48))), F, 6)); P, T = C.cube(np.eye(4), (.3, .06, .05), (0, .12, -.6), 0); O.append((obj("man_eyes", P, T, mat("eyes", (0, 0, 0))), F, 1))
     for o, S, k in O:
         for i, b in enumerate(S): o.matrix_world = bl(b[k]); o.keyframe_insert("location", frame=i); o.keyframe_insert("rotation_quaternion", frame=i)
     def flat(n, x0, x1, y, z0, z1, c): obj(n, [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [(0, 1, 2, 3)], mat(n, c))

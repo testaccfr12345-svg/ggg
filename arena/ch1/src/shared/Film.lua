@@ -120,16 +120,39 @@ local function man(who, film)
 			x.CFrame = AWAY
 		end
 	end
-	local hoods, plates = {}, {}
-	for _, p in parts do
-		if string.find(p.Name, "Hood") then
+	local hoods, plates, hatAt = {}, {}, nil
+	for i, p in parts do
+		if p.Name == "Hat" then
+			hatAt = i
+		elseif string.find(p.Name, "Hood") then
 			table.insert(hoods, p)
 		elseif string.find(p.Name, "^Eyes_") or string.find(p.Name, "^Mouth_") then
 			table.insert(plates, p)
 		end
 	end
+	local hairAt, full = nil, nil
+	if who == "vargo" then -- his own hair is open at the top, the hat covers that. While the hat is in his hand he wears whole hair (the grey one of the big man)
+		local big = RS.People:FindFirstChild("BIGMAN")
+		local h, own = big and big:FindFirstChild("Hair"), m:FindFirstChild("Hair")
+		if h and own then
+			local k = big.Torso.Size.Y / 2
+			local c = h:Clone()
+			for _, x in c:GetChildren() do
+				if x:IsA("JointInstance") or x:IsA("WeldConstraint") then
+					x:Destroy()
+				end
+			end
+			c.Name, c.Size = "HairWhole", c.Size / k
+			c.Anchored, c.CanCollide, c.CanTouch, c.CanQuery, c.CFrame, c.Parent = true, false, false, false, AWAY, m
+			local off = big.Head.CFrame:ToObjectSpace(h.CFrame)
+			table.insert(parts, c)
+			table.insert(blocks, 2)
+			table.insert(offs, CFrame.new(off.Position / k) * off.Rotation)
+			hairAt, full = table.find(parts, own), #parts
+		end
+	end
 	m:SetAttribute("Film", true)
-	return { model = m, parts = parts, blocks = blocks, offs = offs, pose = table.create(6, AWAY), on = false, hoods = hoods, plates = plates }
+	return { model = m, parts = parts, blocks = blocks, offs = offs, pose = table.create(6, AWAY), on = false, hoods = hoods, plates = plates, hat = hatAt, hair = hairAt, whole = full }
 end
 
 local function face(m, eyes, mouth) -- the plates of a face are pictures with clear pixels: only a part that is a hair see-through lets the skin under them shine through
@@ -468,9 +491,15 @@ function Run:frame(T, dt, still)
 		local seen = men[who] ~= nil
 		if seen or m.on then
 			m.on = seen
+			local hat = seen and m.hat and who == "vargo" and Fix.hat[shot.id] and Fix.hat[shot.id](t, m.pose, self.acting) -- in his hand and not on his head
+			local bare = hat and (m.pose[2]:Inverse() * hat.Position - Vector3.new(0, 0.59, 0)).Magnitude > 0.28
 			for i, p in m.parts do
 				n += 1
-				parts[n], cfs[n] = p, seen and space * m.pose[m.blocks[i]] * m.offs[i] or AWAY
+				if m.whole and (i == m.whole and not bare or i == m.hair and bare) then
+					parts[n], cfs[n] = p, AWAY
+				else
+					parts[n], cfs[n] = p, seen and space * (hat and i == m.hat and hat or m.pose[m.blocks[i]] * m.offs[i]) or AWAY
+				end
 			end
 		end
 	end
