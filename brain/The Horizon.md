@@ -1081,3 +1081,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - Donate redesign: picture with A (like gift window), B (pop-up list), C (drops from the button), D (on the page) sent. My pick A. Waiting for his letter. "You will be 2nd place" = my idea.
 - He PICKED donate A (like the gift window). Built (UI only, buys nothing yet): pick amount, place line, Back returns to the leaderboard. Pop-ups never get an X when there is a Cancel button: X removed from the confirm card.
 - Open question: the old Support page had "Join the group" (2 free spins) and "Like the game"; nothing opens that page now.
+- Pop-ups (donate + confirm): the page behind must STAY visible but blurred, the window itself stays as it was (2026-12-30). Done with a copy of the page in the 3D world so the lobby blur softens it, 60 % strong. The cavemen don't show in the blurred copy in the test tool.

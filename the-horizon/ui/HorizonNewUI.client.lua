@@ -184,10 +184,7 @@ local function curtain(skip)
 		end
 		f.to(0, ANIM.pageOut, QUAD, IN)
 	end
-	function c.show(root)
-		for _, name in ipairs({ "First", "Second" }) do
-			slide(root[name], at(0, -ANIM.tabRise), at(0, 0), ANIM.tabIn, QUINT, OUT)
-		end
+	function c.show()
 		f.to(1, ANIM.tabIn, QUAD, OUT)
 		f.tween.Completed:Connect(function(state)
 			if state == Enum.PlaybackState.Completed then
@@ -249,6 +246,47 @@ local function tap(btn, fn)
 	end)
 end
 
+local blurred
+local function blurPage()
+	if blurred then
+		return
+	end
+	local size = gui.AbsoluteSize
+	local part = make("Part", { Name = "BlurredPage", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1 })
+	local screen = make("SurfaceGui", { Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = size, LightInfluence = 0, ZIndexBehavior = gui.ZIndexBehavior }, part)
+	local copy = lobby:Clone()
+	for _, c in ipairs(copy:GetChildren()) do
+		if c:IsA("GuiObject") and c.Name ~= "Pages" then
+			c:Destroy()
+		end
+	end
+	copy.Parent = screen
+	for _, inst in ipairs(copy:GetDescendants()) do
+		for _, name in ipairs(FADES[inst.ClassName] or {}) do
+			inst[name] = 1 - (1 - inst[name]) * 0.6
+		end
+		if inst:IsA("ViewportFrame") then
+			inst.CurrentCamera = inst:FindFirstChildOfClass("Camera")
+		end
+	end
+	local function follow()
+		local camera = workspace.CurrentCamera
+		local tall = 2 * math.tan(math.rad(camera.FieldOfView) / 2)
+		part.Size = Vector3.new(tall * size.X / size.Y, tall, 0.05)
+		part.CFrame = camera.CFrame * CFrame.new(0, 0, -1.025)
+	end
+	follow()
+	part.Parent = workspace
+	blurred = { part = part, link = game:GetService("RunService").RenderStepped:Connect(follow) }
+end
+local function sharpPage()
+	if blurred then
+		blurred.link:Disconnect()
+		blurred.part:Destroy()
+		blurred = nil
+	end
+end
+
 local function popup(card, popF, spot, skip)
 	popF.set(0)
 	card.Visible = false
@@ -265,6 +303,7 @@ local function popup(card, popF, spot, skip)
 		local mine = turn
 		if on then
 			shade.Visible = true
+			blurPage()
 			behind.hide(lobby.Pages)
 			task.delay(ANIM.pageOut, function()
 				if mine ~= turn then
@@ -281,10 +320,11 @@ local function popup(card, popF, spot, skip)
 					return
 				end
 				card.Visible = false
-				behind.show(lobby.Pages)
+				behind.show()
 				task.wait(ANIM.tabIn)
 				if mine == turn then
 					shade.Visible = false
+					sharpPage()
 				end
 			end)
 		end
