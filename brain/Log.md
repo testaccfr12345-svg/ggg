@@ -1447,3 +1447,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Hit (user): opening scene, talk between Vargo and Marco REJECTED ("talks about friday, no more friday, doesnt make sense"). New words without Friday proposed: "Twelve thousand, Marco. I came myself." / "I paid you for this garage. Twice." / "And you'll pay a third time." / "No. I'm done paying you." / "Then I take something else." / "Now we're even." Waits for his ok (4 new voice lines + upload).
 - 2026-12-30 The Horizon (user): make all other buttons work in the UI space, no background map.
 - 2026-12-30 The Horizon: all lobby buttons work in the UI space on his phone (fake server, no map). Donate/LEGEND overlap fixed there, not in the game yet.
+- 2026-12-31 The Hit (user): new talk of Vargo and Marco in the opening APPROVED ("nice"). Words only: 4 new voices and their upload still wait for his clear yes.
