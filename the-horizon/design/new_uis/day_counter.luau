@@ -5,13 +5,10 @@ task.spawn(function()
  local cg=pg:WaitForChild("HorizonClockHUD") cg.Enabled=true local ck=cg:FindFirstChild("Clock",true) local tl,ic=ck:FindFirstChild("Time",true),ck:FindFirstChild("TimeIcon",true)
  local tp for _,x in ipairs(ck:GetChildren()) do if x:IsA("TextLabel") and x~=tl then tp=x end end
  print("CL clock",tl.Text,tostring(tl.Position),tl.TextSize,tp and tp.Name,tp and tostring(tp.Position),tp and tp.TextSize)
- local th=ck:FindFirstChild("TempIcon",true) local G=UDim2.fromOffset(0,28)
- local a=tp:Clone() a.Name="Day" a.Text="Day 13" a.Position=tp.Position+G a.Parent=ck
- local hz=ck:FindFirstChild("TempHaze") if hz then local h2=hz:Clone() h2.Position=hz.Position+G+UDim2.fromOffset(-14,0) h2.Size=hz.Size+UDim2.fromOffset(28,0) h2.Parent=ck end
- local q=ic:Clone() q.Name="DayIcon" q:ClearAllChildren() q.Visible=true q.ImageColor3=Color3.new(1,1,1) q.ImageTransparency=0 q.Size=UDim2.fromOffset(28,28) q.Position=th.Position+G q.Parent=ck
- local function I(n) q.Image="rbxassetid://99900000000"..n end
- for _,n in ipairs({172,173,174,171}) do I(n) task.wait(.3) end
- while D.T()<ST+.7 do task.wait() end I(172)
- while D.T()<ST+1.4 do task.wait() end I(173)
- while D.T()<ST+2.1 do task.wait() end I(174)
+ local G=UDim2.fromOffset(0,29)
+ local a=tp:Clone() a.Name="Day" a.Text="Day" a.Position=tp.Position+G a.Parent=ck
+ local hz=ck:FindFirstChild("TempHaze") if hz then local h2=hz:Clone() h2.Position=hz.Position+G h2.Parent=ck end
+ local n=tl:Clone() n.Name="DayNumber" n.AnchorPoint=Vector2.new(.5,.5) n.TextColor3=Color3.fromRGB(233,185,73) n.TextXAlignment=Enum.TextXAlignment.Center n.TextYAlignment=Enum.TextYAlignment.Center n.Size=UDim2.fromOffset(60,40) n.Position=UDim2.new(1,-21,0,37+29+13-1) n.Parent=ck
+ local function N(s) n.Text=s n.TextSize=#s>2 and 25 or 32 end
+ N("13") while D.T()<ST+.7 do task.wait() end N("5") while D.T()<ST+1.4 do task.wait() end N("128")
 end)

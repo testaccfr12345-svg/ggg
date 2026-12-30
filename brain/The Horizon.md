@@ -1053,3 +1053,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-30 (user): DAY COUNTER goes BELOW THE TEMPERATURE and must MATCH the clock rows. (Top middle, top row button and sunrise-only not picked.)
   - Sent: row 3 = same text size as the temperature, same 28 px row step, icon as big as the sun/heat icons and in the game's own icon colours. Icons (`design/new_uis/day_icons/`): 171 half his own sun + half moon (my pick), 172 footprint, 173 tent, 174 mountains (173/174 from Phosphor icons, MIT licence). Waiting for the letter. Not uploaded.
   - Lesson: clock icons are only 18-22 px of visible drawing; new icons must be measured to that size or they look wrong.
+- 2026-12-30 (user): the four matching day icons REJECTED ("js do something good whats htis"). He wants ONE good result, not another list of options.
+  - Sent ONE design: row under the temperature, "Day" in the text column, the NUMBER in yellow in the icon column (no icon). Works with 1, 2 and 3 digits (3 digits = smaller). Nothing to upload. Waiting for his yes.
