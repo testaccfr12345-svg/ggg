@@ -3,8 +3,8 @@ return {
 	h6_end1 = {
 		mode = "eyes", stand = "EndYou", free = { 40, 20 }, skip = false, stay = true,
 		cast = { ELENA = { at = "EndElena0", pose = "stand", mood = "calm" }, ROSA = { at = "EndRosa", pose = "stand", mood = "calm" } },
-		{ "flag", "van", true }, { "black", 1, 0 }, { "walk", "ELENA", "EndElena1", "fast" }, { "lead", "ELENA", secs = 0.1, hold = 2.6 }, { "black", 0, 1.2 },
-		{ "wait", 1.2 }, { "look", "ELENA", "you" }, { "turn", "ELENA", "you" }, { "act", "ELENA", "hand_chest", 1.6, late = 0.3 },
+		{ "flag", "van", true }, { "black", 1, 0 }, { "walk", "ELENA", { "EndElenaB", "EndElena1" }, "fast" }, { "lead", "ELENA", secs = 0.1, hold = 4.6 }, { "black", 0, 1.2 },
+		{ "wait", 2.1 }, { "look", "ELENA", "you" }, { "turn", "ELENA", "you" }, { "act", "ELENA", "hand_chest", 1.6, late = 0.3 },
 		{ "line", "H6_ELENA_10" }, { "line", "H6_YOU_05" }, { "act", "ELENA", "nod_slow", 1.4 }, { "line", "H6_ELENA_11" },
 		{ "look", "ELENA", false }, { "walk", "ELENA", "EndElena2", "calm" }, { "lead", "ELENA", secs = 0.6, hold = 1 }, { "wait", 1.6 },
 		{ "lead", "ROSA", secs = 0.9, hold = 1.4 }, { "look", "ROSA", "you" }, { "line", "H6_ROSA_04" }, { "sound", "car_doors", "EndElena2" }, { "act", "ROSA", "hand_over", 1.6 },

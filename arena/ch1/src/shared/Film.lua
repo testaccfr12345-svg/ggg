@@ -152,6 +152,16 @@ do
 		end
 	end
 end
+local function filmOf(name) -- a line of the film: its own table, else any sound of the game (ElevenLabs ones, 30 Dec 2026)
+	local Data = sound.Data
+	local d = Data and Data.film and Data.film[name]
+	if not d and Data and Data.pack then
+		local own = name == "cloth" and "crouch" or name
+		local p = Data.pack[own] or Data.pack["el_" .. own]
+		d = p and { pack = own, take = { 1, 2 }, speed = 1, k = p.volume * 2.5 }
+	end
+	return d
+end
 local turnOf = {}
 function sound.hit(name, loud, at)
 	local shot = string.match(name, "^gun:(.+)$")
@@ -166,7 +176,7 @@ function sound.hit(name, loud, at)
 		end)
 		return
 	end
-	local M, d = sound.M, sound.D and sound.D.film and sound.D.film[name]
+	local M, d = sound.M, filmOf(name)
 	if not (M and d and d.pack) then
 		return
 	end
@@ -176,7 +186,7 @@ end
 function sound.hits() -- the lines of Cues, each so much earlier as its sound needs until things touch: the bang is there when the door hits the top
 	local list = {}
 	for i, h in Cut.hits do
-		local d = sound.D and sound.D.film and sound.D.film[h[2]]
+		local d = filmOf(h[2])
 		local ok, lead = pcall(function()
 			return sound.M.lead(d.pack) / d.speed
 		end)
@@ -409,7 +419,12 @@ function Run:frame(T, dt, still)
 		elseif shot.hide and table.find(shot.hide, who) then
 			track = nil
 		end
-		if track and Core.pose(track, second, m.pose) then
+		local mine = track and Fix.pose[shot.id] and Fix.pose[shot.id][who]
+		if mine then
+			m.last = m.last or {}
+			Core.pose(track, (track.first + #track.frames - 1) / 30, m.last)
+		end
+		if mine and mine(second, m.pose, m.last) or not mine and track and Core.pose(track, second, m.pose) then
 			men[who] = m.pose
 			Fit.world(m.pose)
 			if shot.id == "S29" then -- the recorded arms turn over in three pictures: softer
@@ -500,6 +515,13 @@ end
 function Film.warm(name)
 	if not (ready or Shell.now()) then
 		ready = begin(name or "intro")
+		local mine = ready
+		task.delay(90, function() -- nobody showed it: its men and its set do not stay in the world
+			if ready == mine then
+				ready:clean()
+				ready = nil
+			end
+		end)
 	end
 end
 function Film.things() -- what the waiting showing needs from the net, for the Loader

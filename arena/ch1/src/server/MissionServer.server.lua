@@ -1513,7 +1513,7 @@ end
 local function nextPlace()
 	local steps = Way[M.id] and Way[M.id][beat]
 	if not steps then
-		if string.match(M.id, "^H%d") then -- the shop: the thing that waits for his hand
+		if string.match(M.id, "^H%d") and not flags.riding then -- the shop: the thing that waits for his hand
 			for id, u in pairs(Places.uses()) do
 				if flags["on_" .. id] and not used[id] then
 					return u.at

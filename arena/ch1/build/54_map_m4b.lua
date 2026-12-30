@@ -170,7 +170,11 @@ local cap = K.new("Model", M.F.Moving, { Name = "CapFloor" }) -- Marco's cap in 
 cap:SetAttribute("Kind", "show")
 cap:SetAttribute("Flag", "capfloor")
 local worn = K.prop("MarcoCap", { solid = false, near = true })
-worn:PivotTo(CF(1.3, 2.46, 2.0) * CFrame.Angles(math.rad(4), math.rad(152), math.rad(-7)))
+worn:PivotTo(CF(1.02, 3.26, 1.8) * CFrame.Angles(math.rad(4), math.rad(152), math.rad(-7)))
+local tools = K.prop("CartonB", { solid = false, near = true }) -- stands over a torn sack of the van's own mesh, whose picture is smeared. The cap lies on it
+tools:ScaleTo(0.88)
+tools:PivotTo(CF(1.05, 2.3, 1.78) * CFrame.Angles(0, math.rad(43), 0))
+tools.Name, tools.Parent = "Carton", M.F.Moving
 for _, p in worn:GetChildren() do
 	p.Parent = cap
 end

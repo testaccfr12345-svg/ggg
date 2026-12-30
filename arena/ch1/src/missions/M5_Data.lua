@@ -95,7 +95,7 @@ D.looks = {
 	iron = { mark = "PipeFoot", reach = 13, cone = 14, hold = 0.5 },
 	press = { mark = "Press", reach = 26, cone = 14, hold = 0.6 },
 }
-D.loot = { m4 = { who = "M5_9", thing = "M4A1", verb = "TAKE", label = "M4A1", side = "right", away = 1.8, always = true } }
+D.loot = { m4 = { who = "M5_9", thing = "M4A1", verb = "TAKE", label = "M4A1", away = 1.8, always = true } }
 D.puzzles = { lock = { level = 1 }, box = { level = 1 }, nine = { level = 1, numbers = { 9 } }, seventeen = { level = 1, numbers = { 17 } }, thirty = { level = 1, numbers = { 30 } } } -- the safe in three turns: people talk in between
 D.drives = { vanOut = { speed = 11, stop = true } } -- slow, lights off: it lasts as long as the talk in the van
 D.pace = 9 -- with a bag nobody runs

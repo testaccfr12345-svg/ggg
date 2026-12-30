@@ -163,7 +163,28 @@ function SHOW.teach(a)
 	elseif not knows[id] and not call("Settings", "seen", "teach_" .. id) and os.clock() - taught > 6 then -- never two within 6 s
 		knows[id], taught = true, os.clock()
 		call("Settings", "see", "teach_" .. id)
-		HudText.keys(list, 5)
+		task.spawn(function() -- never two strips under each other: it waits until nothing is read
+			local quiet, till = 0, os.clock() + 25
+			local function reads()
+				local r = HudText.reading()
+				return r ~= nil and r ~= "goal"
+			end
+			repeat
+				quiet = reads() and 0 or quiet + task.wait(0.1)
+				if quiet == 0 then
+					task.wait(0.1)
+				end
+			until quiet > 0.6 or os.clock() > till
+			taught = os.clock()
+			HudText.keys(list, 5)
+			for i = 1, 50 do
+				task.wait(0.1)
+				if i > 18 and call("Ui", "touch") and reads() then
+					HudText.keys(nil)
+					break
+				end
+			end
+		end)
 	end
 end
 function SHOW.line(a, o) -- a voice from a place, the radio, the phone
@@ -316,6 +337,10 @@ function SHOW.choice(a, o) -- none = seconds: he may also say nothing, then n = 
 	if not list then
 		warn("MissionClient: no choice " .. tostring(id))
 		list = { "..." }
+	end
+	local begun, mine = os.clock(), session
+	while Held.up() == "paper" and os.clock() - begun < 40 and session == mine do -- he still reads: the answer does not lie on his page
+		task.wait(0.1)
 	end
 	event("chose:" .. id .. ":" .. (HudText.choice(list, (function()
 		o = o or {}

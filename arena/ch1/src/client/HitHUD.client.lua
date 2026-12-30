@@ -38,7 +38,8 @@ local LOOK = {
 	Aim = { right = 280, bottom = 122, size = 56, word = "+", css = 30 }, -- where BLOCK stands without a gun. The scope has its own buttons, all of this is away then
 	Swap = { right = 134, bottom = 194, size = 62, word = "HOLD" }, -- tap = fists or the gun, hold = all of them
 	Use = { right = 236, bottom = 112, size = 78, css = 19 }, -- only for what is in his hand: AWAY, NEXT. A thing in the world has its word on itself (Use)
-	Shove = { right = 236, bottom = 208, size = 58, icon = "Hand", word = "SHOVE" },
+	Hand = { right = 236, bottom = 208, size = 66, icon = "Hand" }, -- there is something to take, open, press or hold in front of him: always the same place for the thumb (user, 2026-12-30). The word on the thing says what
+	Shove = { right = 236, bottom = 208, size = 58, icon = "Hand", word = "SHOVE" }, -- the same place, never both
 	Phone = { left = 36, top = 150, size = 50 }, -- under what he has to do. Contacts
 	Pause = { left = 28, top = 34, size = 44 }, -- left = from the last button of Roblox's own bar, top = the middle of Roblox's own round button
 	bars = { 4, 16, 4 }, -- pause: two bars wide, high, apart. Nothing around them
@@ -46,7 +47,7 @@ local LOOK = {
 	life = { w = 160, h = 9, low = 0.3, up = 17, plus = 15, run = { w = 104, h = 6, up = 15 } }, -- in the middle at the bottom: a white plus and the white bar, over it the yellow one while he runs
 	breath = { run = 9, back = 5, again = 0.3 }, -- s until he is out of breath, s until it is full again, part from which he may run again
 	fill = { 2, 30, 0.02 }, -- a held USE: its outline fills from the thumb (30 degrees under the right) both ways round: thick, where from, soft
-	stay = { Run = 0.25, Jump = 0.25, Use = 0.06 }, -- a button that is gone for less than this does not blink
+	stay = { Run = 0.25, Jump = 0.25, Use = 0.06, Hand = 0.12 }, -- a button that is gone for less than this does not blink
 	slip = 6, -- points a finger may move before it turns the view
 	long = 0.3, -- s: a finger that stays longer on AIM looks through the scope only as long as it lies there
 	quiet = { 8, 0.35 }, -- letting go of CROUCH so near (studs) to a man who knows nothing: he stands up so much later (s)
@@ -268,7 +269,7 @@ do
 	s.Color, s.Thickness, s.ApplyStrokeMode, s.BorderStrokePosition = Ui.C.GOLD, LOOK.fill[1], Enum.ApplyStrokeMode.Border, Enum.BorderStrokePosition.Inner
 	s.Parent = fill
 	cut.Rotation, cut.Parent = 180 + LOOK.fill[2], s
-	fill.Parent = buttons.Use.inside
+	fill.Parent = buttons.Hand.inside
 end
 local filled = -1
 local function holding(part) -- 0 .. 1, or nil = he holds nothing
@@ -408,8 +409,10 @@ local function useUp()
 		event.UseReleased:Fire()
 	end
 end
-buttons.Use.down:Connect(useDown)
-buttons.Use.up:Connect(useUp)
+for _, name in { "Use", "Hand" } do
+	buttons[name].down:Connect(useDown)
+	buttons[name].up:Connect(useUp)
+end
 
 local function swapDown(input) -- input = his finger, it may slide on to choose
 	if act() then
@@ -426,17 +429,15 @@ buttons.Pause.up:Connect(function() -- not when it goes away under his finger
 	end
 end)
 
--- a finger that lies on one of these still turns the view, else nobody can look around a corner while he sneaks
+-- only the finger on FIRE (and on the scope) still turns the view. RUN, CROUCH, JUMP and the rest hold it still (user, 2026-12-30)
 local fingers = {} -- [InputObject] = { x, y, turning }
 local function follow(input)
 	fingers[input] = { input.Position.X, input.Position.Y, false }
 end
-for _, name in { "Fire", "Block", "Run", "Crouch", "Jump", "Shove" } do
-	buttons[name].down:Connect(follow)
-	buttons[name].up:Connect(function(input)
-		fingers[input] = nil
-	end)
-end
+buttons.Fire.down:Connect(follow)
+buttons.Fire.up:Connect(function(input)
+	fingers[input] = nil
+end)
 local aims = {} -- a finger on AIM and since when. The button goes away under it as soon as the scope is up, so it counts until it really leaves the glass
 buttons.Aim.down:Connect(function(input)
 	aims[input] = os.clock()
@@ -625,6 +626,7 @@ RunService.Heartbeat:Connect(function(dt)
 	see("Block", open and fight and has.FistFight == true)
 	see("Aim", open and fight and gun and has.Scope == true)
 	see("Use", glass and not ring and paper, not glass or ring)
+	see("Hand", open and not paper and id ~= nil, not glass or ring)
 	see("Shove", open and fight and has.FistFight == true and not id)
 	see("Pause", open)
 	see("Phone", open and Control.reach() and not paper and has.FistFight ~= true)
@@ -632,7 +634,7 @@ RunService.Heartbeat:Connect(function(dt)
 	see("Swap", ring and glass or open and fight and short ~= nil)
 	if short then
 		face("Swap", icon, "HOLD")
-		buttons.Swap:hint(os.clock() < learn and has.FistFight ~= true)
+		buttons.Swap:hint(os.clock() < learn and has.FistFight ~= true and id == nil) -- the hand button lies where its words stand
 	end
 	if word then
 		face("Fire", MINE[word], word)

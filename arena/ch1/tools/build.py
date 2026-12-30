@@ -48,6 +48,10 @@ def scripts(dev=False, menu=True):
             if cls != "ModuleScript" and kind != "gui" or kind == "gui" and cls == "LocalScript":  # the base points first (src/shared/Pivots.lua). On the first line of code, so every line keeps its number
                 at = src.index("\n") + 1 if src.startswith("--!") else 0
                 src = src[:at] + 'require(game:GetService("ReplicatedStorage"):WaitForChild("Pivots")) ' + src[at:]
+            if os.environ.get("PROFILE"):  # a place that counts what every script costs per frame: tools/profile.lua
+                if m[1] == "Pivots":
+                    out.append({"file": "tools/profile.lua", "parent": parent, "class": "ModuleScript", "name": "Prof", "source": (CH1 / "tools/profile.lua").read_text(), "off": None})
+                src = src.replace('game:GetService("RunService")', f'require(game:GetService("ReplicatedStorage"):WaitForChild("Prof"))("{m[1]}")')
             out.append({"file": str(f.relative_to(CH1)), "parent": parent, "class": cls, "name": m[1], "source": src, "off": (off[1].strip() or "no reason given") if off else None})
     seen = {}
     for s in out:

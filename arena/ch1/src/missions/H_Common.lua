@@ -215,13 +215,14 @@ function C.van(G, id, o)
 		return false
 	end
 	local hand = { "van", obj = 5, after = function()
+		G.play({ { "flag", "riding" }, { "objective", false } }) -- he sits: no pointer to what is left in the shop
 		C.leave(G)
-		G.play({ { "objective", false }, { "ride", "on", car = "Van", seat = "SeatPassenger" } })
+		G.play({ { "ride", "on", car = "Van", seat = "SeatPassenger" } })
 	end }
 	if not C.scene(G, id, { hands = { hand }, with = o.with }) then
 		return false
 	end
-	G.play({ { "fade", "out", 1 }, { "wait", 1 }, { "ride", "off", at = "VanDoor" } })
+	G.play({ { "fade", "out", 1 }, { "wait", 1 }, { "ride", "off", at = "VanDoor" }, { "flag", "riding", false } })
 	return true
 end
 

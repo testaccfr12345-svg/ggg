@@ -13937,5 +13937,3140 @@
 "same": "tyres"
 }
 }
+},
+"HitNewA": {
+"mark": "5a7e3783a3ffaeff",
+"what": "made with ElevenLabs: hands, feet, locks, the screen",
+"short": true,
+"secs": 56.67,
+"bytes": 365332,
+"quality": 4.5,
+"rate": 32000,
+"channels": 1,
+"peak": -2.4,
+"sounds": {
+"el_ui_ring": {
+"kind": "shot",
+"what": "the ring of the weapons comes: a belt of leather (ElevenLabs)",
+"at": [
+0.0,
+0.65
+],
+"long": [
+0.474,
+0.689
+],
+"loud": [
+-21.4,
+-21.3
+],
+"peak": [
+-4.5,
+-3.8
+],
+"volume": 0.262,
+"want": -33,
+"near": 0,
+"far": 0,
+"contact": 0.28,
+"wobble": 0.02,
+"used": [
+[
+[
+"el_leather_gun_belt_moved_once_short_soft_leather_rustle_with_a__H9PmmbD9gTixWBuVkeB9",
+1.5,
+2.0
+]
+],
+[
+[
+"el_leather_gun_belt_moved_once_short_soft_leather_rustle_with_a__p9SjodkEu21pu4FFTdWp",
+1.2,
+1.9
+]
+]
+],
+"stereo": false
+},
+"el_ui_tick": {
+"kind": "shot",
+"what": "a weapon of the ring is under the finger: a small tick (ElevenLabs)",
+"at": [
+1.5,
+1.8
+],
+"long": [
+0.127,
+0.142
+],
+"loud": [
+-21.1,
+-21.3
+],
+"peak": [
+-3.2,
+-4.2
+],
+"volume": 0.182,
+"want": -36,
+"near": 0,
+"far": 0,
+"contact": 0.02,
+"wobble": 0.03,
+"used": [
+[
+[
+"el_one_tiny_crisp_metal_tick_of_a_gun_part_very_short_close_mic__4bzqF3lsRJAEYnTNlatv",
+0.89,
+1.05
+]
+],
+[
+[
+"el_one_tiny_crisp_metal_tick_of_a_gun_part_very_short_close_mic__C1UrpIHJARM8CL5lPIRD",
+0.98,
+1.14
+]
+]
+],
+"stereo": false
+},
+"el_ui_goal": {
+"kind": "shot",
+"what": "a new thing to do is written down (ElevenLabs)",
+"at": [
+2.1,
+2.9
+],
+"long": [
+0.634,
+0.909
+],
+"loud": [
+-18.4,
+-18.2
+],
+"peak": [
+-5.2,
+-3.2
+],
+"volume": 0.184,
+"want": -33,
+"near": 0,
+"far": 0,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_pencil_writes_one_fast_word_on_paper_close_mic_dry__fRhGiA6K0HjAIDDuuijL",
+1.36,
+2.0
+]
+],
+[
+[
+"el_pencil_writes_one_fast_word_on_paper_close_mic_dry__qrljRRKnS7lZmC3ntgDZ",
+0.7,
+1.6
+]
+]
+],
+"stereo": false
+},
+"el_pencil_line": {
+"kind": "shot",
+"what": "a thing to do is crossed out (ElevenLabs)",
+"at": [
+4.0,
+4.7
+],
+"long": [
+0.547,
+0.405
+],
+"loud": [
+-17.0,
+-17.1
+],
+"peak": [
+-3.1,
+-3.7
+],
+"volume": 0.201,
+"want": -31,
+"near": 0,
+"far": 0,
+"contact": 0.28,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_pencil_crosses_out_a_word_on_paper_in_one_long_fast_stroke_c__2PsAepn3Jn1gW44G9N4G",
+1.36,
+1.93
+]
+],
+[
+[
+"el_pencil_crosses_out_a_word_on_paper_in_one_long_fast_stroke_c__fkHTO83LViYo63yduVKZ",
+1.51,
+1.93
+]
+]
+],
+"stereo": false
+},
+"el_ui_saved": {
+"kind": "shot",
+"what": "saved: a small book is shut (ElevenLabs)",
+"at": [
+5.3,
+5.6
+],
+"long": [
+0.121,
+0.119
+],
+"loud": [
+-22.8,
+-21.7
+],
+"peak": [
+-3.5,
+-3.4
+],
+"volume": 0.259,
+"want": -34,
+"near": 0,
+"far": 0,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_small_leather_notebook_closed_softly_with_one_hand_dull_shor__a4s6qIslUgA1418qSTpy",
+0.92,
+1.04
+]
+],
+[
+[
+"el_small_leather_notebook_closed_softly_with_one_hand_dull_shor__vmPwmrszWy8aMyWmH9x9",
+0.7,
+0.84
+]
+]
+],
+"stereo": false
+},
+"el_ui_brush": {
+"kind": "shot",
+"what": "a stroke of a dry brush (ElevenLabs)",
+"at": [
+5.9,
+6.45
+],
+"long": [
+0.392,
+0.398
+],
+"loud": [
+-16.8,
+-16.6
+],
+"peak": [
+-4.1,
+-4.9
+],
+"volume": 0.122,
+"want": -35,
+"near": 0,
+"far": 0,
+"contact": 0.28,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_one_quick_dry_paint_brush_stroke_on_thick_paper_short_close__4IAUJt5X603a34B4Qpx0",
+1.3,
+1.72
+]
+],
+[
+[
+"el_one_quick_dry_paint_brush_stroke_on_thick_paper_short_close__xVVQX4A7Sw2oFQGN5SYY",
+1.32,
+1.74
+]
+]
+],
+"stereo": false
+},
+"el_phone_sent": {
+"kind": "shot",
+"what": "a message goes off (ElevenLabs)",
+"at": [
+7.0,
+7.45
+],
+"long": [
+0.271,
+0.274
+],
+"loud": [
+-20.1,
+-20.5
+],
+"peak": [
+-3.0,
+-7.9
+],
+"volume": 0.292,
+"want": -31,
+"near": 4,
+"far": 16,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_one_soft_short_low_pop_like_a_phone_message_being_sent_dry__R6T5yg7PwPPA95lX7VFo",
+0.47,
+0.77
+]
+],
+[
+[
+"el_one_soft_short_low_pop_like_a_phone_message_being_sent_dry__U4PuGUqlSp6WwAYgWYkK",
+0.42,
+0.72
+]
+]
+],
+"stereo": false
+},
+"el_heart": {
+"kind": "shot",
+"what": "his heart when he is nearly down: one double beat (ElevenLabs)",
+"at": [
+7.9,
+8.75
+],
+"long": [
+0.656,
+1.114
+],
+"loud": [
+-14.3,
+-14.6
+],
+"peak": [
+-3.1,
+-4.6
+],
+"volume": 0.236,
+"want": -27,
+"near": 0,
+"far": 0,
+"contact": 0.02,
+"wobble": 0,
+"used": [
+[
+[
+"el_muffled_deep_heartbeat_one_slow_double_beat_very_low_close__SrqYR8v2LhfnwIhLJLme",
+0.31,
+0.99
+]
+],
+[
+[
+"el_muffled_deep_heartbeat_one_slow_double_beat_very_low_close__k7ZXaWf0G90Vi1hoLy2R",
+0.0,
+1.1
+]
+]
+],
+"stereo": false
+},
+"el_take_thing": {
+"kind": "shot",
+"what": "a small thing is taken from the ground (ElevenLabs)",
+"at": [
+10.05,
+11.0
+],
+"long": [
+0.77,
+0.778
+],
+"loud": [
+-18.2,
+-17.9
+],
+"peak": [
+-3.4,
+-5.5
+],
+"volume": 0.4,
+"want": -26,
+"near": 5,
+"far": 25,
+"contact": 0.32000000000000006,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_hand_grabs_a_small_metal_object_from_a_concrete_floor_short__Cr2tBCtwTV0cda4pkmIC",
+1.0,
+1.8
+]
+],
+[
+[
+"el_hand_grabs_a_small_metal_object_from_a_concrete_floor_short__yLCg6q91gAAG8ByKFYEL",
+0.46,
+1.26
+]
+]
+],
+"stereo": false
+},
+"el_take_keys": {
+"kind": "shot",
+"what": "a bunch of keys is taken from the ground (ElevenLabs)",
+"at": [
+11.95,
+12.55
+],
+"long": [
+0.426,
+0.463
+],
+"loud": [
+-21.7,
+-21.8
+],
+"peak": [
+-6.1,
+-3.6
+],
+"volume": 0.866,
+"want": -23,
+"near": 6,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_hand_picks_up_a_bunch_of_keys_from_the_asphalt_short_bright__OCXCEcX5NDAVQQmfSkZh",
+0.48,
+0.93
+]
+],
+[
+[
+"el_hand_picks_up_a_bunch_of_keys_from_the_asphalt_short_bright__r7eVc3WewH6nPdjKQuO9",
+1.25,
+1.75
+]
+]
+],
+"stereo": false
+},
+"el_take_gun": {
+"kind": "shot",
+"what": "a pistol is taken from the ground (ElevenLabs)",
+"at": [
+13.2,
+14.05
+],
+"long": [
+0.663,
+0.684
+],
+"loud": [
+-14.6,
+-14.6
+],
+"peak": [
+-2.6,
+-3.9
+],
+"volume": 0.427,
+"want": -22,
+"near": 6,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_hand_picks_up_a_heavy_pistol_from_a_concrete_floor_short_met__gkylqQqAauuxqlJ9V9ye",
+0.18,
+0.87
+]
+],
+[
+[
+"el_hand_picks_up_a_heavy_pistol_from_a_concrete_floor_short_met__lb0o2LPG7JOHNo2puuHW",
+0.82,
+1.52
+]
+]
+],
+"stereo": false
+},
+"el_take_bag": {
+"kind": "shot",
+"what": "a full bag goes up on the shoulder (ElevenLabs)",
+"at": [
+14.9,
+16.25
+],
+"long": [
+1.18,
+1.161
+],
+"loud": [
+-18.3,
+-18.2
+],
+"peak": [
+-3.4,
+-5.2
+],
+"volume": 0.579,
+"want": -23,
+"near": 6,
+"far": 30,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_heavy_duffel_bag_lifted_onto_a_shoulder_canvas_rustle_buckle__7GOYK3m0PnzCPv1wkHPL",
+0.55,
+1.75
+]
+],
+[
+[
+"el_heavy_duffel_bag_lifted_onto_a_shoulder_canvas_rustle_buckle__Rb9Ce6SabrWGSStxbEn6",
+0.6,
+1.8
+]
+]
+],
+"stereo": false
+},
+"el_bag_drop": {
+"kind": "shot",
+"what": "a full bag falls on the ground (ElevenLabs)",
+"at": [
+17.6,
+18.15
+],
+"long": [
+0.376,
+0.312
+],
+"loud": [
+-18.1,
+-18.2
+],
+"peak": [
+-5.2,
+-3.2
+],
+"volume": 1.017,
+"want": -18,
+"near": 8,
+"far": 50,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_heavy_duffel_bag_dropped_on_concrete_deep_soft_thud_canvas_b__HkcvQgTHeqSR6CPUv8pJ",
+0.61,
+1.02
+]
+],
+[
+[
+"el_heavy_duffel_bag_dropped_on_concrete_deep_soft_thud_canvas_b__MHxzimH0RWIi9mQqpQgZ",
+0.61,
+0.95
+]
+]
+],
+"stereo": false
+},
+"el_land_soft": {
+"kind": "shot",
+"what": "he lands on both feet (ElevenLabs)",
+"at": [
+18.65,
+19.15
+],
+"long": [
+0.314,
+0.297
+],
+"loud": [
+-20.9,
+-20.9
+],
+"peak": [
+-3.3,
+-3.2
+],
+"volume": 0.7,
+"want": -24,
+"near": 5,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_two_sneakers_land_on_concrete_after_a_small_jump_dull_soft_d__5b3po8O9A0BtUgSteRRg",
+0.42,
+0.76
+]
+],
+[
+[
+"el_two_sneakers_land_on_concrete_after_a_small_jump_dull_soft_d__F0XGNyLvK12ZajPU6MDA",
+0.82,
+1.16
+]
+]
+],
+"stereo": false
+},
+"el_land_hard": {
+"kind": "shot",
+"what": "he lands from high up (ElevenLabs)",
+"at": [
+19.6,
+20.05
+],
+"long": [
+0.296,
+0.294
+],
+"loud": [
+-20.4,
+-20.5
+],
+"peak": [
+-3.0,
+-3.7
+],
+"volume": 1.488,
+"want": -17,
+"near": 6,
+"far": 45,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_two_boots_land_hard_on_concrete_from_a_height_heavy_thud_gri__TzAlQbAT6ED09P32wlmK",
+1.08,
+1.42
+]
+],
+[
+[
+"el_two_boots_land_hard_on_concrete_from_a_height_heavy_thud_gri__wVPNJvl4pLbPgNT4PC21",
+0.41,
+0.74
+]
+]
+],
+"stereo": false
+},
+"el_crouch": {
+"kind": "shot",
+"what": "he goes down on his knees: cloth (ElevenLabs)",
+"at": [
+20.5,
+21.25
+],
+"long": [
+0.596,
+0.605
+],
+"loud": [
+-17.8,
+-17.9
+],
+"peak": [
+-3.7,
+-5.7
+],
+"volume": 0.139,
+"want": -35,
+"near": 4,
+"far": 14,
+"contact": 0.24,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_man_crouches_down_jeans_and_jacket_rustle_softly_close_mic_n__OCyGwEhlbmKD3hVtVnp7",
+0.97,
+1.57
+]
+],
+[
+[
+"el_man_crouches_down_jeans_and_jacket_rustle_softly_close_mic_n__sD2lhiNF9Aj7pRGRe90U",
+0.92,
+1.52
+]
+]
+],
+"stereo": false
+},
+"el_jump_off": {
+"kind": "shot",
+"what": "he pushes himself off (ElevenLabs)",
+"at": [
+22.05,
+22.7
+],
+"long": [
+0.472,
+0.505
+],
+"loud": [
+-14.5,
+-14.6
+],
+"peak": [
+-3.6,
+-2.9
+],
+"volume": 0.189,
+"want": -29,
+"near": 5,
+"far": 22,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_sneakers_push_off_gritty_concrete_short_scuff_and_jacket_rus__5Wy40QRJQZVwNYJtJwtR",
+0.62,
+1.12
+]
+],
+[
+[
+"el_sneakers_push_off_gritty_concrete_short_scuff_and_jacket_rus__7ObdhEddii7zfjL1e4yB",
+0.72,
+1.22
+]
+]
+],
+"stereo": false
+},
+"el_paper_take": {
+"kind": "shot",
+"what": "a sheet is pulled out of an envelope (ElevenLabs)",
+"at": [
+23.4,
+24.6
+],
+"long": [
+1.002,
+1.004
+],
+"loud": [
+-21.1,
+-21.3
+],
+"peak": [
+-7.4,
+-2.4
+],
+"volume": 0.457,
+"want": -28,
+"near": 5,
+"far": 22,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_hand_pulls_a_sheet_of_paper_out_of_an_envelope_close_mic_dry__apzxaQB1zlnrYAAMZURx",
+0.8,
+1.8
+]
+],
+[
+[
+"el_hand_pulls_a_sheet_of_paper_out_of_an_envelope_close_mic_dry__hZpKElVH2lXOQMLoQxoh",
+0.41,
+1.41
+]
+]
+],
+"stereo": false
+},
+"el_envelope_down": {
+"kind": "shot",
+"what": "an envelope falls on a desk (ElevenLabs)",
+"at": [
+25.8,
+26.15
+],
+"long": [
+0.192,
+0.176
+],
+"loud": [
+-21.4,
+-21.4
+],
+"peak": [
+-3.7,
+-3.4
+],
+"volume": 0.589,
+"want": -26,
+"near": 6,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_paper_envelope_dropped_on_a_wooden_desk_soft_flat_slap_close__xEge8MWzPC1x3xKtpQ1N",
+1.51,
+1.72
+]
+],
+[
+[
+"el_paper_envelope_dropped_on_a_wooden_desk_soft_flat_slap_close__zeCf1K06kCxHfbeXysxR",
+1.72,
+1.91
+]
+]
+],
+"stereo": false
+},
+"el_phone_put": {
+"kind": "shot",
+"what": "a phone is laid on wood (ElevenLabs)",
+"at": [
+26.5,
+27.0
+],
+"long": [
+0.312,
+0.298
+],
+"loud": [
+-20.7,
+-20.9
+],
+"peak": [
+-4.1,
+-4.0
+],
+"volume": 0.617,
+"want": -25,
+"near": 6,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_smartphone_laid_down_on_a_wooden_table_one_soft_knock_close__7V8n0AhqIYDeeYWvDDhj",
+0.59,
+0.92
+]
+],
+[
+[
+"el_smartphone_laid_down_on_a_wooden_table_one_soft_knock_close__iaKvJMLgk0MiiUZwlBrW",
+1.09,
+1.41
+]
+]
+],
+"stereo": false
+},
+"el_phone_up": {
+"kind": "shot",
+"what": "a phone comes out of a pocket (ElevenLabs)",
+"at": [
+27.45,
+28.35
+],
+"long": [
+0.708,
+0.574
+],
+"loud": [
+-17.0,
+-17.1
+],
+"peak": [
+-3.2,
+-3.3
+],
+"volume": 0.201,
+"want": -31,
+"near": 4,
+"far": 16,
+"contact": 0.28,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_smartphone_pulled_out_of_a_jeans_pocket_short_cloth_rustle_c__JAlzQJ0z2tIOzaAGIZEO",
+0.44,
+1.14
+]
+],
+[
+[
+"el_smartphone_pulled_out_of_a_jeans_pocket_short_cloth_rustle_c__eDQcwsjHeasFOWXoRqKJ",
+1.25,
+1.84
+]
+]
+],
+"stereo": false
+},
+"el_phone_down": {
+"kind": "shot",
+"what": "a phone goes back into a pocket (ElevenLabs)",
+"at": [
+29.1,
+30.0
+],
+"long": [
+0.71,
+0.71
+],
+"loud": [
+-15.8,
+-15.9
+],
+"peak": [
+-4.5,
+-3.3
+],
+"volume": 0.156,
+"want": -32,
+"near": 4,
+"far": 16,
+"contact": 0.28,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_smartphone_slides_back_into_a_jacket_pocket_short_cloth_rust__MjKN89BFqn0UV5ds1eNC",
+0.76,
+1.46
+]
+],
+[
+[
+"el_smartphone_slides_back_into_a_jacket_pocket_short_cloth_rust__PBa6P2fNG2ujg7279oU8",
+0.59,
+1.29
+]
+]
+],
+"stereo": false
+},
+"el_necklace": {
+"kind": "shot",
+"what": "a thin chain is torn off (ElevenLabs)",
+"at": [
+30.9,
+32.05
+],
+"long": [
+0.984,
+1.05
+],
+"loud": [
+-21.4,
+-21.2
+],
+"peak": [
+-3.8,
+-4.6
+],
+"volume": 0.733,
+"want": -24,
+"near": 5,
+"far": 25,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_thin_gold_necklace_torn_off_with_one_short_pull_tiny_links_s__8SYZmuvNkqxBWbAh58pU",
+1.0,
+2.0
+]
+],
+[
+[
+"el_thin_gold_necklace_torn_off_with_one_short_pull_tiny_links_s__EyaJpJt58tlcGA1HApoJ",
+0.4,
+1.4
+]
+]
+],
+"stereo": false
+},
+"el_necklace_hang": {
+"kind": "shot",
+"what": "a thin chain hangs out of a hand (ElevenLabs)",
+"at": [
+33.25,
+33.95
+],
+"long": [
+0.539,
+0.485
+],
+"loud": [
+-16.6,
+-15.9
+],
+"peak": [
+-4.1,
+-2.9
+],
+"volume": 0.145,
+"want": -33,
+"near": 4,
+"far": 18,
+"contact": 0.3500000000000001,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_thin_gold_chain_dangles_from_fingers_very_soft_tiny_delicate__3KseW5mYEhwflvPUNYt7",
+1.16,
+1.73
+]
+],
+[
+[
+"el_thin_gold_chain_dangles_from_fingers_very_soft_tiny_delicate__T4O5OiNLUno3fNeG6orL",
+0.38,
+0.59
+]
+]
+],
+"stereo": false
+},
+"el_door_handle": {
+"kind": "shot",
+"what": "a door handle goes down (ElevenLabs)",
+"at": [
+34.6,
+35.15
+],
+"long": [
+0.391,
+0.391
+],
+"loud": [
+-19.3,
+-19.3
+],
+"peak": [
+-3.5,
+-5.9
+],
+"volume": 0.582,
+"want": -24,
+"near": 6,
+"far": 35,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_steel_door_handle_pressed_down_crisp_latch_click_close_mic_d__U813TEfGBNXJJSVh6hYC",
+0.35,
+0.75
+]
+],
+[
+[
+"el_steel_door_handle_pressed_down_crisp_latch_click_close_mic_d__pShRVUiOH8uNTqv4Km3X",
+0.43,
+0.83
+]
+]
+],
+"stereo": false
+},
+"el_door_push": {
+"kind": "shot",
+"what": "a hand pushes a heavy door (ElevenLabs)",
+"at": [
+35.7,
+36.45
+],
+"long": [
+0.584,
+0.591
+],
+"loud": [
+-15.0,
+-15.0
+],
+"peak": [
+-3.7,
+-3.0
+],
+"volume": 0.398,
+"want": -23,
+"near": 7,
+"far": 40,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_flat_hand_pushes_a_heavy_steel_door_soft_low_thump_hinge_mov__2S9gv7VW417zDTXfd7eK",
+0.43,
+1.03
+]
+],
+[
+[
+"el_flat_hand_pushes_a_heavy_steel_door_soft_low_thump_hinge_mov__Gncmli6utWM2iKGOvB9i",
+0.61,
+1.21
+]
+]
+],
+"stereo": false
+},
+"el_lock_turn": {
+"kind": "shot",
+"what": "a key turns in the lock of a door (ElevenLabs)",
+"at": [
+37.2,
+37.95
+],
+"long": [
+0.554,
+0.552
+],
+"loud": [
+-21.5,
+-21.3
+],
+"peak": [
+-3.6,
+-3.2
+],
+"volume": 0.832,
+"want": -23,
+"near": 6,
+"far": 35,
+"contact": 0.3500000000000001,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_key_turns_in_an_old_door_lock_deadbolt_slides_with_a_solid_c__0pX1cdanAOByA4jgyOLE",
+0.83,
+1.39
+]
+],
+[
+[
+"el_key_turns_in_an_old_door_lock_deadbolt_slides_with_a_solid_c__CCLDULHvg6k7NLox2auv",
+1.11,
+1.68
+]
+]
+],
+"stereo": false
+},
+"el_lock_key": {
+"kind": "shot",
+"what": "a key goes into a padlock (ElevenLabs)",
+"at": [
+38.7,
+39.3
+],
+"long": [
+0.416,
+0.453
+],
+"loud": [
+-21.2,
+-21.4
+],
+"peak": [
+-4.5,
+-3.3
+],
+"volume": 0.582,
+"want": -26,
+"near": 5,
+"far": 25,
+"contact": 0.32000000000000006,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_key_pushed_into_a_padlock_short_metal_scrape_and_tiny_clicks__GeKbIaO8kqs4OEpumuIE",
+0.94,
+1.38
+]
+],
+[
+[
+"el_key_pushed_into_a_padlock_short_metal_scrape_and_tiny_clicks__ztagvQof2KbptDqOe4sO",
+0.43,
+0.64
+]
+]
+],
+"stereo": false
+},
+"el_switch_click": {
+"kind": "shot",
+"what": "a light switch (ElevenLabs)",
+"at": [
+39.95,
+40.3
+],
+"long": [
+0.194,
+0.18
+],
+"loud": [
+-21.5,
+-21.8
+],
+"peak": [
+-4.4,
+-3.1
+],
+"volume": 0.763,
+"want": -24,
+"near": 6,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_light_switch_on_a_wall_pressed_one_crisp_plastic_click_close__100dSNyxdoph0RxAFclx",
+0.5,
+0.7
+]
+],
+[
+[
+"el_light_switch_on_a_wall_pressed_one_crisp_plastic_click_close__iVJyBa0XMaZkRfHWyDgB",
+1.2,
+1.4
+]
+]
+],
+"stereo": false
+},
+"el_cord_click": {
+"kind": "shot",
+"what": "the cord of a lamp is pulled (ElevenLabs)",
+"at": [
+40.65,
+41.3
+],
+"long": [
+0.452,
+0.441
+],
+"loud": [
+-22.1,
+-22.1
+],
+"peak": [
+-3.0,
+-3.2
+],
+"volume": 0.804,
+"want": -24,
+"near": 6,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_work_lamp_pull_cord_pulled_down_sharp_plastic_click_the_cord__g5kwNbxKOTpchri55SK5",
+0.26,
+0.76
+]
+],
+[
+[
+"el_work_lamp_pull_cord_pulled_down_sharp_plastic_click_the_cord__jupQG4rXCwoRAZUgXO17",
+0.58,
+1.08
+]
+]
+],
+"stereo": false
+},
+"el_shop_cord": {
+"kind": "shot",
+"what": "the cord of the work lamp is pulled (ElevenLabs)",
+"at": [
+41.9,
+42.55
+],
+"long": [
+0.452,
+0.441
+],
+"loud": [
+-21.9,
+-22.1
+],
+"peak": [
+-3.7,
+-3.5
+],
+"volume": 0.794,
+"want": -24,
+"near": 6,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_work_lamp_pull_cord_pulled_down_sharp_plastic_click_the_cord__g5kwNbxKOTpchri55SK5",
+0.26,
+0.76
+]
+],
+[
+[
+"el_work_lamp_pull_cord_pulled_down_sharp_plastic_click_the_cord__jupQG4rXCwoRAZUgXO17",
+0.58,
+1.08
+]
+]
+],
+"stereo": false
+},
+"el_charge_set": {
+"kind": "shot",
+"what": "the charge snaps on steel (ElevenLabs)",
+"at": [
+43.15,
+43.6
+],
+"long": [
+0.273,
+0.236
+],
+"loud": [
+-17.3,
+-17.2
+],
+"peak": [
+-4.0,
+-3.2
+],
+"volume": 0.917,
+"want": -18,
+"near": 8,
+"far": 60,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_heavy_magnetic_box_snaps_onto_a_steel_wall_one_solid_metal_c__D5zw9fKNV9yYk6DtqB7G",
+1.48,
+1.78
+]
+],
+[
+[
+"el_heavy_magnetic_box_snaps_onto_a_steel_wall_one_solid_metal_c__F9zF2I8jO0yBhzOSf1Ow",
+1.6,
+1.85
+]
+]
+],
+"stereo": false
+},
+"el_charge_dial": {
+"kind": "shot",
+"what": "the dial of the charge (ElevenLabs)",
+"at": [
+44.0,
+45.5
+],
+"long": [
+1.35,
+0.521
+],
+"loud": [
+-22.2,
+-21.9
+],
+"peak": [
+-6.1,
+-3.0
+],
+"volume": 0.504,
+"want": -28,
+"near": 5,
+"far": 25,
+"contact": 0.34999999999999987,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_mechanical_timer_dial_turned_three_crisp_ratchet_clicks_clos__lBCJ4Fg6hTuBVGqx2LtF",
+0.38,
+1.68
+]
+],
+[
+[
+"el_mechanical_timer_dial_turned_three_crisp_ratchet_clicks_clos__woqk7ZB4WxSsakGkjq6T",
+1.26,
+1.81
+]
+]
+],
+"stereo": false
+},
+"el_charge_armed": {
+"kind": "shot",
+"what": "the charge is ready: it beeps (ElevenLabs)",
+"at": [
+46.2,
+47.3
+],
+"long": [
+0.903,
+0.181
+],
+"loud": [
+-9.1,
+-9.0
+],
+"peak": [
+-3.5,
+-2.8
+],
+"volume": 0.159,
+"want": -25,
+"near": 7,
+"far": 50,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_small_electronic_device_armed_two_short_high_beeps_close_mic__4H4StRAwaezJu4lBHN9M",
+0.16,
+1.06
+]
+],
+[
+[
+"el_small_electronic_device_armed_two_short_high_beeps_close_mic__L8F0pAL8OR6SJK00rFv9",
+0.18,
+0.38
+]
+]
+],
+"stereo": false
+},
+"el_coin_drop": {
+"kind": "shot",
+"what": "a coin falls into a box (ElevenLabs)",
+"at": [
+47.65,
+48.2
+],
+"long": [
+0.357,
+0.571
+],
+"loud": [
+-20.4,
+-20.2
+],
+"peak": [
+-4.2,
+-3.5
+],
+"volume": 0.822,
+"want": -22,
+"near": 6,
+"far": 40,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_one_coin_falls_into_a_metal_coin_box_clink_and_small_rattle__YoawH9II6mdARqUCBNqw",
+0.65,
+1.03
+]
+],
+[
+[
+"el_one_coin_falls_into_a_metal_coin_box_clink_and_small_rattle__zgXkDv3IsC2bB2d0ll6S",
+0.16,
+0.76
+]
+]
+],
+"stereo": false
+},
+"el_coin_slide": {
+"kind": "shot",
+"what": "a coin is pushed over wood (ElevenLabs)",
+"at": [
+48.95,
+49.95
+],
+"long": [
+0.811,
+0.814
+],
+"loud": [
+-20.8,
+-20.8
+],
+"peak": [
+-3.4,
+-5.0
+],
+"volume": 0.389,
+"want": -29,
+"near": 5,
+"far": 25,
+"contact": 0.32000000000000006,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_one_coin_pushed_over_a_wooden_table_thin_short_slide_close_m__4J0PZLGw2GJF9ctBjoLZ",
+0.13,
+0.93
+]
+],
+[
+[
+"el_one_coin_pushed_over_a_wooden_table_thin_short_slide_close_m__5moL8EWrnSnTTc5Zfs8W",
+0.85,
+1.65
+]
+]
+],
+"stereo": false
+},
+"el_radio_tap": {
+"kind": "shot",
+"what": "a finger taps twice on a radio (ElevenLabs)",
+"at": [
+50.95,
+51.25
+],
+"long": [
+0.112,
+0.13
+],
+"loud": [
+-19.7,
+-19.7
+],
+"peak": [
+-4.7,
+-3.1
+],
+"volume": 0.543,
+"want": -25,
+"near": 5,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_finger_taps_twice_on_the_microphone_of_a_hand_radio_two_dull__AxR1BRhBlcnqLEcTY0jo",
+0.41,
+0.53
+]
+],
+[
+[
+"el_finger_taps_twice_on_the_microphone_of_a_hand_radio_two_dull__SJkc4dOuAzj8HOjEQK2p",
+0.47,
+0.6
+]
+]
+],
+"stereo": false
+},
+"el_visor_drop": {
+"kind": "shot",
+"what": "a visor falls shut (ElevenLabs)",
+"at": [
+51.55,
+51.95
+],
+"long": [
+0.234,
+0.22
+],
+"loud": [
+-21.2,
+-21.5
+],
+"peak": [
+-6.8,
+-3.5
+],
+"volume": 1.041,
+"want": -21,
+"near": 7,
+"far": 45,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_metal_visor_of_a_welding_helmet_falls_shut_one_short_clack__LG0DcZVeoCv6t54wBSe4",
+1.14,
+1.4
+]
+],
+[
+[
+"el_metal_visor_of_a_welding_helmet_falls_shut_one_short_clack__rqlguAkErncSOmnWF4FR",
+1.5,
+1.73
+]
+]
+],
+"stereo": false
+},
+"el_fence_cut": {
+"kind": "shot",
+"what": "a wire of the fence is cut (ElevenLabs)",
+"at": [
+52.35,
+52.8
+],
+"long": [
+0.291,
+0.361
+],
+"loud": [
+-17.4,
+-17.5
+],
+"peak": [
+-3.7,
+-2.7
+],
+"volume": 0.939,
+"want": -18,
+"near": 8,
+"far": 60,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_bolt_cutters_snap_a_thick_fence_wire_hard_metal_snip_the_wir__B7kDQfTpszjItxsxrlPY",
+0.16,
+0.46
+]
+],
+[
+[
+"el_bolt_cutters_snap_a_thick_fence_wire_hard_metal_snip_the_wir__Qr4WIUSvHLhI6GEh1cbC",
+0.48,
+0.87
+]
+]
+],
+"stereo": false
+},
+"el_shell_fall": {
+"kind": "shot",
+"what": "an empty shell falls and rolls (ElevenLabs)",
+"at": [
+53.35,
+54.25
+],
+"long": [
+0.702,
+0.726
+],
+"loud": [
+-16.7,
+-16.9
+],
+"peak": [
+-3.2,
+-3.3
+],
+"volume": 0.347,
+"want": -26,
+"near": 5,
+"far": 30,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_empty_brass_pistol_shell_falls_on_concrete_and_rolls_small_b__3mAgxIzu0C1ZsVhLJ2Iw",
+0.38,
+1.1
+]
+],
+[
+[
+"el_empty_brass_pistol_shell_falls_on_concrete_and_rolls_small_b__ZnJofGxSZPpoo7ebBzGX",
+0.24,
+1.0
+]
+]
+],
+"stereo": false
+},
+"el_bullet_near": {
+"kind": "shot",
+"what": "a bullet passes close by (ElevenLabs)",
+"at": [
+55.15,
+55.65
+],
+"long": [
+0.335,
+0.33
+],
+"loud": [
+-18.2,
+-18.3
+],
+"peak": [
+-2.8,
+-3.7
+],
+"volume": 1.029,
+"want": -18,
+"near": 0,
+"far": 0,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_bullet_passes_very_close_by_short_sharp_whip_of_air__LSTHhWIYJ54kJq7canxz",
+0.33,
+0.68
+]
+],
+[
+[
+"el_bullet_passes_very_close_by_short_sharp_whip_of_air__UHYMfJH0H6hLj2hcgs06",
+0.19,
+0.54
+]
+]
+],
+"stereo": false
+},
+"el_lock_springs": {
+"kind": "shot",
+"what": "a padlock springs open (ElevenLabs)",
+"at": [
+56.15,
+56.45
+],
+"long": [
+0.114,
+0.118
+],
+"loud": [
+-21.7,
+-21.9
+],
+"peak": [
+-3.1,
+-3.1
+],
+"volume": 0.977,
+"want": -22,
+"near": 6,
+"far": 35,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_padlock_springs_open_one_crisp_metal_click_light_rattle_clos__WabbXJjNKklJ2AJ9n802",
+1.21,
+1.34
+]
+],
+[
+[
+"el_padlock_springs_open_one_crisp_metal_click_light_rattle_clos__fJYPvyDh34IbDSrbuu7y",
+1.31,
+1.44
+]
+]
+],
+"stereo": false
+}
+}
+},
+"HitNewB": {
+"mark": "b853d450557c9052",
+"what": "made with ElevenLabs: levers, crates, what falls and breaks",
+"short": true,
+"secs": 29.95,
+"bytes": 248174,
+"quality": 6,
+"rate": 48000,
+"channels": 1,
+"peak": -2.8,
+"sounds": {
+"el_switch_big": {
+"kind": "shot",
+"what": "a big switch is thrown (ElevenLabs)",
+"at": [
+0.0,
+0.7
+],
+"long": [
+0.543,
+0.548
+],
+"loud": [
+-13.8,
+-13.8
+],
+"peak": [
+-3.6,
+-3.6
+],
+"volume": 0.871,
+"want": -15,
+"near": 12,
+"far": 120,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_big_industrial_knife_switch_thrown_down_heavy_metal_clunk_wi__F8b938M1MXcIzlJqvqoh",
+0.04,
+0.6
+]
+],
+[
+[
+"el_big_industrial_knife_switch_thrown_down_heavy_metal_clunk_wi__HMjqpx69oTn9uRlPNCEz",
+0.11,
+0.68
+]
+]
+],
+"stereo": false
+},
+"el_lever": {
+"kind": "shot",
+"what": "a lever (ElevenLabs)",
+"at": [
+1.4,
+2.1
+],
+"long": [
+0.543,
+0.548
+],
+"loud": [
+-13.8,
+-13.8
+],
+"peak": [
+-3.6,
+-3.6
+],
+"volume": 0.617,
+"want": -18,
+"near": 9,
+"far": 80,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_big_industrial_knife_switch_thrown_down_heavy_metal_clunk_wi__F8b938M1MXcIzlJqvqoh",
+0.04,
+0.6
+]
+],
+[
+[
+"el_big_industrial_knife_switch_thrown_down_heavy_metal_clunk_wi__HMjqpx69oTn9uRlPNCEz",
+0.11,
+0.68
+]
+]
+],
+"stereo": false
+},
+"el_lever_heavy": {
+"kind": "shot",
+"what": "a heavy lever: it does not want to, then it does (ElevenLabs)",
+"at": [
+2.8,
+4.0
+],
+"long": [
+1.012,
+1.048
+],
+"loud": [
+-15.2,
+-15.2
+],
+"peak": [
+-3.9,
+-3.5
+],
+"volume": 0.813,
+"want": -17,
+"near": 9,
+"far": 90,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_heavy_rusty_iron_lever_pulled_down_slowly_with_a_strained_cr__COQdIYNhnri3Q8J8mMzr",
+0.06,
+1.11
+]
+],
+[
+[
+"el_heavy_rusty_iron_lever_pulled_down_slowly_with_a_strained_cr__WHd9qbDm5w7kxo6HWF3N",
+0.0,
+0.9
+]
+]
+],
+"stereo": false
+},
+"el_safe_bolt": {
+"kind": "shot",
+"what": "the bolts of a safe slide back (ElevenLabs)",
+"at": [
+5.2,
+5.85
+],
+"long": [
+0.492,
+0.56
+],
+"loud": [
+-18.3,
+-18.4
+],
+"peak": [
+-3.0,
+-3.5
+],
+"volume": 1.168,
+"want": -17,
+"near": 8,
+"far": 60,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_thick_steel_bolts_of_a_big_safe_slide_back_together_smooth_d__MAUBBWXK2chWKOycHRCK",
+0.95,
+1.45
+]
+],
+[
+[
+"el_thick_steel_bolts_of_a_big_safe_slide_back_together_smooth_d__p8ewjRrcOSCSQztPeoz8",
+0.89,
+1.46
+]
+]
+],
+"stereo": false
+},
+"el_door_scrape": {
+"kind": "shot",
+"what": "something heavy scrapes over stone (ElevenLabs)",
+"at": [
+6.6,
+7.75
+],
+"long": [
+0.961,
+0.942
+],
+"loud": [
+-15.3,
+-15.3
+],
+"peak": [
+-5.1,
+-3.0
+],
+"volume": 0.582,
+"want": -20,
+"near": 8,
+"far": 60,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_heavy_wooden_wardrobe_scrapes_over_a_stone_floor_short_low__iNW7NrjCxNqDs3FubnRx",
+0.8,
+1.83
+]
+],
+[
+[
+"el_heavy_wooden_wardrobe_scrapes_over_a_stone_floor_short_low__r0sqJ3Oq0ilyr6syHitr",
+0.56,
+1.52
+]
+]
+],
+"stereo": false
+},
+"el_dust_fall": {
+"kind": "shot",
+"what": "small stones and dust come down (ElevenLabs)",
+"at": [
+8.85,
+10.5
+],
+"long": [
+1.487,
+0.88
+],
+"loud": [
+-20.3,
+-20.1
+],
+"peak": [
+-9.5,
+-3.1
+],
+"volume": 0.457,
+"want": -27,
+"near": 7,
+"far": 45,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_small_stones_and_dust_trickle_down_from_a_ceiling_onto_concr__5HE3E9c0ZxkSpt6pro9h",
+0.24,
+1.74
+]
+],
+[
+[
+"el_small_stones_and_dust_trickle_down_from_a_ceiling_onto_concr__DzBvjsWjmcKLSztPR24g",
+0.57,
+1.47
+]
+]
+],
+"stereo": false
+},
+"el_window_open": {
+"kind": "shot",
+"what": "a wooden window is pushed up (ElevenLabs)",
+"at": [
+11.55,
+12.55
+],
+"long": [
+0.825,
+0.758
+],
+"loud": [
+-16.9,
+-16.9
+],
+"peak": [
+-6.5,
+-2.8
+],
+"volume": 0.7,
+"want": -20,
+"near": 8,
+"far": 60,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_old_wooden_sash_window_pushed_up_wood_rubs_small_glass_rattl__UkxLQNYV4z6JCZnc31ZQ",
+0.55,
+1.39
+]
+],
+[
+[
+"el_old_wooden_sash_window_pushed_up_wood_rubs_small_glass_rattl__r8HQbjyBNDfKFeOCf3TP",
+0.73,
+1.5
+]
+]
+],
+"stereo": false
+},
+"el_wood_drop": {
+"kind": "shot",
+"what": "a board falls (ElevenLabs)",
+"at": [
+13.5,
+14.0
+],
+"long": [
+0.324,
+0.156
+],
+"loud": [
+-16.6,
+-16.6
+],
+"peak": [
+-4.6,
+-3.6
+],
+"volume": 1.072,
+"want": -16,
+"near": 9,
+"far": 80,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_one_wooden_plank_falls_flat_on_concrete_sharp_clap__8PczvWuO6c8kRtk593Xz",
+0.0,
+0.32
+]
+],
+[
+[
+"el_one_wooden_plank_falls_flat_on_concrete_sharp_clap__zTA3UaTzKpuQeGUj9FFu",
+0.29,
+0.45
+]
+]
+],
+"stereo": false
+},
+"el_chain_fall": {
+"kind": "shot",
+"what": "a heavy chain falls (ElevenLabs)",
+"at": [
+14.35,
+14.9
+],
+"long": [
+0.372,
+0.577
+],
+"loud": [
+-13.3,
+-13.5
+],
+"peak": [
+-3.3,
+-3.9
+],
+"volume": 0.741,
+"want": -16,
+"near": 9,
+"far": 80,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_heavy_iron_chain_falls_in_a_pile_on_concrete_close_mic__ggTBHz9XPhW0zafZChLu",
+1.15,
+1.56
+]
+],
+[
+[
+"el_heavy_iron_chain_falls_in_a_pile_on_concrete_close_mic__yeljOJVCAQZLvW20zl3t",
+0.6,
+1.2
+]
+]
+],
+"stereo": false
+},
+"el_rope_creak": {
+"kind": "shot",
+"what": "a rope takes a weight (ElevenLabs)",
+"at": [
+15.65,
+16.4
+],
+"long": [
+0.575,
+0.535
+],
+"loud": [
+-21.3,
+-21.1
+],
+"peak": [
+-2.8,
+-3.7
+],
+"volume": 0.646,
+"want": -25,
+"near": 10,
+"far": 90,
+"contact": 0.3500000000000001,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_thick_rope_takes_a_heavy_weight_slow_tight_creak_close_mic__TdWSZHSoLjvOcHCN88su",
+1.36,
+1.95
+]
+],
+[
+[
+"el_thick_rope_takes_a_heavy_weight_slow_tight_creak_close_mic__qy4hoS8AFI9cLxGOsJ6V",
+1.27,
+1.82
+]
+]
+],
+"stereo": false
+},
+"el_cart_stop": {
+"kind": "shot",
+"what": "the tool cart stands (ElevenLabs)",
+"at": [
+17.1,
+17.8
+],
+"long": [
+0.517,
+0.992
+],
+"loud": [
+-17.3,
+-17.3
+],
+"peak": [
+-3.0,
+-4.6
+],
+"volume": 0.653,
+"want": -21,
+"near": 8,
+"far": 50,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_steel_tool_cart_with_small_wheels_stops_suddenly_tools_rattl__1No9f1tEMmIJNml73vkk",
+1.15,
+1.69
+]
+],
+[
+[
+"el_steel_tool_cart_with_small_wheels_stops_suddenly_tools_rattl__diY2CtBAMTCwvyUCfgnN",
+0.52,
+1.52
+]
+]
+],
+"stereo": false
+},
+"el_stool_push": {
+"kind": "shot",
+"what": "a stool falls over (ElevenLabs)",
+"at": [
+18.95,
+19.75
+],
+"long": [
+0.605,
+0.703
+],
+"loud": [
+-16.9,
+-16.9
+],
+"peak": [
+-3.0,
+-6.0
+],
+"volume": 0.989,
+"want": -17,
+"near": 9,
+"far": 70,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_metal_stool_pushed_over_on_concrete_falls_once_short_rattle__HvWeIteB48xo3aSZhbIx",
+0.44,
+1.07
+]
+],
+[
+[
+"el_metal_stool_pushed_over_on_concrete_falls_once_short_rattle__l09Rm1pS8vf4jzfM3Xoi",
+0.59,
+1.31
+]
+]
+],
+"stereo": false
+},
+"el_car_ram": {
+"kind": "shot",
+"what": "a car rams the van (ElevenLabs)",
+"at": [
+20.65,
+21.25
+],
+"long": [
+0.405,
+0.37
+],
+"loud": [
+-16.6,
+-16.6
+],
+"peak": [
+-3.3,
+-4.1
+],
+"volume": 2.138,
+"want": -10,
+"near": 20,
+"far": 220,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_car_rams_the_side_of_a_van_deep_crunching_metal_impact_glass__UKzWdxyFZFuHCKFy2OIK",
+0.13,
+0.55
+]
+],
+[
+[
+"el_car_rams_the_side_of_a_van_deep_crunching_metal_impact_glass__cVAd3TwHJQnL6F4TMmnS",
+0.47,
+0.86
+]
+]
+],
+"stereo": false
+},
+"el_van_hit": {
+"kind": "shot",
+"what": "a bullet hits the van (ElevenLabs)",
+"at": [
+21.8,
+22.4
+],
+"long": [
+0.432,
+0.456
+],
+"loud": [
+-18.3,
+-18.3
+],
+"peak": [
+-4.5,
+-3.1
+],
+"volume": 1.641,
+"want": -14,
+"near": 14,
+"far": 140,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_bullet_punches_through_the_thin_metal_wall_of_a_van_short_du__UAICtycO4bW0Fx3FYTkU",
+0.04,
+0.49
+]
+],
+[
+[
+"el_bullet_punches_through_the_thin_metal_wall_of_a_van_short_du__fXqOl6ldHYmf6R9StxJG",
+0.0,
+0.45
+]
+]
+],
+"stereo": false
+},
+"el_prop_wire": {
+"kind": "shot",
+"what": "a wire fence shakes (ElevenLabs)",
+"at": [
+23.05,
+24.3
+],
+"long": [
+1.098,
+1.15
+],
+"loud": [
+-14.3,
+-14.4
+],
+"peak": [
+-3.6,
+-3.3
+],
+"volume": 0.414,
+"want": -22,
+"near": 8,
+"far": 60,
+"contact": 0.2481875,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_wire_fence_shakes_once_after_a_man_climbs_through_a_hole_thi__0PInqJ8aM1njgQ6vftxY",
+0.21,
+1.31
+]
+],
+[
+[
+"el_wire_fence_shakes_once_after_a_man_climbs_through_a_hole_thi__wUjOKL9HHpdKB5gVjzQD",
+0.14,
+1.16
+]
+]
+],
+"stereo": false
+},
+"el_crate_open": {
+"kind": "shot",
+"what": "the lid of a crate gives (ElevenLabs)",
+"at": [
+25.6,
+26.3
+],
+"long": [
+0.531,
+0.528
+],
+"loud": [
+-15.2,
+-15.3
+],
+"peak": [
+-3.2,
+-3.3
+],
+"volume": 0.818,
+"want": -17,
+"near": 9,
+"far": 80,
+"contact": 0.35,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_wooden_crate_lid_pried_open_nails_squeak_wood_cracks_then_th__3Wwxdbn80NcE9SlETIMU",
+0.76,
+1.22
+]
+],
+[
+[
+"el_wooden_crate_lid_pried_open_nails_squeak_wood_cracks_then_th__BFu7b2awrfczMIHmELBW",
+0.74,
+1.29
+]
+]
+],
+"stereo": false
+},
+"el_locker_open": {
+"kind": "shot",
+"what": "a steel locker opens (ElevenLabs)",
+"at": [
+27.0,
+27.7
+],
+"long": [
+0.548,
+0.654
+],
+"loud": [
+-13.5,
+-13.6
+],
+"peak": [
+-3.5,
+-3.2
+],
+"volume": 0.599,
+"want": -18,
+"near": 9,
+"far": 70,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_steel_locker_door_pulled_open_thin_sheet_metal_rattle_close__iTs7JB6CD1SvqpoSSBxl",
+0.01,
+0.58
+]
+],
+[
+[
+"el_steel_locker_door_pulled_open_thin_sheet_metal_rattle_close__xqJVEsxFwFCzE3pWnvcD",
+0.3,
+0.97
+]
+]
+],
+"stereo": false
+},
+"el_lamp_flicker": {
+"kind": "shot",
+"what": "an old lamp comes on (ElevenLabs)",
+"at": [
+28.55,
+28.95
+],
+"long": [
+0.212,
+0.904
+],
+"loud": [
+-19.4,
+-19.3
+],
+"peak": [
+-6.1,
+-2.9
+],
+"volume": 0.585,
+"want": -24,
+"near": 9,
+"far": 60,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_old_fluorescent_lamp_flickers_on_two_electric_ticks_and_a_sh__Hepi4a4aH49wAC7rWVhh",
+0.15,
+0.38
+]
+],
+[
+[
+"el_old_fluorescent_lamp_flickers_on_two_electric_ticks_and_a_sh__k6N4KYQFiqzn2l7yU40G",
+0.0,
+0.9
+]
+]
+],
+"stereo": false
+}
+}
+},
+"HitNewC": {
+"mark": "b87e26c055f3b810",
+"what": "made with ElevenLabs: doors, shutters, the power, a dog",
+"short": false,
+"secs": 50.49,
+"bytes": 319924,
+"quality": 4,
+"rate": 48000,
+"channels": 1,
+"peak": -2.8,
+"sounds": {
+"el_door_steel": {
+"kind": "shot",
+"what": "a steel door opens (ElevenLabs)",
+"at": [
+0.0,
+2.75
+],
+"long": [
+2.45,
+2.403
+],
+"loud": [
+-14.5,
+-14.7
+],
+"peak": [
+-3.2,
+-3.7
+],
+"volume": 0.603,
+"want": -19,
+"near": 10,
+"far": 90,
+"contact": 1.9648750000000001,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_heavy_steel_fire_door_swings_open_short_metal_creak_of_the_h__EVGbq2msPwfY1vAVTnpa",
+0.83,
+3.23
+]
+],
+[
+[
+"el_heavy_steel_fire_door_swings_open_short_metal_creak_of_the_h__O3lmUx0V0dplyiUUBnmB",
+0.52,
+2.92
+]
+]
+],
+"stereo": false
+},
+"el_door_steel_shut": {
+"kind": "shot",
+"what": "a steel door falls shut (ElevenLabs)",
+"at": [
+5.5,
+7.4
+],
+"long": [
+1.555,
+1.289
+],
+"loud": [
+-15.0,
+-15.0
+],
+"peak": [
+-4.8,
+-3.6
+],
+"volume": 1.0,
+"want": -15,
+"near": 12,
+"far": 120,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_heavy_steel_fire_door_falls_shut_deep_metal_slam_latch_snaps__c8HQpW2uN4O4eycPjtJ4",
+0.0,
+1.55
+]
+],
+[
+[
+"el_heavy_steel_fire_door_falls_shut_deep_metal_slam_latch_snaps__pjECu3yVBspcqYEkMK1V",
+0.52,
+1.83
+]
+]
+],
+"stereo": false
+},
+"el_door_open": {
+"kind": "shot",
+"what": "a wooden door opens (ElevenLabs)",
+"at": [
+9.0,
+11.35
+],
+"long": [
+2.001,
+2.004
+],
+"loud": [
+-17.3,
+-17.4
+],
+"peak": [
+-2.6,
+-7.6
+],
+"volume": 0.522,
+"want": -23,
+"near": 8,
+"far": 55,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_old_wooden_apartment_door_opens_slowly_handle_hinge_creaks_o__AqhtnqFf9wKxi5BumLgv",
+0.28,
+2.28
+]
+],
+[
+[
+"el_old_wooden_apartment_door_opens_slowly_handle_hinge_creaks_o__o5GQADJjyXbDfrpdneUz",
+0.57,
+2.58
+]
+]
+],
+"stereo": false
+},
+"el_door_shut": {
+"kind": "shot",
+"what": "a wooden door shuts (ElevenLabs)",
+"at": [
+13.7,
+14.7
+],
+"long": [
+0.697,
+0.78
+],
+"loud": [
+-18.4,
+-18.4
+],
+"peak": [
+-3.0,
+-5.4
+],
+"volume": 1.047,
+"want": -18,
+"near": 9,
+"far": 70,
+"contact": 0.3200000000000003,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_old_wooden_apartment_door_shuts_solid_wooden_thud_latch_clic__E0gyeU06VI7AOUU8eDZb",
+3.17,
+3.88
+]
+],
+[
+[
+"el_old_wooden_apartment_door_shuts_solid_wooden_thud_latch_clic__ZtrTtL4MJDjfByK9DIJ8",
+3.71,
+4.5
+]
+]
+],
+"stereo": false
+},
+"el_shutter_up": {
+"kind": "shot",
+"what": "a roll shutter goes up by hand (ElevenLabs)",
+"at": [
+15.8,
+20.05
+],
+"long": [
+3.95,
+2.776
+],
+"loud": [
+-15.3,
+-15.3
+],
+"peak": [
+-2.7,
+-4.3
+],
+"volume": 0.923,
+"want": -16,
+"near": 12,
+"far": 120,
+"contact": 2.6,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_metal_roll_up_shutter_of_a_workshop_pushed_up_by_hand_loud_r__5N7NvijKnEN3mJYKKjgM",
+0.41,
+3.25
+]
+],
+[
+[
+"el_metal_roll_up_shutter_of_a_workshop_pushed_up_by_hand_loud_r__uH7DoiHou3ZU5hbgzZUt",
+1.41,
+4.2
+]
+]
+],
+"stereo": false
+},
+"el_shutter_down": {
+"kind": "shot",
+"what": "a roll shutter comes down (ElevenLabs)",
+"at": [
+23.15,
+26.9
+],
+"long": [
+3.45,
+3.117
+],
+"loud": [
+-14.1,
+-14.1
+],
+"peak": [
+-4.6,
+-3.3
+],
+"volume": 0.804,
+"want": -16,
+"near": 12,
+"far": 120,
+"contact": 2.6,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_metal_roll_up_shutter_of_a_workshop_pulled_down_rattling_sla__jwBPZs5HGPnlgHaXgUMC",
+0.39,
+3.79
+]
+],
+[
+[
+"el_metal_roll_up_shutter_of_a_workshop_pulled_down_rattling_sla__ozU4jjuc9B0xKqJePUQT",
+1.06,
+4.19
+]
+]
+],
+"stereo": false
+},
+"el_gate_open": {
+"kind": "shot",
+"what": "a wire gate swings open (ElevenLabs)",
+"at": [
+30.35,
+31.7
+],
+"long": [
+1.015,
+0.601
+],
+"loud": [
+-20.7,
+-20.4
+],
+"peak": [
+-5.2,
+-2.9
+],
+"volume": 1.065,
+"want": -20,
+"near": 9,
+"far": 80,
+"contact": 0.3500000000000001,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_chain_link_gate_swings_open_thin_rusty_squeak_wire_rattles__Qmsklcs8jW3W81OP36Sr",
+1.49,
+2.53
+]
+],
+[
+[
+"el_chain_link_gate_swings_open_thin_rusty_squeak_wire_rattles__oZqMVCObMiGIzc528xLx",
+1.04,
+1.34
+]
+]
+],
+"stereo": false
+},
+"el_dog_growl": {
+"kind": "shot",
+"what": "a big dog growls behind a door (ElevenLabs)",
+"at": [
+32.65,
+33.75
+],
+"long": [
+0.763,
+1.149
+],
+"loud": [
+-13.8,
+-13.9
+],
+"peak": [
+-4.8,
+-2.9
+],
+"volume": 0.391,
+"want": -22,
+"near": 9,
+"far": 70,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_big_guard_dog_growls_low_behind_a_metal_door__JzXMTKSVaJbOlmn8AmWE",
+0.92,
+1.7
+]
+],
+[
+[
+"el_big_guard_dog_growls_low_behind_a_metal_door__SpL9pMEdI82lvSJFBvXZ",
+0.18,
+1.35
+]
+]
+],
+"stereo": false
+},
+"el_dog_bark": {
+"kind": "shot",
+"what": "a big dog barks behind a door (ElevenLabs)",
+"at": [
+35.2,
+35.85
+],
+"long": [
+0.318,
+0.796
+],
+"loud": [
+-12.0,
+-12.1
+],
+"peak": [
+-2.9,
+-3.5
+],
+"volume": 0.566,
+"want": -17,
+"near": 14,
+"far": 140,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_big_guard_dog_barks_three_times_behind_a_metal_door_muffled__0n29T9qU5pHyYSs8LTkM",
+0.54,
+0.87
+]
+],
+[
+[
+"el_big_guard_dog_barks_three_times_behind_a_metal_door_muffled__jM8XEPUolcB9KqH2ENl7",
+0.32,
+1.14
+]
+]
+],
+"stereo": false
+},
+"el_generator_start": {
+"kind": "shot",
+"what": "a generator starts (ElevenLabs)",
+"at": [
+36.95,
+41.25
+],
+"long": [
+3.972,
+0.932
+],
+"loud": [
+-16.4,
+-16.4
+],
+"peak": [
+-3.8,
+-2.8
+],
+"volume": 0.933,
+"want": -17,
+"near": 14,
+"far": 140,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_old_diesel_generator_starts_coughs_twice_then_runs_steadily__2BksAXM254PBSV9qowcZ",
+0.6,
+4.6
+]
+],
+[
+[
+"el_old_diesel_generator_starts_coughs_twice_then_runs_steadily__DDy8WlCOEzraqkkBr9s3",
+0.71,
+1.66
+]
+]
+],
+"stereo": false
+},
+"el_power_out": {
+"kind": "shot",
+"what": "all the power goes out (ElevenLabs)",
+"at": [
+42.5,
+46.2
+],
+"long": [
+3.365,
+1.486
+],
+"loud": [
+-17.0,
+-17.1
+],
+"peak": [
+-7.0,
+-3.7
+],
+"volume": 1.421,
+"want": -14,
+"near": 25,
+"far": 260,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_power_of_a_big_warehouse_goes_out_a_deep_relay_clunk_all_mac__8eoeiB7bnHgUzq6l3YJm",
+0.19,
+3.59
+]
+],
+[
+[
+"el_power_of_a_big_warehouse_goes_out_a_deep_relay_clunk_all_mac__nx2Y9EzPMJHxxBuh1HIT",
+0.99,
+2.5
+]
+]
+],
+"stereo": false
+},
+"el_power_on": {
+"kind": "shot",
+"what": "the power comes back, lamp after lamp (ElevenLabs)",
+"at": [
+48.0,
+49.25
+],
+"long": [
+0.926,
+1.143
+],
+"loud": [
+-15.7,
+-15.7
+],
+"peak": [
+-3.3,
+-3.3
+],
+"volume": 1.084,
+"want": -15,
+"near": 25,
+"far": 260,
+"contact": 0.02,
+"wobble": 0.04,
+"used": [
+[
+[
+"el_power_of_a_big_warehouse_comes_back_a_deep_relay_clunk_rows__IH7w8xHZjIWYSj4HFE3K",
+0.77,
+1.72
+]
+],
+[
+[
+"el_power_of_a_big_warehouse_comes_back_a_deep_relay_clunk_rows__wI60SaldpvrUpHjOQ0ZL",
+0.37,
+1.55
+]
+]
+],
+"stereo": false
+}
+}
 }
 }

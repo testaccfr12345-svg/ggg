@@ -36,7 +36,7 @@ local function chainAt(kit, set, fist, t, len) -- the necklace out of a fist, it
 	kit.nut(set, low - V(0, 0.12, 0), A(0, 0.9 * sin(t * 1.9), 0))
 end
 local function fist(man, side)
-	return man[side == "l" and 4 or 3] * V(0, -1, 0)
+	return man[side == "l" and 4 or 3] * V(0, -0.72, 0) -- inside the closed hand: the chain comes out of it, it does not hang before it (owner, 30 Dec 2026)
 end
 local FLOOR = 0.07
 local SHELL = V(0.55, FLOOR, -2.55)
@@ -50,7 +50,7 @@ local function night(kit, set, t)
 end
 
 P.shots = {
-	{ id = "S04", place = "day", len = 3.2, dark = { 0, 0, 0 } },
+	{ id = "S04", place = "day", len = 3.2, dark = { 0, 0, 0 }, hit = { { 1.6, "car_door_open", 0.45, V(1.5, 2, 9) }, { 2.2, "boot_heel", 0.4, V(2, 0, 7) }, { 2.5, "boot_heel", 0.35, V(1.5, 0, 7) }, { 2.85, "cloth", 0.5, V(1.8, 3, 7) } } },
 	{ id = "S06", place = "day", len = 3.5 },
 	{ id = "S12", place = "day", len = 3.3, from = 0.1, say = { { 0.5, "M1_VARGO_01", "vargo" } } },
 	{ id = "S09", place = "day", len = 3.1, from = 0.3, say = { { 0.35, "M1_MARCO_04", "marco" } }, face = { { 2.6, "marco", "worry", "hard" } } },
@@ -100,7 +100,7 @@ P.shots = {
 		if men.vargo and t > 2.3 then
 			chainAt(kit, set, fist(men.vargo), t - 2.6, 0.55)
 		end
-	end, face = { { 0, "vargo", "open", "rest" }, { 0, "marco", "shut", "rest" } }, hit = { { 0.3, "boot_heel", 0.3, V(4.4, 0, -6.4) }, { 1.0, "rag", 0.16, V(4.4, 1, -6) }, { 2.33, "chain_thin", 0.45, V(4.1, 1, -5) } } },
+	end, face = { { 0, "vargo", "open", "rest" }, { 0, "marco", "shut", "rest" } }, hit = { { 0.3, "boot_heel", 0.3, V(4.4, 0, -6.4) }, { 1.0, "rag", 0.16, V(4.4, 1, -6) }, { 2.4, "necklace", 0.8, V(4.1, 1, -5) } } },
 	{ id = "TAKE2", place = "day", len = 2.7, hand = 0.2, as = "S13", T = 54, keys = {
 		{ 0, V(5.9, 1.25, -0.9), V(3.7, 2.2, -4.6), 43 },
 		{ 2.7, V(5.75, 1.25, -1.1), V(3.7, 2.2, -4.6), 41 },
@@ -109,7 +109,7 @@ P.shots = {
 		if men.vargo then
 			chainAt(kit, set, fist(men.vargo), t + 0.8, 0.85)
 		end
-	end, say = { { 0.6, "M1_VARGO_06", "vargo" } }, face = { { 0, "vargo", "open", "rest" } }, hit = { { 0.4, "ring_touch", 0.2 } } },
+	end, say = { { 0.6, "M1_VARGO_06", "vargo" } }, face = { { 0, "vargo", "open", "rest" } }, hit = { { 0.4, "ring_touch", 0.2 }, { 0.1, "necklace_hang", 0.5 }, { 1.6, "necklace_hang", 0.4 } } },
 	{ id = "S15", place = "day", len = 3.0, from = 0, as = "S12", T = 54.5, hide = { "marco" }, hit = { { 0.2, "boot_heel", 0.35, V(-1, 0, 3) }, { 0.8, "boot_heel", 0.35, V(-1, 0, 3) }, { 1.35, "boot_heel", 0.35, V(-1, 0, 3) }, { 2.2, "car_door_shut", 0.45, V(-0.5, 2, 10.2) } } },
 	{ id = "DRIVE", place = "day", len = 3.6, hand = 0.25, as = "S15", T = 60, keys = {
 		{ 0, V(10.5, 2.4, 20.5), V(-1.5, 2.6, 9.6), 40 },
@@ -132,7 +132,7 @@ P.shots = {
 		night(kit, set, t)
 		if men.you then
 			local h = fist(men.you, "l")
-			set:put("Bag", CF(h - V(0, 0.55, 0)) * A(0.10 * sin(t * 5.2), rad(5), 0.05 * sin(t * 2.6)))
+			set:put("Bag", CF(h - V(0, 0.83, 0)) * A(0.10 * sin(t * 5.2), rad(5), 0.05 * sin(t * 2.6)))
 		end
 	end, say = { { 0.7, "M1_YOU_10", "you" } }, hit = { { 0.2, "steps_wet", 0.35 }, { 0.75, "steps_wet", 0.35 }, { 1.3, "steps_wet", 0.35 }, { 1.85, "steps_wet", 0.35 }, { 2.4, "steps_wet", 0.35 }, { 2.95, "steps_wet", 0.35 } } },
 	{ id = "SEES", place = "dusk", len = 3.0, hand = 0.25, as = "NIGHT", T = 70, keys = {
@@ -144,7 +144,7 @@ P.shots = {
 		lying(kit, set)
 		local h = men.you and fist(men.you, "l") or V(-1, 2, -1)
 		if t < 1.55 then
-			set.bagAt = h - V(0, 0.55, 0)
+			set.bagAt = h - V(0, 0.83, 0)
 			set:put("Bag", CF(set.bagAt))
 		else
 			local f = kit.cl((t - 1.55) / 0.3) ^ 2

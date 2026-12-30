@@ -31,7 +31,7 @@ W.lines = {
 	["M1_BETO_H2"] = { who = "BETO", text = "Hey. Other side.", mood = "calling over the road, firm", fx = "shout", gap = 1.2, old = "H2" },
 	["M1_BETO_H3"] = { who = "BETO", text = "Wait. You're the brother.", mood = "surprised, then wary", fx = "dry", gap = 0.7, old = "H3" },
 	["M1_BETO_H4"] = { who = "BETO", text = "Go back to your side of the street.", mood = "calm, firm, gives you a way out", fx = "dry", gap = 0.6, old = "H4" },
-	["M1_YOU_02"] = { who = "YOU", text = "No.", mood = "calm, low, nothing behind it", fx = "dry", gap = 0.5, old = "M1_Y2" },
+	["M1_YOU_02"] = { who = "YOU", text = "No", say = "No.", mood = "calm, low, nothing behind it", fx = "dry", gap = 0.5, old = "M1_Y2" },
 	["M1_BETO_H5"] = { who = "BETO", text = "Should've stayed over there.", mood = "cold, already coming closer", fx = "dry", gap = 0.3, old = "H5" },
 	["M1_BETO_H6"] = { who = "BETO", text = "That's it. Go stand over there.", mood = "dry, for him it is over", fx = "dry", gap = 0.5, old = "H6" },
 	["M1_BETO_H7"] = { who = "BETO", text = "What was that?", mood = "alert, listens after it", fx = "dry", gap = 0.5, old = "H7" },

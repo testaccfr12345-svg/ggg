@@ -265,9 +265,9 @@ local function cab()
 	local rng = Random.new(3)
 	local grains = {}
 	local function grain(x, h, big)
-		local s = big or rng:NextNumber(0.022, 0.06)
-		local p = part(V(s, s, 0.012), base * (glass + on(x, h)) * ANG(0, 0, rng:NextNumber(0, 1.5)), rgb(232, 236, 244), Enum.Material.Neon)
-		p.Transparency = 0.15
+		local s = big or rng:NextNumber(0.014, 0.038)
+		local p = part(V(s, s, 0.012), base * (glass + on(x, h)) * ANG(0, 0, rng:NextNumber(0, 1.5)), rgb(178, 184, 196), Enum.Material.Neon)
+		p.Transparency = 0.25
 		table.insert(grains, { p = p, x = x, h = h })
 	end
 	local arms = {}
@@ -289,7 +289,7 @@ local function cab()
 		if t > 4 then
 			return
 		end
-		local want = t < 0.25 and 0 or t < 0.7 and 1 or math.min(420, math.floor((t - 0.7) ^ 2 * 260) + 1) -- one grain, then thousands
+		local want = t < 0.25 and 0 or t < 0.7 and 1 or math.min(520, math.floor((t - 0.7) ^ 2 * 300) + 1) -- one grain, then thousands
 		while made < want do
 			made += 1
 			if made == 1 then
@@ -366,7 +366,7 @@ local function cab()
 		m:SetAttribute("Pose", "drive")
 		m:SetAttribute("Seat", base.Y + 3.35)
 		root.Anchored = true
-		root.CFrame = base * CF(-1.62, 4.45, -3.6)
+		root.CFrame = base * CF(-1.3, 4.45, -3.6)
 		m.Parent = rig.folder
 		game:GetService("CollectionService"):AddTag(m, "Person")
 	end
@@ -389,6 +389,15 @@ local function crossing()
 	for _, b in { { -26, -20, 26, 20 }, { 6, -24, 20, 27 }, { 34, -18, 22, 16 }, { -52, -14, 18, 24 } } do
 		part(V(b[3], b[4], 12), c * CF(b[1], b[4] / 2, b[2]), rgb(22, 23, 29), Enum.Material.Brick)
 		part(V(b[3] + 1, 0.8, 13), c * CF(b[1], b[4], b[2]), rgb(34, 36, 44), Enum.Material.Concrete)
+		part(V(b[3] + 0.3, 1.1, 12.3), c * CF(b[1], 5.6, b[2]), rgb(40, 41, 48), Enum.Material.Concrete) -- a ledge over the shops, dark windows, two people still up
+		for x = -b[3] / 2 + 2.6, b[3] / 2 - 2.6, 4.2 do
+			part(V(3.1, 3.6, 0.2), c * CF(b[1] + x, 2.9, b[2] + 6.02), rgb(46, 48, 54), Enum.Material.CorrodedMetal)
+			for y = 9, b[4] - 3, 5 do
+				local up = (b[1] == 6 and x < -5 and y > 13 and y < 16) or (b[1] == -26 and x > 7 and y < 10)
+				part(V(2, 2.9, 0.16), c * CF(b[1] + x, y, b[2] + 6.02), rgb(52, 54, 62), Enum.Material.Wood)
+				part(V(1.7, 2.6, 0.2), c * CF(b[1] + x, y, b[2] + 6.04), up and rgb(196, 146, 84) or rgb(10, 12, 18), up and Enum.Material.Neon or Enum.Material.Glass)
+			end
+		end
 	end
 	part(V(0.45, 11, 0.45), c * CF(9, 5.5, 0), rgb(38, 40, 44), Enum.Material.Metal)
 	part(V(1.3, 3.2, 1), c * CF(9, 11.6, 0.2), rgb(14, 15, 17), Enum.Material.Metal)

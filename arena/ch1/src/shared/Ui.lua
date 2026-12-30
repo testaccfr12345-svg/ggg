@@ -713,6 +713,12 @@ function Text:layout()
 			real = math.max(real, l.TextBounds.X * big)
 			n = r
 		end
+		if real > 0 and not self.hud then -- in a canvas the engine may answer in points of the screen: then the gold brush was too long on every big screen and TRY AGAIN stood left on it
+			local s = fitOf(self.gui)
+			if s > 0 and math.abs(real / s - widest) < math.abs(real - widest) then
+				real /= s
+			end
+		end
 		widest = real > 0 and real or widest
 	end
 	local pitch = o.line and o.line * css / o.css or css * high
@@ -932,7 +938,7 @@ function Ui.sweep(image, seconds, back, wait)
 	end
 end
 function Ui.worn(parent, color, w, h, x, y)
-	return Ui.paint(parent, "Worn", 0, 0, w, h, { ImageColor3 = color, ScaleType = Enum.ScaleType.Crop, ImageRectOffset = Vector2.new(x or 0, y or 0), ImageRectSize = Vector2.new(1024, 1024 * h / w), ZIndex = 5 })
+	return Ui.paint(parent, "Worn", 0, 0, w, h, { ImageColor3 = color, ImageRectOffset = Vector2.new(x or 0, y or 0), ImageRectSize = Vector2.new(1024, 1024 * h / w), ZIndex = 5 })
 end
 local GOLD_LIGHT, GOLD_SHADE = rgb(255, 236, 190), rgb(200, 190, 165)
 local function golden(p)
@@ -1046,19 +1052,16 @@ function Ui.gold(parent, what, px)
 	return self
 end
 
--- ============================================================ the dark behind words: one stroke of a wide brush. Its torn ends stay as they are, only the middle gets longer
-local BRUSH = { wide = 1024, high = 178, ends = 330, over = 1.32, out = 24, dark = 0.94 } -- over = how much higher than its words
+-- ============================================================ the dark behind words: one stroke of a wide brush. The whole stroke gets longer. NEVER ScaleType.Slice: real Roblox draws it wrong (his videos, 30 Dec 2026: the paint lay beside the words, THE HIT was cut), our engine does not show that
+local BRUSH = { full = 0.8, over = 1.32, out = 24, dark = 0.94 } -- full = part of the stroke that covers, over = how much higher than its words
 local Strip = {}
 Strip.__index = Strip
 function Strip:layout()
 	local by = self.hud and k or 1
 	self.gui.Size = UDim2.fromOffset(self.w, self.h)
 	local out, high = round(self.look.out * by), round(self.h * self.look.over)
-	local wide = self.w + round(2.25 * out)
-	self.back.Position, self.back.Size = UDim2.fromOffset(-out, round((self.h - high) / 2)), UDim2.fromOffset(wide, high)
-	local scale = high / BRUSH.high
-	local short = wide < (2 * BRUSH.ends + 60) * scale -- a short one is the whole stroke, only smaller
-	self.back.ScaleType, self.back.SliceScale = short and Enum.ScaleType.Stretch or Enum.ScaleType.Slice, scale
+	local wide = round(math.max(self.w + 2.25 * out, self.w / BRUSH.full)) -- the torn ends always lie outside of the words
+	self.back.Position, self.back.Size = UDim2.fromOffset(round((self.w - wide) / 2), round((self.h - high) / 2)), UDim2.fromOffset(wide, high)
 	if self.sign then
 		local n = round(9 * by)
 		local right = self.at == "right"
@@ -1106,7 +1109,7 @@ function Ui.strip(parent, kind)
 	local look = LOOK.strip[kind] or error("Ui.strip: no kind " .. tostring(kind), 2)
 	local self = setmetatable({ look = look, w = 0, h = 0, hud = scaleOf(parent) }, Strip)
 	self.gui = make("Frame", nil, { Name = "Strip_" .. kind, BackgroundTransparency = 1 })
-	self.back = Ui.paint(self.gui, look.gold and "LongGold" or "LongDark", 0, 0, 10, 10, { Name = "Back", ZIndex = 0, ImageTransparency = 1 - BRUSH.dark, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(BRUSH.ends, 0, BRUSH.wide - BRUSH.ends, BRUSH.high) })
+	self.back = Ui.paint(self.gui, look.gold and "LongGold" or "LongDark", 0, 0, 10, 10, { Name = "Back", ZIndex = 0, ImageTransparency = 1 - BRUSH.dark })
 	self:layout()
 	if self.back.Image == "" then -- nobody has the picture: a plain dark ground, words stay readable
 		self.back.BackgroundColor3, self.back.BackgroundTransparency = C.BLACK, 0.2

@@ -90,5 +90,5 @@ return {
 		hand = { verb = choices.hold_out[1], need = "nutOut", beats = { "friday" } },
 		phone = { beats = {} },
 	},
-	loot = { key = { who = "M6_16", thing = "Keys", verb = "TAKE", label = "KEY", side = "left", away = 2, gone = "kitchenKey" } },
+	loot = { key = { who = "M6_16", thing = "Keys", verb = "TAKE", label = "KEY", goal = 2, away = 2, gone = "kitchenKey" } },
 }

@@ -32,7 +32,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local quiet = player:GetAttribute("Crouch") == true
 	if ground == Enum.Material.Air then
 		if not air and v.Y > 20 then -- he pushes himself off
-			Mix.at(nil, "cloth_grab", { loud = 0.35 })
+			Mix.at(nil, "jump_off", { loud = 0.8 })
 		end
 		air, fall = true, math.max(fall, -v.Y)
 		return
@@ -42,9 +42,11 @@ RunService.Heartbeat:Connect(function(dt)
 		if fall > 12 then
 			Steps.mine(ground, math.clamp(0.6 + fall / 60, 0.7, 1.7), true, floor(c, root))
 			phase = 0.4
+			if fall > 24 and fall <= 52 then
+				Mix.at(nil, "land_soft", { loud = 0.8, now = true })
+			end
 			if fall > 52 then -- from high up: his whole weight comes after it
-				Mix.at(nil, "fight_fall", { loud = math.clamp((fall - 40) / 60, 0.2, 0.7), now = true })
-				Mix.at(nil, "cloth_grab", { loud = 0.6, now = true })
+				Mix.at(nil, "land_hard", { loud = math.clamp((fall - 30) / 50, 0.4, 1), now = true })
 			end
 		end
 		fall = 0
@@ -59,4 +61,7 @@ RunService.Heartbeat:Connect(function(dt)
 		phase -= 1
 		Steps.mine(ground, quiet and 0.22 or speed > 15 and 1 or 0.62, false, floor(c, root))
 	end
+end)
+player:GetAttributeChangedSignal("Crouch"):Connect(function() -- he goes down, he gets up: cloth
+	Mix.at(nil, "crouch", { loud = player:GetAttribute("Crouch") and 1 or 0.7 })
 end)

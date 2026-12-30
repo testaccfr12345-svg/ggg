@@ -68,11 +68,11 @@ local LOOK = {
 	back = { words = 0.42, line = 0.4, seconds = 0.2 }, -- what he has to do while somebody talks
 	size = { small = 0.85, normal = 1, large = 1.3 }, -- setting SUBTITLES
 	-- in, out = seconds of the fade
-	fade = { say = { 0.08, 0.08 }, text = { 0.08, 0.08 }, goal = { 0.24, 0.4 }, hint = { 0.2, 0.2 }, caption = { 0.2, 0.25 }, film = { 0.8, 0.8 }, cut = 0.06, hud = 0.15 },
+	fade = { say = { 0.08, 0.08 }, text = { 0.08, 0.08 }, goal = { 0.24, 0.4 }, hint = { 0.2, 0.2 }, caption = { 0.2, 0.25 }, film = { 0.8, 0.8 }, cut = 0, hud = 0.15 },
 	tick = { h = 2, over = 5, clear = 0.05, words = 0.5, draw = 0.35, hold = 0.35, off = 0.25 }, -- line through what is done: over = longer than the words on both sides
 	toast = { right = 26, top = 66, css = 20, weight = "SemiBold", space = 1, stay = 1.6, least = 0.7 },
 	count = { right = 26, top = 66, css = 18, weight = "SemiBold", space = 1, stroke = { 22, 2.5 }, gap = 4, line = 4, clear = 0.7, most = 6, stay = 3 },
-	mark = { w = 32, h = 15, css = 21, weight = "SemiBold", up = 1.2, edge = 64, right = { 70, 140 }, metre = 0.3, near = 1, gone = 7, show = 0.2, hide = 0.3 }, -- up = studs over a head, metre = metres in a stud, near = metres
+	mark = { w = 32, h = 15, css = 21, weight = "SemiBold", up = 1.2, edge = 64, right = { 70, 140 }, words = { 330, 178 }, metre = 0.3, near = 1, gone = 7, show = 0.2, hide = 0.3 }, -- up = studs over a head, metre = metres in a stud, near = metres
 	timer = { top = 12, css = 34, weight = "Bold", cell = 19, colon = 10, line = 1, clear = 0.65, gap = 1, red = 30, run = 0.9, label = { css = 12, weight = "SemiBold", space = 2 } },
 	boss = { top = 8, css = 30, weight = "SemiBold", w = 322, h = 8, under = -5, gap = 5, loss = 0.5, below = 66, parts = { VARGO = 3 } },
 	wave = { css = 26, weight = "SemiBold", space = 3, stay = 2.6 },
@@ -945,18 +945,20 @@ task.defer(function()
 	each(place)
 	place()
 	local was, small, metres = nil, "", nil
+	local hid = false -- a phone or a paper is before his eyes: no word lies on it
 	local function come(words)
 		local big_, line, icon = split(words)
 		small, metres = line, nil
 		one:set(big_)
 		two:set(line)
 		thing:set(icon ~= "" and icon or "none")
-		arrow.Visible, thing.gui.Visible = thing.empty == true and icon ~= "x", thing.empty ~= true
+		arrow.Visible, thing.gui.Visible = thing.empty == true, thing.empty ~= true
 		if icon ~= "" and Ui.image("P_Obj_" .. string.lower(icon), true) ~= "" then
 			arrow.Visible, thing.gui.Visible = false, true
 		end
 		stroke.Visible = false
 		place()
+		sound("ui_goal")
 		grow.Scale = 0.6
 		Ui.show(x, 0.25)
 		TweenService:Create(grow, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
@@ -982,11 +984,17 @@ task.defer(function()
 				task.wait(0.2)
 			end
 			if goal and goal == was then
+				hid = false
 				come(goal)
 			end
 		end
+		if goal and hid ~= (held() ~= false) then
+			hid = not hid
+			local change = hid and Ui.hide or Ui.show
+			change(x, 0.18)
+		end
 		if x.Visible and small ~= "" then -- how far it still is
-			local at = workspace:GetAttribute("WayAt")
+			local at = workspace:GetAttribute("LootAt") or workspace:GetAttribute("WayAt")
 			local m = at and round((at - workspace.CurrentCamera.CFrame.Position).Magnitude * LOOK.mark.metre)
 			if m ~= metres then
 				metres = m
@@ -998,6 +1006,9 @@ task.defer(function()
 end)
 function T.goal()
 	return goal and (string.gsub(string.match(goal, "^[^|]*"), "%*", "")) or nil
+end
+function T.isGoal(n) -- is this one on
+	return goal ~= nil and goal == objective(n)
 end
 function T.recall() -- it stands in the corner all the time
 end
@@ -1422,9 +1433,13 @@ local function newMark()
 	return x
 end
 local WAY = "@way" -- the next place of the mission (attribute WayAt of the world, the director says it)
+local function wayAt() -- a key that lies on the ground goes first (Props: attribute LootAt)
+	local loot = workspace:GetAttribute("LootAt")
+	return loot and loot + Vector3.new(0, 1.1, 0) or workspace:GetAttribute("WayAt")
+end
 local function spot(name) -- a head, a place, a thing: asked again and again, it may move
 	if name == WAY then
-		return workspace:GetAttribute("WayAt")
+		return wayAt()
 	end
 	local man = Places.man(name)
 	local head = man and man:FindFirstChild("Head")
@@ -1476,9 +1491,10 @@ function T.mark(name, seconds)
 	on(x, true, LOOK.mark.show)
 end
 local function way()
-	T.mark(WAY, workspace:GetAttribute("WayAt") and math.huge or false)
+	T.mark(WAY, wayAt() and math.huge or false)
 end
 workspace:GetAttributeChangedSignal("WayAt"):Connect(way)
+workspace:GetAttributeChangedSignal("LootAt"):Connect(way)
 task.defer(way)
 local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 	local look = LOOK.mark
@@ -1507,14 +1523,34 @@ local function aim(x, t, cam, W, H, f) -- where the mark stands on the glass
 	if over > 1 then
 		turn = math.deg(math.atan2(sy, sx)) - 90
 		sx, sy = sx / over, sy / over
+		if goal and cx + sx < Ui.px(look.words[1]) and cy + sy < Ui.px(look.words[2]) then -- what he has to do and his phone stand in that corner
+			if math.abs(sx) / hw >= math.abs(sy) / hh then
+				sy = Ui.px(look.words[2]) - cy
+			else
+				sx = Ui.px(look.words[1]) - cx
+			end
+		end
 		if Ui.touch() and sx > hw * 0.6 then -- his right hand lies there
 			local top, low = Ui.px(look.right[1]) - cy, Ui.px(look.right[2]) - cy
 			sy = math.clamp(sy, top, low)
+		elseif Ui.touch() and cx + sx < Ui.px(LOOK.stick) + Ui.px(40) then -- and his left thumb there: never on the stick
+			sy = math.min(sy, H - Ui.px(190) - cy)
 		end
+	end
+	if math.abs(sx) < Ui.px(230) then -- what is said stands there
+		sy = math.min(sy, H - Ui.px(158) - cy)
 	end
 	x.root.Position = UDim2.fromOffset(round(cx + sx), round(cy + sy))
 	-- he stands there: the word of the thing itself says the rest. And never over his phone or a paper
-	x.root.Visible = not held() and (x.goal ~= WAY or (p - cam.Position).Magnitude > look.gone)
+	x.root.Visible = not held() and (x.goal ~= WAY or workspace:GetAttribute("LootAt") ~= nil or (p - cam.Position).Magnitude > look.gone) -- a small thing keeps its pointer to the end
+	if x.goal == WAY and x.root.Visible then -- a second pointer to the same thing: one is enough
+		for _, y in marks do
+			if y ~= x and y.on and y.at and (y.at - x.at).Magnitude < 14 then
+				x.root.Visible = false
+				break
+			end
+		end
+	end
 	if x.sign.Rotation ~= turn then
 		x.sign.Rotation = turn
 	end

@@ -28,7 +28,8 @@ local LOOK = {
 }
 local HOLD = 0.22 -- s until a tap is a hold
 local AGAIN = 0.25 -- s between two changes: the hands need them
-local DEAD = 14 -- points around the start of the finger that point nowhere
+local DEAD = 6 -- points around the start of the finger that point nowhere
+local THUMB = 22 -- the ring is big, the way of the thumb is not: its middle comes along, so a small move back chooses again (user, 2026-12-30)
 local MOUSE = { 10, 60 } -- the same for the mouse, and how far it can run away
 local STICK = 0.5
 
@@ -253,14 +254,21 @@ local function choose(i) -- a place, or nil = back in the middle
 	end
 	mark.Visible = at ~= nil
 	if at then
-		Ui.tick(0.5)
+		Ui.sound("ui_tick")
 		Ui.sweep(mark, 0.16)
 	end
 	show(at and chosen or now)
 	place()
 end
 local function point(x, y) -- a way from the middle, x to the right, y down
-	choose(math.floor((math.deg(math.atan2(y, x)) + 90) / 45 + 0.5) % 8 + 1)
+	local to, best, far = math.deg(math.atan2(y, x)) + 90, nil, 100
+	for i in PLACES do -- the nearest place where something stands: he need not hit it exactly
+		local off = ofPlace(i) and math.abs((to - (i - 1) * 45 + 180) % 360 - 180)
+		if off and off < far then
+			best, far = i, off
+		end
+	end
+	choose(best)
 end
 local function close(pick)
 	local name = pick and at and chosen
@@ -303,7 +311,7 @@ local function open()
 		p.Position = UDim2.fromOffset(put(i, 0.72))
 		game:GetService("TweenService"):Create(p, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(put(i, 1)) }):Play()
 	end
-	Ui.sound("open")
+	Ui.sound("ui_ring")
 	Ui.show(dim, LOOK.show)
 end
 Ui.changed:Connect(place)
@@ -353,6 +361,10 @@ UIS.InputChanged:Connect(function(input)
 	elseif input == finger then
 		local x, y = input.Position.X - from.X, input.Position.Y - from.Y
 		if x * x + y * y >= DEAD * DEAD then
+			local long = math.sqrt(x * x + y * y)
+			if long > THUMB then
+				from += Vector2.new(x, y) * (1 - THUMB / long)
+			end
 			point(x, y)
 		else
 			choose(nil)

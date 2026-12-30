@@ -965,6 +965,17 @@ local function clearLoot()
 		end
 	end
 	table.clear(lying)
+	workspace:SetAttribute("LootAt", nil)
+end
+local function lay(l, id, e, cf) -- there it lies, there stands its word
+	l.at, l.look = cf, os.clock() + 0.5
+	if l.model then
+		l.model:PivotTo(cf * CFrame.Angles(0, math.rad(e.yaw or 20), 0))
+	end
+	if l.handle then
+		l.handle:remove()
+	end
+	l.handle = prompt(id, { at = cf.Position + Vector3.new(0, 0.2, 0), verb = e.verb or "TAKE", label = e.label, rank = 11, reach = e.reach or 7, thread = e.thread, paper = e.paper, always = e.always, need = e.need, gone = e.gone })
 end
 local function loot()
 	for id, e in pairs(Loot.list()) do
@@ -990,16 +1001,31 @@ local function loot()
 			if cf then
 				if from then
 					local m = from:Clone()
-					m:PivotTo(cf * CFrame.Angles(0, math.rad(e.yaw or 20), 0))
 					for _, p in ipairs(partsOf(m)) do
 						p.Anchored, p.CanCollide, p.CanQuery = true, false, false
 					end
 					m.Parent = workspace:FindFirstChild("Loose") or workspace
 					l.model = m
 				end
-				l.handle = prompt(id, { at = cf.Position + Vector3.new(0, 0.2, 0), verb = e.verb or "TAKE", label = e.label, rank = 11, reach = e.reach or 7, thread = e.thread, paper = e.paper, always = e.always, need = e.need, gone = e.gone })
+				lay(l, id, e, cf)
+			end
+		elseif l and l.at and os.clock() > l.look then -- somebody else fell on it: it lies beside him
+			l.look = os.clock() + 0.5
+			local cf = Loot.covered(l.at.Position, 0.45) and Loot.spot(e.who, id)
+			if cf and (cf.Position - l.at.Position).Magnitude > 0.5 then
+				lay(l, id, e, cf)
 			end
 		end
+	end
+	local to, last = nil, 0 -- the pointer of the mission goes to it, to the newest one if he left something lying
+	for id, l in pairs(lying) do
+		local e = Loot.list()[id]
+		if l.at and l.since > last and e and e.goal and Late.has("HudText", "isGoal") and Late.get("HudText").isGoal(e.goal) then
+			to, last = l.at.Position, l.since
+		end
+	end
+	if workspace:GetAttribute("LootAt") ~= to then
+		workspace:SetAttribute("LootAt", to)
 	end
 end
 local function rounds() -- he walks over the gun of somebody who is down

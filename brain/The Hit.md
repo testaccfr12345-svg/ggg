@@ -577,3 +577,8 @@ State before this: story PAYBACK is in "testing" version 8, opening, Vargo and t
 - Roblox forgets model pivots of our file: `Pivots.lua` sets them again before every script. Test build: `PIVOT_TEST=1 tools/build.py`.
 - UI must stay clear of the notch and of Roblox's two round buttons at the top left (`room()` in Menus.lua, `Ui.safe()`). Look at it with `play.py --device iphone_16_pro --core-ui`.
 - Icon ready in `ui/icon/`, not uploaded (needs his yes).
+- Stand-ins: a grey part of the plan and the finished prop can both be there. Test: `story/dbl.lua` idea = every door asks what else lies in its place. Test for things that hang in the air: every small thing asks what it touches. Holders for lamps: `build/62_hangers.lua`.
+- Cost of scripts: `PROFILE=1 tools/build.py OUT --open`, then `tests/chapter_run.py --prof 20` prints ms per script.
+- Film while bots play: `tests/chapter_run.py --film DIR --every 3 [--point M3:CABLE]`. Every engine that takes pictures at the same time needs its own `HIT_ENGINE_HOME`.
+- Text width inside a canvas (menus): the engine may answer in screen points, `Ui.lua` takes the value that fits the letters.
+- People in cars: pose `drive` sits 0.6 studs to the middle, R6 is wider than a seat.

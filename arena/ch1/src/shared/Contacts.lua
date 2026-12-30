@@ -42,8 +42,8 @@ local function thread(who)
 end
 local function sum()
 	local n = 0
-	for _, k in new do
-		n += k
+	for _ in new do -- people who wrote, not every line of a talk: a 9+ after one minute only frightens
+		n += 1
 	end
 	player:SetAttribute("PhoneNew", n)
 end

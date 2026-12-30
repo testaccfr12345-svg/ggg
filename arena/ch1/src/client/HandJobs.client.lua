@@ -23,7 +23,7 @@ local min, max, clamp, sin, rad = math.min, math.max, math.clamp, math.sin, math
 local HALF = Arms.SIZE.Y / 2
 local ARM = 2.35 -- so far from the eye the end of a stretched arm is. What lies farther away is touched by a hand that is drawn so much farther and bigger: on the screen it is the same
 local STEP, NEAR = 1.7, 2.9 -- he steps at most so far toward it, until he is so near
-local ELBOW = { R = V3(1.05, -1.75, 0.15), L = V3(-1.05, -1.75, 0.15) }
+local ELBOW = { R = V3(1.75, -1.55, 0.35), L = V3(-1.75, -1.55, 0.35) } -- wide apart: the arms come from the lower corners, not like a tent out of the middle (user, 2026-12-30)
 
 -- ===== the ways of the hands =====
 -- on = 0 at rest, 1 at the thing. off = studs beside that (as my eyes see it: right, up, back). turn = the hand turns (degrees). look = my view goes along (degrees, only a little)
@@ -33,32 +33,33 @@ local function N(...)
 end
 local GONE = N({ 0, 0 }, { 9, 0 })
 local JOB = {
-	take = { -- out, closes, back past the lower edge of the picture
-		touch = 0.20, length = 0.64, sound = { "cloth_grab", 0.35 },
-		R = { on = N({ 0, 0 }, { 0.20, 1, "hit" }, { 0.26, 1 }, { 0.48, 0 }), off = N({ 0, ZERO }, { 0.11, V3(0.03, 0.09, 0) }, { 0.20, ZERO, "hit" }, { 0.27, V3(0, -0.03, 0.05) }, { 0.45, V3(-0.12, -0.95, 0.30) }, { 0.64, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.2, -14 }, { 0.3, 8 }, { 0.64, 0 }) },
-		L = { off = N({ 0, ZERO }, { 0.22, V3(-0.07, -0.14, 0.06) }, { 0.64, ZERO, "rest" }) },
-		look = N({ 0, ZERO }, { 0.22, V3(-1.5, 0, 0.3) }, { 0.60, ZERO, "rest" }),
+	take = { -- out in an arc, closes, back past the lower edge of the picture
+		touch = 0.28, length = 0.86, sound = { "cloth_grab", 0.35 },
+		R = { on = N({ 0, 0 }, { 0.28, 1 }, { 0.36, 1 }, { 0.62, 0 }), off = N({ 0, ZERO }, { 0.14, V3(0.10, 0.12, 0.06) }, { 0.28, ZERO }, { 0.36, V3(0, -0.02, 0.03) }, { 0.60, V3(-0.12, -0.95, 0.30) }, { 0.86, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.28, -12 }, { 0.36, 8 }, { 0.62, 14 }, { 0.84, 0 }) },
+		L = { off = N({ 0, ZERO }, { 0.28, V3(-0.07, -0.10, 0.05) }, { 0.86, ZERO, "rest" }) },
+		look = N({ 0, ZERO }, { 0.28, V3(-1.5, 0, 0.2) }, { 0.80, ZERO, "rest" }),
 	},
-	press = { -- one finger on it, in, away
-		touch = 0.18, length = 0.54, sound = { "hand_metal", 0.12 },
-		R = { on = N({ 0, 0 }, { 0.18, 1, "hit" }, { 0.27, 1 }, { 0.52, 0, "rest" }), off = N({ 0, ZERO }, { 0.09, V3(0.02, 0.05, 0.03) }, { 0.18, ZERO, "hit" }, { 0.21, V3(0, 0, -0.05) }, { 0.27, ZERO }, { 0.38, V3(0.03, -0.10, 0.10) }, { 0.54, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.18, -10 }, { 0.54, 0 }) },
-		look = N({ 0, ZERO }, { 0.2, V3(-0.5, 0, 0) }, { 0.5, ZERO }),
+	press = { -- a switch, a button: he aims, the finger goes in, stays a moment, away
+		touch = 0.30, length = 0.82, sound = { "hand_metal", 0.12 },
+		R = { on = N({ 0, 0 }, { 0.24, 0.96 }, { 0.44, 1 }, { 0.80, 0, "rest" }), off = N({ 0, ZERO }, { 0.12, V3(0.10, 0.02, 0.06) }, { 0.22, V3(0.02, 0.01, 0.13) }, { 0.30, V3(0, 0, -0.03), "hit" }, { 0.40, V3(0, -0.02, -0.01) }, { 0.52, V3(0.04, -0.04, 0.14) }, { 0.82, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.22, -16 }, { 0.30, -8, "hit" }, { 0.44, -10 }, { 0.80, 0 }) },
+		look = N({ 0, ZERO }, { 0.24, V3(-0.4, -0.3, 0) }, { 0.32, V3(-0.8, -0.3, 0.1) }, { 0.78, ZERO }),
 	},
-	pull = { -- up to the cord or the handle, closes, down
-		touch = 0.27, length = 0.66, sound = { "hand_metal", 0.10 },
-		R = { on = N({ 0, 0 }, { 0.17, 1, "hit" }, { 0.36, 1 }, { 0.64, 0, "rest" }), off = N({ 0, ZERO }, { 0.10, V3(0.04, 0.10, 0.04) }, { 0.17, ZERO, "hit" }, { 0.21, V3(0, 0.02, 0.01) }, { 0.29, V3(0, -0.34, 0.10), "hit" }, { 0.36, V3(0, -0.30, 0.10) }, { 0.66, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.17, 10 }, { 0.3, -6 }, { 0.66, 0 }) },
-		look = N({ 0, ZERO }, { 0.18, V3(0.8, 0, 0) }, { 0.30, V3(-0.9, 0, 0.3) }, { 0.62, ZERO }),
+	pull = { -- a lever or a cord: up to it, closes round it, his weight pulls it down, it snaps, he lets go
+		touch = 0.56, length = 1.10, sound = { "hand_metal", 0.10 },
+		R = { on = N({ 0, 0 }, { 0.26, 1 }, { 0.70, 1 }, { 1.06, 0, "rest" }), off = N({ 0, ZERO }, { 0.14, V3(0.12, 0.10, 0.10) }, { 0.26, V3(0, 0.01, 0.02), "rest" }, { 0.36, ZERO, "rest" }, { 0.56, V3(0.02, -0.62, 0.16), "hit" }, { 0.62, V3(0.02, -0.57, 0.15) }, { 0.70, V3(0.03, -0.60, 0.17) }, { 1.10, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.26, -18 }, { 0.36, -6 }, { 0.56, 14, "hit" }, { 1.06, 0 }) },
+		L = { off = N({ 0, ZERO }, { 0.36, V3(-0.04, 0.05, 0) }, { 0.56, V3(-0.06, -0.12, 0.05) }, { 1.10, ZERO, "rest" }) },
+		look = N({ 0, ZERO }, { 0.28, V3(1.2, -0.2, 0) }, { 0.36, V3(1.4, -0.2, 0) }, { 0.57, V3(-1.8, 0.2, 0.7), "hit" }, { 0.70, V3(-1.3, 0.1, 0.4) }, { 1.05, ZERO }),
 	},
-	open = { -- the palm on the handle, then his weight goes with the door
-		touch = 0.21, length = 0.86, sound = { "hand_metal", 0.30 },
-		R = { on = N({ 0, 0 }, { 0.21, 1, "hit" }, { 0.52, 1 }, { 0.84, 0, "rest" }), off = N({ 0, ZERO }, { 0.12, V3(0.03, 0.07, 0.02) }, { 0.21, ZERO, "hit" }, { 0.27, V3(0, -0.05, 0) }, { 0.50, V3(-0.05, -0.02, -0.55) }, { 0.66, V3(0.03, -0.12, -0.10) }, { 0.86, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.21, -6 }, { 0.29, 18 }, { 0.5, 6 }, { 0.86, 0 }) },
-		L = { off = N({ 0, ZERO }, { 0.4, V3(-0.05, -0.08, 0.03) }, { 0.86, ZERO, "rest" }) },
-		look = N({ 0, ZERO }, { 0.25, V3(-0.7, 0, 0) }, { 0.5, V3(-0.3, 0.4, 0.4) }, { 0.84, ZERO }),
+	open = { -- the hand on the handle, the handle goes down, then his weight goes with the door and the hand slides off it
+		touch = 0.42, length = 1.24, sound = { "hand_metal", 0.30 },
+		R = { on = N({ 0, 0 }, { 0.30, 1 }, { 0.84, 1 }, { 1.22, 0, "rest" }), off = N({ 0, ZERO }, { 0.15, V3(0.14, 0.12, 0.10) }, { 0.30, V3(0, 0.03, 0) }, { 0.35, V3(0, 0.03, -0.01) }, { 0.43, V3(-0.01, -0.13, 0.01), "hit" }, { 0.50, V3(-0.01, -0.12, 0) }, { 0.84, V3(-0.16, -0.10, -0.85) }, { 0.98, V3(-0.04, -0.34, -0.45) }, { 1.24, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.30, -20 }, { 0.43, 16, "hit" }, { 0.84, 4 }, { 1.20, 0 }) },
+		L = { off = N({ 0, ZERO }, { 0.45, V3(-0.05, 0.02, 0.02) }, { 0.84, V3(-0.08, -0.10, 0.06) }, { 1.24, ZERO, "rest" }) },
+		look = N({ 0, ZERO }, { 0.30, V3(-1.0, 0.5, 0) }, { 0.44, V3(-1.5, 0.5, 0.2) }, { 0.80, V3(-0.2, 0.7, 0.7) }, { 1.20, ZERO }),
 	},
-	slide = {
-		touch = 0.21, length = 0.92, sound = { "hand_metal", 0.30 },
-		R = { on = N({ 0, 0 }, { 0.21, 1, "hit" }, { 0.60, 1 }, { 0.90, 0, "rest" }), off = N({ 0, ZERO }, { 0.21, ZERO, "hit" }, { 0.30, V3(-0.04, 0, 0) }, { 0.60, V3(-0.80, -0.03, 0.05) }, { 0.92, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.21, -12 }, { 0.92, 0 }) },
-		look = N({ 0, ZERO }, { 0.3, V3(-0.5, 0, 0) }, { 0.6, V3(-0.4, 1.0, 0.7) }, { 0.9, ZERO }),
+	slide = { -- the hand in the grip, a short tug until it gives, then it runs and he goes with it
+		touch = 0.40, length = 1.30, sound = { "hand_metal", 0.30 },
+		R = { on = N({ 0, 0 }, { 0.28, 1 }, { 0.92, 1 }, { 1.28, 0, "rest" }), off = N({ 0, ZERO }, { 0.14, V3(0.14, 0.08, 0.10) }, { 0.28, ZERO }, { 0.36, V3(0.03, 0, 0.02) }, { 0.44, V3(-0.10, -0.01, 0.02) }, { 0.90, V3(-0.98, -0.04, 0.06) }, { 0.98, V3(-1.0, -0.05, 0.10) }, { 1.30, ZERO, "rest" }), turn = N({ 0, 0 }, { 0.28, -24 }, { 0.90, -8 }, { 1.24, 0 }) },
+		look = N({ 0, ZERO }, { 0.28, V3(-0.6, 0.3, 0) }, { 0.40, V3(-0.7, -0.3, -0.3) }, { 0.88, V3(-0.4, 1.4, 0.8) }, { 1.26, ZERO }),
 	},
 	put = { -- it comes up from below in his hand, stands, he lets go
 		touch = 0.34, length = 0.84, sound = { "prop_box", 0.25 }, brings = 0.36,
@@ -83,18 +84,19 @@ local JOB = {
 		look = N({ 0, ZERO }, { 0.24, V3(-2.2, 0, 0) }, { 0.44, V3(0.6, 0.5, 0.8) }, { 0.66, V3(-0.4, 0.2, -0.5) }, { 0.95, ZERO }),
 	},
 	-- ===== held ones: the finger stays down, the hands work, at the end it gives =====
-	unlock = { -- left hand holds the lock, right hand the key: in, a try back, round
-		held = true, hold = 0.24, after = 0.42, thing = "key", sound = { "hand_metal", 0.45 },
-		R = { on = N({ 0, 0 }, { 0.24, 1, "hit" }), off = N({ 0, ZERO }, { 0.24, V3(0.16, -0.05, 0.16) }) },
-		L = { on = N({ 0, 0 }, { 0.20, 1, "hit" }), off = N({ 0, ZERO }, { 0.20, V3(-0.20, -0.08, 0.02), "hit" }) },
+	unlock = { -- the left hand lifts the lock from below, the right one brings the key: in, a try back, round, it springs
+		held = true, hold = 0.34, after = 0.50, thing = "key", sound = { "hand_metal", 0.35 }, noises = { { 0.04, "lock_key", 0.9 }, { 0.9, "lock_springs", 0.8 } },
+		R = { on = N({ 0, 0 }, { 0.34, 1 }), off = N({ 0, ZERO }, { 0.16, V3(0.30, -0.10, 0.22) }, { 0.34, V3(0.17, -0.02, 0.20) }), turn = N({ 0, 0 }, { 0.34, -10 }) },
+		L = { on = N({ 0, 0 }, { 0.27, 1 }), off = N({ 0, ZERO }, { 0.14, V3(-0.30, -0.24, 0.10) }, { 0.27, V3(-0.24, -0.22, 0.03) }) },
 		work = function(q, _, r, l)
-			local into = smooth(q / 0.3)
-			local turn = q < 0.3 and 0 or q < 0.52 and 45 * smooth((q - 0.3) / 0.22) or q < 0.66 and 45 - 55 * smooth((q - 0.52) / 0.14) or -10 + 100 * smooth((q - 0.66) / 0.3)
-			r.off, r.turn = V3(0.16 - 0.10 * into, -0.05, 0.16 - 0.16 * into), turn
-			l.off = V3(-0.20, -0.08 - 0.02 * sin(q * 14), 0.02)
-			return V3(-0.8, 0.2 * into, 0.3 * into)
+			local into = smooth(q / 0.28)
+			local turn = q < 0.32 and -10 or q < 0.52 and -10 + 50 * smooth((q - 0.32) / 0.20) or q < 0.66 and 40 - 55 * smooth((q - 0.52) / 0.14) or -15 + 100 * smooth((q - 0.66) / 0.26)
+			local give = smooth((q - 0.90) / 0.10)
+			r.off, r.turn = V3(0.17 - 0.11 * into, -0.02 - 0.02 * give, 0.20 - 0.18 * into + 0.05 * give), turn
+			l.off = V3(-0.24 - 0.01 * sin(q * 11), -0.22 + 0.03 * into - 0.10 * give, 0.03)
+			return V3(-1.0 - 0.3 * give, 0.3 * into, 0.5 * into - 0.4 * give)
 		end,
-		look = N({ 0, ZERO }, { 0.24, V3(-0.8, 0, 0) }),
+		look = N({ 0, ZERO }, { 0.34, V3(-1.0, 0, 0) }),
 	},
 	lift = { -- both hands under it, the legs push, the last bit with a jerk
 		held = true, hold = 0.24, after = 0.46, sound = { "hand_metal", 0.9 }, rises = 2.4,
@@ -108,37 +110,42 @@ local JOB = {
 		look = N({ 0, ZERO }, { 0.24, V3(-3, 0, 0) }),
 	},
 	crate = { -- a lid: both hands on its edge, it does not want to, then it does
-		held = true, hold = 0.22, after = 0.46, sound = { "hand_metal", 0.5 }, rises = 0.45,
-		R = { on = N({ 0, 0 }, { 0.22, 1, "hit" }), off = N({ 0, ZERO }, { 0.22, V3(0.36, 0, 0), "hit" }) },
-		L = { on = N({ 0, 0 }, { 0.20, 1, "hit" }), off = N({ 0, ZERO }, { 0.20, V3(-0.36, 0, 0), "hit" }) },
+		held = true, hold = 0.32, after = 0.50, sound = { "hand_metal", 0.5 }, rises = 0.45,
+		R = { on = N({ 0, 0 }, { 0.32, 1 }), off = N({ 0, ZERO }, { 0.16, V3(0.50, 0.14, 0.10) }, { 0.32, V3(0.42, 0, 0) }) },
+		L = { on = N({ 0, 0 }, { 0.27, 1 }), off = N({ 0, ZERO }, { 0.13, V3(-0.50, 0.14, 0.10) }, { 0.27, V3(-0.42, 0, 0) }) },
 		work = function(q, t, r, l)
-			local shake = 0.014 * sin(t * 51)
-			r.off, l.off = V3(0.36, shake, 0), V3(-0.36, -shake, 0)
-			return V3(-1.6 + 1.2 * q, 0, 0.4 * sin(t * 8))
+			local tight = min(1, q * 5) * (1 - smooth((q - 0.8) / 0.2)) -- he strains, then it gives
+			local shake = 0.010 * sin(t * 31) * tight
+			r.off, l.off = V3(0.42, shake - 0.03 * tight, 0.04 * tight), V3(-0.42, -shake - 0.03 * tight, 0.04 * tight)
+			return V3(-1.6 - 0.8 * tight + 1.4 * smooth((q - 0.7) / 0.3), 0, 0.35 * sin(t * 5) * tight)
 		end,
-		look = N({ 0, ZERO }, { 0.22, V3(-1.6, 0, 0) }),
+		look = N({ 0, ZERO }, { 0.32, V3(-1.6, 0, 0) }),
 	},
-	hold = { -- a lever or a valve: both hands, all his weight
-		held = true, hold = 0.22, after = 0.40, sound = { "hand_metal", 0.6 },
-		R = { on = N({ 0, 0 }, { 0.22, 1, "hit" }), off = N({ 0, ZERO }, { 0.22, V3(0.17, 0.05, 0), "hit" }) },
-		L = { on = N({ 0, 0 }, { 0.25, 1, "hit" }), off = N({ 0, ZERO }, { 0.25, V3(-0.17, -0.05, 0), "hit" }) },
+	hold = { -- a big lever or a valve: right hand over, left hand under, it sticks, then all his weight takes it down
+		held = true, hold = 0.34, after = 0.50, sound = { "hand_metal", 0.5 }, noises = { { 0.30, "lever_heavy", 0.7 } },
+		R = { on = N({ 0, 0 }, { 0.30, 1 }), off = N({ 0, ZERO }, { 0.15, V3(0.24, 0.20, 0.10) }, { 0.30, V3(0.15, 0.09, 0) }), turn = N({ 0, 0 }, { 0.30, -14 }) },
+		L = { on = N({ 0, 0 }, { 0.34, 1 }), off = N({ 0, ZERO }, { 0.18, V3(-0.26, 0.02, 0.10) }, { 0.34, V3(-0.17, -0.09, 0) }) },
 		work = function(q, t, r, l)
-			local go = smooth(q)
-			local shake = 0.012 * sin(t * 43)
-			r.off, l.off = V3(0.17, 0.05 - 0.55 * go + shake, 0.10 * go), V3(-0.17, -0.05 - 0.55 * go - shake, 0.10 * go)
-			return V3(-1.2 * go, 0, 0.8 * go + 0.3 * sin(t * 7))
+			local go = smooth((q - 0.22) / 0.70)
+			local tight = min(1, q * 6) * (1 - go)
+			local shake = 0.010 * sin(t * 29) * tight
+			r.off, r.turn = V3(0.15, 0.09 - 0.66 * go + shake, 0.14 * go), -14 + 26 * go
+			l.off = V3(-0.17, -0.09 - 0.66 * go - shake, 0.14 * go)
+			return V3(0.5 * tight - 2.4 * go, 0, 1.0 * go + 0.25 * sin(t * 5) * tight)
 		end,
 	},
-	plant = { -- the charge: on the wall with the right hand, the left one holds it, then the dial
-		held = true, hold = 0.34, after = 0.40, thing = "charge", brings = 0.34, stays = true, sound = { "hand_metal", 0.5 },
-		R = { on = N({ 0, 0 }, { 0.10, 0 }, { 0.34, 1, "hit" }), off = N({ 0, ZERO }, { 0.10, V3(0.10, -0.80, 0.20) }, { 0.24, V3(0.28, 0.02, 0.12) }, { 0.34, V3(0.28, -0.04, 0.02), "hit" }) },
-		L = { on = N({ 0, 0 }, { 0.14, 0 }, { 0.36, 1 }), off = N({ 0, ZERO }, { 0.14, V3(-0.08, -0.4, 0.1) }, { 0.36, V3(-0.36, -0.06, 0.04) }) },
-		work = function(q, _, r, l) -- pressed on, then the dial, then the left one lets go
-			local press, dial = smooth(q / 0.18) * (1 - smooth((q - 0.2) / 0.12)), q < 0.38 and 0 or sin((q - 0.38) / 0.62 * math.pi * 3)
+	plant = { -- the charge: the right hand brings it up and presses it on, the left one keeps it there, then the dial, a last push
+		held = true, hold = 0.44, after = 0.50, thing = "charge", brings = 0.44, stays = true, sound = { "charge_set", 0.9 }, noises = { { 0.38, "charge_dial", 0.9 }, { 0.95, "charge_armed", 0.8 } },
+		R = { on = N({ 0, 0 }, { 0.12, 0 }, { 0.44, 1 }), off = N({ 0, ZERO }, { 0.12, V3(0.10, -0.80, 0.20) }, { 0.32, V3(0.26, -0.02, 0.22) }, { 0.44, V3(0.28, -0.04, 0.02) }) },
+		L = { on = N({ 0, 0 }, { 0.22, 0 }, { 0.50, 1 }), off = N({ 0, ZERO }, { 0.22, V3(-0.08, -0.4, 0.1) }, { 0.50, V3(-0.40, -0.10, 0.05) }) },
+		work = function(q, _, r, l) -- pressed on, then three clicks of the dial, then the left one lets go
+			local press = smooth(q / 0.16) * (1 - smooth((q - 0.20) / 0.12)) + 0.8 * smooth((q - 0.88) / 0.08)
+			local n = clamp((q - 0.40) / 0.44, 0, 1) * 3
+			local dial = (n - n % 1 + smooth((n % 1) / 0.45)) / 3 -- click, rest, click, rest
 			local go = smooth((q - 0.26) / 0.14)
-			r.off, r.turn = V3(0.28 - 0.17 * go, -0.04 - 0.07 * go, 0.02 - 0.05 * press + 0.14 * go), 30 * dial
-			l.off = V3(-0.36, -0.06, 0.04 - 0.05 * press)
-			return V3(-0.7 - 0.4 * press, 0, 0.3 * dial)
+			r.off, r.turn = V3(0.28 - 0.17 * go, -0.04 - 0.09 * go, 0.02 - 0.05 * press + 0.12 * go), -20 * go + 75 * dial
+			l.off = V3(-0.40, -0.10, 0.05 - 0.05 * press)
+			return V3(-0.7 - 0.6 * press, 0, 0.5 * dial)
 		end,
 	},
 	wipe = {
@@ -365,7 +372,7 @@ local function frame(dt)
 	if not K.held then
 		if before < K.touch and t >= K.touch then -- the picture of the contact is exactly the contact
 			t, j.t = K.touch, K.touch
-			sound(K.sound[1], K.sound[2], spot)
+			sound(j.noise or K.sound[1], j.noise and 0.9 or K.sound[2], spot)
 			arrive(j)
 			if J ~= j then -- (a paper took over the hands)
 				return
@@ -408,10 +415,16 @@ local function frame(dt)
 				sound(K.sound[1], K.sound[2], spot)
 			end
 			gone = 1 - smooth(t / 0.16)
-			onR, r.off, r.turn = at(K.R.on, t), at(K.R.off, t), 0
+			onR, r.off, r.turn = at(K.R.on, t), at(K.R.off, t), K.R.turn and at(K.R.turn, t) or 0
 			onL, l.off, l.turn = K.L and at(K.L.on, t) or 0, K.L and at(K.L.off, t) or ZERO, 0
 			look = K.look and at(K.look, t) or ZERO
 			if t >= K.hold then
+				local was, q = (before - K.hold) / (T - K.hold), (t - K.hold) / (T - K.hold)
+				for _, n in K.noises or {} do
+					if was < n[1] and q >= n[1] then
+						sound(n[2], n[3], spot)
+					end
+				end
 				look = K.work(clamp((t - K.hold) / (T - K.hold), 0, 1), t, r, l)
 			end
 			if K.rises then -- the thing comes up with the hands
@@ -530,6 +543,18 @@ local function hooks(id, word)
 				end
 			end
 			local j = begin(job, at_, { done = done })
+			if j and job == "take" then -- what he takes is what one hears
+				local what = string.lower(id .. " " .. tostring(u and u.label or ""))
+				for _, n in { { "key", "take_keys" }, { "drop", "take_gun" }, { "pistol", "take_gun" }, { "gun", "take_gun" }, { "rifle", "take_gun" }, { "phone", "phone_up" }, { "envelope", "paper_take" }, { "note", "paper_take" }, { "sheet", "paper_take" } } do
+					if string.find(what, n[1], 1, true) then
+						j.noise = n[2]
+						break
+					end
+				end
+				j.noise = j.noise or (word == "TAKE" or word == "PICK UP") and "take_thing" or nil
+			elseif j and job == "bag" then
+				j.noise = "take_bag"
+			end
 			if j then
 				j.lies = job == "knife" and at_.CFrame or nil
 			else

@@ -10,8 +10,11 @@ from studio import Game, BOT
 import M2_run, M4_run
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-p.add_argument("--from", dest="first", default="M1"); p.add_argument("--place"); p.add_argument("--log", action="store_true"); p.add_argument("--stuck", type=float, default=600)
+p.add_argument("--from", dest="first", default="M1"); p.add_argument("--place"); p.add_argument("--point", help="M3:CABLE = begins at this checkpoint (M3.points)"); p.add_argument("--log", action="store_true"); p.add_argument("--stuck", type=float, default=600)
+p.add_argument("--film", help="folder: a picture every --every seconds, named by its second, part and beat"); p.add_argument("--every", type=float, default=3); p.add_argument("--prof", type=float, default=0, help="a place built with PROFILE=1: print what each script costs every N seconds"); p.add_argument("--look", default="light"); p.add_argument("--device", default="iphone_11"); p.add_argument("--till", help="stops when this part begins")
 a = p.parse_args()
+if a.point:
+    a.first = a.point[:2]
 place = Path(a.place) if a.place else core.SCRATCH / "runs/chapter/ch1.rbxl"
 if not a.place:
     place.parent.mkdir(parents=True, exist_ok=True)
@@ -64,6 +67,9 @@ def make(kind, name, where, source):
 SERVER_MAKE = 'workspace:SetAttribute("Bot", "real") workspace:SetAttribute("EndPage", false)\n' + "".join(make("Script", "Half_" + k, 'game:GetService("ServerScriptService")', v) for k, v in HALF.items())
 MINE = 'game.Players:GetPlayers()[1]:WaitForChild("PlayerScripts")'
 CLIENT_MAKE = [make("LocalScript", "Bot_" + k, MINE, v) for k, v in CLIENT.items()] + [make("LocalScript", "Next", MINE, NEXT)]
+if a.prof:
+    PROF = f"while true do task.wait({a.prof}) print('PROF at', workspace:GetAttribute('Mission'), workspace:GetAttribute('Beat'), workspace:GetAttribute('Phase')) if _G.PROF then _G.PROF(18) end end"
+    CLIENT_MAKE.append(make("LocalScript", "ProfC", MINE, PROF)); SERVER_MAKE += make("Script", "ProfS", 'game:GetService("ServerScriptService")', PROF)
 
 # what the runners of the single parts pass over, too
 LATER = M2_run.LATER + ("Ui.image: nobody has the picture", "Player died; respawning", "Attempt to connect failed")
@@ -71,29 +77,42 @@ seen, good, part, since, t0 = set(), False, None, 0, time.time()
 def news(g):
     x = g.log()
     rows = [t for t in x.prints if a.log or "BOT " in t and any(w in t for w in ("WRONG", "DONE", " END"))]
-    rows += [f"{kind}: {e[0]}" for kind, es in (("ERROR", x.errors), ("warning", x.warnings)) for e in es if not any(w in e[0] for w in LATER)]
+    rows += [f"{kind}: {e if isinstance(e, str) else e[0]}" for kind, es in (("ERROR", x.errors), ("warning", x.warnings)) for e in es if not any(w in (e if isinstance(e, str) else e[0]) for w in LATER)]
     for l in rows:
         if l not in seen:
             seen.add(l)
             print(l[:260], flush=True)
 ASK = "local w = workspace return string.format('%s %s %s|%d|%d', tostring(w:GetAttribute('Phase')), tostring(w:GetAttribute('Mission')), tostring(w:GetAttribute('Beat')), #w:GetDescendants(), gcinfo())"
-with Game(place, quick=True, name="chapter") as g:
+with Game(place, quick=not a.film, name="chapter", look=a.look, device=a.device, scale=0.55) as g:
+    if a.point:
+        g.lua(f'workspace:SetAttribute("Start", "{a.point}")')
     g.play()
     g.run(2)
     g.lua(SERVER_MAKE, "server")
     for code in CLIENT_MAKE:
         g.lua(code, "client")
     g.run(2)
-    g.lua(f'game:GetService("ReplicatedStorage").Mission:FireServer("play", "{a.first}")', "client")
+    if not a.point:
+        g.lua(f'game:GetService("ReplicatedStorage").Mission:FireServer("play", "{a.first}")', "client")
     clock = 0
     while True:
-        g.run(5)
-        clock += 5
+        if a.film:
+            for _ in range(round(6 / a.every)):
+                g.run(a.every)
+                where = g.lua("return tostring(workspace:GetAttribute('Mission')) .. '_' .. tostring(workspace:GetAttribute('Beat')) .. '_' .. tostring(workspace:GetAttribute('Phase'))", "client")
+                clock += a.every
+                g.shot(f"{a.film}/{clock:07.1f}_{where}.png")
+        else:
+            g.run(5)
+            clock += 5
         news(g)
         now, things, mem = g.lua(ASK, "client").split("|")
         if now.split()[1] != part and now.split()[0] == "play":
             part, since = now.split()[1], clock
             print(f"PART {part} at {clock} s, {things} things, {mem} KB", flush=True)
+        if a.till and part == a.till:
+            good = True
+            break
         if part == "H6" and now.startswith("menu"):  # no pages between the parts and none at the end
             good = True
             g.run(5)

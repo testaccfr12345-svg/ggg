@@ -55,6 +55,14 @@ local function bare() -- every part of the talk builds him anew: after hat_off h
 		if h then
 			h.Transparency = 1
 		end
+		local root = m and (m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("Torso"))
+		if root and not root:FindFirstChild("SceneLight") then -- the lamps of the study may be shot out by now: his last talk has a face all the same
+			local at = Instance.new("Attachment")
+			at.Name, at.Position = "SceneLight", Vector3.new(-1.6, 2.4, -3.6)
+			local l = Instance.new("PointLight")
+			l.Color, l.Brightness, l.Range, l.Shadows, l.Parent = Color3.fromRGB(222, 212, 200), 1.25, 12, false, at
+			at.Parent = root
+		end
 	end }
 end
 local function chain(on, late) -- Marco's necklace round his neck: gone from the moment you have it
@@ -93,10 +101,23 @@ local function darkHouse()
 	return {
 		cast = cast,
 		{ "black", 1, 0 }, { "flag", "dark_house", false }, { "flag", "lamp1" }, { "flag", "lamp2" }, { "flag", "lamp3" }, { "flag", "lamp4" },
-		{ "shot", { from, 1.1, 4.9, 2.4 }, { "CamHouse", 0, 12, -50 }, lens = 34, hand = 0.12, push = 0.04 },
+		{ "shot", { from, 2.1, 4.9, 2.2 }, { "CamHouse", 0, 12, -50 }, lens = 34, hand = 0.12, push = 0.04 },
 		{ "black", 0, 0.35, wait = false },
 		{ "flag", "dark_house", true, late = 1 },
 		{ "wait", 2.5 },
+		{ "run", function() -- a little light from the dashboard: her face was black on black
+			local man = require(RS.Stage).man("ROSA")
+			local head = man and man:FindFirstChild("Head")
+			if head then
+				local p = Instance.new("Part")
+				p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Transparency, p.Size = true, false, false, false, false, 1, Vector3.one * 0.1
+				p.CFrame = head.CFrame * CFrame.new(0.9, -0.5, -2.4)
+				local l = Instance.new("PointLight")
+				l.Color, l.Brightness, l.Range, l.Parent = Color3.fromRGB(176, 198, 222), 1.3, 7, p
+				p.Parent = workspace.CurrentCamera
+				task.delay(2.6, p.Destroy, p)
+			end
+		end },
 		close,
 		{ "act", "ROSA", "turn_thing", 1.2 },
 		{ "wait", 1.5 },

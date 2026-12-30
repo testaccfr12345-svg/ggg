@@ -12,9 +12,9 @@ data.threads = { thread = { who = "TITO", lines = function(map) -- Nuevo's phone
 	return list
 end } }
 data.loot = { -- what lies beside a fallen man (Loot)
-	pistol = { who = "NUEVO", thing = "Pistol", verb = "TAKE", side = "right", away = 1.5, at = { 35.4, 0.15, 143.2 }, box = { 3, 60, 110, 160 } },
+	pistol = { who = "NUEVO", thing = "Pistol", verb = "TAKE", goal = 3, away = 1.8, at = { 35.4, 0.15, 143.2 }, box = { 3, 60, 110, 160 } },
 	thread = { who = "NUEVO", thing = "Phone", verb = "READ", side = "left", away = 2, at = { 36.5, 0.15, 141.5 }, box = { 3, 60, 110, 160 }, when = "thread", gone = "threadRead", thread = "thread" },
-	keys = { who = "TITO", thing = "Keys", verb = "TAKE", side = "left", away = 2, at = { 58, 0.15, 136 }, box = { 3, 59, 118, 158 }, when = "keysLie" },
+	keys = { who = "TITO", thing = "Keys", verb = "TAKE", goal = 4, away = 2, at = { 58, 0.15, 136 }, box = { 3, 59, 118, 158 }, when = "keysLie" },
 }
 local LEAST = { ["USP Compact"] = { 12, 24 } }
 local told = {} -- what he has read once does not come again after a fall. Empty at every new start

@@ -90,6 +90,15 @@ local function look()
 	if name == now and try == run then
 		return
 	end
+	if now == "hold" and Kit.flag("pulled") then -- he sits, the red cap lies at his feet: the first look goes down to him, not into the sky
+		task.delay(0.55, function()
+			local man = require(game:GetService("ReplicatedStorage").Places).man("SPY")
+			local at = man and (man:FindFirstChild("Head") or man.PrimaryPart)
+			local turn = at and Kit.turner(at.Position - workspace.CurrentCamera.CFrame.Position, 0.7)
+			while turn and turn(task.wait()) do
+			end
+		end)
+	end
 	now, run = name, try
 	if play then
 		play:stop()

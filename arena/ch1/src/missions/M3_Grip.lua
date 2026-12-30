@@ -197,6 +197,10 @@ function Grip.man()
 			local his = man and (man:FindFirstChild("Right Arm") or man:FindFirstChild("HumanoidRootPart"))
 			local edge = Kit.at("SpyHang")
 			local hand = edge and V(edge.X, (Places.mark("Hold") or CFrame.new(edge)).Position.Y - 0.6 - slide, edge.Z) or his and his.Position
+			local up = man and (man:FindFirstChild("Left Arm") and man["Left Arm"].CFrame.UpVector.Y < man["Right Arm"].CFrame.UpVector.Y and man["Left Arm"] or man:FindFirstChild("Right Arm"))
+			if up and up.CFrame.UpVector.Y < 0 then -- he reaches up: I hold his wrist, not his hair
+				hand = (up.CFrame * CFrame.new(0, -0.82, 0)).Position
+			end
 			if hand then
 				local eye = camera.CFrame.Position
 				arm(eye + body.CFrame.RightVector * -1 - V(0, 1.5, 0) + spot.LookVector * 0.4, hand)
