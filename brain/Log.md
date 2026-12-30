@@ -1266,3 +1266,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: small Daily redone as his dark card with the yellow R$ button, 3 spots A/B/C sent.
 - 2026-12-30 The Horizon: Settings goes into the Latest update box where Report was. Design sent with Daily B and C.
 - 2026-12-30 The Horizon: Daily spot C picked, shown without the background box, waiting for yes.
+- 2026-12-30 The Hit (user): soft edges: "show only one and i approve do all" = show ONE character first, after his yes all of them (uploads included).
