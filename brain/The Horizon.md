@@ -1068,4 +1068,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - `the-horizon/ui/HorizonDayUI.client.lua` = day row for the map clock.
 - All numbers and names are examples. Skip and Create world in Hardcore do nothing yet. Connect only when he says so.
 - Icons on his own account (start private, he makes them public): clock 86418820168342, sun 118690308322644, skull 92686583521831, fish 82820657689740, trophy 137414274118609, mountain 99539847280229.
-- Saved on his phone as `HorizonLobbyNewUI.rbxl` (map: `HorizonMapNewUI.rbxl`).
+- Lobby saved on his phone as `HorizonLobbyNewUI.rbxl`. Day counter is tested but NOT in his map copy yet: Rustudio stopped answering while loading the 51 MB map.
