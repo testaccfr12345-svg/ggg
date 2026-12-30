@@ -101,13 +101,13 @@ def man(C, t):
     g = lambda n: C[n].evaluate(t * FPS); v = lambda n: V(g(n + "x"), g(n + "y"), g(n + "z"))
     H = v("hip"); bx, bz = math.radians(g("bowx")), math.radians(g("bowz")); an = math.hypot(bx, bz); T = (np.array(Matrix.Rotation(an, 3, Vector((-bz, 0, -bx)))) if an > 1e-6 else np.eye(3)) @ R("Y", g("yaw")); torso = M4(T, H + T @ V(0, 1, 0)); N = H + T @ V(0, 2, 0); up = min(1, max(0, g("level"))); q = Matrix(T.tolist()).to_quaternion().slerp(Matrix(R("Y", g("yaw")).tolist()).to_quaternion(), up); h = np.array(q.to_matrix()) @ R("Y", g("turn")) @ R("X", -g("nod")); out = [torso, M4(h, N + h @ V(0, .5, 0))]
     for s, side in (("R", 1), ("L", -1)):
-        S = H + T @ V(1.5 * side, 1.5, 0); hang = S + V(0, -1.5, 0) + T @ V(.10 * side, 0, 0); w = g("grab" + s); P = hang * (1 - w) + v("hand" + s) * w; a = P - S; a /= np.linalg.norm(a); u = -a; r = T[:, 0] - u * (T[:, 0] @ u); r /= np.linalg.norm(r); out.append(M4(np.stack([r, u, np.cross(r, u)], 1), S + a * .5))
+        S = H + T @ V(1.5 * side, 1.5, 0); hang = S + V(0, -1.5, 0) + T @ V(.10 * side, 0, 0); w = g("grab" + s); goal = v("hand" + s); mine = g("mine" + s) if "mine" + s in C else 0; goal = goal * (1 - mine) + (H + T @ v("loc" + s)) * mine if mine else goal; P = hang * (1 - w) + goal * w; a = P - S; a /= np.linalg.norm(a); u = -a; r = T[:, 0] - u * (T[:, 0] @ u); r /= np.linalg.norm(r); out.append(M4(np.stack([r, u, np.cross(r, u)], 1), S + a * .5))
     for s, side in (("R", 1), ("L", -1)):
         J = H + T @ V(.5 * side, 0, 0); F = v("foot" + s); u = J - F; long_ = np.linalg.norm(u); u /= long_; y = g("toe" + s); r = R("Y", y) @ V(1, 0, 0); r = r - u * (r @ u); r /= np.linalg.norm(r); e = np.cross(u, V(0, 1, 0)); w = soft(np.linalg.norm(e), .55, .85)  # a leg that lies: one side flat down
         if w > 0: e /= np.linalg.norm(e); e = e if e @ r > 0 else -e; r = r * (1 - w) + e * w; r = r - u * (r @ u); r /= np.linalg.norm(r)
         m = M4(np.stack([r, u, np.cross(r, u)], 1), F + u); low = min((m @ np.array([a * .5, -1, b * .5, 1]))[1] for a in (-1, 1) for b in (-1, 1)); m[1, 3] += max(0, (0 if F[2] < 15.7 else ROAD) - low); out.append(m); GAP[s] = long_
     return out
-GRIP = V(-.76, -.57, -.88)  # his hand under the front of the brim, seen from the middle of the hat
+GRIP = V(-.98, -.32, -1.3)  # his hand under the front of the brim, seen from the middle of the hat
 def turn(A, B, k): return np.array(Matrix(A.tolist()).to_quaternion().slerp(Matrix(B.tolist()).to_quaternion(), k).to_matrix())
 def hat(f, k):
     """middle of the hat. It never leaves his left hand: 1 = before his belly, the crown away from him · 0.5 = upright before his face · from there it goes down over the hair like a lid · 0 = on his head"""
@@ -124,10 +124,23 @@ def cube(m, half, at=(0, 0, 0), less=float(os.environ.get('HIT_LESS', .04))):
 def bodies(B, h=None): # what must not touch the car
     out = {n: cube(B[i], BOX[k]) for i, (n, k) in enumerate((("chest", "torso"), ("head", "head"), ("right arm", "arm"), ("left arm", "arm"), ("right leg", "leg"), ("left leg", "leg")))}
     h = hat(B, 0) if h is None else h; out["brim"] = cube(h, (.98, .06, 1.16), (0, -.17, 0), .02); out["crown"] = cube(h, (.52, .22, .6), (0, .03, 0), .02); return out
+g_ = np.linspace(-1, 1, 5); RIND = np.array([(x, y, z) for x in g_ for y in np.linspace(-1, 1, 9) for z in g_ if max(abs(x), abs(z)) == 1 or abs(y) == 1])
+a_ = np.linspace(0, 2 * math.pi, 24, False); HATP = np.array([(r * .98 * math.cos(a), y, r * 1.16 * math.sin(a)) for a in a_ for r, y in ((1, -.12), (.75, -.17), (.53, -.1), (.5, .2))])
+def deep(P, m, half): Q = (P - m[:3, 3]) @ m[:3, :3]; return np.clip((np.array(half) - np.abs(Q)).min(1), 0, None)  # how far each point is inside a box
+def own(B, h, k):
+    """his arms and his hat against himself: how deep (studs) each goes in. The top of an arm may touch the chest at the shoulder, like every R6 arm"""
+    o = {}; T, H = B[0], B[1]
+    for n, i, j in (("right arm", 2, 3), ("left arm", 3, 2)):
+        A = RIND * (.5, 1, .5) @ B[i][:3, :3].T + B[i][:3, 3]; low = RIND[:, 1] < .25; Q = (A - T[:3, 3]) @ T[:3, :3]
+        o[n, "chest"] = deep(A[low], T, (.97, 1, .5)).max(); o[n, "head"] = deep(A, H, (.55, .55, .55)).max(); back = (np.abs(Q[:, 1]) < 1) & (Q[:, 2] > .5); o[n, "out of his back"] = max(0, (.8 - np.abs(Q[back, 0])).max()) if back.any() else 0
+    if k > 0:
+        X = HATP @ h[:3, :3].T + h[:3, 3]; o["hat", "chest"] = deep(X, T, (1, 1, .5)).max(); o["hat", "right arm"] = deep(X, B[2], (.5, 1, .5)).max()
+        if k > .45: o["hat", "head"] = deep(X, H, (.55, .55, .55)).max()
+    return o
 MESH = {m["name"]: m["pos"] * K for m in meshes.read_fbx(CAR)}
 def solid(names, m, off=(0, 0, 0)): P = np.concatenate([MESH[n] for n in names]).reshape(-1, 3) - np.array(off); return P @ m[:3, :3].T + m[:3, 3], np.arange(len(P)).reshape(-1, 3).tolist()
 SHELL = [n for n in MESH if n not in ("DoorRR", "WinRR", "Inside", "Plates") and not n.startswith(("Wheel", "Win", "Glass"))] + ["WinQ", "GlassB", "GlassF", "WinRL", "WinFR", "WinFL"]
-HAT = []
+HAT, HATK = [], []
 def clip(F, C6, frames, step=1):
     bad = {}
     for i in frames[::step]:
@@ -149,7 +162,7 @@ def outs(keys=None):
     try: return _outs()
     finally: KEYS = keep
 def _outs():
-    HAT.clear(); C = curves(); W = KEYS["slow"]; T = KEYS["len"] * W; n = int(T * FPS) + 1; D = KEYS["door"]; F, G, gap = [], [], {"R": [], "L": []}; dc = np.array([d[1] for d in D], float); dt = np.array([d[0] for d in D], float)
+    HAT.clear(); HATK.clear(); C = curves(); W = KEYS["slow"]; T = KEYS["len"] * W; n = int(T * FPS) + 1; D = KEYS["door"]; F, G, gap = [], [], {"R": [], "L": []}; dc = np.array([d[1] for d in D], float); dt = np.array([d[0] for d in D], float)
     door = [hermite(dt, dc, i / FPS / W) for i in range(n)]; imp = [0] * n; w, z = 2 * math.pi * 1.25, .26
     def rock(t):  # the body of the car answers: his weight goes to the edge and off, the door slams
         o = 0.0
@@ -157,7 +170,7 @@ def _outs():
             if t > at: o += amp * math.exp(-z * w * (t - at)) * math.sin(w * (t - at))
         return o + (.45 * soft(t, *KEYS["sits"]) if "sits" in KEYS else 0) + KEYS["load"] * (soft(t, .5, 1.3) - soft(t, 1.7, 2.3))
     for i in range(n):
-        t = i / FPS / W; F.append(man(C, t)); HAT.append(hat(F[-1], C["hat"].evaluate(t * FPS))); r = rock(t); G.append(blocks(STAND, door[i], (0, -r, -.02 * r))); [gap[s].append(GAP[s]) for s in "RL"]
+        t = i / FPS / W; F.append(man(C, t)); HATK.append(C["hat"].evaluate(t * FPS)); HAT.append(hat(F[-1], HATK[-1])); r = rock(t); G.append(blocks(STAND, door[i], (0, -r, -.02 * r))); [gap[s].append(GAP[s]) for s in "RL"]
     return F, G, gap
 def hermite(x, y, t):  # through all points without a stop in between, flat at both ends, never beyond its neighbours
     t = min(x[-1], max(x[0], t)); i = int(np.clip(np.searchsorted(x, t, "right") - 1, 0, len(x) - 2)); d = np.diff(y) / np.diff(x); m = np.zeros(len(x))
@@ -165,6 +178,7 @@ def hermite(x, y, t):  # through all points without a stop in between, flat at b
     h = x[i + 1] - x[i]; u = (t - x[i]) / h; return (2 * u ** 3 - 3 * u * u + 1) * y[i] + (u ** 3 - 2 * u * u + u) * h * m[i] + (-2 * u ** 3 + 3 * u * u) * y[i + 1] + (u ** 3 - u * u) * h * m[i + 1]
 def report(F, G, gap):
     n = len(F); bad = clip(F, G, list(range(n))); [print("CLIP %-10s %-6s %s" % (a, b, " ".join("%.2f-%.2f" % s for s in span(l)))) for (a, b), l in sorted(bad.items())]
+    if len(HAT) == n: ow = [own(f, h, k) for f, h, k in zip(F, HAT, HATK)]; [print("SELF %-9s %-15s %.2f deep  %s" % (*q, max(o.get(q, 0) for o in ow), " ".join("%.2f-%.2f" % s for s in span([round(i / FPS, 2) for i, o in enumerate(ow) if o.get(q, 0) > .06])))) for q in sorted({q for o in ow for q in o}) if max(o.get(q, 0) for o in ow) > .06]
     for s in "RL": g = np.array(gap[s]); far = np.flatnonzero(g > 2.12); print("leg", s, "hip to boot %.2f..%.2f" % (g.min(), g.max()), ("TORN OFF at " + str(span((far / FPS).round(2).tolist()))) if len(far) else "")
     for k, name in enumerate(("chest", "head", "right arm", "left arm", "right leg", "left leg")): X = np.array([f[k][:3, 3] for f in F]); s = np.linalg.norm(np.diff(X, axis=0), axis=1); print("JUMP" if s.max() > .33 else "fastest", name, "%.2f studs a picture at %.2f" % (s.max(), s.argmax() / FPS))
     for s, k in (("R", 4), ("L", 5)):  # a boot on the ground does not slide
