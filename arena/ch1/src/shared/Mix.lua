@@ -145,6 +145,29 @@ end
 -- ===== short sounds =====
 local Ids = RS:FindFirstChild("SoundIds") -- numbers of the files, made by the build out of assets/ids.json
 Ids = Ids and require(Ids) or {}
+local Cuts = require(RS:WaitForChild("Cuts"))
+if not D.cut then -- the long files lie in pieces of a minute: every sound learns in which one, and where in it
+	D.cut = true
+	for _, p in D.pack do
+		local file, from = Cuts.find(p.file, math.min(table.unpack(p.at)))
+		for i, t in p.at do
+			p.at[i] = t - from
+		end
+		p.file = file
+	end
+	for _, p in D.loop do
+		local file, from = Cuts.find(p.file, p.from)
+		p.file, p.from, p.to = file, p.from - from, p.to - from
+	end
+	for old, pieces in Cuts.list do
+		if D.id[old] then
+			D.id[old] = nil
+			for _, piece in pieces do
+				D.id[piece[1]] = 0
+			end
+		end
+	end
+end
 for name, piece in table.clone(D.pack) do -- the sounds of 30 Dec 2026 (audio/recipes/el.py) go before the old ones. A file that is not up yet: the old one stays
 	local own = string.match(name, "^el_(.+)")
 	if own and (Ids[piece.file] or D.id[piece.file] or 0) ~= 0 then
@@ -185,7 +208,8 @@ local function players(file, flat) -- every file has its own players from the st
 	local p = pool[key]
 	if not p then
 		p = { at = 0 }
-		for i = 1, flat and 4 or 7 do
+		local cut = string.find(file, "_%d%d$") ~= nil -- a piece holds only a few sounds
+		for i = 1, cut and (flat and 2 or 4) or (flat and 4 or 7) do
 			local s = Instance.new("Sound")
 			s.Name, s.SoundId, s.SoundGroup, s.RollOffMode = file, url(file), G.World, Enum.RollOffMode.InverseTapered
 			local a
@@ -202,7 +226,12 @@ local function players(file, flat) -- every file has its own players from the st
 	end
 	return p
 end
-local KITS = { "HitMoves", "HitThings", "HitClicks", "HitNewA", "HitNewB", "HitNewC", "HitHands" } -- the big ones come later, Loader and whoever plays them
+local KITS = { "HitMoves", "HitThings", "HitClicks", "HitNewA", "HitNewB", "HitNewC" }
+for _, file in ipairs({ "HitHands", "HitFar" }) do
+	for _, piece in ipairs(Cuts.list[file] or {}) do
+		table.insert(KITS, piece[1])
+	end
+end -- the big ones come later, Loader and whoever plays them
 function Mix.warm(files)
 	local all = {}
 	for _, f in ipairs(files or KITS) do
@@ -229,16 +258,21 @@ function Mix.cool(files)
 		end
 	end
 end
+local ready -- one silent player for every sound file of the game. They stay, so the phone never throws a file away again
 function Mix.list()
-	local all = {}
-	for file in pairs(D.id) do
-		if url(file) and file ~= "HitFar" then -- the far things come by themselves, nobody has to wait for them
-			local s = Instance.new("Sound")
-			s.Name, s.SoundId = file, url(file)
-			table.insert(all, s)
-		end
+	if ready then
+		return ready
 	end
-	return all
+	ready = {}
+	local box = Instance.new("Folder")
+	box.Name = "Ready"
+	box.Parent = SoundService
+	for _, file in Ids do
+		local s = Instance.new("Sound")
+		s.Name, s.SoundId, s.Volume, s.Parent = tostring(file), type(file) == "number" and "rbxassetid://" .. string.format("%d", file) or tostring(file), 0, box
+		table.insert(ready, s)
+	end
+	return ready
 end
 local Places
 local function find(where) -- name of a mark -> a place in the world

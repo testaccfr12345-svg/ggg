@@ -167,7 +167,31 @@ function Loader.begin(o)
 end
 
 -- ============================================================ what has to be there before he sees it
-local once = false -- the sounds of the whole game are here
+local HEAR = 200 -- s at most for all sounds the first time, then he plays and the rest comes while he does
+local sounds -- all of them, one job for the whole game (user, 30 Dec 2026: "load all", nothing may load while he plays)
+local heard = false
+local function silent(list, stop, tell) -- every sound runs once at volume 0: then the phone has really unpacked it
+	for i = 1, #list, 8 do
+		local some = table.move(list, i, math.min(i + 7, #list), 1, {})
+		for _, s in some do
+			if s.IsLoaded then
+				s.Volume = 0
+				s:Play()
+			end
+		end
+		local till = os.clock() + 0.15
+		repeat
+			task.wait()
+		until os.clock() > till
+		for _, s in some do
+			s:Stop()
+		end
+		tell(math.min(1, (i + 7) / #list))
+		if os.clock() > stop then
+			return
+		end
+	end
+end
 local function pictures(o) -- the addresses this thing needs from the net
 	if o:IsA("MeshPart") then
 		return o.MeshId, o.TextureID
@@ -224,9 +248,9 @@ local function things(map, film) -- -> what has to be there, what may come while
 		scan(x, soon)
 		walls(x, soon)
 	end
-	for name, fn in { Voice = "warm", Mix = "list" } do -- the voices of this part every time, all short sounds the first time
+	for name, fn in { Voice = "warm" } do -- the voices of this part every time, all short sounds the first time
 		local ok, more = pcall(function()
-			return not (name == "Mix" and once) and Late.has(name, fn) and Late.get(name)[fn](workspace:GetAttribute("Mission"))
+			return Late.has(name, fn) and Late.get(name)[fn](workspace:GetAttribute("Mission"))
 		end)
 		for _, s in ok and type(more) == "table" and more or {} do
 			if typeof(s) == "Instance" and s:IsA("Sound") then
@@ -234,7 +258,6 @@ local function things(map, film) -- -> what has to be there, what may come while
 			end
 		end
 	end
-	once = true
 	if map then -- what stands next to him first
 		local rows, from = {}, {}
 		local start, me = Places.mark("PlayerStart"), Players.LocalPlayer.Character
@@ -308,6 +331,9 @@ local function load(o, mine, tell) -- tell(0..1)
 	local function over()
 		return number ~= mine or os.clock() > stop or os.clock() - math.max(since, Fetch.news) > STILL
 	end
+	if not sounds and Late.has("Mix", "list") then -- first in the queue, before every picture
+		sounds = Fetch.job(table.clone(Late.get("Mix").list()), 1)
+	end
 	local map = Places.whole(o.map, LIMIT, function() -- it asks every frame
 		local m = Places.map()
 		tell(m and 0.35 * math.min(0.9, #m:GetDescendants() / math.max(1, m:GetAttribute("Count") or 1)) or 0)
@@ -356,9 +382,20 @@ local function load(o, mine, tell) -- tell(0..1)
 	near = Fetch.job(soon, 4)
 	rest = Fetch.job(later, 6)
 	local whole = os.clock() + WHOLE
-	while not over() and (job.done < job.all or not film and rest.done < rest.all and os.clock() < whole) do
-		tell(0.35 + 0.45 * job.done / math.max(1, job.all))
+	local ears = os.clock() + HEAR
+	while not over() and (job.done < job.all or sounds and not heard and sounds.done < sounds.all and os.clock() < ears or not film and rest.done < rest.all and os.clock() < whole) do
+		local all, done = job.all, job.done
+		if sounds and not heard then
+			all, done = all + sounds.all * 4, done + sounds.done * 4 -- a sound is bigger than a picture
+		end
+		tell(0.35 + 0.4 * done / math.max(1, all))
 		task.wait()
+	end
+	if sounds and not heard then
+		silent(Late.get("Mix").list(), os.clock() + 8, function(p)
+			tell(0.75 + 0.05 * p)
+		end)
+		heard = sounds.done >= sounds.all
 	end
 	tell(0.8)
 	if not o.short and not film and token and token.alive then -- a look around while nobody sees it
