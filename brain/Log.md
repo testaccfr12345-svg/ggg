@@ -1418,3 +1418,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): in Rustudio show only the UI in an empty space, never the lobby/map. New icons wanted for the 4 leaderboards, 3 options each sent, waiting for his pick.
 - 2026-12-30 The Horizon (user): stone clock approved for Most played; all 9 other icons rejected, 12 new ones sent.
 - 2026-12-30 The Horizon (user): moon for Most days, crown without line for Most donated, zombie redone as a face; waiting for his OK.
+- 2026-12-30 The Horizon (user): wants a skull for Zombies killed, 4 skulls sent.
