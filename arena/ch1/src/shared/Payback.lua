@@ -209,7 +209,7 @@ P.shots = {
 		else
 			lying(kit, set)
 		end
-	end, say = { { 1.55, "M1_YOU_14", "you" } }, face = { { 0, "you", "narrow", "hard" } }, hit = { { 0.95, "tink", 0.35, SHELL } }, dark = { 0.25, 3.0, 0.5 }, sayLate = { { 0.25, "P_C2", nil, "caption" } } },
+	end, say = { { 1.55, "M1_YOU_14", "you" } }, face = { { 0, "you", "narrow", "hard" } }, hit = { { 0.95, "tink", 0.35, SHELL } }, dark = { 0.25, 4.0, 0.5 }, sayLate = { { 1.1, "P_C2", nil, "caption" } } },
 	{ id = "S26", place = "room", len = 4.5, hit = { { 3.9, "phone_on_wood", 0.7 }, { 3.95, "cup_rattle", 0.3 } } },
 	{ id = "S28", place = "room", len = 7.4, hit = { { 0.4, "buzz_hand", 0.5 }, { 3.9, "buzz_hand", 0.5 } } },
 	{ id = "S29", place = "room", len = 3.2, hit = { { 2.0, "hood", 0.3 } } },
