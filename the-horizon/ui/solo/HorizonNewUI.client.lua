@@ -27,6 +27,8 @@ local ICON = {
 	heart = "rbxassetid://140276282310400",
 	trophy = "rbxassetid://137414274118609",
 	dna = "rbxassetid://73076808998680",
+	robux = "rbxassetid://98526440420710",
+	back = "rbxassetid://111560708284255",
 }
 local DAILY = {
 	{ image = 75522883477679, need = "5 / 5", done = true },
@@ -45,6 +47,9 @@ local TABS = {
 	{ key = "fish", icon = "fish", size = 30, title = "Fish caught", heads = { "Fish" }, you = { "88", "31" },
 		rows = { { "1,264" }, { "1,020" }, { "873" }, { "740" }, { "655" }, { "590" }, { "512" }, { "468" }, { "401" }, { "377" } } },
 }
+local DONATIONS = { { 100, "100" }, { 1000, "1,000" }, { 10000, "10,000" }, { 100000, "100,000" } }
+local DONATED = { 1200, 350 }
+local YOU_DONATED = 0
 local ACCENT = Color3.fromRGB(233, 185, 73)
 local TEXT = Color3.fromRGB(237, 232, 220)
 local DARK = Color3.fromRGB(27, 26, 20)
@@ -245,6 +250,100 @@ local function tap(btn, fn)
 	end)
 end
 
+local function popup(card, popF, spot, skip)
+	popF.set(0)
+	card.Visible = false
+	local behind = curtain(skip)
+	local shade = make("TextButton", { Name = card.Name .. "Shade", Position = at(-300, -300), Size = dim2(1, 600, 1, 600), Text = "", AutoButtonColor = false, ZIndex = 4, Visible = false }, gui)
+	local open = false
+	local turn = 0
+	local function pop(on)
+		if open == on then
+			return false
+		end
+		open = on
+		turn += 1
+		local mine = turn
+		if on then
+			shade.Visible = true
+			behind.hide(lobby.Pages)
+			task.delay(ANIM.pageOut, function()
+				if mine ~= turn then
+					return
+				end
+				card.Visible = true
+				slide(card, spot - at(0, ANIM.popRise), spot, ANIM.popIn, QUINT, OUT)
+				popF.to(1, ANIM.popIn, QUINT, OUT)
+			end)
+		else
+			popF.to(0, ANIM.popOut, QUAD, IN)
+			task.delay(ANIM.popOut + 0.01, function()
+				if mine ~= turn then
+					return
+				end
+				card.Visible = false
+				behind.show(lobby.Pages)
+				task.wait(ANIM.tabIn)
+				if mine == turn then
+					shade.Visible = false
+				end
+			end)
+		end
+		return true
+	end
+	return pop, shade
+end
+
+local function donateWindow()
+	local f = fader()
+	local card = round(make("Frame", { Name = "DonateWindow", AnchorPoint = MIDDLE, Position = dim2(0.5, 0, 0, 372), Size = at(760, 412), BackgroundColor3 = PANEL, BackgroundTransparency = PANEL_T, Active = true, ZIndex = 20 }, gui:WaitForChild("Top"), f), 14)
+	local Z = { ZIndex = 22 }
+	label(card, "Donate", 45, at(24, 17), at(500, 44), f, Z)
+	label(card, "Your support helps The Horizon grow.", 27, at(24, 58), at(600, 28), f, { TextTransparency = 0.4, ZIndex = 22 })
+	make("Frame", { Name = "Line", Position = at(24, 314), Size = at(712, 2), BackgroundColor3 = TEXT, BackgroundTransparency = 0.88, ZIndex = 21 }, card, f)
+	local back = round(make("TextButton", { Name = "BackButton", Position = at(24, 336), Size = at(140, 56), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
+	stroke(back, 0.86, f)
+	picture(back, ICON.back, 26, 29, 28, TEXT, f, Z)
+	label(back, "Back", 32, at(50, 0), dim2(1, -54, 1, 0), f, Z)
+	label(card, "You will be", 25, at(188, 335), at(200, 25), f, { TextTransparency = 0.4, ZIndex = 22 })
+	local spot = label(card, "", 40, at(188, 356), at(240, 38), f, Z)
+	local send = round(make("TextButton", { Name = "Send", Position = at(464, 336), Size = at(272, 56), BackgroundColor3 = ACCENT, BackgroundTransparency = 0, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
+	local sendText = label(send, "", 36, at(0, -1), UDim2.fromScale(1, 1), f, { TextXAlignment = CENTER, TextColor3 = DARK, ZIndex = 22 })
+	local marks = {}
+	local function pick(i)
+		local total, above = YOU_DONATED + DONATIONS[i][1], 0
+		for _, n in ipairs(DONATED) do
+			if n > total then
+				above += 1
+			end
+		end
+		spot.Text = above + 1 .. (({ "st", "nd", "rd" })[above + 1] or "th") .. " place"
+		sendText.Text = "Donate R$ " .. DONATIONS[i][2]
+		for k, m in ipairs(marks) do
+			f.look(m, { BackgroundTransparency = k == i and 0 or 1 })
+		end
+	end
+	for i, d in ipairs(DONATIONS) do
+		local b = round(make("TextButton", { Name = "Amount" .. i, Position = at(24 + (i - 1) % 2 * 361, 104 + math.floor((i - 1) / 2) * 96), Size = at(351, 86), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
+		marks[i] = creamFade(b, false, 12, f)
+		marks[i].ZIndex = 21
+		picture(b, ICON.robux, 38, 44, 43, ACCENT, f, Z)
+		label(b, d[2], 42, at(78, 0), dim2(1, -90, 1, -2), f, Z)
+		tap(b, function()
+			pick(i)
+		end)
+	end
+	local pop = popup(card, f, dim2(0.5, 0, 0, 372), {})
+	tap(back, function()
+		pop(false)
+	end)
+	tap(send, function() end)
+	return function()
+		pick(2)
+		pop(true)
+	end
+end
+
 local home = lobby.Main.Second
 local menu = home.MenuButtons
 local update = home.UpdatePanel
@@ -317,26 +416,7 @@ local function boardPart()
 	local hidden = make("Frame", { Name = "OldTabs", Visible = false }, nav)
 	nav:FindFirstChild("SupportTab", true).Parent.Parent = hidden
 	local support = make("Frame", { Name = "SupportHolder", Size = UDim2.fromScale(1, 1), Visible = false }, content)
-	local veil = make("CanvasGroup", { Name = "SupportFade", Size = UDim2.fromScale(1, 1), GroupTransparency = 1, Visible = false }, content)
-	local supportUs = content.SupportUs
-	supportUs.Parent = support
-	local veilTween
-	local function fadeVeil(to, time, style, dir)
-		if veilTween then
-			veilTween:Cancel()
-		end
-		veilTween = TweenService:Create(veil, TweenInfo.new(time, style, dir), { GroupTransparency = to })
-		veilTween:Play()
-	end
-	local function supportNow(on)
-		if veilTween then
-			veilTween:Cancel()
-		end
-		supportUs.Parent = support
-		support.Visible = on
-		veil.Visible = false
-	end
-
+	content.SupportUs.Parent = support
 	local tabs = make("Frame", { Name = "LeaderboardTabs", Position = at(20, 118), Size = dim2(1, -40, 0, 320), Visible = false }, nav)
 	local HOME = at(24, 20)
 	local page = make("Frame", { Name = "Leaderboard", Position = HOME, Size = dim2(1, -48, 0, 532), Visible = false }, content)
@@ -469,19 +549,8 @@ local function boardPart()
 		navSub.Text = b
 	end
 	local function leave()
-		if page.Visible then
-			pageF.to(0, ANIM.tabOut, QUAD, IN)
-			slide(page, nil, HOME - at(0, ANIM.tabLift), ANIM.tabOut, QUAD, IN)
-		else
-			if support.Visible then
-				veil.GroupTransparency = 0
-			end
-			supportUs.Parent = veil
-			support.Visible = false
-			veil.Visible = true
-			fadeVeil(1, ANIM.tabOut, QUAD, IN)
-			slide(veil, nil, at(0, -ANIM.tabLift), ANIM.tabOut, QUAD, IN)
-		end
+		pageF.to(0, ANIM.tabOut, QUAD, IN)
+		slide(page, nil, HOME - at(0, ANIM.tabLift), ANIM.tabOut, QUAD, IN)
 	end
 	local function show(tab)
 		if shown == tab.key then
@@ -497,7 +566,6 @@ local function boardPart()
 		if mine ~= turn then
 			return
 		end
-		supportNow(false)
 		page.Visible = true
 		pageF.set(0)
 		draw(tab)
@@ -511,28 +579,7 @@ local function boardPart()
 			show(tab)
 		end)
 	end
-	tap(donate, function()
-		turn += 1
-		local mine = turn
-		leave()
-		task.wait(ANIM.tabOut)
-		if mine ~= turn then
-			return
-		end
-		shown = nil
-		paintTabs()
-		page.Visible = false
-		setTitle("Support", "Your support helps The Horizon grow.")
-		supportUs.Parent = veil
-		veil.GroupTransparency = 1
-		veil.Visible = true
-		fadeVeil(0, ANIM.tabIn, QUINT, OUT)
-		slide(veil, at(0, -ANIM.tabRise), at(0, 0), ANIM.tabIn, QUINT, OUT)
-		task.wait(ANIM.tabIn)
-		if mine == turn then
-			supportNow(true)
-		end
-	end)
+	tap(donate, donateWindow())
 	local function watch()
 		local now = navTitle.Text
 		if now == "Support us" then
@@ -540,17 +587,15 @@ local function boardPart()
 			tabs.Visible = true
 			shown = "played"
 			paintTabs()
-			supportNow(false)
 			page.Visible = true
 			place(page, HOME)
 			pageF.set(1)
 			draw(TABS[1])
 			setTitle("Leaderboard", "New winners every month.")
-		elseif now ~= "Leaderboard" and now ~= "Support" then
+		elseif now ~= "Leaderboard" then
 			tabs.Visible = false
 			turn += 1
 			page.Visible = false
-			supportNow(false)
 		end
 	end
 	navTitle:GetPropertyChangedSignal("Text"):Connect(function()
@@ -645,54 +690,17 @@ local function hardcorePart()
 	end
 
 	local popF = fader()
-	popF.set(0)
-	local behind = curtain(f.items)
-	local shade = make("TextButton", { Name = "HardcoreShade", Position = at(-300, -300), Size = dim2(1, 600, 1, 600), Text = "", AutoButtonColor = false, ZIndex = 4, Visible = false }, gui)
 	local box = makeConfirm({ make = function(class, props, parent)
 		return make(class, props, parent, popF)
 	end, look = popF.look, parent = gui.Top, z = 20, text = TEXT, accent = ACCENT, dark = DARK, panel = PANEL, danger = Color3.fromRGB(196, 85, 63) })
 	box.card.Name = "HardcoreWarning"
 	popF.look(box.card, { BackgroundTransparency = PANEL_T })
+	popF.clear(box.close)
 	box.set({ title = "Hardcore", note = "You only get one life. When everyone in your world is dead, it is deleted forever.", yes = "I understand" })
-	local open = false
-	local turn = 0
-	local function pop(on)
-		if open == on then
-			return
-		end
-		open = on
-		turn += 1
-		local mine = turn
-		if on then
-			shade.Visible = true
-			behind.hide(pages)
-			task.delay(ANIM.pageOut, function()
-				if mine ~= turn then
-					return
-				end
-				box.card.Visible = true
-				slide(box.card, dim2(0.5, 0, 0.5, -ANIM.popRise), UDim2.fromScale(0.5, 0.5), ANIM.popIn, QUINT, OUT)
-				popF.to(1, ANIM.popIn, QUINT, OUT)
-			end)
-		else
-			popF.to(0, ANIM.popOut, QUAD, IN)
-			task.delay(ANIM.popOut + 0.01, function()
-				if mine ~= turn then
-					return
-				end
-				box.card.Visible = false
-				behind.show(pages)
-				task.wait(ANIM.tabIn)
-				if mine == turn then
-					shade.Visible = false
-				end
-			end)
-		end
-	end
+	local pop, shade = popup(box.card, popF, UDim2.fromScale(0.5, 0.5), f.items)
 	local function cancel()
-		if open then
+		if pop(false) then
 			set(false)
-			pop(false)
 		end
 	end
 	tap(hard, function()
@@ -714,7 +722,6 @@ local function hardcorePart()
 		end
 	end)
 	tap(box.cancel, cancel)
-	tap(box.close, cancel)
 	tap(shade, cancel)
 	tap(box.ok, function()
 		pop(false)

@@ -1079,3 +1079,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - He wants the confirm card (Hardcore warning) to look like the gift window: ONLY background and blur, size stays. Done: panel see-through 0.32, page behind fades away, blurred lobby stays, page comes back after. Do the same for the other confirm cards when he says open/publish.
 - New UIs use the lobby's own open/close animation. Cavemen load before the Leaderboard opens. Tested in the empty place only, not in the real lobby.
 - Donate redesign: picture with A (like gift window), B (pop-up list), C (drops from the button), D (on the page) sent. My pick A. Waiting for his letter. "You will be 2nd place" = my idea.
+- He PICKED donate A (like the gift window). Built (UI only, buys nothing yet): pick amount, place line, Back returns to the leaderboard. Pop-ups never get an X when there is a Cancel button: X removed from the confirm card.
+- Open question: the old Support page had "Join the group" (2 free spins) and "Like the game"; nothing opens that page now.
