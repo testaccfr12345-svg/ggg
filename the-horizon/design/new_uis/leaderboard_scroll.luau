@@ -91,17 +91,7 @@ function Hard()
  for b,e in pairs(E) do b.Size=U(1/3,-20/3,1,0) local k=0 for _,x in ipairs(b:GetChildren()) do if x:IsA("TextLabel") then if x.TextSize>30 then x.Text=e[1] else x.Text=e[2] x.TextTruncate=Enum.TextTruncate.None end x.Size=U(1,-20,0,x.Size.Y.Offset) end end end
  for _,x in ipairs(s:GetChildren()) do if x:IsA("Frame") then x.Visible=false end end
  for _,x in ipairs(h:GetDescendants()) do print("HC",x.Name,x.ClassName) end end
-
-local SA,SB
-local function resets(vis) local _,c=pages() local pg=c:FindFirstChild("TopSupporters",true) for _,x in ipairs(pg:GetDescendants()) do if x:IsA("TextLabel") and x.Text=="2 days left" then x.Visible=vis end end end
-local function don(par,pos,sz,col,h,z) local b=rnd(mk("Frame",{Position=pos,Size=sz,BackgroundColor3=col,BackgroundTransparency=0,ZIndex=5},par),12) local w=mk("Frame",{AnchorPoint=Vector2.new(.5,0),Position=U(.5,0,0,0),Size=U(0,h+10+math.floor(z*2.1),1,0),ZIndex=5},b) ic(w,HEART,h,h/2,sz.Y.Offset/2,D,{ZIndex=6}) tx(w,"Donate",z,F(h+8,0),U(1,-h,1,0),{TextColor3=D,ZIndex=6}) return b end
-function SupA() NB() resets(false)
- SA=don(cur,U(1,-184,0,-4),F(184,58),A,38,36)
- tx(cur,"2 days left",23,F(150,6),F(150,34),{TextTransparency=.4,Name="Left2"}) end
-function SupB() SA:Destroy() cur.Left2:Destroy() resets(true) local n=pages()
- for _,x in ipairs(n:GetChildren()) do if x:IsA("Frame") and x.Visible and x.Position.Y.Offset>=118 and x.Name~="BackButton" then x.Position=x.Position+F(0,48) end end
- SB=don(n,F(20,94),F(n.Size.X.Offset-40,58),T,36,34) print("UIN",n.Size,n.AbsoluteSize) if n.Size.X.Offset<100 then SB.Size=U(1,-40,0,58) end end
 local function at(t,f) task.delay(t,function() local ok,e=pcall(f) print("UI",t,ok,e) end) end
 local hold=mk("Frame",{Size=F(2,2),ClipsDescendants=true},g) for _,n in ipairs({101,102,104,105,112,113}) do mk("ImageLabel",{Image=I(n),Size=F(2,2),ImageTransparency=.98},hold) end for _,n in ipairs({75522883477679,129088461418397,121214031929295}) do mk("ImageLabel",{Image="rbxassetid://"..n,Size=F(2,2),ImageTransparency=.98},hold) end
 local function pl() for _,x in ipairs(g:GetDescendants()) do if x:IsA("ImageLabel") then if x.Image=="rbxassetid://78321346624602" then x.Image=I(109) elseif x.Image=="rbxassetid://140045288233909" then x.Image=I(106) end end end end pl()
-at(13,Board) at(1,function() for k=1,3 do man(hold2,k,1,2,2,2) end end) at(13.3,SupA) at(24,SupB)
+at(13,Board) at(1,function() for k=1,3 do man(hold2,k,1,2,2,2) end end) at(13.3,NB)
