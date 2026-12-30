@@ -1434,3 +1434,8 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): Codes icon A (key) approved; waiting for his go to upload both icons and build.
 - 2026-12-30 The Horizon (user): Daily window must show the reward clearly; new version with a big reward card sent.
 - 2026-12-30 The Hit (user): NEXT = the ANIMATIONS OF MISSION 1: check every single one, in my own Rustudio, fix what looks unrealistic. RULE: BE AUTONOMOUS: when he says something, research a lot, study a lot, do a lot by myself, do not depend on him. But do not waste many tokens.
+- 2026-12-30 The Horizon (user): "+1" reward rejected as just text; reward now shown as the real spin wheel, small.
+- 2026-12-30 The Horizon (user): reward as small spin wheel rejected; only the gold SPIN ball sent.
+- 2026-12-30 The Horizon (user): Daily tasks window ok; asked for better tasks, list recommended.
+- 2026-12-30 The Horizon (user): 9 daily tasks ok, number 4 swapped to wooden spikes; NOT ingame, NOT published until he says so.
+- 2026-12-30 The Horizon (user): zombie task shows the real zombie instead of the skull.
