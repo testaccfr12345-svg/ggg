@@ -1357,3 +1357,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): no spawn / chop tree videos, already done. New idea sent: lead zombies into a bear.
 - 2026-12-30 The Horizon (user): bear idea rejected, he records himself. No more video ideas, only edit and caption.
 - 2026-12-30 The Horizon (user): I tell him the exact steps in game, he records, I edit. First steps = horde night at the house, sent.
+- 2026-12-30 The Hit (user, version 21): THE SOUND WORKS on his phone. He asks if we can make new sounds for each one with ElevenLabs. Not started: first the cost and his yes.
