@@ -1444,3 +1444,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: Daily design approved ("put it in rustudio"). UI script ready + 3 icons uploaded; waiting for his Rustudio to answer. Nothing published.
 - 2026-12-30 The Horizon (user): the 3 Daily icons (key, gift, zombie) are public now.
 - 2026-12-30 The Horizon: Daily UI installed and saved in NewUIs.rbxl on his phone.
+- 2026-12-31 The Hit (user): opening scene, talk between Vargo and Marco REJECTED ("talks about friday, no more friday, doesnt make sense"). New words without Friday proposed: "Twelve thousand, Marco. I came myself." / "I paid you for this garage. Twice." / "And you'll pay a third time." / "No. I'm done paying you." / "Then I take something else." / "Now we're even." Waits for his ok (4 new voice lines + upload).
