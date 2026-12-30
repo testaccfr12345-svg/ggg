@@ -30,22 +30,14 @@ N='''local function dailyPart()
 	end
 	make("Frame", { Position = at(601, 24), Size = at(2, 302), BackgroundColor3 = TEXT, BackgroundTransparency = 0.88, ZIndex = 21 }, card, f)
 	local prize = make("Frame", { Name = "Reward", Position = at(624, 14), Size = at(252, 312), BackgroundTransparency = 1, ZIndex = 21 }, card)
-	local CX, CY, R = 126, 132, 101
-	for i = 0, 55 do
-		local a = i / 56 * math.pi * 2
-		make("Frame", { AnchorPoint = MIDDLE, Position = at(CX + R * math.cos(a), CY + R * math.sin(a)), Size = at(6, 2), Rotation = math.deg(a) + 90, BackgroundColor3 = TEXT, BackgroundTransparency = 0.8, ZIndex = 21 }, prize, f)
-	end
-	for i, id in ipairs({ "rbxassetid://134703443523875", "rbxassetid://114308483878858", "rbxassetid://84312041849462", "rbxassetid://77761035149012", "rbxassetid://98463663692815", "rbxassetid://101734345778856", "rbxassetid://128252861673544", "rbxassetid://83510710583566" }) do
-		local a = (i - 1) / 8 * math.pi * 2 - math.pi / 2
-		picture(prize, id, 54, CX + R * math.cos(a), CY + R * math.sin(a), TEXT, f, Z)
-	end
-	local ball = round(make("Frame", { AnchorPoint = MIDDLE, Position = at(CX, CY), Size = at(118, 118), BackgroundColor3 = WHITE, BackgroundTransparency = 0, ZIndex = 22 }, prize, f), 59)
+	local CX, CY = 126, 129
+	local ball = round(make("Frame", { AnchorPoint = MIDDLE, Position = at(CX, CY), Size = at(206, 206), BackgroundColor3 = WHITE, BackgroundTransparency = 0, ZIndex = 22 }, prize, f), 103)
 	local og = Instance.new("UIGradient")
 	og.Rotation = 55
 	og.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(248, 220, 146)), ColorSequenceKeypoint.new(0.45, ACCENT), ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 120, 24)) })
 	og.Parent = ball
-	label(ball, "SPIN", 43, at(0, -1), UDim2.fromScale(1, 1), f, { TextXAlignment = CENTER, TextColor3 = DARK, ZIndex = 23 })
-	label(prize, "1 free spin", 44, at(0, 266), at(252, 46), f, { TextXAlignment = CENTER, ZIndex = 22 })
+	label(ball, "SPIN", 70, at(0, -2), UDim2.fromScale(1, 1), f, { TextXAlignment = CENTER, TextColor3 = DARK, ZIndex = 23 })
+	label(prize, "1 free spin", 44, at(0, 258), at(252, 46), f, { TextXAlignment = CENTER, ZIndex = 22 })
 	make("Frame", { Position = at(24, 344), Size = at(852, 2), BackgroundColor3 = TEXT, BackgroundTransparency = 0.88, ZIndex = 21 }, card, f)
 	local back = round(make("TextButton", { Name = "BackButton", Position = at(24, 366), Size = at(140, 56), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
 	stroke(back, 0.86, f)
@@ -66,4 +58,4 @@ end
 s=s[:i]+N+s[j:]
 # the page that is blurred behind is the main menu here
 s=s.replace('c.Name ~= "Pages" then','c.Name ~= (lobby.Pages.Visible and "Pages" or "Main") then').replace('behind.hide(lobby.Pages)','behind.hide(lobby.Pages.Visible and lobby.Pages or lobby.Main)')
-P.patch('new3.rbxl','dI.rbxl',{int(k):s}); open('dI.lua','w').write(s)
+P.patch('new3.rbxl','dJ.rbxl',{int(k):s}); open('dJ.lua','w').write(s)
