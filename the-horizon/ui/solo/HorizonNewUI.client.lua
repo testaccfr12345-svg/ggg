@@ -345,7 +345,26 @@ local function donateWindow()
 	local send = round(make("TextButton", { Name = "Send", Position = at(464, 336), Size = at(272, 56), BackgroundColor3 = ACCENT, BackgroundTransparency = 0, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
 	local sendText = label(send, "", 36, at(0, -1), UDim2.fromScale(1, 1), f, { TextXAlignment = CENTER, TextColor3 = DARK, ZIndex = 22 })
 	local marks = {}
-	local function pick(i)
+	local lights, words = {}, make("NumberValue", {})
+	local picks = 0
+	words.Changed:Connect(function(v)
+		f.look(spot, { TextTransparency = v })
+		f.look(sendText, { TextTransparency = v })
+	end)
+	local function light(m)
+		local v = make("NumberValue", { Value = 1 })
+		local fade = m:FindFirstChildOfClass("UIGradient")
+		v.Changed:Connect(function(t)
+			f.look(m, { BackgroundTransparency = t })
+			fade.Offset = Vector2.new(0, t * 0.45)
+		end)
+		return v
+	end
+	local function glide(v, goal, time)
+		TweenService:Create(v, TweenInfo.new(time, Enum.EasingStyle.Sine, OUT), { Value = goal }):Play()
+	end
+	local chosen = 2
+	local function write(i)
 		local total, above = YOU_DONATED + DONATIONS[i][1], 0
 		for _, n in ipairs(DONATED) do
 			if n > total then
@@ -354,14 +373,35 @@ local function donateWindow()
 		end
 		spot.Text = above + 1 .. (({ "st", "nd", "rd" })[above + 1] or "th") .. " place"
 		sendText.Text = "Donate R$ " .. DONATIONS[i][2]
-		for k, m in ipairs(marks) do
-			f.look(m, { BackgroundTransparency = k == i and 0 or 1 })
+	end
+	local function pick(i, now)
+		if chosen == i and not now then
+			return
 		end
+		chosen = i
+		picks += 1
+		local mine = picks
+		for k, v in ipairs(lights) do
+			glide(v, k == i and 0 or 1, now and 0 or k == i and 0.28 or 0.2)
+		end
+		if now then
+			glide(words, 0, 0)
+			write(i)
+			return
+		end
+		glide(words, 0.6, 0.08)
+		task.delay(0.08, function()
+			if mine == picks then
+				write(i)
+				glide(words, 0, 0.2)
+			end
+		end)
 	end
 	for i, d in ipairs(DONATIONS) do
 		local b = round(make("TextButton", { Name = "Amount" .. i, Position = at(24 + (i - 1) % 2 * 361, 104 + math.floor((i - 1) / 2) * 96), Size = at(351, 86), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
 		marks[i] = creamFade(b, false, 12, f)
 		marks[i].ZIndex = 21
+		lights[i] = light(marks[i])
 		picture(b, ICON.robux, 38, 44, 43, ACCENT, f, Z)
 		label(b, d[2], 42, at(78, 0), dim2(1, -90, 1, -2), f, Z)
 		tap(b, function()
@@ -374,7 +414,7 @@ local function donateWindow()
 	end)
 	tap(send, function() end)
 	return function()
-		pick(2)
+		pick(2, true)
 		pop(true)
 	end
 end
