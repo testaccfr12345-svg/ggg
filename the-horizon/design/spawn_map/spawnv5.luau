@@ -3,7 +3,6 @@ local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
 for _, g in ipairs(pg:GetChildren()) do if g:IsA("ScreenGui") then g.Enabled = false end end
 local PICK = 1
 local TEXT, DARK, ACCENT, PANEL = Color3.fromRGB(237,232,220), Color3.fromRGB(27,26,20), Color3.fromRGB(233,185,73), Color3.fromRGB(16,21,19)
-local INK = Color3.fromRGB(48,29,14)
 local FONT = Enum.Font.PatrickHand
 local LEFT, CENTER, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Center, Enum.TextXAlignment.Right
 local function new(c,p,par) local i=Instance.new(c) for k,v in pairs(p) do i[k]=v end i.Parent=par return i end
@@ -26,26 +25,25 @@ local PLACES={
 local X,W=84,640
 local sel=PLACES[PICK]
 local K=1080/1640
-local X0,Y0,IW,IH=52,62,1538,1702
 local mx=(X+W+VW)/2-818*K
 local my=540-908*K
+root.BackgroundColor3=Color3.fromRGB(26,60,69)
+new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000003",Size=UDim2.fromScale(1,1),ScaleType=Enum.ScaleType.Crop},root)
 local map=new("Frame",{BackgroundTransparency=1,Position=UDim2.fromOffset(mx,my),Size=UDim2.fromOffset(1640*K,1826*K)},root)
-new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000002",Position=UDim2.fromOffset((X0-IW-260)*K,Y0*K),Size=UDim2.fromOffset((IW*3+260)*K,IH*K)},map)
-for _,f in ipairs({{"Desert",380,1480},{"Arctic",820,330}}) do
-	text(map,f[1],30,f[2]*K-150,f[3]*K,300,34,{TextXAlignment=CENTER,TextColor3=INK,TextTransparency=.3})
+new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000002",Position=UDim2.fromOffset(60*K,85*K),Size=UDim2.fromOffset(1520*K,1650*K)},map)
+for _,f in ipairs({{"Desert",389,1486},{"Arctic",816,236},{"Snow",912,600},{"Sand islands",372,1080}}) do
+	text(map,f[1],30,f[2]*K-150,f[3]*K,300,34,{TextXAlignment=CENTER,TextTransparency=.28})
 end
 for i,p in ipairs(PLACES) do
 	local on=i==PICK
 	local up=p.side
-	text(map,p.name,on and 40 or 34,up and (p.x-p.r)*K-396 or p.x*K-200,up and 1418*K-22 or (p.y+p.r)*K,400,44,{TextXAlignment=up and RIGHT or CENTER,TextColor3=INK})
+	text(map,p.name,on and 40 or 34,up and (p.x-p.r)*K-396 or p.x*K-200,up and 1418*K-22 or (p.y+p.r)*K,400,44,{TextXAlignment=up and RIGHT or CENTER,TextColor3=TEXT})
 	if on then
-		new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000004",AnchorPoint=Vector2.new(.5,1),Rotation=180,Position=UDim2.fromOffset(p.x*K,(p.y-p.r)*K+6),Size=UDim2.fromOffset(68,68),ImageRectOffset=Vector2.new(256,0),ImageRectSize=Vector2.new(256,256),ImageColor3=Color3.fromRGB(176,40,28)},map)
+		new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000004",AnchorPoint=Vector2.new(.5,1),Rotation=180,Position=UDim2.fromOffset(p.x*K,(p.y-p.r)*K+6),Size=UDim2.fromOffset(68,68),ImageRectOffset=Vector2.new(256,0),ImageRectSize=Vector2.new(256,256),ImageColor3=Color3.fromRGB(222,58,40)},map)
 	end
 end
 local H=104
 local CH=92+4*H+202
-local soft=new("ImageLabel",{BackgroundTransparency=1,Image="rbxassetid://990000003",ImageColor3=Color3.fromRGB(255,255,255),Position=UDim2.fromOffset(X,104),Size=UDim2.fromOffset(W,CH),ImageRectOffset=Vector2.new((X-mx)/K-X0+IW+260,(104-my)/K-Y0),ImageRectSize=Vector2.new(W/K,CH/K)},root)
-new("UICorner",{CornerRadius=UDim.new(0,14)},soft)
 local card=new("Frame",{BackgroundColor3=PANEL,BackgroundTransparency=.32,BorderSizePixel=0,Position=UDim2.fromOffset(X,104),Size=UDim2.fromOffset(W,92+4*H+202)},root)
 new("UICorner",{CornerRadius=UDim.new(0,14)},card)
 text(card,"Where do you wake up?",50,30,8,W-60,80)
