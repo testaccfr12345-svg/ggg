@@ -1322,3 +1322,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: spawn map card must look like the gift window, button text bigger. v3 sent, waiting for OK.
 - 2026-12-30 The Horizon: spawn map must show the WHOLE map. v4 sent, waiting for OK.
 - 2026-12-30 The Horizon: user wants a new, 10x better, easy to read map. New coloured map sent, waiting for OK.
+- 2026-12-30 The Hit (user): he thinks the sounds do not load because the files are too long (longest 6:44), and says he will make a new account. Told him: sounds of another account need a permission for the game, all other files lie on the old account. Not decided yet. The check of load order and free uploads was stopped by him.
