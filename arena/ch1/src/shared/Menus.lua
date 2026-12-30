@@ -383,7 +383,7 @@ local function start(id, goOn, anew) -- the loading picture comes over the menu,
 		Menus.main()
 	end
 end
-local function continue() -- where the chapter stands, from the last checkpoint
+local function continue() -- the mission he had reached, from its beginning
 	local book = Settings.book()
 	start(book.part or Chapter.order[1], true)
 end
@@ -634,7 +634,7 @@ function build.Pause(p)
 		Menus.settings("pause")
 	end)
 	tapped(quit, function()
-		question("QUIT TO THE MENU?", "Your progress is saved.", { { "YES", function()
+		question("QUIT TO THE MENU?", "This mission starts again next time.", { { "YES", function()
 			HudText.fade(1, 0.2)
 			Menus.pause(false)
 			tell("quit")

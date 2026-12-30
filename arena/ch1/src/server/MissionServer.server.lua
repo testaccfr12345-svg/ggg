@@ -1247,8 +1247,12 @@ function keepStats() -- his time and his falls go on where they were, also when 
 		Saves.changed(P, "point")
 	end
 end
-function quit() -- back to the menu. The last checkpoint stays in his book
-	keepStats()
+function quit() -- back to the menu. His missions stay, the checkpoint does not: when he plays again this mission begins at its first second (owner, 30 Dec 2026)
+	local book = Saves.data(P)
+	if M and book and book.point and book.point.id == M.id and not replay then
+		book.point = nil
+		Saves.changed(P, "point")
+	end
 	turn += 1
 	run += 1
 	loading = nil
@@ -1694,7 +1698,7 @@ function HEAR.here() -- twice a second while the app is in front, in the phases 
 	end
 end
 local asked = false
-function HEAR.play(id, on, anew) -- the card of the chapter or CONTINUE (on = true: from the last checkpoint). No id = where the chapter stands. anew = the whole chapter from its first second
+function HEAR.play(id, on, anew) -- the card of the chapter or CONTINUE (on = true: the part he had reached, from its beginning). No id = where the chapter stands. anew = the whole chapter from its first second
 	if workspace:GetAttribute("Phase") == "loading" or asked then
 		return
 	end
@@ -1718,13 +1722,13 @@ function HEAR.play(id, on, anew) -- the card of the chapter or CONTINUE (on = tr
 	if not on then
 		id = Chapter.way(id, book.done)
 	end
-	start(id, on == true)
+	start(id) -- always from its beginning: a checkpoint only counts for TRY AGAIN (owner, 30 Dec 2026)
 end
 HEAR["next"] = function() -- NEXT on the end screen
 	if workspace:GetAttribute("Phase") == "end" and M then
 		local id = following()
 		if id then
-			start(id, replay) -- after an old part the story goes on at its checkpoint, not at the start of its part
+			start(id)
 		else
 			quit()
 		end
