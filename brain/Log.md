@@ -1401,3 +1401,8 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit (user): talking text = **C** (name above in yellow, big paint letters, thin yellow line, black brush, no head). Change only: the ENDS of the brush less painty (less frayed). 
 - 2026-12-30 The Hit: C sent with 3 calmer ends (`arena/ch1/ui/words/t2.html`): C1 fades out softly (no upload needed), C2 short rough edge, C3 clean, a little round (my pick). C2 and C3 need ONE small black picture uploaded: only with his yes. Waits.
 - 2026-12-30 The Horizon (user): crafting item names on PC must look the same as on mobile (one size). Done, in egg only.
+- 2026-12-30 The Hit (user): C2 and C3 are both good, "but better", and REMOVE the yellow line under the words. The yellow name stays.
+- 2026-12-30 The Hit: better C2 (a wide brush stroke that stops, a few short bristles) and C3 (clean, ends cut slanted, soft corners) sent, no yellow line (`arena/ch1/ui/words/strip.py`, `t3.py`). My pick: C3. Waits for C2 or C3 = also his yes to upload that one black picture.
+- 2026-12-30 The Hit (user): talking text: "do it EXACTLY like RDR2 but put the name up there" = RDR2 subtitle look, only the name stands above the line. (C2 / C3 are off.)
+- 2026-12-30 The Hit (user): talking text: VERY SIMILAR to RDR2, not an exact copy (copyright): our own drawn strip, our own free font (Merriweather), name above.
+- 2026-12-30 The Hit: talking text in the RDR2 feel sent, all drawn by us (`arena/ch1/ui/words/strip2.py`, `t4.py`): flat black strip, short bristles at the ends, thin white Merriweather, name small above. 1 = grey name, 2 = yellow name (my pick: colour we use everywhere). Waits for 1 or 2 = also his yes to upload that one black strip picture.
