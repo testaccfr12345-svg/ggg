@@ -1440,3 +1440,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): 9 daily tasks ok, number 4 swapped to wooden spikes; NOT ingame, NOT published until he says so.
 - 2026-12-30 The Horizon (user): zombie task shows the real zombie instead of the skull.
 - 2026-12-31 The Hit: **Version 27** on testing: all Mission 1 animations checked and fixed (people, gunmen, own hands), see The Hit note. Missions 1 to 6 played by bots to the end, 0 errors. Not seen in real Roblox. RULE from him: be autonomous, research a lot alone, few tokens.
+- 2026-12-30 The Horizon (user): zombie arms reaching out rejected, now arms down.
+- 2026-12-30 The Horizon: Daily design approved ("put it in rustudio"). UI script ready + 3 icons uploaded; waiting for his Rustudio to answer. Nothing published.
+- 2026-12-30 The Horizon (user): the 3 Daily icons (key, gift, zombie) are public now.
+- 2026-12-30 The Horizon: Daily UI installed and saved in NewUIs.rbxl on his phone.

@@ -28,11 +28,14 @@ local ICON = {
 	dna = "rbxassetid://73076808998680",
 	robux = "rbxassetid://98526440420710",
 	back = "rbxassetid://111560708284255",
+	key = "rbxassetid://98837176553982",
+	gift = "rbxassetid://77281045327656",
 }
-local DAILY = {
-	{ image = 75522883477679, need = "5 / 5", done = true },
-	{ image = 129088461418397, need = "26 / 40" },
-	{ image = 121214031929295, need = "0 / 3" },
+local TRAITS = { 134703443523875, 114308483878858, 84312041849462, 77761035149012, 98463663692815, 101734345778856, 128252861673544, 83510710583566 }
+local TASKS = {
+	{ { image = 75522883477679, text = "Catch 3 fish", have = 1, need = 3 }, { image = 76829177863171, text = "Place 3 wooden spikes", have = 2, need = 3 }, { image = 116914755824625, size = 100, text = "Kill 5 zombies", have = 5, need = 5 } },
+	{ { image = 121214031929295, text = "Eat 3 cooked meals", have = 3, need = 3 }, { image = 122804890575974, text = "Mine 30 stone", have = 12, need = 30 }, { image = 110725796272024, size = 134, text = "Survive 1 night", have = 0, need = 1 } },
+	{ { image = 77236087233843, text = "Grow 3 plants", have = 1, need = 3 }, { image = 99462309959366, text = "Sail to another island", have = 1, need = 1 }, { image = 129362312634283, text = "Hunt a bear", have = 0, need = 1 } },
 }
 local NAMES = { { "Kova", 156 }, { "mudfoot", 261 }, { "Nilo", 80254 }, { "Brambleroot", 1000001 }, { "saltyraft", 1000002 }, { "Junia", 1000010 }, { "oldspear", 1000020 }, { "Tavi", 1000030 }, { "driftwood", 1000040 }, { "Marlo", 1000003 } }
 local TABS = {
@@ -245,7 +248,7 @@ local function tap(btn, fn)
 end
 
 local blurred
-local function blurPage()
+local function blurPage(page)
 	if blurred then
 		blurred.f.to(0.6, ANIM.swapIn, EVEN, OUT)
 		return
@@ -255,7 +258,7 @@ local function blurPage()
 	local screen = make("SurfaceGui", { Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = size, LightInfluence = 0, ZIndexBehavior = gui.ZIndexBehavior }, part)
 	local copy = lobby:Clone()
 	for _, c in ipairs(copy:GetChildren()) do
-		if c:IsA("GuiObject") and c.Name ~= "Pages" then
+		if c:IsA("GuiObject") and c.Name ~= page.Name then
 			c:Destroy()
 		end
 	end
@@ -289,7 +292,8 @@ local function sharpPage()
 	end
 end
 
-local function popup(card, popF, spot, skip)
+local function popup(card, popF, spot, skip, page)
+	page = page or lobby.Pages
 	popF.set(0)
 	card.Visible = false
 	local behind = curtain(skip)
@@ -305,8 +309,8 @@ local function popup(card, popF, spot, skip)
 		local mine = turn
 		if on then
 			shade.Visible = true
-			blurPage()
-			behind.hide(lobby.Pages)
+			blurPage(page)
+			behind.hide(page)
 			card.Visible = true
 			slide(card, spot + at(0, ANIM.popRise), spot, ANIM.popIn, QUINT, OUT)
 			popF.to(1, ANIM.popIn, QUAD, OUT)
@@ -453,22 +457,108 @@ local function menuPart()
 	foot.VersionNote.Position = at(62, 22.6)
 end
 
-local function dailyPart()
-	local f = fader(update, "BackgroundTransparency", PANEL_T)
-	local top = update.Position.Y.Offset - update.Size.Y.Offset
-	local box = make("Frame", { Name = "Daily", Position = at(update.Position.X.Offset, top - 112), Size = at(420, 100) }, home)
-	round(make("Frame", { Position = at(20, 20.5), Size = at(8, 8), BackgroundColor3 = ACCENT, BackgroundTransparency = 0 }, box, f), 2)
-	label(box, "Daily", 25, at(36, 12), at(80, 23), f, { TextColor3 = ACCENT })
-	picture(box, ICON.dna, 28, 306, 24, ACCENT, f)
-	label(box, "1 free spin", 24, at(20, 12), at(380, 24), f, { TextXAlignment = RIGHT })
-	local x = 20
-	for i, task in ipairs(DAILY) do
-		picture(box, "rbxassetid://" .. task.image, 32, x + 16, 67, WHITE, f)
-		label(box, task.done and "Done" or task.need, 25, at(x + 38, 47), at(70, 40), f, { TextColor3 = task.done and ACCENT or TEXT })
-		x += i == 1 and 92 or 104
+local function badge(btn, f, z)
+	local b = round(make("Frame", { Name = "New", AnchorPoint = MIDDLE, Position = dim2(1, -5, 0, 3), Size = at(24, 24), BackgroundColor3 = ACCENT, BackgroundTransparency = 0, ZIndex = z }, btn, f), 12)
+	label(b, "1", 20, at(0, 0), UDim2.fromScale(1, 1), f, { TextXAlignment = CENTER, TextColor3 = DARK, ZIndex = z + 1 })
+end
+local function goldBall(parent, x, y, size, words, f, z)
+	local ball = round(make("Frame", { AnchorPoint = MIDDLE, Position = dim2(x, 0, 0, y), Size = at(size, size), BackgroundColor3 = WHITE, BackgroundTransparency = 0, ZIndex = z }, parent, f), size / 2)
+	make("UIGradient", { Rotation = 55, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(248, 220, 146)), ColorSequenceKeypoint.new(0.45, ACCENT), ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 120, 24)) }) }, ball)
+	label(ball, "SPIN", words, at(0, -2), UDim2.fromScale(1, 1), f, { TextXAlignment = CENTER, TextColor3 = DARK, ZIndex = z + 1 })
+end
+
+local function tasksWindow(page)
+	local f = fader()
+	local Z = { ZIndex = 22 }
+	local card = round(make("Frame", { Name = "TasksWindow", AnchorPoint = MIDDLE, Position = dim2(0.5, 0, 0, 372), Size = at(900, 444), BackgroundColor3 = PANEL, BackgroundTransparency = PANEL_T, Active = true, ZIndex = 20 }, topCanvas, f), 14)
+	label(card, "Daily tasks", 45, at(24, 17), at(500, 44), f, Z)
+	label(card, "Finish all 3 and the free spin is yours.", 27, at(24, 58), at(540, 28), f, { TextTransparency = 0.4, ZIndex = 22 })
+	local days = {}
+	for d, set in ipairs(TASKS) do
+		local group = make("Frame", { Name = "Day" .. d, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 21 }, card)
+		days[d] = group
+		for i, q in ipairs(set) do
+			local done = q.have >= q.need
+			local c = round(make("Frame", { Position = at(24 + (i - 1) * 188, 104), Size = at(180, 222), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, ZIndex = 21 }, group, f), 12)
+			if done then
+				creamFade(c, true, 12, f).ZIndex = 21
+			end
+			picture(c, "rbxassetid://" .. q.image, q.size or 88, 90, 60, WHITE, f, Z)
+			label(c, q.text, 27, at(6, 114), at(168, 56), f, { TextXAlignment = CENTER, TextWrapped = true, LineHeight = 0.9, ZIndex = 22 })
+			label(c, done and "Done" or q.have .. " / " .. q.need, 35, at(0, 174), at(180, 36), f, { TextXAlignment = CENTER, TextColor3 = done and ACCENT or TEXT, ZIndex = 22 })
+		end
 	end
-	local skip = round(make("TextButton", { Name = "Skip", AnchorPoint = Vector2.new(1, 0.5), Position = at(400, 67), Size = at(96, 44), BackgroundColor3 = ACCENT, BackgroundTransparency = 0, AutoButtonColor = false, Font = Enum.Font.PatrickHand, Text = "Skip R$ 15", TextSize = 26, TextColor3 = DARK }, box, f), 10)
+	make("Frame", { Position = at(601, 24), Size = at(2, 302), BackgroundColor3 = TEXT, BackgroundTransparency = 0.88, ZIndex = 21 }, card, f)
+	local prize = make("Frame", { Name = "Reward", Position = at(624, 14), Size = at(252, 312), ZIndex = 21 }, card)
+	goldBall(prize, 0.5, 129, 206, 70, f, 22)
+	label(prize, "1 free spin", 44, at(0, 258), at(252, 46), f, { TextXAlignment = CENTER, ZIndex = 22 })
+	make("Frame", { Position = at(24, 344), Size = at(852, 2), BackgroundColor3 = TEXT, BackgroundTransparency = 0.88, ZIndex = 21 }, card, f)
+	local back = round(make("TextButton", { Name = "BackButton", Position = at(24, 366), Size = at(140, 56), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
+	stroke(back, 0.86, f)
+	picture(back, ICON.back, 26, 29, 28, TEXT, f, Z)
+	label(back, "Back", 32, at(50, 0), dim2(1, -54, 1, 0), f, Z)
+	label(card, "New tasks in", 25, at(188, 365), at(200, 25), f, { TextTransparency = 0.4, ZIndex = 22 })
+	local left = label(card, "", 40, at(188, 386), at(240, 38), f, Z)
+	local skip = round(make("TextButton", { Name = "Skip", Position = at(624, 366), Size = at(252, 56), BackgroundColor3 = ACCENT, BackgroundTransparency = 0, AutoButtonColor = false, Font = Enum.Font.PatrickHand, Text = "Skip R$ 15", TextSize = 36, TextColor3 = DARK, ZIndex = 21 }, card, f), 12)
+	local pop, shade = popup(card, f, dim2(0.5, 0, 0, 372), {}, page)
+	local day = 0
+	local function close()
+		pop(false)
+	end
+	tap(back, close)
+	shade.Activated:Connect(close)
 	tap(skip, function() end)
+	return function()
+		if card.Visible then
+			return
+		end
+		day = day % #days + 1
+		for d, group in ipairs(days) do
+			group.Visible = d == day
+		end
+		local hours = math.ceil((86400 - os.time() % 86400) / 3600)
+		left.Text = hours .. (hours == 1 and " hour" or " hours")
+		pop(true)
+	end
+end
+
+local function geneticsPart(go, MAIN)
+	badge(menu.GeneticsButton, fader(update, "BackgroundTransparency", PANEL_T), 6)
+	local page = make("Frame", { Name = "GeneticsPage", Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 3 }, lobby)
+	local first = make("Frame", { Name = "First", Size = UDim2.fromScale(1, 1), ZIndex = 3 }, page)
+	local second = make("Frame", { Name = "Second", Size = UDim2.fromScale(1, 1), ZIndex = 3 }, page)
+	local f1, f2 = fader(), fader()
+	label(first, "Genetics", 97, at(40, 84), at(600, 68), f1, { ZIndex = 3 })
+	local function button(name, x, w, icon, size)
+		local b = round(make("TextButton", { Name = name, Position = at(x, 636), Size = at(w, 48), BackgroundColor3 = PANEL, BackgroundTransparency = PANEL_T, Text = "", AutoButtonColor = false, ZIndex = 3 }, first, f1), 11)
+		stroke(b, 0.84, f1)
+		picture(b, ICON[icon], size, 26, 24, TEXT, f1, { ZIndex = 4 })
+		label(b, name, 30, at(44, 0), dim2(1, -46, 1, 0), f1, { ZIndex = 4 })
+		return b
+	end
+	local back = button("Back", 13, 160, "back", 24)
+	local codes = button("Codes", 181, 110, "key", 25)
+	local tasks = button("Daily tasks", 299, 180, "gift", 26)
+	badge(tasks, f1, 5)
+	label(first, "2 free spins", 27, at(502, 640), at(130, 27), f1, { ZIndex = 3 })
+	label(first, "join Quartz Interactive", 18, at(502, 661), at(150, 18), f1, { TextTransparency = 0.3, ZIndex = 3 })
+	label(first, "Join", 23, at(652, 648), at(50, 23), f1, { TextColor3 = ACCENT, ZIndex = 3 })
+	goldBall(second, 0.5, 330, 220, 70, f2, 4)
+	for i, id in ipairs(TRAITS) do
+		local a = (i - 1) / #TRAITS * math.pi * 2 - math.pi / 2
+		picture(second, "rbxassetid://" .. id, 60, 0, 0, TEXT, f2, { Position = dim2(0.5, 296 * math.cos(a), 0, 330 + 176 * math.sin(a)), ImageTransparency = 0.4, ZIndex = 3 })
+	end
+	f1.set(0)
+	f2.set(0)
+	local GENES = { page, first, second, f1, f2 }
+	tap(menu.GeneticsButton, function()
+		go(MAIN, GENES, function() end)
+	end)
+	tap(back, function()
+		go(GENES, MAIN, function() end)
+	end)
+	tap(codes, function() end)
+	tap(tasks, tasksWindow(page))
 end
 
 local pages = lobby.Pages
@@ -902,7 +992,7 @@ local function pagesPart()
 		task.wait(ANIM.pageOut)
 		from[1].Visible = false
 		prepare()
-		if to == SUB then
+		if to ~= MAIN then
 			dim(true)
 		end
 		pageIn(to)
@@ -958,12 +1048,13 @@ local function pagesPart()
 			end)
 		end
 	end
+	return go, MAIN
 end
 
 fitScreen()
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitScreen)
-pagesPart()
+local go, MAIN = pagesPart()
 menuPart()
-dailyPart()
+geneticsPart(go, MAIN)
 boardPart()
 hardcorePart()

@@ -5,7 +5,7 @@ local wall = Instance.new("Part"); wall.Anchored = true; wall.Size = Vector3.new
 local src = game.ServerStorage:FindFirstChild("Zombies", true)
 local A = CFrame.Angles
 local r = math.rad
-for i, look in ipairs({ { "Zombie 2", 30, 84, 66 }, { "Zombie 2", -24, 62, 80 }, { "Zombie 1", 30, 84, 66 } }) do
+for i, look in ipairs({ { "Zombie 2", 30, 84, 66 }, { "Zombie 2", -24, 7, -5 }, { "Zombie 1", 30, 84, 66 } }) do
 	local m = src[look[1]]:Clone()
 	local hum = m:FindFirstChildOfClass("Humanoid") if hum then hum:Destroy() end
 	local t = m.Torso
@@ -18,7 +18,7 @@ for i, look in ipairs({ { "Zombie 2", 30, 84, 66 }, { "Zombie 2", -24, 62, 80 },
 		if d:IsA("JointInstance") or d:IsA("WeldConstraint") then d:Destroy() elseif d:IsA("BasePart") then d.Anchored = true d.CanCollide = false end
 	end
 	for _, n in ipairs({ "Left Leg", "Right Leg", "L_Leg", "R_Leg" }) do if m:FindFirstChild(n) then m[n]:Destroy() end end
-	t.CFrame = CFrame.new((i - 2) * 8, 500, 0) * A(0, r(look[2]), 0) * A(r(-9), 0, 0)
+	t.CFrame = CFrame.new((i - 2) * 8, 500, 0) * A(0, r(look[2]), 0) * A(r(-4), 0, 0)
 	local function set(n, a) local j = J[n] j[1].CFrame = t.CFrame * j[2] * a * j[3]:Inverse() end
 	set("Right Shoulder", A(0, 0, r(look[3]))) set("Left Shoulder", A(0, 0, r(-look[4]))) set("Neck", A(r(5), 0, r(-6)))
 	for part, x in pairs(rel) do part.CFrame = x[1].CFrame * x[2] end
