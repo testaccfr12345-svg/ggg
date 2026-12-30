@@ -202,13 +202,15 @@ local function players(file, flat) -- every file has its own players from the st
 	end
 	return p
 end
-local KITS = { "HitMoves", "HitThings", "HitClicks" } -- the big ones come later, Loader and whoever plays them
+local KITS = { "HitMoves", "HitThings", "HitClicks", "HitNewA", "HitNewB", "HitNewC", "HitHands" } -- the big ones come later, Loader and whoever plays them
 function Mix.warm(files)
 	local all = {}
 	for _, f in ipairs(files or KITS) do
 		if url(f) then
 			for _, flat in ipairs({ false, true }) do
-				table.insert(all, players(f, flat)[1].s)
+				for _, e in ipairs(players(f, flat)) do -- every single one: a phone gets each of them ready by itself
+					table.insert(all, e.s)
+				end
 			end
 		end
 	end
@@ -361,9 +363,24 @@ function Mix.at(where, name, o)
 	s.Volume = volume
 	e.follow = typeof(where) == "Instance" and where or nil
 	local skip = o.now and math.max(0, p.contact - 0.01) or o.hits and math.max(0, p.contact - o.hits) or 0
-	s.TimePosition = p.at[n] + skip
-	s:Play()
-	e.stop = os.clock() + (p.long[n] - skip) / speed + 0.05
+	local from, long, asked = p.at[n] + skip, (p.long[n] - skip) / speed, os.clock()
+	e.stop, e.ask = asked + long + 0.05, asked
+	if s.IsLoaded then
+		s.TimePosition = from
+		s:Play()
+	else -- a phone still gets it ready: it comes a moment late instead of not at all. Much too late = never
+		e.stop = asked + math.max(long, 0.6) + 0.6
+		s.Loaded:Once(function()
+			local late = os.clock() - asked
+			if e.ask ~= asked or not e.on or late > math.max(0.6, long * 0.5) then
+				return
+			end
+			local into = long > 2 and late * speed or 0
+			s.TimePosition = from + into
+			s:Play()
+			e.stop = os.clock() + long - into / speed + 0.05
+		end)
+	end
 	if not e.on then
 		e.on = true
 		table.insert(live, e)
