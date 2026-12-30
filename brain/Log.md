@@ -1400,3 +1400,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit: 3 versions of the talking text sent (source `arena/ch1/ui/words/t.html`): solid brush with real paint ends, no head. A same as now but clean, B name in black on a yellow paint dab (my pick), C name above, big paint letters, yellow line. Waits for his letter.
 - 2026-12-30 The Hit (user): talking text = **C** (name above in yellow, big paint letters, thin yellow line, black brush, no head). Change only: the ENDS of the brush less painty (less frayed). 
 - 2026-12-30 The Hit: C sent with 3 calmer ends (`arena/ch1/ui/words/t2.html`): C1 fades out softly (no upload needed), C2 short rough edge, C3 clean, a little round (my pick). C2 and C3 need ONE small black picture uploaded: only with his yes. Waits.
+- 2026-12-30 The Horizon (user): crafting item names on PC must look the same as on mobile (one size). Done, in egg only.
