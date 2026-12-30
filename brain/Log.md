@@ -1330,3 +1330,8 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit (user): "65" = cut all sounds into pieces of about 1 minute (about 65 files) and upload them (his yes). AND: the loading screen loads every sound and plays each one once at volume 0, nothing loads while he plays. Uploads: 2,000 a month if the account is ID verified, 100 if not. V_ROSA is NOT uploaded again without an extra yes (Roblox removed a copy of it once).
 - 2026-12-30 The Hit: PROVEN by Roblox's own counter: the account has 2,000 free sound uploads a month, 1,893 were left before today's 54. 
 - 2026-12-30 The Hit, how the sounds lie now: `audio/tools/cut.py` cuts the long files into pieces of at most a minute (`assets/cut/`, table `src/shared/Cuts.lua`); SoundData, VoiceData and Steps keep the old times, the code looks them up in Cuts. 64 files, about 18 MB instead of 27 (his phone line got about 100 KB a second once, so many sounds were simply still on their way). Loader: all sounds first in the queue, at most 200 s, then each runs once at volume 0; nothing is thrown away between missions.
+- 2026-12-30 The Horizon: he rejected my lobby/loading advice, wants advice about the gameplay. 4 gameplay ideas sent, waiting for his pick.
+- 2026-12-30 The Horizon: drop report from the user: players come from ads (81 %), Home gives 0. My earlier guess (Roblox test crowd) was wrong.
+- 2026-12-30 The Horizon: user says the flood came the moment under 16 was unlocked, then fell back. Source (ad or Home) to check tomorrow.
+- 2026-12-30 The Horizon: flood was 65 -> 100 -> 160 players within about 2 minutes of the unlock.
+- 2026-12-30 The Horizon: about 255 ad plays in the unlock hour (estimate), so the flood was most likely the ad.
