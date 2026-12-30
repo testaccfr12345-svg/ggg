@@ -50,7 +50,7 @@ local BASE = { -- what every man is without a word
 -- What the gun does in anybody's hands. hit = of all bullets so many hit at the near and the far end of `reach` when you stand (the owner: 50 to 65 of 100 for the soldier)
 local GUN = {
 	AKM = { burst = { 8, 16 }, gap = 0.1, pause = { 0.25, 0.6 }, hit = { 0.66, 0.52 }, reach = { 15, 75 }, mag = 30, reload = 2.4, dmg = 9, limb = 6, head = 16, like = 28, blade = 14 },
-	USP = { burst = { 4, 7 }, gap = 0.21, pause = { 0.4, 0.75 }, hit = { 0.62, 0.48 }, reach = { 15, 75 }, mag = 12, reload = 1.7, dmg = 11, limb = 8, head = 20, like = 26, blade = 6 },
+	USP = { burst = { 4, 7 }, gap = 0.21, pause = { 0.4, 0.75 }, hit = { 0.62, 0.48 }, reach = { 15, 75 }, mag = 12, reload = 1.7, dmg = 11, limb = 8, head = 20, miss = 1, like = 26, blade = 6 },
 	UZI = { burst = { 7, 13 }, gap = 0.075, pause = { 0.35, 0.65 }, hit = { 0.60, 0.32 }, reach = { 12, 60 }, mag = 32, reload = 1.9, dmg = 7, limb = 5, head = 13, like = 18, blade = 10 },
 	R870 = { burst = { 1, 2 }, gap = 1.15, pause = { 1.0, 1.5 }, hit = { 0.82, 0.36 }, reach = { 9, 48 }, pellets = 8, dmg = 6, limb = 5, head = 9, mag = 6, reload = 0.62, like = 12, blade = 20, miss = 1 },
 	DEAGLE = { burst = { 1, 3 }, gap = 0.45, pause = { 0.9, 1.5 }, hit = { 0.50, 0.34 }, reach = { 15, 70 }, mag = 7, reload = 2.2, dmg = 22, limb = 15, head = 32, like = 24, blade = 6, miss = 1 },
@@ -73,7 +73,7 @@ local KIND = {
 }
 KIND.Vargo = KIND.Boss -- the script calls him so
 local SPARE = 1000 -- a man with phases never dies of one bullet: his Humanoid has so much more than his life
-local MERCY = { damage = 0.12, hit = 0.05, wait = 0.15 } -- for every fall at the same checkpoint, three times at most
+local MERCY = { damage = 0.18, hit = 0.07, wait = 0.2 } -- for every fall at the same checkpoint, four times at most
 local SHOTS = { first_shot = "react", miss_first = "miss", hit_near = false, hit_far = false, damage = "dmg", keep_away = "keep", near = false, far = false } -- names of data.shooters (Mission 1)
 
 local function numbers(kind, sp)
@@ -127,7 +127,7 @@ local function flat(v)
 	return V3(v.X, 0, v.Z)
 end
 local function falls()
-	return math.min(workspace:GetAttribute("Falls") or 0, 3)
+	return math.min(workspace:GetAttribute("Falls") or 0, 4)
 end
 local function set(E, name, v)
 	if E.sent[name] ~= v then

@@ -44,10 +44,10 @@ local men = {
 	M6_6G = on("Gunman", "garden", { gun = "USP", model = "GUARD_B", light = true, mark = "M6_6" }),
 	M6_16 = on("Soldier", "garden", { gun = "AKM", mark = "M6_5S", post = 7 }),
 	-- 6.5
-	M6_7 = on("Soldier", "pair", { gun = "USP", light = true, mark = "HallA3", k = 0.7, skill = 0.9 }), M6_8 = on("Soldier", "pair", { gun = "USP", light = true, k = 0.7, skill = 0.9 }),
-	M6_9S = on("Soldier", "hall", { gun = "USP", light = true, mark = "M6_9", k = 0.7, skill = 0.9 }), M6_10 = on("Heavy", "hall", { gun = "R870", skill = 1 }),
+	M6_7 = on("Soldier", "pair", { gun = "USP", light = true, mark = "HallA3", k = 0.7, skill = 0.5 }), M6_8 = on("Soldier", "pair", { gun = "USP", light = true, k = 0.7, skill = 0.5 }),
+	M6_9S = on("Soldier", "hall", { gun = "USP", light = true, mark = "M6_9", k = 0.7, skill = 0.5 }), M6_10 = on("Heavy", "hall", { gun = "R870", skill = 0.7 }),
 	-- 6.6
-	M6_11 = on("Soldier", "floor", { gun = "AKM" }), M6_12 = on("Soldier", "floor2", { gun = "AKM" }), M6_13 = on("Soldier", "floor2", { gun = "AKM", light = true }),
+	M6_11 = on("Soldier", "floor", { gun = "AKM", skill = 0.75 }), M6_12 = on("Soldier", "floor2", { gun = "AKM", skill = 0.75 }), M6_13 = on("Soldier", "floor2", { gun = "AKM", light = true, skill = 0.75 }),
 	-- 6.7
 	BODYGUARD = on("Bodyguard", "long", { area = "LONGROOM", lamps = { "L1", "L2", "L3", "L4" }, places = { "Dark1", "Dark2", "Dark3", "Dark4", "Dark5", "Dark6" } }),
 	-- 6.8

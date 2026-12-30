@@ -56,8 +56,8 @@ local LOOK = {
 	short = 355, -- lower areas make the round buttons smaller
 	card = {
 		-- strip = kind of Ui.strip, step = from line to line, wide = the longest line, name = small above the strip, up = air between them (user, 2026-12-30: like RDR2, the name up there, no head)
-		say = { strip = "talk", family = "Merriweather", css = 17, step = 24, weight = "Regular", color = C.W, wide = 540, most = 62, name = { color = C.GOLD, css = 14, family = "Merriweather", weight = "Regular", up = 3 } },
-		text = { strip = "talk", family = "Merriweather", css = 17, step = 24, weight = "Regular", color = C.W, wide = 540, most = 62, name = { color = C.GOLD, css = 14, family = "Merriweather", weight = "Regular", up = 3 }, dots = ". . ." },
+		say = { strip = "talk", family = "Merriweather", css = 17, step = 24, weight = "Regular", color = C.W, wide = 540, most = 62, name = { color = C.GOLD, css = 15, family = "Merriweather", weight = "Regular", up = 3 } },
+		text = { strip = "talk", family = "Merriweather", css = 17, step = 24, weight = "Regular", color = C.W, wide = 540, most = 62, name = { color = C.GOLD, css = 15, family = "Merriweather", weight = "Regular", up = 3 }, dots = ". . ." },
 		ghost = { strip = "talk", family = "Merriweather", css = 17, step = 24, weight = "Regular", color = Color3.fromRGB(184, 177, 164), wide = 540, most = 62 }, -- a voice only he hears: no name, a little darker
 		goal = { strip = "goal", css = 15, weight = "SemiBold", color = C.W, wide = 372, caps = true, space = 1.2 },
 		hint = { strip = "glass", css = 17, step = 24, weight = "Regular", color = C.W, wide = 372 },
@@ -293,7 +293,7 @@ local function card(kind)
 		self:fit()
 	end
 	if look.name then
-		self.name = Ui.text(self.root, { text = "", css = look.name.css, family = look.name.family, weight = look.name.weight, color = look.name.color, shadow = true, sized = sized, name = "Who" })
+		self.name = Ui.text(self.root, { text = "", css = look.name.css, family = look.name.family, weight = look.name.weight, color = look.name.color, shadow = true, edge = 1.1, sized = sized, name = "Who" })
 	end
 	self.words = Ui.text(self.root, {
 		text = "", family = look.family, most = look.most, css = look.css, line = look.step, weight = look.weight, color = look.color, caps = look.caps, space = look.space, wrap = look.wide, lines = 2, even = true, rich = true, shadow = look.shadow,

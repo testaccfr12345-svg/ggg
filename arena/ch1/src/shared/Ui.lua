@@ -644,6 +644,10 @@ function Text:label(i, under) -- number i out of the box of labels, a new one if
 			s.Color, s.Transparency, s.Mode = C.BLACK, LOOK.shadow.clear, Enum.ApplyShadowMode.Text
 			s.Parent = l
 		end
+		if self.o.edge and not under then -- a dark edge: readable on a white shirt too (the name of who talks)
+			local e = Instance.new("UIStroke")
+			e.Color, e.Transparency, e.Thickness, e.LineJoinMode, e.Parent = C.BLACK, 0.3, self.o.edge * (self.grows and k or 1), Enum.LineJoinMode.Round, l
+		end
 		l.Parent = self.gui
 		box[i] = l
 	end
