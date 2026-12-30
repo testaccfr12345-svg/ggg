@@ -1055,3 +1055,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
   - Lesson: clock icons are only 18-22 px of visible drawing; new icons must be measured to that size or they look wrong.
 - 2026-12-30 (user): the four matching day icons REJECTED ("js do something good whats htis"). He wants ONE good result, not another list of options.
   - Sent ONE design: row under the temperature, "Day" in the text column, the NUMBER in yellow in the icon column (no icon). Works with 1, 2 and 3 digits (3 digits = smaller). Nothing to upload. Waiting for his yes.
+- 2026-12-30 (user): "the old D make it better": day row under the temperature with the MOUNTAIN icon (I read D as the last list = mountains).
+  - Sent: own drawn mountain, green with a cream snow top + smaller peak behind (`design/new_uis/day_mountain.png`, 512 px), size 25 in the clock layout, row step 29. Checked with Day 5 / 13 / 128. Icon NOT uploaded, waiting for his yes.
