@@ -1414,3 +1414,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Hit: uploaded with his yes: 37 voice files (36 approved, 2 of them still looked at by Roblox at 20:09) and the strip Ui_P_Talk. 198 of 2,000 sounds used.
 - 2026-12-30 The Hit: enemies: every gun hits harder (AKM 6 -> 9, pistol 9 -> 11, Uzi 5 -> 7, shotgun 5 -> 6 a pellet, Mission 2 stays 11), shorter pauses, faster reaction, no bad shots any more (skill of guards 0.8 -> 1, Mission 6 0.5 -> 0.9, its roof men 0.3 -> 0.45: four shoot at once). How well they SEE and HEAR did not change, so sneaking still works.
 - 2026-12-30 The Hit: how a new version is made WITHOUT my own Rustudio: `arena/ch1/tools/patch.py OLD NEW` (lune). Only scripts, numbers, pictures, sounds. ‼️ `upload.py take` also writes old light pictures over 367 numbers: afterwards keep only the new names.
+- 2026-12-30 The Horizon (user): Join group for 2 spins already lives in Genetics, nothing to move.
