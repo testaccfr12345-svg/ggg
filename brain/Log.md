@@ -1255,3 +1255,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: new ending for the showcase video sent (blood on the first stab, friends spear the 2 others). NEW: user records videos himself, Claude only edits. 8 ideas to record sent.
 - 2026-12-30 The Horizon: new UIs (leaderboard, daily, hardcore, day counter) shown again, waiting for his answer.
 - 2026-12-30 The Horizon: TikTok captions all lower case and human.
+- 2026-12-30 The Horizon: #thehorizon always in the TikTok caption.
