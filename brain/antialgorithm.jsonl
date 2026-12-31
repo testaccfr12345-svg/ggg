@@ -79,3 +79,4 @@
 {"date": "2026-12-31", "type": "move", "move": "currency icon: keep the known sign, change only line weight and fill so it reads at button size"}
 {"date": "2026-12-31", "type": "move", "move": "pack card: every item laid out separately with counts on a plain colour, no scene"}
 {"date": "2026-12-31", "type": "move", "move": "shop pictures relit with the game's own sun and sky values per hour"}
+{"date": "2026-12-31", "type": "move", "move": "buy button: flat, joined to the bottom edge of the card instead of floating on it"}
