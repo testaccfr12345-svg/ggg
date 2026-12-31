@@ -1561,3 +1561,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) New world = A. Difficulty label on the world (not the create page) needs a better look.
 - 2026-12-31: New world A + difficulty box in NewUIs, waiting for his OK.
 - 2026-12-31: (user) Difficulty = option 1, show white and yellow.
+- 2026-12-31: (user) Difficulty label = white, final.
