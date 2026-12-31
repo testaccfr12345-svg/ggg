@@ -1604,3 +1604,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Host tag rejected; crown badge sent.
 - 2026-12-31: crown badge felt off to the user; solid crown beside the name sent.
 - 2026-12-31: (user) filled yellow crown on top of the avatar, yellow Host text back and bigger.
+- 2026-12-31: (user) crown without the bottom line, on top of the circle.
