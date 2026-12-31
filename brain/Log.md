@@ -1582,3 +1582,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) redo the Play tabs, split own private worlds and parties; small change only.
 - 2026-12-31: split Play tabs built and tested locally, pictures sent.
 - 2026-12-31: (user) send 1 picture, not many.
+- 2026-12-31: (user) tab name stays "New party", never renames itself.
