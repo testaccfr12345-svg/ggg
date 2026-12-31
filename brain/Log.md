@@ -1571,3 +1571,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: party pictures + plan sent, waiting for his OK.
 - 2026-12-31: (user) party plan must let you get back into a random host's world. Proposed "Joined" worlds in My worlds.
 - 2026-12-31: (user) asked to see where joined worlds show. Picture sent: My worlds > "Joined" under his own worlds (`play_page/joined_mock.py`), nothing built, waiting for OK.
+- 2026-12-31: (user) griefers who rejoin after a kick. Proposed: kick blocks for good, host can unblock.
