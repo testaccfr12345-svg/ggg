@@ -1584,3 +1584,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) send 1 picture, not many.
 - 2026-12-31: (user) tab name stays "New party", never renames itself.
 - 2026-12-31: (user) warning line when a party is Public (grief, rejoin later).
+- 2026-12-31: (user) bigger public warning with a warn icon; circle centering asked, then stopped.

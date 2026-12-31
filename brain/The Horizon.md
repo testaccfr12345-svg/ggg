@@ -1371,3 +1371,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) "show me 1 pic, i dont wanna look at 1000 pics and get confused": when explaining a flow or a design, send ONE picture, not many.
 - 2026-12-31 (user) the tab must NOT change its name from "New party" to "Your party": it stays "New party" everywhere (tab and page title).
 - 2026-12-31 (user) Public must WARN: orange line "Anyone can join. They can break your stuff and rejoin this world later."; Friends also says they can rejoin later. Built locally.
+- 2026-12-31 (user) public warning "slightly bigger and a warn icon to it": built, text 30 (was 25) + thin line triangle icon in the same orange (`pending/party/icon_warning.png`). NOT uploaded: needs his OK, then replace the placeholder id 900000000000001 in parties.lua BEFORE installing on the phone.
+- 2026-12-31 (user) asked to center the player circles (gap below them); he then stopped that work. The edit is kept in `pending/party/center_circles_not_applied.diff`, only apply if he says go on.
