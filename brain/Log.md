@@ -1596,3 +1596,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) wants a better X for kick; dark thin version sent.
 - 2026-12-31: (user) kick X approved, wants no outline on it.
 - 2026-12-31: list of UI texts with an apostrophe; correction: "Lock my builds" setting exists (off by default).
+- 2026-12-31: (user) no griefing possible, others cannot destroy your stuff (his word, not checked).
