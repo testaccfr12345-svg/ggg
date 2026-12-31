@@ -1607,3 +1607,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) crown without the bottom line, on top of the circle.
 - 2026-12-31: (user) party members stay when the host changes to Private / Friends; kick lasts until Public again; crown smaller and higher.
 - 2026-12-31: (user) party host screen approved, now the player side.
+- 2026-12-31: (user) confirmation before closing the party or changing tab; blurred page behind confirmations sent for a look.
