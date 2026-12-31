@@ -1520,3 +1520,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: in-game product prices lowered: 39 / 29 / 25 / 15 / 15.
 - 2026-12-31: (user) approved the new prices and yellow buttons.
 - 2026-12-31: (user) fair lobby prices; new list set in the UI space, live products still old.
+- 2026-12-31: (user) prices: Creative 599, +1 World 29, Infinite 199, Keep 199, Hunger/Thirst/Stamina 199.
