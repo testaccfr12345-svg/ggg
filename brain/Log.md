@@ -1516,3 +1516,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) "Repair My Tools"; 20 new shop pictures uploaded and installed in NewUIs; old ones cannot be archived by API, ids given to him.
 - 2026-12-31: (user) shop scroll bar removed, edge shadow instead.
 - 2026-12-31: (user) 3D strip under buy buttons rejected; 4 flat buttons A-D shown, waiting for pick.
+- 2026-12-31: (user) buy buttons = normal flat yellow button.
