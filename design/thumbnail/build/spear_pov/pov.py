@@ -46,6 +46,14 @@ if v['tip']:
     B=unproj(*v['tip']);G=unproj(*v['butt']);u=(B-G).normalized();print('TIP',B,'angle to view',math.degrees(u.angle(B-c)))
     Ms=TR(B-u*7.65*v.get('ss',1.))@u.to_track_quat('Z','Y').to_matrix().to_4x4()@RZ(v['sr'])@MX.Scale(k,4)@TR((0,0,.7143))
     for o in sp:o.matrix_world=Ms@o.matrix_world
+HAND=[]
+if v.get('hand'):
+    hx,hs,ex,ey,ed,hr_=v['hand'];gp=B+(G-B)*hx;el=unproj(ex,ey,ed);dn=(gp-el).normalized();r_=find('StarterPlayer/StarterCharacter');hd_=[q for q in CH[r_] if nm(q)=='Head'][0];hm=skin(P_[hd_]['Color3uint8'],'hskin');ar=block('Hand',(1,5,1),hm,.12)
+    zz=u-dn*u.dot(dn);zz.normalize();yy=-dn;xx=yy.cross(zz);Rm=MX((xx,yy,zz)).transposed() if False else __import__('mathutils').Matrix((xx,yy,zz)).transposed().to_4x4()
+    AW=TR(gp+dn*.22*hs)@Rm@RY(hr_)@MX.Scale(hs,4)@TR((0,1,0));ar.matrix_world=AW@TR((0,1.5,0));HAND=[ar];L_={nm(q):q for q in CH[r_]}
+    if 'R_Arm' in L_:
+        o=part(L_['R_Arm']);o.matrix_world=AW@MX(P_[L_['Right Arm']]['CFrame'].tolist()).inverted()@MX(P_[L_['R_Arm']]['CFrame'].tolist());HAND.append(o)
+    print('GRIP',[round(q,3) for q in proj(gp,R)])
 def flame(FT,i,off,st,H):
     Wd=H*136/(180*1.35)*1.2;n=(c-FT);n.z=0;n.normalize();x=V((0,0,1)).cross(n);cc=FT+n*off+V((0,0,-.3));co=[cc-x*Wd/2,cc+x*Wd/2,cc+x*Wd/2+V((0,0,H)),cc-x*Wd/2+V((0,0,H))]
     m=bpy.data.materials.new('fl');m.use_nodes=True;t=m.node_tree;t.nodes.clear();o=nd(t,'OutputMaterial');a=nd(t,'AddShader');q=nd(t,'BsdfTransparent');e=nd(t,'Emission',i1=st);im=nd(t,'TexImage',extension='CLIP');im.image=bpy.data.images.load(f'{D}fire/lay{i}.png');L=t.links.new;L(im.outputs[0],e.inputs[0]);se=nd(t,'SeparateColor');L(im.outputs[0],se.inputs[0]);iv=nd(t,'MapRange',i1=0.,i2=.22,i3=1.,i4=.10);L(se.outputs[0],iv.inputs[0]);L(iv.outputs[0],q.inputs[0]);L(q.outputs[0],a.inputs[0]);L(e.outputs[0],a.inputs[1]);L(a.outputs[0],o.inputs[0]);p=mesh('fl',co,[(0,1,2,3)],m,np.array([(0,0),(1,0),(1,1),(0,1)]),False);p.visible_shadow=False;p.visible_diffuse=False
@@ -80,7 +88,9 @@ KEYL=light('AREA',hc+V(v['kp']),hc+V((0,-.4,0)),v['key'],tuple(v['kc']),v.get('k
 l3=light('AREA',hc+V(v.get('rp',(2.6,1.7,.6))),hc,v['rim'],tuple(v.get('rc',(1,.36,.08))),1.2)
 light('AREA',hc+V((-3.2,-1.6,1.6)),hc,v['fill'],(.25,.50,1),1.6)
 if v['tip'] and v.get('tl',0):
-    l5=light('AREA',B+V((-.5,-1.1,.7)),B,v['tl'],(1,.82,.62),.4);r5=bpy.data.collections.new('sp');[r5.objects.link(o) for o in sp];l5.light_linking.receiver_collection=r5
+    l5=light('AREA',B+V((-.5,-1.1,.7)),B,v['tl'],(1,.82,.62),.4);r5=bpy.data.collections.new('sp');[r5.objects.link(o) for o in sp+HAND];l5.light_linking.receiver_collection=r5
+if HAND:
+    lh=light('AREA',gp+V(v.get('hlp',(-.7,-1.2,.7))),gp,v.get('hl',14),(1,.86,.70),.5);rh=bpy.data.collections.new('hn');[rh.objects.link(o) for o in HAND];lh.light_linking.receiver_collection=rh
 rc=bpy.data.collections.new('zr')
 for o in MAIN:
     if o.name.startswith('Head') or not v.get('rimhead',1):rc.objects.link(o)
