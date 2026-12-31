@@ -51,30 +51,27 @@
   },
   "M1_VARGO_01": {
    "who": "VARGO",
-   "text": "It's Friday, Marco.",
-   "mood": "polite, slow, a tired visitor",
+   "text": "Twelve thousand, Marco. I came myself.",
+   "mood": "polite, slow, tired",
    "fx": "room",
    "gap": 0.3,
-   "old": "L_04",
-   "longest": 1.6
+   "old": "L_04"
   },
   "M1_MARCO_04": {
    "who": "MARCO",
-   "text": "I know what day it is.",
-   "mood": "tired, calm, to his own hands",
+   "text": "I paid you for this garage. Twice.",
+   "mood": "tired, calm, holding back anger",
    "fx": "room",
    "gap": 0.3,
-   "old": "L_05",
-   "longest": 1.8
+   "old": "L_05"
   },
   "M1_MARCO_05": {
    "who": "MARCO",
-   "text": "No more Fridays.",
-   "mood": "quiet, calm, he has decided it",
+   "text": "No. I'm done paying you.",
+   "mood": "quiet, firm, he has decided",
    "fx": "room",
    "gap": 0.3,
-   "old": "L_06",
-   "longest": 1.5
+   "old": "L_06"
   },
   "M1_VARGO_02": {
    "who": "VARGO",
@@ -744,8 +741,8 @@
   },
   "M1_VARGO_04": {
    "who": "VARGO",
-   "text": "Twelve thousand. Where is it?",
-   "mood": "polite, slow, already tired of the answer",
+   "text": "And you'll pay a third time.",
+   "mood": "quiet, calm, certain",
    "fx": "room",
    "gap": 0.3
   },

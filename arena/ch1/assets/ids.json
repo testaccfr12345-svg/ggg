@@ -3754,7 +3754,7 @@
 "V_X_ELENA3": {"id": 95024170676639, "fake": false, "kind": "sound", "file": "arena/ch1/audio/voice/eleven/files/V_X_ELENA3.ogg", "model": null, "mesh": null, "size": 56.88, "was": 990000003141},
 "V_X_ELENA4": {"id": 81851350195253, "fake": false, "kind": "sound", "file": "arena/ch1/audio/voice/eleven/files/V_X_ELENA4.ogg", "model": null, "mesh": null, "size": 56.46, "was": 990000003142},
 "V_X_ELENA5": {"id": 103913905643455, "fake": false, "kind": "sound", "file": "arena/ch1/audio/voice/eleven/files/V_X_ELENA5.ogg", "model": null, "mesh": null, "size": 39.11, "was": 990000003143},
-"V_X_FILM1": {"id": 137859415876520, "fake": false, "kind": "sound", "file": "arena/ch1/audio/voice/eleven/files/V_X_FILM1.ogg", "model": null, "mesh": null, "size": 33.65, "was": 990000003144},
+"V_X_FILM1": {"id": 100678714874743, "fake": false, "kind": "sound", "file": "arena/ch1/audio/voice/eleven/files/V_X_FILM1.ogg", "model": null, "mesh": null, "size": 36.74},
 "V_X_GUARD1": {"id": 126104494196917, "fake": false, "kind": "sound", "file": "arena/ch1/audio/voice/eleven/files/V_X_GUARD1.ogg", "model": null, "mesh": null, "size": 57.16, "was": 990000003145},
 "V_X_GUARD10": {"id": 111522720481144, "fake": false, "kind": "sound", "file": "arena/ch1/audio/voice/eleven/files/V_X_GUARD10.ogg", "model": null, "mesh": null, "size": 57.44, "was": 990000003146},
 "V_X_GUARD11": {"id": 135338012920428, "fake": false, "kind": "sound", "file": "arena/ch1/audio/voice/eleven/files/V_X_GUARD11.ogg", "model": null, "mesh": null, "size": 57.81, "was": 990000003147},
