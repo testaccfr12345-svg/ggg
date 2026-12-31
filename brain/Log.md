@@ -1512,3 +1512,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Starter Pack = 29 Robux; all pictures use the real in-game lighting, sharp quality; old picture gets archived when a new one is uploaded.
 - 2026-12-31: (user) torch fire in the Starter Pack picture fixed; 21 shop cards in in-game light waiting for OK to upload.
 - 2026-12-31: (user) Creative World text = "Build, spawn animals, do anything!".
+- 2026-12-31: (user) dev product "Caveman for 1 night" removed from the in-game shop.
