@@ -1567,3 +1567,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) blur must not move/grow the UI; confirm = only the card is glass; new code = hold.
 - 2026-12-31: (user) public worlds = own new tab in Play.
 - 2026-12-31: blur/confirm/hold fixes built in NewUIs. Plan for who owns a public world sent, waiting for his answers.
+- 2026-12-31: (user) not a world list, a PARTY: visible to the server, private = visible but locked, public = join, host starts and all go in.
+- 2026-12-31: party pictures + plan sent, waiting for his OK.
