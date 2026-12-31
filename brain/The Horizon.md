@@ -1327,3 +1327,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) Daily: "1 free spin" a bit bigger + slightly lower; ball + SPIN slightly lower, the word SPIN in the ball a tiny bit lower still; task pictures a bit bigger.
 - 2026-12-31 DONE in NewUIs: 3 icons gone, "1 free spin" 50, ball + SPIN lower, task pictures 1.2x. Installed + saved, 0 errors on the phone. Real game untouched.
 - 2026-12-31 (user) SKIP DAILY = 9 Robux (was 15; reason: 3 spins already cost 15 and Skip gives only 1 spin).
+- 2026-12-31 (user) "why isnt it in the middle?": Daily window sat ~22 units too low (canvas pushed down for the Roblox topbar + 372 instead of 360). Fixed: it now measures the real middle of the screen on every open. RULE: pop-ups must sit in the exact middle of the screen.
