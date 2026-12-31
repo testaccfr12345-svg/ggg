@@ -1500,3 +1500,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 (user): first Survival icons rejected; 2 new ones drawn from the real axe and spear sent.
 - 2026-12-31 (user): Survival shop tab = hunger bar icon; done in the UI space.
 - 2026-12-31 (user): hunger icon on the Survival tab rejected after seeing it; 3 new ones sent (claws, caveman face, paw).
+- 2026-12-31 (user): shop tabs: claw scars for Survival, our earth for Worlds, all icons same size and aligned.
