@@ -1575,3 +1575,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) kicked = world gone from Joined. Host must be able to kick in the party before start, picture sent.
 - 2026-12-31: (user) no "Start a party" button. Party now sits on the selected world itself, picture sent.
 - 2026-12-31: (user) public = joinable also after start.
+- 2026-12-31: pictures sent: public world joinable after start, Parties shows "In lobby" / "Playing now". Waiting for his OK, nothing built.
