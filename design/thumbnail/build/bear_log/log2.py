@@ -68,7 +68,7 @@ def prone(pth,fc_,hx,hy,ang,prop,hyaw,hpit,hroll,ra,la,legs):
                 if k_ and k_['off']:o_=part(c_);o_.matrix_world=R2B@W[k_['host']]@MX(k_['off'])
     if bd:
         for c_ in CH[find('ServerStorage/AvatarParts/Man/Beard/'+bd[0])]:o_=part(c_);o_.matrix_world=R2B@W['Head']@TR((0,bd[1],bd[2]))
-    if wr:
+    if wr and any('Hair/' in p_ for p_ in wr): # HASHAIR
         import collections as cl
         bpy.context.view_layer.update();new=[q for q in bpy.data.objects if q not in b4 and q.type=='MESH'];HI=(R2B@W['Head']).inverted();BX=[((R2B@W[p_]).inverted(),h_) for p_,h_ in(('Torso',(1.,1.,.5)),('Left Arm',(.5,1.,.5)),('Right Arm',(.5,1.,.5)))]
         inb=lambda p:any(all(abs(z_)<h_[a_]-.015 for a_,z_ in enumerate(M_@p)) for M_,h_ in BX)
