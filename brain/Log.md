@@ -1501,3 +1501,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 (user): Survival shop tab = hunger bar icon; done in the UI space.
 - 2026-12-31 (user): hunger icon on the Survival tab rejected after seeing it; 3 new ones sent (claws, caveman face, paw).
 - 2026-12-31 (user): shop tabs: claw scars for Survival, our earth for Worlds, all icons same size and aligned.
+- 2026-12-31 (user): both shops approved, put in Rustudio with the lobby UI; 2x Damage and 2x Health removed; always a local place, never the game.

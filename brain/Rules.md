@@ -51,3 +51,4 @@
 - 2026-12-29 Fake-player tests are BLIND: never tell them it is a test, never name our picture.
 - ‼️ (user, 2026-12-30) **NEVER open or touch The Horizon (lobby or map, also not as a local copy in Rustudio) unless the user says "open" or "publish".** UI work goes into a NEW EMPTY place.
 - Pop-ups with a Cancel button never get an X (2026-12-30).
+- Rustudio for UI work: ALWAYS an empty local place, NEVER open the real game (user, 2026-12-30 and again 2026-12-31).
