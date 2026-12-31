@@ -57,9 +57,47 @@ def prone(pth,fc_,hx,hy,ang,prop,hyaw,hpit,hroll,ra,la,legs):
     """lies on the belly; ang = direction the head points to (0 = to the camera, 90 = screen right); prop = chest lifted"""
     d=V((math.sin(math.radians(ang)),-math.cos(math.radians(ang)),0));p_=math.radians(prop);y=(d*math.cos(p_)+UP*math.sin(p_)).normalized();x=d.cross(UP).normalized();z_=x.cross(y);RT=mat3(x,y,z_);hip=V((hx,hy,.52))-d*2.2;root=B2R@TR(hip+y*1.0)@RT
     f=V((math.sin(math.radians(hyaw)),-math.cos(math.radians(hyaw)),0));hp=math.radians(hpit);f=(f*math.cos(hp)+UP*math.sin(hp)).normalized();xx=f.cross(UP).normalized();xx.normalize();yy=xx.cross(f).normalized();HR=mat3(xx,yy,-f)@RZ(hroll);E=root.to_3x3().inverted()@(B2R.to_3x3()@HR.to_3x3());b4=set(bpy.data.objects)
-    ps={'Head':E.to_4x4(),'Right Arm':aim(root,'Right Arm',V(ra)),'Left Arm':aim(root,'Left Arm',V(la)),'Left Leg':(-prop+legs[0],0,-7),'Right Leg':(-prop+legs[1],0,7)};bd=v.get('beard') if 'Caveman 2' in pth else None;W=person(pth,root,ps,fc_,hat=not bd)
+    ps={'Head':E.to_4x4(),'Right Arm':aim(root,'Right Arm',V(ra)),'Left Arm':aim(root,'Left Arm',V(la)),'Left Leg':(-prop+legs[0],0,-7),'Right Leg':(-prop+legs[1],0,7)};wr=v.get('wear') if 'Caveman 2' in pth else None;globals().pop('HEADE',None)
+    if v.get('round') and 'Caveman 2' in pth:globals()['HEADE']=v['round']
+    bd=v.get('beard') if 'Caveman 2' in pth and not wr else None;W=person(pth,root,ps,fc_,hat=not(bd or wr))
+    if wr:
+        OF=json.load(open(D+'offsets.json'))
+        for p_ in wr:
+            for c_ in CH[find('ServerStorage/AvatarParts/'+p_)]:
+                k_=OF.get(p_+'/'+nm(c_))
+                if k_ and k_['off']:o_=part(c_);o_.matrix_world=R2B@W[k_['host']]@MX(k_['off'])
     if bd:
         for c_ in CH[find('ServerStorage/AvatarParts/Man/Beard/'+bd[0])]:o_=part(c_);o_.matrix_world=R2B@W['Head']@TR((0,bd[1],bd[2]))
+    if wr:
+        import collections as cl
+        bpy.context.view_layer.update();new=[q for q in bpy.data.objects if q not in b4 and q.type=='MESH'];HI=(R2B@W['Head']).inverted();BX=[((R2B@W[p_]).inverted(),h_) for p_,h_ in(('Torso',(1.,1.,.5)),('Left Arm',(.5,1.,.5)),('Right Arm',(.5,1.,.5)))]
+        inb=lambda p:any(all(abs(z_)<h_[a_]-.015 for a_,z_ in enumerate(M_@p)) for M_,h_ in BX)
+        hr_=[q for q in new if q.name.split('.')[0]=='hair'][0];P3=[hr_.matrix_world@w_.co for w_ in hr_.data.vertices];ky=[tuple(round(z_,4) for z_ in p) for p in P3];ad=cl.defaultdict(set)
+        for e_ in hr_.data.edges:a_,b_=(ky[z_] for z_ in e_.vertices);ad[a_].add(b_);ad[b_].add(a_)
+        ins={k_:inb(V(k_)) for k_ in set(ky)};top={k_:(HI@V(k_)).y for k_ in ins};seen=set();keep=set();nl=0
+        for k_ in ins:
+            if k_ in seen:continue
+            st=[k_];isl=[];seen.add(k_)
+            while st:
+                x_=st.pop();isl.append(x_)
+                for y_ in ad[x_]:
+                    if y_ not in seen:seen.add(y_);st.append(y_)
+            ok_=[z_ for z_ in isl if not ins[z_]]
+            if not ok_:continue
+            nl+=1;s0=max(ok_,key=lambda z_:top[z_]);st=[s0];keep.add(s0)
+            while st:
+                for y_ in ad[st.pop()]:
+                    if y_ not in keep and not ins[y_]:keep.add(y_);st.append(y_)
+        from scipy.spatial import cKDTree as KT_
+        al=list(ins);kt=KT_(np.array(al));gone=np.array([z_ not in keep for z_ in al])
+        for q in new:
+            n0_=q.name.split('.')[0]
+            if n0_ not in('hair','cord'):continue
+            bm=bmesh.new();bm.from_mesh(q.data);bm.verts.ensure_lookup_table()
+            if n0_=='hair':dl=[f_ for f_ in bm.faces if all(ky[w_.index] not in keep for w_ in f_.verts)]
+            else:
+                dd,ix=kt.query(np.array([q.matrix_world@w_.co for w_ in bm.verts]),k=6);bad=gone[ix].mean(1)>.5;dl=[f_ for f_ in bm.faces if sum(bad[w_.index] for w_ in f_.verts)*2>len(f_.verts)]
+            print('LOCKCUT',q.name,'dreads',nl,'faces removed',len(dl),'of',len(bm.faces));bmesh.ops.delete(bm,geom=dl,context='FACES');bm.to_mesh(q.data);bm.free()
     g_=[q for q in bpy.data.objects if q not in b4 and q.type=='MESH'];MH=(R2B@W['Head'])@V((0,0,0));HS.append((MH,g_));MEN.extend(g_);print('MAN',[round(100*q) for q in proj(MH)[:2]],[round(q,1) for q in MH])
 for q in v['men']:prone(*q)
 if v.get('kid'):

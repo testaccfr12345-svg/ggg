@@ -5,7 +5,7 @@ def skin(c,n='skin'):
 def block(n,s,m,bev=.10):
     bm=bmesh.new();bmesh.ops.create_cube(bm,size=1);bmesh.ops.scale(bm,vec=s,verts=bm.verts);bmesh.ops.bevel(bm,geom=bm.edges[:]+bm.verts[:],offset=bev,segments=5,profile=.5,affect='EDGES');d=bpy.data.meshes.new(n);bm.to_mesh(d);bm.free();d.materials.append(m);d.shade_smooth();return link(bpy.data.objects.new(n,d))
 def headmesh(m,face):
-    n=48;R=.615;H=.60;e=.17;prof=[(0,-H)]+[(R-e+e*math.sin(a),-H+e-e*math.cos(a)) for a in np.linspace(0,math.pi/2,8)]+[(R-e+e*math.cos(a),H-e+e*math.sin(a)) for a in np.linspace(0,math.pi/2,8)]+[(0,H)]
+    n=96 if 'HEADE' in globals() else 48;R=.615;H=.60;e=globals().get('HEADE',.17);prof=[(0,-H)]+[(R-e+e*math.sin(a),-H+e-e*math.cos(a)) for a in np.linspace(0,math.pi/2,16 if 'HEADE' in globals() else 8)]+[(R-e+e*math.cos(a),H-e+e*math.sin(a)) for a in np.linspace(0,math.pi/2,16 if 'HEADE' in globals() else 8)]+[(0,H)]
     co=[];f=[]
     for r,y in prof:
         for k in range(n):a=2*math.pi*k/n;co.append((r*math.sin(a),y,r*math.cos(a)))
