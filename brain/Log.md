@@ -1557,3 +1557,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Daily set = kill 5 zombies, make a spear, catch 3 fish.
 - 2026-12-31: (user) Daily tasks APPROVED. Next: better "+ New world" on the Play page.
 - 2026-12-31: New world card built in NewUIs, waiting for his OK.
+- 2026-12-31: (user) New world: wants design options. Confirm pop-up: UI blur + no X (not built yet).
