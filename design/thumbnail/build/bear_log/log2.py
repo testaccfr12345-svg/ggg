@@ -65,7 +65,7 @@ def prone(pth,fc_,hx,hy,ang,prop,hyaw,hpit,hroll,ra,la,legs):
         for p_ in wr:
             for c_ in CH[find('ServerStorage/AvatarParts/'+p_)]:
                 k_=OF.get(p_+'/'+nm(c_))
-                if k_ and k_['off']:o_=part(c_);o_.matrix_world=R2B@W[k_['host']]@MX(k_['off'])
+                if k_ and k_['off']:o_=part(c_);wa=v.get('wear_at',{}).get(p_);o_.matrix_world=R2B@W[k_['host']]@((TR((0,wa[0],wa[1]))@RY(wa[2])) if wa else MX(k_['off']))
     if bd:
         for c_ in CH[find('ServerStorage/AvatarParts/Man/Beard/'+bd[0])]:o_=part(c_);o_.matrix_world=R2B@W['Head']@TR((0,bd[1],bd[2]))
     if wr and any('Hair/' in p_ for p_ in wr): # HASHAIR
