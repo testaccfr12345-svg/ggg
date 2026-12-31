@@ -1497,3 +1497,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 (user): resources picture only stone; raft steak thumbnail not liked, thumbnail later; go for building lobby shop + in-game shop in the UI space.
 - 2026-12-31 The Horizon: both shops built + tested in the UI space, waiting for OK to upload 21 pictures and for a new Rustudio token.
 - 2026-12-31 (user): shop tabs keep Worlds and Genetics icons, only Survival gets a new one; 4 options sent.
+- 2026-12-31 (user): first Survival icons rejected; 2 new ones drawn from the real axe and spear sent.
