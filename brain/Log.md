@@ -1591,3 +1591,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) ban griefers ok, unfair bans can be reported on the socials and get you banned.
 - 2026-12-31: (user) removed the unfair ban warning line.
 - 2026-12-31: (user) party warning centered between circles and Start.
+- 2026-12-31: (user) circles, not the warning, had to be centered; done.
