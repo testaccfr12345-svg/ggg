@@ -1629,3 +1629,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon: shop top/bottom shadows 50% less.
 - 2026-12-31 The Horizon: new shop scroll bar in its own slim panel (waiting for OK).
 - 2026-12-31 The Horizon: 5 scroll bar styles sent, waiting for his pick.
+- 2026-12-31 The Horizon: scroll bar stays as it is; new 2x Resources picture sent, waiting for OK to upload.
