@@ -1466,3 +1466,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon: shop v9 sent, only own game assets; waiting for OK.
 - 2026-12-31 The Horizon (user): shop v9 good, but make it look better (full scenes, better light).
 - 2026-12-31 The Horizon: shop v10 sent (full game scenes, glowing traits); waiting for OK.
+- 2026-12-31 The Horizon (user): shop v10 approved; upload 7 pictures, build in the UI space only.
