@@ -1408,3 +1408,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) Find party v2 with the "+ more" circle APPROVED ("nice and approved"). Party UI is now approved: host, player, Find party. Not on the phone yet: needs the new Rustudio Connect screen and his OK to upload the crown + warning icons.
 - 2026-12-31 (user "yes upload them") party icons uploaded: crown 126160639914699, warning 124766271121232 (private until he makes them public). In parties.lua. Still missing for the phone: the new Rustudio Connect screen.
 - 2026-12-31 INSTALLED on his phone (NewUIs.rbxl, saved, playing, 0 errors): whole party UI + confirmation blur. The old relay token works again (he had Rustudio open). Waiting for his try-out.
+- 2026-12-31 (user ORDER) My worlds: "+ New world" button has NO outline and its bottom edge lines up with the bottom of the world card (not with Join world). "1 slot free" text moved down with it.
