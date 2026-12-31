@@ -1462,3 +1462,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon: studied selling shops; shop v7 sent (colour cards, 3D objects, big names), waiting for OK.
 - 2026-12-31 The Horizon (user): shop v7 nice; make all its pictures in Blender, good quality.
 - 2026-12-31 The Horizon: shop v8 sent, all pictures made in Blender from real game models; waiting for OK.
+- 2026-12-31 The Horizon (user): shop v8 rejected; use only our own game assets in the shop pictures.
