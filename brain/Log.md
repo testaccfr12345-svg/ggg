@@ -1564,3 +1564,6 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Difficulty label = white, final.
 - 2026-12-31: (user) remove X on confirm pop-ups. New idea: public / friends / private worlds, pictures first.
 - 2026-12-31: X removed + blur on confirm pop-ups (NewUIs). Public worlds pictures sent, waiting for A or B.
+- 2026-12-31: (user) blur must not move/grow the UI; confirm = only the card is glass; new code = hold.
+- 2026-12-31: (user) public worlds = own new tab in Play.
+- 2026-12-31: blur/confirm/hold fixes built in NewUIs. Plan for who owns a public world sent, waiting for his answers.
