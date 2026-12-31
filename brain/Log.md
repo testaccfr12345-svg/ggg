@@ -1623,3 +1623,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon: confirmation blur 70% weaker (3.15) and faster (0.14 s).
 - 2026-12-31 The Horizon: confirmations = no blur, bigger pop-up (picture sent, waiting for OK).
 - 2026-12-31 The Horizon: confirmations = nothing outside changes, box less see-through, 5 steps sent to pick.
+- 2026-12-31 The Horizon: confirmations = option 5 for all, bigger text and buttons.
