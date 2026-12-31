@@ -1449,6 +1449,41 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: all lobby buttons work in the UI space on his phone (fake server, no map). Donate/LEGEND overlap fixed there, not in the game yet.
 - 2026-12-30 The Horizon (user): shop looks horrid, wants a new shop design (picture first).
 - 2026-12-31 The Hit (user): new talk of Vargo and Marco in the opening APPROVED ("nice"). Words only: 4 new voices and their upload still wait for his clear yes.
+- 2026-12-31 The Horizon: new shop design v1 sent (list left, big view right, one yellow button). Waiting for OK.
 - 2026-12-31 The Hit (user): Mission 1 goals: NOT "find the key" any more, one small step after the other ("take down him, then that, step by step"). Built: 16 steps, CROSS THE STREET, TAKE DOWN THE LOOKOUT, TAKE HIS KNIFE, CUT THE ROPE, TAKE DOWN THE LOADER, TAKE DOWN THE GUARD, TAKE HIS GUN, HIDE, TAKE DOWN TITO'S CREW, TAKE THE SHOP KEYS, TAKE DOWN THE LAST MAN, GO BACK TO THE SHOP, UNLOCK THE SHOP, LIFT THE SHUTTER, TURN ON THE LIGHT, READ THE WORK ORDER.
 - 2026-12-31 The Hit: **Version 28** on testing: the 16 step by step goals of Mission 1.
 - 2026-12-31 The Hit (user): said YES to the 4 new voices + upload. Done: talk about the 12,000 is in the opening (voices Vargo Spuds Oxley, Marco Boyd, file V_X_FILM1, approved by Roblox), slip 12,000 lies on the envelope that said FRI. **Version 29** on testing.
+- 2026-12-31 The Horizon (user): shop v1 not bad, wants it all scrollable. v2 (scroll page with pictures) sent, waiting for OK.
+- 2026-12-31 The Horizon (user): zero sales in the shop, blames the ugly UI, the new shop must be really good and sell.
+- 2026-12-31 The Horizon: products are all for sale (not the cause of zero sales). Shop v3 with a Spins row on the first screen sent, waiting for OK.
+- 2026-12-31 The Horizon (user): shop look is good, wants it better and NO spins in the shop. v4 sent (tall Creative photo, mixed tiles), waiting for OK.
+- 2026-12-31 The Horizon (user): no spin things on the first screen of the shop. v5 sent: worlds first, spin items at the bottom.
+- 2026-12-31 The Horizon (user): shop v5 horrible. Sent 4 shop styles A B C D, waiting for his pick.
+- 2026-12-31 The Horizon (user): study shops of other games, then make ours; goal is that people buy.
+- 2026-12-31 The Horizon: studied selling shops; shop v7 sent (colour cards, 3D objects, big names), waiting for OK.
+- 2026-12-31 The Horizon (user): shop v7 nice; make all its pictures in Blender, good quality.
+- 2026-12-31 The Horizon: shop v8 sent, all pictures made in Blender from real game models; waiting for OK.
+- 2026-12-31 The Horizon (user): shop v8 rejected; use only our own game assets in the shop pictures.
+- 2026-12-31 The Horizon: shop v9 sent, only own game assets; waiting for OK.
+- 2026-12-31 The Horizon (user): shop v9 good, but make it look better (full scenes, better light).
+- 2026-12-31 The Horizon: shop v10 sent (full game scenes, glowing traits); waiting for OK.
+- 2026-12-31 The Horizon (user): shop v10 approved; upload 7 pictures, build in the UI space only.
+- 2026-12-31 The Horizon: new shop built and tested here, 7 pictures uploaded; waiting for a new Rustudio token to put it in the UI space.
+- 2026-12-31 The Horizon (user): shop good; wants many big crazy gamepasses; 10 ideas sent, waiting for pick.
+- 2026-12-31 The Horizon (user): gamepasses must not be nonsense or ruin the game; 7 fair ideas sent.
+- 2026-12-31 The Horizon (user): picked Caveman Friend gamepass (follows, can die, can be respawned); wants more ideas, 7 more sent.
+- 2026-12-31 The Horizon (user): picked Glider gamepass, 1 per world, uncraftable; 6 more item ideas sent.
+- 2026-12-31 The Horizon: 6 more gamepass ideas and a final set of 6 proposed; waiting for yes.
+- 2026-12-31 The Horizon (user): picked Starter Pack gamepass; 6 more ideas sent (27-32).
+- 2026-12-31 The Horizon (user): add 2x damage and 2x food passes; The Survival Game passes checked and noted.
+- 2026-12-31 The Horizon (user): picked 2x Resources, 2x XP, 2x Hunger, 2x Thirst, 2x Tool Power (axe and pickaxe only).
+- 2026-12-31 The Horizon (user): 2x Damage replaces 2x Tool Power; Faster Raft and Longer Stamina added (10 new passes now).
+- 2026-12-31 The Horizon (user): Keep Inventory pass added; do not repeat ideas, only new ones.
+- 2026-12-31 The Horizon (user): 2x Health pass added (12 new passes); buy-again items suggested.
+- 2026-12-31 The Horizon (user): Party Boost, Supply Raft, Feast, Fix My Tools added (buy again and again).
+- 2026-12-31 The Horizon (user): rejected bottle, trader, island name, monthly club; wants other ideas (simple boosts).
+- 2026-12-31 The Horizon (user): no more gamepass ideas; final list 12 passes + 4 buy-again, prices to confirm.
+- 2026-12-31 The Horizon (user): wants MORE gamepass ideas; 10 new sent.
+- 2026-12-31 The Horizon (user): Caveman for One Night added (buy again).
+- 2026-12-31 The Horizon (user): Caveman Friend stays bald, no hair.
+- 2026-12-31 The Horizon (user): caveman ok; add the 12 new passes to the lobby shop; dev products later, in-game only.
