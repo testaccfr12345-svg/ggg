@@ -57,7 +57,10 @@ def prone(pth,fc_,hx,hy,ang,prop,hyaw,hpit,hroll,ra,la,legs):
     """lies on the belly; ang = direction the head points to (0 = to the camera, 90 = screen right); prop = chest lifted"""
     d=V((math.sin(math.radians(ang)),-math.cos(math.radians(ang)),0));p_=math.radians(prop);y=(d*math.cos(p_)+UP*math.sin(p_)).normalized();x=d.cross(UP).normalized();z_=x.cross(y);RT=mat3(x,y,z_);hip=V((hx,hy,.52))-d*2.2;root=B2R@TR(hip+y*1.0)@RT
     f=V((math.sin(math.radians(hyaw)),-math.cos(math.radians(hyaw)),0));hp=math.radians(hpit);f=(f*math.cos(hp)+UP*math.sin(hp)).normalized();xx=f.cross(UP).normalized();xx.normalize();yy=xx.cross(f).normalized();HR=mat3(xx,yy,-f)@RZ(hroll);E=root.to_3x3().inverted()@(B2R.to_3x3()@HR.to_3x3());b4=set(bpy.data.objects)
-    ps={'Head':E.to_4x4(),'Right Arm':aim(root,'Right Arm',V(ra)),'Left Arm':aim(root,'Left Arm',V(la)),'Left Leg':(-prop+legs[0],0,-7),'Right Leg':(-prop+legs[1],0,7)};W=person(pth,root,ps,fc_);g_=[q for q in bpy.data.objects if q not in b4 and q.type=='MESH'];MH=(R2B@W['Head'])@V((0,0,0));HS.append((MH,g_));MEN.extend(g_);print('MAN',[round(100*q) for q in proj(MH)[:2]],[round(q,1) for q in MH])
+    ps={'Head':E.to_4x4(),'Right Arm':aim(root,'Right Arm',V(ra)),'Left Arm':aim(root,'Left Arm',V(la)),'Left Leg':(-prop+legs[0],0,-7),'Right Leg':(-prop+legs[1],0,7)};bd=v.get('beard') if 'Caveman 2' in pth else None;W=person(pth,root,ps,fc_,hat=not bd)
+    if bd:
+        for c_ in CH[find('ServerStorage/AvatarParts/Man/Beard/'+bd[0])]:o_=part(c_);o_.matrix_world=R2B@W['Head']@TR((0,bd[1],bd[2]))
+    g_=[q for q in bpy.data.objects if q not in b4 and q.type=='MESH'];MH=(R2B@W['Head'])@V((0,0,0));HS.append((MH,g_));MEN.extend(g_);print('MAN',[round(100*q) for q in proj(MH)[:2]],[round(q,1) for q in MH])
 for q in v['men']:prone(*q)
 if v.get('kid'):
     kx,ky,kz,kd,ks_,hs_,kl=v['kid'];col=P_[[c_ for c_ in CH[find('StarterPlayer/StarterCharacter')] if nm(c_)=='Head'][0]]['Color3uint8'];root=B2R@TR((kx,ky,kz))@R2B@fwd(kd)@RX(kl)@MX.Scale(ks_,4)@TR((0,1,0));b4=set(bpy.data.objects);ka=v.get('karm',[[38,0,24],[38,0,-24]])
