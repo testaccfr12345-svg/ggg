@@ -1383,3 +1383,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) the Kick pill under the name was ugly and nearly touched the circle below. New: small cream round X on the top right corner of each face (tap X or face, then "Kick X?" confirmation). Sent, waiting for his OK.
 - 2026-12-31 (user) did not like the cream X badge ("a better x idk"). New: dark grey round badge, thin cream X like our line icons, cut-out gap around it. Sent, waiting.
 - 2026-12-31 (user) dark thin kick X = "goated" (approved). He asked if it has an outline: no line, only a small gap in the background colour between the face and the badge.
+- 2026-12-31 CORRECTION: build protection DOES exist: setting "Lock my builds" (in-game settings, `lockbuild`, OFF by default): others can't build on, break or upgrade them. Earlier notes saying "no build protection" are wrong. For public parties: could be switched on by default.
+- 2026-12-31 (user) asked which UI texts have the ' sign: about 40 in the lobby, about 65 in the map (mostly can't / couldn't / don't / isn't and X's). List given, he may want them changed.
