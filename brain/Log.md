@@ -1480,3 +1480,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): Keep Inventory pass added; do not repeat ideas, only new ones.
 - 2026-12-31 The Horizon (user): 2x Health pass added (12 new passes); buy-again items suggested.
 - 2026-12-31 The Horizon (user): Party Boost, Supply Raft, Feast, Fix My Tools added (buy again and again).
+- 2026-12-31 The Horizon (user): rejected bottle, trader, island name, monthly club; wants other ideas (simple boosts).
