@@ -132,7 +132,19 @@ if v.get('fangs'):
                 t_=a_/(K_-1);c0_=np.array([sg*(px_+v.get('splay',.06)*ln_*t_),py_+up_*(ln_*t_-.9),pz_+back*ln_*t_**2]);R_=rd_*(1-t_)**.72 if a_<K_-1 else 0
                 cs+=[c0_+[R_*math.cos(2*math.pi*(q_+.5)/n_),0,R_*1.15*math.sin(2*math.pi*(q_+.5)/n_)] for q_ in range(n_)] if R_ else [c0_]
             Vt=np.array(cs);Vt=(np.c_[Vt,np.ones(len(Vt))]@BM_[bone].T)[:,:3];Vt=(Vt-mn2)/sc2+en2;fc=[(a_*n_+q_,a_*n_+(q_+1)%n_,(a_+1)*n_+(q_+1)%n_,(a_+1)*n_+q_) for a_ in range(K_-2) for q_ in range(n_)]+[((K_-2)*n_+q_,(K_-2)*n_+(q_+1)%n_,(K_-1)*n_) for q_ in range(n_)]
-            fc=[t3 for f4 in fc for t3 in ([f4] if len(f4)==3 else [(f4[0],f4[1],f4[2]),(f4[0],f4[2],f4[3])])];fo=mesh('fang',Vt,fc,fm,None,False);fo.matrix_world=OW.copy();BR.append(fo)
+            fc=[t3 for f4 in fc for t3 in ([f4] if len(f4)==3 else [(f4[0],f4[1],f4[2]),(f4[0],f4[2],f4[3])])];fo=mesh('fang',Vt,fc,fm,None,False);fo.matrix_world=OW.copy();BR.append(fo);fo['w']=f'{bone[:4]} {px_} {"+" if sg>0 else "-"}'
+    from mathutils.bvhtree import BVHTree
+    bpy.context.view_layer.update();im_=[n.image for n in MOUTH.data.materials[0].node_tree.nodes if n.type=='TEX_IMAGE' and n.image][0];w2,h2=im_.size;p2=np.empty(w2*h2*4,'f4');im_.pixels.foreach_get(p2);p2=p2.reshape(h2,w2,4);ul2=MOUTH.data.uv_layers[0].data;tf=[]
+    for p in MOUTH.data.polygons:
+        uv=np.mean([ul2[l].uv[:] for l in p.loop_indices],0)%1;q=p2[int(uv[1]*(h2-1)),int(uv[0]*(w2-1))]
+        if q[0]>.30 and q[1]<.45*q[0]:tf.append(tuple(p.vertices))
+    if v.get('tongue_'):
+        kx_,kz_,ky_=v['tongue_'];Mi=np.linalg.inv(BM_['Jaw_M'])
+        for q in sorted({w for f in tf for w in f}):
+            c4=np.array([*((np.array(MOUTH.data.vertices[q].co)-en2)*sc2+mn2),1.]);c4=Mi@c4;c4[0]*=kx_;c4[1]+=ky_;c4[2]+=kz_*np.clip((-c4[2]-99)/9,0,1);c4=BM_['Jaw_M']@c4;MOUTH.data.vertices[q].co=(c4[:3]-mn2)/sc2+en2
+        MOUTH.data.update()
+    TV=[MOUTH.matrix_world@q.co for q in MOUTH.data.vertices];TB=BVHTree.FromPolygons(TV,tf)
+    for fo in BR[1:]:lip=BVHTree.FromPolygons([B.matrix_world@q.co for q in B.data.vertices],[tuple(p.vertices) for p in B.data.polygons]);FB=BVHTree.FromPolygons([fo.matrix_world@q.co for q in fo.data.vertices],[tuple(p.vertices) for p in fo.data.polygons]);print('TONGUE',fo['w'],'touches' if FB.overlap(TB) else 'free',len(FB.overlap(TB)),'| fur',len(FB.overlap(lip)))
 lk(light('AREA',HD+V(v['kp']),HD,v['key'],tuple(v['kc']),1.2),BR);lk(light('AREA',c+V((-.8,.3,.9)),HD,v['fill'],(.75,.86,1),1.4),BR);lk(light('AREA',HD+V(v['rp']),HD,v['rim'],tuple(v['rc']),2.2),BR);lk(light('AREA',HD+V(v['rp2']),HD,v['rim2'],tuple(v['rc']),2.2),BR)
 lk(light('AREA',HD+V((-.5,-4.5,-1.4)),HD+V((0,-1,-.6)),v['ml'],(1,.95,.9),.8),[MOUTH])
 for MH,g_ in HS:
