@@ -1493,3 +1493,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 (user): in-game shop design approved ("goatteddd"); all 24 shop icons shown, waiting for OK to upload.
 - 2026-12-31 (user): shop icons nice, but use the newest stone axe and spear models; done in Fix My Tools and Caveman Friend.
 - 2026-12-31 (user): shop picture bugs (glider hands, clothes, club ends, rocks, 2x Resources text, no building hammer) being fixed; Starter Pack should be a dev product, items proposed.
+- 2026-12-31 The Horizon: shop picture fixes sent; waiting for OK to upload and for the starter pack items.
