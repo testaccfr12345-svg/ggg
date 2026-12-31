@@ -1262,3 +1262,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) REMOVED passes: 2x Damage and 2x Health. All others stay. Lobby shop = 16 cards now; 2x Resources and 2x XP became bigger cards (my layout).
 - ‼️ 2026-12-31 (user) RULE again: "do NOT open the game, just open a local place EVERY time". Rustudio = only an empty local place with the UIs, never The Horizon.
 - 2026-12-31 INSTALLED on his phone: lobby UI + both shops in the local place `NewUIs.rbxl` (no map, real game not opened), 0 script errors. His Rustudio link/token works again. 20 shop pictures uploaded, ids in `roblox-test/pending/shop_new/picture_ids.json`; he makes them public himself. My test taps did not reach the phone, so tapping there is checked by him; the same scripts passed the click tests on my machine.
+- 2026-12-31 (user) Shop: NO press effect on the gift button; the press effect stays ONLY on the buttons that buy with Robux.
+- 2026-12-31 (user) wants a better Robux icon. Shown: A double ring (my pick, closest to the real Robux sign), B solid. Waiting for the pick; upload only after it.
