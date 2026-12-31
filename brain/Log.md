@@ -1610,3 +1610,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) confirmation before closing the party or changing tab; blurred page behind confirmations sent for a look.
 - 2026-12-31: (user) blur behind confirmations a little weaker.
 - 2026-12-31: (user) confirmation blur approved, applied to every lobby confirmation.
+- 2026-12-31: (user) "nice" to the same blur on all lobby confirmations = approved; asked to see the player side of the party again.
