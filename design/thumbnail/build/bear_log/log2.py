@@ -59,7 +59,7 @@ def prone(pth,fc_,hx,hy,ang,prop,hyaw,hpit,hroll,ra,la,legs):
     f=V((math.sin(math.radians(hyaw)),-math.cos(math.radians(hyaw)),0));hp=math.radians(hpit);f=(f*math.cos(hp)+UP*math.sin(hp)).normalized();xx=f.cross(UP).normalized();xx.normalize();yy=xx.cross(f).normalized();HR=mat3(xx,yy,-f)@RZ(hroll);E=root.to_3x3().inverted()@(B2R.to_3x3()@HR.to_3x3());b4=set(bpy.data.objects)
     ps={'Head':E.to_4x4(),'Right Arm':aim(root,'Right Arm',V(ra)),'Left Arm':aim(root,'Left Arm',V(la)),'Left Leg':(-prop+legs[0],0,-7),'Right Leg':(-prop+legs[1],0,7)};wr=v.get('wear') if 'Caveman 2' in pth else None;globals().pop('HEADE',None)
     if v.get('round') and 'Caveman 2' in pth:globals()['HEADE']=v['round']
-    bd=v.get('beard') if 'Caveman 2' in pth and not wr else None;W=person(pth,root,ps,fc_,hat=not(bd or wr))
+    bd=v.get('beard') if 'Caveman 2' in pth and not wr else None;W=person(pth,root,ps,fc_,hat=not(bd or wr or (v.get('bare') and 'Caveman 2' in pth)))
     if wr:
         OF=json.load(open(D+'offsets.json'))
         for p_ in wr:
