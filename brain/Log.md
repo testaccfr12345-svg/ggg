@@ -1554,3 +1554,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Skip Daily price 9 Robux.
 - 2026-12-31: (user) Daily window must be in the exact middle; fixed.
 - 2026-12-31: new daily task ideas sent, waiting for his pick. Daily window centred + installed.
+- 2026-12-31: (user) Daily set = kill 5 zombies, make a spear, catch 3 fish.
