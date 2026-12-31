@@ -1264,3 +1264,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 INSTALLED on his phone: lobby UI + both shops in the local place `NewUIs.rbxl` (no map, real game not opened), 0 script errors. His Rustudio link/token works again. 20 shop pictures uploaded, ids in `roblox-test/pending/shop_new/picture_ids.json`; he makes them public himself. My test taps did not reach the phone, so tapping there is checked by him; the same scripts passed the click tests on my machine.
 - 2026-12-31 (user) Shop: NO press effect on the gift button; the press effect stays ONLY on the buttons that buy with Robux.
 - 2026-12-31 (user) wants a better Robux icon. Shown: A double ring (my pick, closest to the real Robux sign), B solid. Waiting for the pick; upload only after it.
+- 2026-12-31 (user) Robux icon: picked A (double ring), wants the edges a little smoother. Smoother version shown, waiting for his OK before upload (`roblox-test/pending/shop_new/passes/HorizonIcon_robux.png`).
+- Fact: the old live shop, Genetics and the gift window write prices as text "R$ 249"; the old Robux icon (98526440420710) was only in Donate.
