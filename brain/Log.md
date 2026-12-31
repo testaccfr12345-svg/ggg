@@ -1456,3 +1456,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): zero sales in the shop, blames the ugly UI, the new shop must be really good and sell.
 - 2026-12-31 The Horizon: products are all for sale (not the cause of zero sales). Shop v3 with a Spins row on the first screen sent, waiting for OK.
 - 2026-12-31 The Horizon (user): shop look is good, wants it better and NO spins in the shop. v4 sent (tall Creative photo, mixed tiles), waiting for OK.
+- 2026-12-31 The Horizon (user): no spin things on the first screen of the shop. v5 sent: worlds first, spin items at the bottom.
