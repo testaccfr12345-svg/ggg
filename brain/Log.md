@@ -1486,3 +1486,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): Caveman for One Night added (buy again).
 - 2026-12-31 The Horizon (user): Caveman Friend stays bald, no hair.
 - 2026-12-31 The Horizon (user): caveman ok; add the 12 new passes to the lobby shop; dev products later, in-game only.
+- 2026-12-31 The Horizon: shop v11 with 12 new pass cards sent; waiting for OK.
