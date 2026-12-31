@@ -1508,3 +1508,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 (user): new Robux icon approved, same yellow price button on every purchase; top 3 leaderboard avatars lower, no pants showing.
 - 2026-12-31 (user): Starter Pack idea = axe, leather chestplate, berries, 2 waters; 4 versions offered, waiting for the pick.
 - 2026-12-31 (user): doubts the axe + berries Starter Pack; new version with a bow offered.
+- 2026-12-31: (user) Starter Pack = axe, spear, leather chestplate, 5 berries, 2 water, 2 bandages, torch. Beach scene picture rejected as confusing; new card shows every item clearly, waiting for OK.
