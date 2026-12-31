@@ -1542,3 +1542,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Daily window: no caveman in every card, not so many colours -> one dark teal (v4 sent).
 - 2026-12-31: (user) Daily: a Collect must give something real; A/B/C asked.
 - 2026-12-31: (user) Daily: only the spin gets a Collect button, tasks just say Done (v5).
+- 2026-12-31: (user) Daily card window rejected completely; new: tasks on the ring around the SPIN ball (picture sent).
