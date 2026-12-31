@@ -1489,3 +1489,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): caveman ok; add the 12 new passes to the lobby shop; dev products later, in-game only.
 - 2026-12-31 The Horizon: shop v11 with 12 new pass cards sent; waiting for OK.
 - 2026-12-31 (user): pictures must be sent in good quality; split tall ones into separate sharp pictures.
+- 2026-12-31 (user): now the in-game shop for the 5 dev products; design sent, waiting for OK.
