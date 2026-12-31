@@ -1538,3 +1538,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Genetics plain prices white.
 - 2026-12-31: (user) Unlock white; locks were only missing in my pictures.
 - 2026-12-31: (user) Daily tasks window must be better, study other games; new design picture sent (picture cards + ball that fills).
+- 2026-12-31: (user) Daily v1 rejected (no Collect button, boring, empty space); v2 with Collect buttons sent.
