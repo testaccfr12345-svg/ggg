@@ -1398,3 +1398,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) party HOST screen APPROVED ("nice. alr host is approved"). Next: the player side.
 - 2026-12-31 (user ORDER, party host) Close party AND changing tab (also Back) must first show a confirmation that the party closes. Built: "Close party?" / "Leave this page?" with Stay + Close party; the world stays in My worlds. So browsing Find party while hosting is gone. Tested: Stay, Close, tab change, Back, Start after Stay.
 - 2026-12-31 (user, wants to SEE it) confirmations: page behind a little blurry too, pop-up sharp, nothing moves. Built for all confirmations in `play_page/confirm_patch.py` (the version before = only the card is glass, in git). Sent, waiting for his OK.
+- 2026-12-31 (user) blur behind confirmations: "make the blur alil weaker". Done: 14 -> 10.5 while a confirmation is open (this replaces the older "page behind stays sharp" rule for confirmations).
