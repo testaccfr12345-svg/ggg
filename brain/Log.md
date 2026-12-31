@@ -1477,3 +1477,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): add 2x damage and 2x food passes; The Survival Game passes checked and noted.
 - 2026-12-31 The Horizon (user): picked 2x Resources, 2x XP, 2x Hunger, 2x Thirst, 2x Tool Power (axe and pickaxe only).
 - 2026-12-31 The Horizon (user): 2x Damage replaces 2x Tool Power; Faster Raft and Longer Stamina added (10 new passes now).
+- 2026-12-31 The Horizon (user): Keep Inventory pass added; do not repeat ideas, only new ones.
