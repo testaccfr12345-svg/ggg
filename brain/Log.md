@@ -1491,3 +1491,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 (user): pictures must be sent in good quality; split tall ones into separate sharp pictures.
 - 2026-12-31 (user): now the in-game shop for the 5 dev products; design sent, waiting for OK.
 - 2026-12-31 (user): in-game shop design approved ("goatteddd"); all 24 shop icons shown, waiting for OK to upload.
+- 2026-12-31 (user): shop icons nice, but use the newest stone axe and spear models; done in Fix My Tools and Caveman Friend.
