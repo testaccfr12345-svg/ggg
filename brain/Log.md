@@ -1494,3 +1494,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 (user): shop icons nice, but use the newest stone axe and spear models; done in Fix My Tools and Caveman Friend.
 - 2026-12-31 (user): shop picture bugs (glider hands, clothes, club ends, rocks, 2x Resources text, no building hammer) being fixed; Starter Pack should be a dev product, items proposed.
 - 2026-12-31 The Horizon: shop picture fixes sent; waiting for OK to upload and for the starter pack items.
+- 2026-12-31 (user): resources picture only stone; raft steak thumbnail not liked, thumbnail later; go for building lobby shop + in-game shop in the UI space.
+- 2026-12-31 The Horizon: both shops built + tested in the UI space, waiting for OK to upload 21 pictures and for a new Rustudio token.
