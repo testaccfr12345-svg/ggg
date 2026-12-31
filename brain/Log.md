@@ -1545,3 +1545,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Daily card window rejected completely; new: tasks on the ring around the SPIN ball (picture sent).
 - 2026-12-31: (user) Daily ring design rejected.
 - 2026-12-31: Daily A/B/C sent, waiting for his letter.
+- 2026-12-31: (user) Daily: keep the Rustudio window, upgrade only the right side, gray Collect until done, Skip next to it.
+- 2026-12-31: Daily reward card + gray Collect + Skip next to it are in NewUIs, waiting for his OK.
