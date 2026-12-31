@@ -1454,3 +1454,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Hit: **Version 28** on testing: the 16 step by step goals of Mission 1.
 - 2026-12-31 The Horizon (user): shop v1 not bad, wants it all scrollable. v2 (scroll page with pictures) sent, waiting for OK.
 - 2026-12-31 The Horizon (user): zero sales in the shop, blames the ugly UI, the new shop must be really good and sell.
+- 2026-12-31 The Horizon: products are all for sale (not the cause of zero sales). Shop v3 with a Spins row on the first screen sent, waiting for OK.
