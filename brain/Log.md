@@ -1471,3 +1471,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): shop good; wants many big crazy gamepasses; 10 ideas sent, waiting for pick.
 - 2026-12-31 The Horizon (user): gamepasses must not be nonsense or ruin the game; 7 fair ideas sent.
 - 2026-12-31 The Horizon (user): picked Caveman Friend gamepass (follows, can die, can be respawned); wants more ideas, 7 more sent.
+- 2026-12-31 The Horizon (user): picked Glider gamepass, 1 per world, uncraftable; 6 more item ideas sent.
