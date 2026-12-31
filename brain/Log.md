@@ -1450,3 +1450,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon (user): shop looks horrid, wants a new shop design (picture first).
 - 2026-12-31 The Hit (user): new talk of Vargo and Marco in the opening APPROVED ("nice"). Words only: 4 new voices and their upload still wait for his clear yes.
 - 2026-12-31 The Horizon: new shop design v1 sent (list left, big view right, one yellow button). Waiting for OK.
+- 2026-12-31 The Hit (user): Mission 1 goals: NOT "find the key" any more, one small step after the other ("take down him, then that, step by step"). Built: 16 steps, CROSS THE STREET, TAKE DOWN THE LOOKOUT, TAKE HIS KNIFE, CUT THE ROPE, TAKE DOWN THE LOADER, TAKE DOWN THE GUARD, TAKE HIS GUN, HIDE, TAKE DOWN TITO'S CREW, TAKE THE SHOP KEYS, TAKE DOWN THE LAST MAN, GO BACK TO THE SHOP, UNLOCK THE SHOP, LIFT THE SHUTTER, TURN ON THE LIGHT, READ THE WORK ORDER.
+- 2026-12-31 The Hit: **Version 28** on testing: the 16 step by step goals of Mission 1.
