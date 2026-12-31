@@ -1562,3 +1562,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: New world A + difficulty box in NewUIs, waiting for his OK.
 - 2026-12-31: (user) Difficulty = option 1, show white and yellow.
 - 2026-12-31: (user) Difficulty label = white, final.
+- 2026-12-31: (user) remove X on confirm pop-ups. New idea: public / friends / private worlds, pictures first.
+- 2026-12-31: X removed + blur on confirm pop-ups (NewUIs). Public worlds pictures sent, waiting for A or B.
