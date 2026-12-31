@@ -1534,3 +1534,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: newest live map checked (45.2 MB), none of the 21 old images used.
 - 2026-12-31: (user) Survival tab new order, tab Worlds -> World; shown, waiting for upload OK.
 - 2026-12-31: (user) Survival order + World tab installed in NewUIs.
+- 2026-12-31: (user) shop scroll bar back (good one), glide, stronger shadow; Genetics plain prices + boxes; Daily yellow 1 rules. In NewUIs.
