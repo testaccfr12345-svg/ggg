@@ -1469,3 +1469,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): shop v10 approved; upload 7 pictures, build in the UI space only.
 - 2026-12-31 The Horizon: new shop built and tested here, 7 pictures uploaded; waiting for a new Rustudio token to put it in the UI space.
 - 2026-12-31 The Horizon (user): shop good; wants many big crazy gamepasses; 10 ideas sent, waiting for pick.
+- 2026-12-31 The Horizon (user): gamepasses must not be nonsense or ruin the game; 7 fair ideas sent.
