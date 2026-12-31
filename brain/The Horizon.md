@@ -1387,4 +1387,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) asked which UI texts have the ' sign: about 40 in the lobby, about 65 in the map (mostly can't / couldn't / don't / isn't and X's). List given, he may want them changed.
 - 2026-12-31 (user) says: you can't get griefed, because you can't destroy other people's stuff. Told me NOT to check the code for it (his word, not verified; the setting "Lock my builds" is off by default). So the word grief in the party warnings may not fit; new texts proposed, waiting.
 - 2026-12-31 (user) "why u say u can ban them for what": host Public text = only "Anyone can join and rejoin this world later." Players = "The host can ban you for no reason and you lose all your stuff." (grief removed from both).
-- 2026-12-31 (user) rejoin text for players made bigger: white "You can rejoin later" + small grey "It stays in your My worlds", right side of the world bar.
+- 2026-12-31 (user) rejoin text for players made bigger: white "You can rejoin later" + small grey "Find it in My worlds", right side of the world bar.
