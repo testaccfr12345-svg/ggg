@@ -1518,3 +1518,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) 3D strip under buy buttons rejected; 4 flat buttons A-D shown, waiting for pick.
 - 2026-12-31: (user) buy buttons = normal flat yellow button.
 - 2026-12-31: in-game product prices lowered: 39 / 29 / 25 / 15 / 15.
+- 2026-12-31: (user) approved the new prices and yellow buttons.
