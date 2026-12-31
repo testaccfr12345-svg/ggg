@@ -1326,3 +1326,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) Daily spin card v2: "i like that now but remove the 3 things up" = the 3 trait icons above the ball are removed (dashed arc with them); ball a bit higher so no empty gap.
 - 2026-12-31 (user) Daily: "1 free spin" a bit bigger + slightly lower; ball + SPIN slightly lower, the word SPIN in the ball a tiny bit lower still; task pictures a bit bigger.
 - 2026-12-31 DONE in NewUIs: 3 icons gone, "1 free spin" 50, ball + SPIN lower, task pictures 1.2x. Installed + saved, 0 errors on the phone. Real game untouched.
+- 2026-12-31 (user) SKIP DAILY = 9 Robux (was 15; reason: 3 spins already cost 15 and Skip gives only 1 spin).
