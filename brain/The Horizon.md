@@ -1277,3 +1277,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) **RULE: all our pictures use our REAL in-game lighting** (sun colour, strength, sky fill and grade from LightingCycle for that hour). Tool: `roblox-test/pending/shop_new/passes/gamelight.py` + `gl.py`. All shop pictures are being redone with it.
 - 2026-12-31 (user) **RULE: every picture must be very good quality, never blurry.**
 - 2026-12-31 (user) **RULE: when a picture is re-uploaded, archive the old one** (workflow archive-assets.yml); if that is not possible, send him the image id.
+- 2026-12-31 (user) Starter Pack torch: the fire was wrong (too wide, cut flat). FIXED: narrow flame that wraps the coal (`torchfire.py`).
+- 2026-12-31 21 shop cards redone with the in-game light (`roblox-test/pending/shop_new/cards_v4_waiting/`), only Auto Spin unchanged (no 3D in it). Waiting for his OK, then: upload, swap ids in `picture_ids.json` + genetics ids in shop_patch.py, archive the old ids, install in NewUIs. Roblox UI pictures max 1024 px (4K is only for 3D textures).
