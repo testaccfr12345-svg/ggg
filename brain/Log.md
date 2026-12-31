@@ -1601,3 +1601,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) bigger rejoin text on the players screen.
 - 2026-12-31: host party screen: choice cards with text on them instead of a bottom sentence (sent).
 - 2026-12-31: (user) choice cards not asked, removed; "Host" label is now a yellow tag on the face.
+- 2026-12-31: (user) Host tag rejected; crown badge sent.
