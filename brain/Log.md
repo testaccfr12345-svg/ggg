@@ -1474,3 +1474,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): picked Glider gamepass, 1 per world, uncraftable; 6 more item ideas sent.
 - 2026-12-31 The Horizon: 6 more gamepass ideas and a final set of 6 proposed; waiting for yes.
 - 2026-12-31 The Horizon (user): picked Starter Pack gamepass; 6 more ideas sent (27-32).
+- 2026-12-31 The Horizon (user): add 2x damage and 2x food passes; The Survival Game passes checked and noted.
