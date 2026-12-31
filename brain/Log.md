@@ -1593,3 +1593,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) party warning centered between circles and Start.
 - 2026-12-31: (user) circles, not the warning, had to be centered; done.
 - 2026-12-31: (user) better kick button: round X on the face.
+- 2026-12-31: (user) wants a better X for kick; dark thin version sent.

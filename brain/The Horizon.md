@@ -1381,3 +1381,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) "center that shit": warning line now sits in the middle between circles and Start, all gaps even (with 6+ people it gets tighter).
 - 2026-12-31 (user) "i meant the circles": the player circles sit in the exact middle between the world bar and the Start button (up to 5 people); the warning stays right above Start.
 - 2026-12-31 (user) the Kick pill under the name was ugly and nearly touched the circle below. New: small cream round X on the top right corner of each face (tap X or face, then "Kick X?" confirmation). Sent, waiting for his OK.
+- 2026-12-31 (user) did not like the cream X badge ("a better x idk"). New: dark grey round badge, thin cream X like our line icons, cut-out gap around it. Sent, waiting.
