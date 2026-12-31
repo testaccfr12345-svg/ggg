@@ -1449,3 +1449,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-30 The Horizon: all lobby buttons work in the UI space on his phone (fake server, no map). Donate/LEGEND overlap fixed there, not in the game yet.
 - 2026-12-30 The Horizon (user): shop looks horrid, wants a new shop design (picture first).
 - 2026-12-31 The Hit (user): new talk of Vargo and Marco in the opening APPROVED ("nice"). Words only: 4 new voices and their upload still wait for his clear yes.
+- 2026-12-31 The Horizon: new shop design v1 sent (list left, big view right, one yellow button). Waiting for OK.
