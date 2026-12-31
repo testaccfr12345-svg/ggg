@@ -1279,3 +1279,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) **RULE: when a picture is re-uploaded, archive the old one** (workflow archive-assets.yml); if that is not possible, send him the image id.
 - 2026-12-31 (user) Starter Pack torch: the fire was wrong (too wide, cut flat). FIXED: narrow flame that wraps the coal (`torchfire.py`).
 - 2026-12-31 21 shop cards redone with the in-game light (`roblox-test/pending/shop_new/cards_v4_waiting/`), only Auto Spin unchanged (no 3D in it). Waiting for his OK, then: upload, swap ids in `picture_ids.json` + genetics ids in shop_patch.py, archive the old ids, install in NewUIs. Roblox UI pictures max 1024 px (4K is only for 3D textures).
+- 2026-12-31 (user) Creative World card text: not only "Build anything!", because it is also spawning animals and more. New text = "Build, spawn animals, do anything!" (in shop_patch.py, not on his phone yet).
