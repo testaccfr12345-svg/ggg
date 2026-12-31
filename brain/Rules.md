@@ -52,3 +52,4 @@
 - ‼️ (user, 2026-12-30) **NEVER open or touch The Horizon (lobby or map, also not as a local copy in Rustudio) unless the user says "open" or "publish".** UI work goes into a NEW EMPTY place.
 - Pop-ups with a Cancel button never get an X (2026-12-30).
 - Rustudio for UI work: ALWAYS an empty local place, NEVER open the real game (user, 2026-12-30 and again 2026-12-31).
+- 2026-12-31 (user) "show me 1 pic, i dont wanna look at 1000 pics and get confused": when explaining a flow or a design, send ONE picture, not many.

@@ -1581,3 +1581,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) party happens when you MAKE a new world, never on the My worlds card.
 - 2026-12-31: (user) redo the Play tabs, split own private worlds and parties; small change only.
 - 2026-12-31: split Play tabs built and tested locally, pictures sent.
+- 2026-12-31: (user) send 1 picture, not many.
