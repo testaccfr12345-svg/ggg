@@ -1458,3 +1458,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): shop look is good, wants it better and NO spins in the shop. v4 sent (tall Creative photo, mixed tiles), waiting for OK.
 - 2026-12-31 The Horizon (user): no spin things on the first screen of the shop. v5 sent: worlds first, spin items at the bottom.
 - 2026-12-31 The Horizon (user): shop v5 horrible. Sent 4 shop styles A B C D, waiting for his pick.
+- 2026-12-31 The Horizon (user): study shops of other games, then make ours; goal is that people buy.
