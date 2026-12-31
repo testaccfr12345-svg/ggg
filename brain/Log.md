@@ -1626,3 +1626,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon: confirmations = option 5 for all, bigger text and buttons.
 - 2026-12-31 The Horizon: confirmation pop-up smaller again (scale 1), text still readable.
 - 2026-12-31 The Horizon: new worlds and parties get a ready name ("crowcrumb's world", "crowcrumb's world 2"), can be changed.
+- 2026-12-31 The Horizon: shop top/bottom shadows 50% less.
