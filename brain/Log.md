@@ -1523,3 +1523,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) prices: Creative 599, +1 World 29, Infinite 199, Keep 199, Hunger/Thirst/Stamina 199.
 - 2026-12-31: (user) 2x Resources 199.
 - 2026-12-31: (user) 2x XP 79; Auto Spin picture must be redone without red.
+- 2026-12-31: new Auto Spin card A green / B pink shown.

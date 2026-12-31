@@ -1294,3 +1294,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) CHANGED lobby prices: Creative World 599, +1 World 29, Infinite Worlds 199, Keep Inventory 199, 2x Hunger / 2x Thirst / Long Stamina 199 each. The other new prices from the list above stay (he did not object). These win over the list above.
 - 2026-12-31 (user) 2x Resources = 199.
 - 2026-12-31 (user) 2x XP = 79. Auto Spin card: he does not like it, "the red background not so good" -> redo picture (no red).
+- 2026-12-31 New Auto Spin card shown: bigger SPIN ball, 5 traits flying around it with colour trails, A green / B pink. Waiting for his pick, then upload (not uploaded).
