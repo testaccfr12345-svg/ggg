@@ -1485,3 +1485,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon (user): wants MORE gamepass ideas; 10 new sent.
 - 2026-12-31 The Horizon (user): Caveman for One Night added (buy again).
 - 2026-12-31 The Horizon (user): Caveman Friend stays bald, no hair.
+- 2026-12-31 The Horizon (user): caveman ok; add the 12 new passes to the lobby shop; dev products later, in-game only.
