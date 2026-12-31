@@ -1577,3 +1577,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) public = joinable also after start.
 - 2026-12-31: pictures sent: public world joinable after start, Parties shows "In lobby" / "Playing now". Waiting for his OK, nothing built.
 - 2026-12-31: (user) FINAL: party access only before start, after start = normal world, party members get it under Joined, friends by code / Join friends. Build in NewUIs: yes.
+- 2026-12-31: party UI built and tested locally, waits for the new Rustudio token to go on the phone.
