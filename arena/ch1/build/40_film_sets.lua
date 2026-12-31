@@ -264,6 +264,12 @@ end
 for as, name in { Torch = "FilmTorch", Wrench = "FilmWrench", Nut = "FilmNut", Strand = "FilmStrand", ChainLying = "FilmChainLying", Envelope = "FilmEnvelope", Sockets = "FilmSockets", Keys = "FilmKeys", Rag = "FilmRag", HandNear = "FilmHandNear", Cap = "FilmCap" } do
 	bit(as, name, true)
 end
+do -- the envelope had FRI written on it. The talk is about his money now (user, 31 Dec 2026), so the bill lies on it: 12,000
+	local slip = part(bits.Envelope, "Slip", V(1.07, 0.64, 0.012), CFrame.fromMatrix(V(0, 0.068, 0), V(-1, 0, 0), V(0, 0, -1), V(0, -1, 0)), { 226, 216, 188 }, "SmoothPlastic", nil, { CastShadow = false })
+	local g = K.new("SurfaceGui", nil, { Name = "Gui", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(428, 256), LightInfluence = 1 })
+	K.new("TextLabel", g, { Name = "Sum", Text = "12,000", FontFace = Font.new("rbxasset://fonts/families/PermanentMarker.json"), TextSize = 118, Size = UDim2.fromScale(1, 1), TextColor3 = Color3.fromRGB(38, 34, 32), BackgroundTransparency = 1, Rotation = -3 })
+	g.Parent = slip
+end
 bit("Bag", "FilmBag")
 bit("Can", "FilmCan")
 bit("Cup", "It_Mug")

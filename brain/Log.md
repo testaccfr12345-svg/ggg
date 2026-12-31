@@ -1452,6 +1452,7 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon: new shop design v1 sent (list left, big view right, one yellow button). Waiting for OK.
 - 2026-12-31 The Hit (user): Mission 1 goals: NOT "find the key" any more, one small step after the other ("take down him, then that, step by step"). Built: 16 steps, CROSS THE STREET, TAKE DOWN THE LOOKOUT, TAKE HIS KNIFE, CUT THE ROPE, TAKE DOWN THE LOADER, TAKE DOWN THE GUARD, TAKE HIS GUN, HIDE, TAKE DOWN TITO'S CREW, TAKE THE SHOP KEYS, TAKE DOWN THE LAST MAN, GO BACK TO THE SHOP, UNLOCK THE SHOP, LIFT THE SHUTTER, TURN ON THE LIGHT, READ THE WORK ORDER.
 - 2026-12-31 The Hit: **Version 28** on testing: the 16 step by step goals of Mission 1.
+- 2026-12-31 The Hit (user): said YES to the 4 new voices + upload. Done: talk about the 12,000 is in the opening (voices Vargo Spuds Oxley, Marco Boyd, file V_X_FILM1, approved by Roblox), slip 12,000 lies on the envelope that said FRI. **Version 29** on testing.
 - 2026-12-31 The Horizon (user): shop v1 not bad, wants it all scrollable. v2 (scroll page with pictures) sent, waiting for OK.
 - 2026-12-31 The Horizon (user): zero sales in the shop, blames the ugly UI, the new shop must be really good and sell.
 - 2026-12-31 The Horizon: products are all for sale (not the cause of zero sales). Shop v3 with a Spins row on the first screen sent, waiting for OK.

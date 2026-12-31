@@ -75,10 +75,10 @@ P.shots = {
 		kit.ride(set, "OUT", t, false)
 	end, hit = { { 0.22, "car_door_open", 0.8, V(0, 2, 16) }, { 1.1, "cloth", 0.4, V(1, 3, 16) }, { 1.9, "boot_heavy", 0.6, V(2, 0, 15) }, { 2.56, "boot_heel", 0.5, V(1.2, 0, 15) }, { 3.06, "boot_heel", 0.35, V(3, 0, 14.5) }, { 3.4, "boot_heel", 0.3, V(2, 0, 14.5) }, { 3.6, "cloth", 0.5, V(2.3, 4, 14.5) }, { 4.98, "boot_heel", 0.55, V(3, 0, 13) }, { 5.4, "boot_heel", 0.55, V(2, 0, 11.7) }, { 5.9, "boot_heel", 0.5, V(3, 0, 10.5) }, { 6.04, "car_door_shut", 0.9, V(0, 2, 16) }, { 6.28, "boot_heel", 0.4, V(2, 0, 10.4) } } },
 	{ id = "S06", place = "day", len = 3.5, hit = { { 1.12, "rolldoor_bang", 0.5, V(0, 8, -1) }, { 2.75, "boot_heel", 0.4, V(-1, 0, 2.5) }, { 3.0, "boot_heavy", 0.4, V(-5, 0, 2.5) }, { 3.25, "boot_heel", 0.4, V(-1, 0, 2) } } },
-	{ id = "S12", place = "day", len = 3.3, from = 0.1, borrow = { vargo = { "S11", 0.2 }, driver = { "S06", 0 } }, say = { { 0.5, "M1_VARGO_01", "vargo" } } },
-	{ id = "S09", place = "day", len = 3.1, from = 0.3, borrow = { driver = { "S06", 0 } }, hit = { { 0.1, "rag", 0.3 }, { 1.9, "rag", 0.25 } }, say = { { 0.35, "M1_MARCO_04", "marco" } }, face = { { 2.6, "marco", "worry", "hard" } } },
-	{ id = "S11", place = "day", len = 3.6, from = 0.2, say = { { 0.4, "M1_VARGO_04", "vargo" } } },
-	{ id = "S10", place = "day", len = 3.4, from = 0.5, say = { { 1.5, "M1_MARCO_05", "marco" } }, hit = { { 0.15, "wrench_rattle", 0.3 }, { 0.45, "steel_slide", 0.5 }, { 1.65, "metal_down", 0.3 } } },
+	{ id = "S12", place = "day", len = 4.0, from = 0.1, borrow = { vargo = { "S11", 0.2 }, driver = { "S06", 0 } }, say = { { 0.3, "M1_VARGO_01", "vargo" } } },
+	{ id = "S09", place = "day", len = 3.6, from = 0.3, borrow = { driver = { "S06", 0 } }, hit = { { 0.1, "rag", 0.3 }, { 1.9, "rag", 0.25 } }, say = { { 0.3, "M1_MARCO_04", "marco" } }, face = { { 2.6, "marco", "worry", "hard" } } },
+	{ id = "S11", place = "day", len = 3.0, from = 0.2, say = { { 0.5, "M1_VARGO_04", "vargo" } } },
+	{ id = "S10", place = "day", len = 3.5, from = 0.5, say = { { 1.25, "M1_MARCO_05", "marco" } }, hit = { { 0.15, "wrench_rattle", 0.3 }, { 0.45, "steel_slide", 0.5 }, { 1.65, "metal_down", 0.3 } } },
 	{ id = "S13", place = "day", len = 2.6, say = { { 0.35, "M1_VARGO_05", "vargo" } }, hit = { { 0.3, "chain_thin", 0.2, V(-1.8, 4, -5.5) }, { 2.25, "tink", 0.3, V(-1.8, 4, -5.5) } } },
 	{ id = "GUN1", place = "day", len = 2.5, hand = 0.18, as = "S11", T = 47.2, borrow = { marco = { "S11", 0.4 } }, keys = {
 		{ 0, V(0.95, 5.35, -7.2), V(-5.9, 3.95, -4.3), 32 },
