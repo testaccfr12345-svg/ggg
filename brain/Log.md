@@ -1549,3 +1549,5 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: Daily reward card + gray Collect + Skip next to it are in NewUIs, waiting for his OK.
 - 2026-12-31: (user) Daily nice, but the spin card looks bad: redo only that.
 - 2026-12-31: Daily reward card v2 built for NewUIs.
+- 2026-12-31: (user) likes the Daily spin card, 3 icons above the ball removed.
+- 2026-12-31: (user) Daily small sizes: text bigger/lower, ball lower, task pictures bigger.
