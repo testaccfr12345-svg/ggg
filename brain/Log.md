@@ -1505,3 +1505,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon: lobby UI + both shops installed in the local place on his phone, 20 pictures uploaded.
 - 2026-12-31 (user): press effect only on Robux buy buttons, not on the gift; new Robux icon asked, A and B shown.
 - 2026-12-31 (user): Robux icon A picked, edges a little smoother; new version shown.
+- 2026-12-31 (user): new Robux icon approved, same yellow price button on every purchase; top 3 leaderboard avatars lower, no pants showing.
