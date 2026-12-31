@@ -1514,3 +1514,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Creative World text = "Build, spawn animals, do anything!".
 - 2026-12-31: (user) dev product "Caveman for 1 night" removed from the in-game shop.
 - 2026-12-31: (user) "Repair My Tools"; 20 new shop pictures uploaded and installed in NewUIs; old ones cannot be archived by API, ids given to him.
+- 2026-12-31: (user) shop scroll bar removed, edge shadow instead.
