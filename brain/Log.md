@@ -1599,3 +1599,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) no griefing possible, others cannot destroy your stuff (his word, not checked).
 - 2026-12-31: (user) no ban or grief words in the host text.
 - 2026-12-31: (user) bigger rejoin text on the players screen.
+- 2026-12-31: host party screen: choice cards with text on them instead of a bottom sentence (sent).
