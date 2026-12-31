@@ -1298,3 +1298,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) REJECTED Auto Spin A/B (ball with traits racing around it, green / pink): "none look so good, need better". New one shown: the caveman spins one big trait on his fist, green card, no ball (`passes/spin8.html` + `au.py up`). Waiting for OK, then upload.
 - 2026-12-31 (user) Auto Spin: "the older one wasnt bad", only the red behind it did not match. So KEEP the old picture (SPIN ball, 8 traits on a ring), change only the background colour. Shown 4 colours: A dark teal like the Genetics page, B green, C dark grey, D dark blue. Waiting for his pick (`passes/spin9.html`).
 - 2026-12-31 (user) PICKED Auto Spin colour A (dark teal). Uploading + installing in NewUIs.
+- 2026-12-31 Auto Spin new picture id 124165414760988 (private until he makes it public), installed + saved in NewUIs. Old id 70812848150935 given to him to archive.

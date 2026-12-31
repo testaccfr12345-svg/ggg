@@ -1527,3 +1527,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Auto Spin ball versions rejected; caveman spinning a trait on his fist shown.
 - 2026-12-31: (user) Auto Spin keeps the old picture, only the red goes; 4 colours shown.
 - 2026-12-31: (user) Auto Spin = A dark teal.
+- 2026-12-31: Auto Spin new picture 124165414760988 installed in NewUIs.
