@@ -1617,3 +1617,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) "+ more" circle in Find party.
 - 2026-12-31: (user) Find party v2 approved.
 - 2026-12-31: party crown + warning icons uploaded with his OK.
+- 2026-12-31: party UI + confirmation blur installed in NewUIs on the phone.
