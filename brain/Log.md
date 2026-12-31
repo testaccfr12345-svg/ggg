@@ -1529,3 +1529,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Auto Spin = A dark teal.
 - 2026-12-31: Auto Spin new picture 124165414760988 installed in NewUIs.
 - 2026-12-31: (user) Genetics tab cards bigger, fill the page; shown, waiting for upload OK.
+- 2026-12-31: (user) stopped me, feared a publish; nothing was published. Genetics install + archive check on hold.
