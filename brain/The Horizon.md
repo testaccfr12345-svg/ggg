@@ -1310,3 +1310,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) DAILY "1": shows instantly when tasks renew; gone after the player opens the tasks; back only with the next new tasks. Real server must save "seen" (see `pending/daily_tasks/README.md`). In NewUIs tasks renew every minute for testing.
 - All of it installed + saved in NewUIs only, nothing published.
 - 2026-12-31 (user) Genetics page: the Robux sign + amount on Trait 2, Auto spin, 2x Luck are WHITE (not yellow). "Unlock" stays yellow. In NewUIs.
+- 2026-12-31 (user) Genetics page: "Unlock" is white too. He asked why there is no lock on the Genetics Book and Trait 2: the locks exist and load on his phone, only my test pictures missed them (26 UI icons were not in my local cache; now downloaded, list `pending/ui_icons_list.json`). Always check that every icon shows in a picture before sending it.
