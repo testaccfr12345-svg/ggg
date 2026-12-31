@@ -1272,3 +1272,8 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) asked "u sure this is good??" about the Starter Pack with axe + berries. My honest answer: no, axe and berries are free in the first minutes. New offer, waiting for his OK: bow + 10 stone arrows, leather chestplate, 3 cooked meat, 2 clean water, 3 bandages, 1 torch (49 Robux). No axe = no clash with Uncle Stone's axe quest.
 - 2026-12-31 (user) **STARTER PACK FINAL (49 Robux, in-game):** stone axe, stone spear, leather chestplate, 5 berries, 2 clean water, 2 bandages, 1 torch. Bow version rejected. Clashes with Uncle Stone quests 1 (axe) and 6 (spear): skip those if the player owns them.
 - 2026-12-31 (user) Starter Pack picture: the beach scene with the caveman was "kinda confusing for players". Rule: the picture must clearly show every item. New card = plain green background, every item big and separate, x5 / x2 / x2 numbers, text "Gear for your first night". Waiting for OK, not uploaded.
+- 2026-12-31 (user) **STARTER PACK PRICE = 29 Robux** (not 49).
+- 2026-12-31 (user) Green Starter Pack card: "make it better and better color". New version = dusk purple background, items bigger, nothing overlapping, text "For your first night".
+- 2026-12-31 (user) **RULE: all our pictures use our REAL in-game lighting** (sun colour, strength, sky fill and grade from LightingCycle for that hour). Tool: `roblox-test/pending/shop_new/passes/gamelight.py` + `gl.py`. All shop pictures are being redone with it.
+- 2026-12-31 (user) **RULE: every picture must be very good quality, never blurry.**
+- 2026-12-31 (user) **RULE: when a picture is re-uploaded, archive the old one** (workflow archive-assets.yml); if that is not possible, send him the image id.
