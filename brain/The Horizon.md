@@ -1395,3 +1395,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user ORDER) host = filled yellow crown ON TOP of the avatar + the yellow word "Host" back under the name, bigger (25, was 21). Built + tested for host and players, also with 7 people. Both icons (crown, warning) still need his OK to upload.
 - 2026-12-31 (user) crown: no line under it, and it sits on top of the CIRCLE, not on the head. Built.
 - 2026-12-31 (user RULE, party) switching from Public back to Private / Friends keeps everybody who is already in; only new people are stopped. They leave only by a kick (or by themselves). A kicked player stays out until the host makes the party Public AGAIN, then they may join again (kick text: "They can't join again until you make it Public again."). The real server must do the same. Crown a bit higher and smaller.
+- 2026-12-31 (user) party HOST screen APPROVED ("nice. alr host is approved"). Next: the player side.
