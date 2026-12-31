@@ -1339,3 +1339,5 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) NEW WORLD = option A ("A ngl"): big "+ New world" button at the bottom of the list, in line with Join world, "1 slot free" above it.
 - 2026-12-31 (user) DIFFICULTY: the small "Medium / Easy / Hard" label on an existing world (My worlds, right side, top right pill) needs a better look. NOT the New world page (he shouted that).
 - 2026-12-31 BUILT for NewUIs: New world = A; difficulty = option 2 (`play_page/difficulty_patch.py`): pill gone, own "Difficulty" box with 3 bars (cream Easy, yellow Medium, red Hard/Hardcore) in a 2x2 of boxes, code row lower so the empty space is filled. Options 1 (top right without pill) and 3 (under the name) also sent; waiting for his OK or 1/3. Confirm pop-up (UI blur, no X) still not built.
+- 2026-12-31 (user) DIFFICULTY = option 1 (top right, bars + word, no pill), wants to see it in WHITE and in YELLOW, then picks.
+- 2026-12-31 Sent A white / B yellow for the difficulty; white is in NewUIs for now (`INK=text|accent` in make.py). My pick white (yellow stays for the main button). Waiting for A or B.
