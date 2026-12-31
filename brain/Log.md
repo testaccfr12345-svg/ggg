@@ -1587,3 +1587,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) bigger public warning with a warn icon; circle centering asked, then stopped.
 - 2026-12-31: (user) warning for joined players too; circles centered.
 - 2026-12-31: (user) warnings mention ban; player list gets kick + ban later.
+- 2026-12-31: (user) Public text = anyone can join and rejoin later.
