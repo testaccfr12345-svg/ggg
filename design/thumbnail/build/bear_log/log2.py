@@ -122,6 +122,17 @@ fogall(v['fog'],v['fd'],v['fs'])
 def lk(l,obs):
     q=bpy.data.collections.new('lk');[q.objects.link(z) for z in obs];l.light_linking.receiver_collection=q
 BR=[B]
+if v.get('fangs'):
+    fm,t,b=nmat('fang');b.inputs['Base Color'].default_value=(.86,.78,.60,1);b.inputs['Roughness'].default_value=.38;b.inputs['Emission Color'].default_value=(.86,.78,.60,1);b.inputs['Emission Strength'].default_value=v.get('fge',.10)
+    BM_,mn2,sc2,en2=RIGM;OW=B.matrix_world
+    for bone,(px_,py_,pz_),up_,ln_,rd_,back in v['fangs']:
+        for sg in((1,-1) if px_ else (1,)):
+            n_=6;K_=6;cs=[]
+            for a_ in range(K_):
+                t_=a_/(K_-1);c0_=np.array([sg*(px_+v.get('splay',.06)*ln_*t_),py_+up_*(ln_*t_-.9),pz_+back*ln_*t_**2]);R_=rd_*(1-t_)**.72 if a_<K_-1 else 0
+                cs+=[c0_+[R_*math.cos(2*math.pi*(q_+.5)/n_),0,R_*1.15*math.sin(2*math.pi*(q_+.5)/n_)] for q_ in range(n_)] if R_ else [c0_]
+            Vt=np.array(cs);Vt=(np.c_[Vt,np.ones(len(Vt))]@BM_[bone].T)[:,:3];Vt=(Vt-mn2)/sc2+en2;fc=[(a_*n_+q_,a_*n_+(q_+1)%n_,(a_+1)*n_+(q_+1)%n_,(a_+1)*n_+q_) for a_ in range(K_-2) for q_ in range(n_)]+[((K_-2)*n_+q_,(K_-2)*n_+(q_+1)%n_,(K_-1)*n_) for q_ in range(n_)]
+            fc=[t3 for f4 in fc for t3 in ([f4] if len(f4)==3 else [(f4[0],f4[1],f4[2]),(f4[0],f4[2],f4[3])])];fo=mesh('fang',Vt,fc,fm,None,False);fo.matrix_world=OW.copy();BR.append(fo)
 lk(light('AREA',HD+V(v['kp']),HD,v['key'],tuple(v['kc']),1.2),BR);lk(light('AREA',c+V((-.8,.3,.9)),HD,v['fill'],(.75,.86,1),1.4),BR);lk(light('AREA',HD+V(v['rp']),HD,v['rim'],tuple(v['rc']),2.2),BR);lk(light('AREA',HD+V(v['rp2']),HD,v['rim2'],tuple(v['rc']),2.2),BR)
 lk(light('AREA',HD+V((-.5,-4.5,-1.4)),HD+V((0,-1,-.6)),v['ml'],(1,.95,.9),.8),[MOUTH])
 for MH,g_ in HS:
@@ -129,4 +140,6 @@ for MH,g_ in HS:
 LGL=1
 lk(light('AREA',(-1.2,2.2,2.6),(-.3,7.4,1.6),v.get('lgk',420),tuple(v['kc']),1.6),[LG]);lk(light('AREA',(1.,9.6,6.),(0,7.8,2.2),v.get('lgr',500),tuple(v['rc']),3.),[LG])
 light('SUN',V(v['sun'])*40,(0,0,0),v['se'],tuple(v['rc']),.02);light('AREA',(v['wl'][0],v['wl'][1],v['wl'][2]),(0,6.5,.8),v['wl'][3],tuple(v['kc']),1.6)
-cd=bpy.data.cameras.new('c');cd.lens=v['lens'];cd.clip_end=4000;co_=link(bpy.data.objects.new('c',cd));co_.matrix_world=TR(c)@CR;S.camera=co_;cd.dof.use_dof=True;cd.dof.focus_distance=v['focus'];cd.dof.aperture_fstop=v['fst'];render(D+v['out'],v['w'],v['h'],v['spp'],v['exp'])
+cd=bpy.data.cameras.new('c');cd.lens=v['lens'];cd.clip_end=4000;co_=link(bpy.data.objects.new('c',cd));co_.matrix_world=TR(c)@CR;S.camera=co_;cd.dof.use_dof=True;cd.dof.focus_distance=v['focus'];cd.dof.aperture_fstop=v['fst'];
+if v.get('border'):x0,x1,y0,y1=v['border'];S.render.use_border=True;S.render.use_crop_to_border=True;S.render.border_min_x,S.render.border_max_x,S.render.border_min_y,S.render.border_max_y=x0,x1,1-y1,1-y0
+render(D+v['out'],v['w'],v['h'],v['spp'],v['exp'])

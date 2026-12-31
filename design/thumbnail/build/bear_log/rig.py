@@ -19,9 +19,11 @@ def pose_mesh(o,i,pose):
     nms,par,pos,W=readskin(i);nb=len(nms);M=np.zeros((nb,4,4))
     for b in range(nb):
         e=pose.get(nms[b],(0,0,0));c=V(pos[b]);L=np.array(TR(c)@(RY(e[1])@RX(e[0])@RZ(e[2]))@TR(-c));M[b]=(M[par[b]]@L) if par[b]>=0 else L
+    global RIGM
     me=o.data;V0=_mc[i][0];ext=np.array([v_.co for v_ in me.vertices]);n=len(ext)
     mn,mx=V0.min(0),V0.max(0);en,ex=ext.min(0),ext.max(0);sc=(mx-mn)/(ex-en)
     from scipy.spatial import cKDTree
     vv=(ext-en)*sc+mn;dd,ix=cKDTree(V0).query(vv);print('RIG fit',round(float(dd.max()),4),len(V0),n)
+    RIGM=({nms[b]:M[b].copy() for b in range(nb)},mn,sc,en)
     w=W[ix];h=np.c_[vv,np.ones(n)];out=np.einsum('vb,bij,vj->vi',w,M,h)[:,:3];out=(out-mn)/sc+en
     me.vertices.foreach_set('co',out.astype('f4').ravel());me.update();return {nms[b]:((M[b]@np.r_[pos[b],1])[:3]-mn)/sc+en for b in range(nb)}
