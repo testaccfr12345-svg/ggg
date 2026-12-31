@@ -1540,3 +1540,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) Daily tasks window must be better, study other games; new design picture sent (picture cards + ball that fills).
 - 2026-12-31: (user) Daily v1 rejected (no Collect button, boring, empty space); v2 with Collect buttons sent.
 - 2026-12-31: (user) Daily window: no caveman in every card, not so many colours -> one dark teal (v4 sent).
+- 2026-12-31: (user) Daily: a Collect must give something real; A/B/C asked.
