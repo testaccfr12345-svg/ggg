@@ -1296,3 +1296,4 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) 2x XP = 79. Auto Spin card: he does not like it, "the red background not so good" -> redo picture (no red).
 - 2026-12-31 New Auto Spin card shown: bigger SPIN ball, 5 traits flying around it with colour trails, A green / B pink. Waiting for his pick, then upload (not uploaded).
 - 2026-12-31 (user) REJECTED Auto Spin A/B (ball with traits racing around it, green / pink): "none look so good, need better". New one shown: the caveman spins one big trait on his fist, green card, no ball (`passes/spin8.html` + `au.py up`). Waiting for OK, then upload.
+- 2026-12-31 (user) Auto Spin: "the older one wasnt bad", only the red behind it did not match. So KEEP the old picture (SPIN ball, 8 traits on a ring), change only the background colour. Shown 4 colours: A dark teal like the Genetics page, B green, C dark grey, D dark blue. Waiting for his pick (`passes/spin9.html`).
