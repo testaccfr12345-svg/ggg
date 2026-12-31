@@ -38,7 +38,7 @@ print('MOUTH faces',len(mf),'of',len(o.data.polygons))
 o2=o.copy();o2.data=o.data.copy();link(o2)
 for ob,keep in((o,False),(o2,True)):
     bm=bmesh.new();bm.from_mesh(ob.data);bm.faces.ensure_lookup_table();S_=set(mf);bmesh.ops.delete(bm,geom=[q for q in bm.faces if (q.index in S_)!=keep],context='FACES');bm.to_mesh(ob.data);bm.free()
-mm=m0.copy();o2.data.materials[0]=mm;t=mm.node_tree;b=t.nodes['Principled BSDF'];s_=b.inputs['Base Color'].links[0].from_socket;t.links.new(s_,b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=v.get('me',.25);b.inputs['Roughness'].default_value=.4
+mm=m0.copy();o2.data.materials[0]=mm;t=mm.node_tree;b=t.nodes['Principled BSDF'];s_=b.inputs['Base Color'].links[0].from_socket;mq=nd(t,'MixRGB',blend_type='MULTIPLY',i0=1.);t.links.new(s_,mq.inputs[1]);mq.inputs[2].default_value=(*v.get('mdk',(1,1,1)),1);t.links.new(mq.outputs[0],b.inputs['Base Color']);t.links.new(mq.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=v.get('me',.25);b.inputs['Roughness'].default_value=.4
 b=m0.node_tree.nodes['Principled BSDF'];b.inputs['Roughness'].default_value=.62
 if v.get('fur',1)!=1:
     t=m0.node_tree;s_=b.inputs['Base Color'].links[0].from_socket;q=nd(t,'MixRGB',blend_type='MULTIPLY',i0=1.);t.links.new(s_,q.inputs[1]);q.inputs[2].default_value=(*[v['fur']*z for z in(1,.92,.84)],1);t.links.new(q.outputs[0],b.inputs['Base Color'])
