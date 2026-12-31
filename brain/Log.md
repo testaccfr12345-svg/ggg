@@ -1524,3 +1524,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31: (user) 2x Resources 199.
 - 2026-12-31: (user) 2x XP 79; Auto Spin picture must be redone without red.
 - 2026-12-31: new Auto Spin card A green / B pink shown.
+- 2026-12-31: (user) Auto Spin ball versions rejected; caveman spinning a trait on his fist shown.
