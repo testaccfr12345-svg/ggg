@@ -1657,3 +1657,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): his idea: shop button inside the inventory. Picture sent (next to the "Inventory" title), waiting for OK.
 - 2027-01-01 (The Horizon): shop button in the inventory = "nice", must have the same colour as Sort. v2 sent, matches Sort exactly.
 - 2027-01-01 (The Horizon): asked for the locked Creative design (item 5). Picture sent: tap picks it, yellow button becomes 599. Waiting for OK.
+- 2027-01-01 (The Horizon): locked Creative design APPROVED. Genetics traits design (item 6) sent, waiting for OK.
