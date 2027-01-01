@@ -1693,3 +1693,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): shop "forever" accepted, Caveman Friend picture done. New job: simpler, not annoying in-game tutorial, quests stay the same. Draft 1 sent, waiting for his yes.
 - 2027-01-01 (The Horizon): tutorial text must not cover the sprint line; Uncle Stone moved up in the draft.
 - 2027-01-01 (The Horizon): new tutorial look with the sprint line under Uncle Stone = "nice".
+- 2027-01-01 (The Horizon): Uncle Stone quests: house and hunt/cook meat removed, raft = the small one.
