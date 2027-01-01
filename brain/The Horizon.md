@@ -1508,3 +1508,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
 - **TUTORIAL LOOK DECIDED (user, 2027-01-01, angry): "JUST USE OUR OLD ONE".** = objective on the LEFT side (ring + items needed) + Uncle Stone (small, adjusted size, above the hotbar) telling you what to do. The new look (item counts under Uncle Stone, yellow outline on items) is NOT used. Kept: no yellow line on the ground, no house / meat quests, his new first lines. He tests it and says what to improve. Build: roblox-test `pending/tutorial_new/test_place/old.py`.
 - He asked for a gibberish voice for Uncle Stone and longer messages, then stopped that work. Not done (the start lines stay 5 s now). Facts: the caveman voices already in ZombieClient (CAVE_SOUNDS) load on his phone, so no upload would be needed.
 - He wants small changes FAST ("2 min at most").
+- 2027-01-01 (user) side objective "alil bigger": 18 % bigger (fit.Scale * 1.18 in HorizonObjectives), test place only.
