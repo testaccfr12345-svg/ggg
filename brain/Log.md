@@ -1669,3 +1669,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): YES to a confirmation before replacing a trait. RULE: same trait never twice; spinning a trait you already have = only Skip.
 - 2027-01-01 (The Horizon): "remove faster raft", then "nvm keep it": Faster Raft gamepass STAYS. 9 new passes + 7 dev products.
 - 2027-01-01 (The Horizon): he wanted tap feedback on the trait cards when changing, and the Skip button further down. Done in NewUIs.
+- 2027-01-01 (The Horizon): daily window bright flash fixed (waiting for his check on the phone); he wants the white glow on held trait cards softer and smooth. Done in NewUIs.
