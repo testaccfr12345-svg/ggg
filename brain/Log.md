@@ -1676,3 +1676,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): both settings switches ON by default (his order); real server already does it, test place fixed.
 - 2027-01-01 (The Horizon): in-game shop centred, 10 % smaller, new Starter Pack picture + Keep Inventory card in (his order). Done in NewUIs.
 - 2027-01-01 (The Horizon): Keep Inventory gamepass REMOVED from both shops (his order). 2x XP moved next to 2x Resources so there is no gap.
+- 2027-01-01 (The Horizon): leaderboard list shadow smaller and softer, scroll bar not touched by it (his order). Done in NewUIs.
