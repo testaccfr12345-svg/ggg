@@ -1678,3 +1678,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): Keep Inventory gamepass REMOVED from both shops (his order). 2x XP moved next to 2x Resources so there is no gap.
 - 2027-01-01 (The Horizon): leaderboard list shadow smaller and softer, scroll bar not touched by it (his order). Done in NewUIs.
 - 2027-01-01 (The Horizon): Genetics Book offer bigger and a bit lower (done in NewUIs). He wants a new lock icon for everywhere: 6 drafts sent, he picks.
+- 2027-01-01 (The Horizon): he picked lock 4 (chipped stone), all locks WHITE not gray, done in NewUIs. Leaderboard avatar pants bug on tab change fixed.
