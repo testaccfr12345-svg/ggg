@@ -1730,3 +1730,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: Customize zoom + bigger options approved and in NewUIs.
 - 2027-01-01: The Horizon: no hair colours; Customize parts now load right after joining (NewUIs).
 - 2027-01-01: The Horizon: Customize always opens on the Skin tab.
+- 2027-01-01: The Horizon: shop bag at the top of the lobby removed (stays in-game).
