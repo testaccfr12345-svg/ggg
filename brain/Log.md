@@ -1664,3 +1664,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): moving the Genetics Book REJECTED, it stays on the list as before. Never move things he did not ask about. He wants all lobby updates in NewUIs to test.
 - 2027-01-01 (The Horizon): he wants a better design for the 2 traits bottom left on the Genetics page; cards design sent, waiting for OK.
 - 2027-01-01 (The Horizon): trait slots bottom left: said "smt better", then "nvm js do the one earlier" = the two cards are approved and go into NewUIs.
+- 2027-01-01 (The Horizon): picking a slot after a spin: middle window REJECTED, same screen as before with only the Trait 1 / Trait 2 design new; Genetics page no longer drops in from the top.
