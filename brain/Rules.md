@@ -53,3 +53,4 @@
 - Pop-ups with a Cancel button never get an X (2026-12-30).
 - Rustudio for UI work: ALWAYS an empty local place, NEVER open the real game (user, 2026-12-30 and again 2026-12-31).
 - 2026-12-31 (user) "show me 1 pic, i dont wanna look at 1000 pics and get confused": when explaining a flow or a design, send ONE picture, not many.
+- 2027-01-01 NEW RULE (user): "automatically makes u get best skill for what we need, always check for safety and run scan for new skills ... dont spend too much tokens on scans and time". Installed `find-skills` (vercel-labs/skills, MIT, text only) + own scanner `.claude/skill_scan.py` (runs at every session start, only new or changed skills, silent when fine). Steps are in CLAUDE.md. A skill with STOP is never installed; tell him with ‼️.

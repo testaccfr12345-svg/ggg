@@ -9,6 +9,17 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"$CLAUDE_PROJECT_DIR/.claude/skill_scan.py\" || true",
+            "timeout": 20
+          }
+        ]
+      }
     ]
   }
 }

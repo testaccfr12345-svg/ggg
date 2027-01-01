@@ -25,4 +25,8 @@
 - Reviews/bug hunts: roblox-audit, ponytail-review, code-review-and-quality.
 - Research (animation refs, real-world behaviour, how games do it): use agent-reach + WebSearch + yt-dlp frame-by-frame before building; never guess.
 - Big plans/designs: egm (Elephant-Goldfish: draft with context, review with fresh-eyes subagents). Text for the user: unslop.
-- If no skill covers the task, search GitHub/catalog for one, check it is safe, install it into `.claude/skills/`, then use it.
+- **BEST SKILL, AUTOMATIC AND SAFE (user, 2027-01-01, "automatically makes u get best skill for what we need, always check for safety")**: use an installed skill first. Only if none fits, load `find-skills` and search once: `curl -s "https://skills.sh/api/search?q=WORDS&limit=5"` (no `npx`, it runs other people's code).
+  - Take the best one from a known source (1K+ installs, real repo, free licence). Download into the scratchpad, never straight into the repo.
+  - Before installing, every time: `python3 -B .claude/skill_scan.py DIR`, then read its SKILL.md and its scripts. STOP or anything strange = not installed, tell the user with ‼️. Never run its scripts, hooks or installers to find out.
+  - Safe: copy only the skill folder (no hooks, no settings) into `.claude/skills/`, `skill_scan.py --ok NAME`, add a line to `SOURCES.md` with the commit, commit + push.
+  - Keep it cheap: one search, one or two candidates, no agents. Installed skills are never updated by themselves. The session hook scans only new or changed skills and is silent when all is fine.

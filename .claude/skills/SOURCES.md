@@ -21,3 +21,6 @@ Not installed: affaan-m/everything-claude-code (331 skills + 346 hook files, too
 - Panniantong/Agent-Reach: agent-reach skill (CLI must be pip-installed each new cloud session)
 - JuliusBrussee/caveman: caveman (terse replies) + caveman-* , cavecrew, megacave, ultracave, safe-refactor, surgical-patch, verify-and-stop, investigate-first, lean-build, migration
 - kepano/obsidian-skills: obsidian-markdown (notes format for brain/)
+
+## 2027-01-01
+- vercel-labs/skills @ d39719a: find-skills (MIT, text only, read and scanned). Every new skill goes through `.claude/skill_scan.py` first.
