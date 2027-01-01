@@ -1720,3 +1720,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon tutorial: pot steps show only a text in the pot (drag the cup / wood in here, take the water), no circle, arrow or dark screen.
 - 2027-01-01: The Horizon test place: Uncle Stone sends you to the water only when the cup is in your hand.
 - 2027-01-01: The Horizon tutorial: water text is "Look at water, then tap." on phone and "then click." on PC.
+- 2027-01-01: The Horizon: "tutorial again or skip" screen ordered; pop-up rejected, full dark screen with Uncle Stone before waking up sent.
