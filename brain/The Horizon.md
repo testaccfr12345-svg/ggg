@@ -1542,3 +1542,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
   - FACT: on a phone tapping water does NOT fill the cup; only the "Fill Cup" prompt does (shows when looking down at water within 10 studs, cup in hand). On PC a click fills it. Uncle's text must name the right one.
   - Test map: sea made bigger around the ground (was a tiny strip, so the sea marker never showed).
   - Files: roblox-test `pending/tutorial_new/test_place/water.py` + `old.py`.
+- 2027-01-01 (user) "make it start at the getting clean water mission and not at the start": the TEST place now always starts there when he presses Play (ServerScriptService script `TestStart` + `TestHold` in the tutorial WaitFor list, files in roblox-test `pending/tutorial_new/test_place/`). He presses Play himself, so test shortcuts must be saved in the place, not only run by me. NEVER publish TestStart/TestHold. To test from the beginning: turn off TestStart.

@@ -1715,3 +1715,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon test place: clean water lesson is never skipped anymore, even if you already have clean water.
 - 2027-01-01: The Horizon test place: clean water lesson rebuilt (cup, fill at sea, do not drink, boil, drink), no free clean water at the start.
 - 2027-01-01: find-skills installed, safety scanner for skills added and switched on for every session; 168 skills scanned, nothing bad found.
+- 2027-01-01: The Horizon test place always starts at the clean water lesson now (test only, never publish).
