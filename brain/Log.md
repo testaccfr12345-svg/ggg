@@ -1703,3 +1703,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: side objective a bit bigger again, materials bigger, counts white first then yellow (test place).
 - 2027-01-01: The Horizon: loading screen removed in the test place.
 - 2027-01-01: The Horizon: Uncle Stone gibberish voice sample sent, waiting for his yes.
+- 2027-01-01: The Horizon: first Uncle Stone voice rejected; ElevenLabs start/stop loop made and sent, waiting for his yes.
