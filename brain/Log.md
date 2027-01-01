@@ -1756,3 +1756,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: joining screen: texts only fade, no slide (user bug report).
 - 2027-01-01: joining texts must move again, smooth; rule: fix a buggy animation, never remove it (user angry).
 - 2027-01-01: joining screen text fix APPROVED ("nice").
+- 2027-01-01: user said "do it": death offer, Starter Pack pop-up and inventory Shop button scripted (UI only) in the in-game test place.
