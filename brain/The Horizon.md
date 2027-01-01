@@ -1447,3 +1447,5 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
   - **No scripting now:** only write the rules down, he sends them to Claude Code later. Written in roblox-test `pending/bag_back/RULES.md`.
 - **He picked item 2 (2027-01-01):** Keep Inventory also in the in-game shop and on the death screen. Design picture sent, waiting for his yes: 6th shop card (199, "Never drop your stuff") + small row under "Get your stuff back".
   - **DECIDED (2027-01-01): Keep Inventory only in the in-game shop (new card approved). NOT on the death screen**, there only "Get your stuff back" stays.
+- **Item 3 DECIDED (2027-01-01): Keep Inventory price is 149** (was 199), lobby shop and in-game shop.
+- **Item 4 (2027-01-01):** he wants a design for how the Starter Pack is shown before the first night. Sent, waiting for his yes: shop card under the clock + "Not now", once on day 1 when Uncle Stone says "You need spear", gone when night starts.
