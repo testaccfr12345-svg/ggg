@@ -1697,3 +1697,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): Uncle Stone ends with "explore, build, hunt, survive and more". Building the new tutorial now, no publish.
 - 2027-01-01: The Horizon: we ONLY do UI, no game scripts unless he says so. Tutorial script work stopped.
 - 2027-01-01: The Horizon: lobby place saved on his phone, new empty test place `NewGameUIs.rbxl` made and running there (no map, only trees, bushes, stone, wood, zombies). Waiting for his test.
+- 2027-01-01: The Horizon tutorial: new first lines from Uncle Stone, yellow ground line removed, items only yellow outline, test place made smaller (lag).

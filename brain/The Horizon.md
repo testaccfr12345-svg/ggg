@@ -1502,3 +1502,6 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
 - He ordered: save the lobby place, then a NEW EMPTY place with our new UIs, the waking up animation, some stone, wood, trees, bushes and zombies, so he can test. "DONT PUT THE WHOLE MAP IN DO LIKE I SAID".
 - Lobby UIs = `NewUIs.rbxl`. In-game UIs = `NewGameUIs.rbxl` (flat ground, 9 trees, 5 berry bushes, 16 stone, 14 wood, 14 fiber, new tutorial, new in-game shop with fake buying, night starts right after the berries). In his Rustudio only. Real game and egg not touched.
 - So the tutorial script is used in this TEST place because he asked to test it. Recipe: roblox-test `pending/tutorial_new/test_place/`.
+- Test place was laggy for him ("im laggy as fuck"): now much smaller ground, 4 trees, 3 berry bushes, less stuff, animals/weather/boats/pirates scripts off, no shadows. 60 fps measured on his phone.
+- **Uncle Stone first lines (his order):** "Hello! Me Uncle Stone." / "Me help you. Me teach you." / "To survive, you need axe." / "First, get these for axe." (then the needed items).
+- **RULE (replaces the old "painted yellow line stays"):** NO yellow line on the ground. Needed items get only a yellow OUTLINE, no fill / highlight.
