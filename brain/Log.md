@@ -1694,3 +1694,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): tutorial text must not cover the sprint line; Uncle Stone moved up in the draft.
 - 2027-01-01 (The Horizon): new tutorial look with the sprint line under Uncle Stone = "nice".
 - 2027-01-01 (The Horizon): Uncle Stone quests: house and hunt/cook meat removed, raft = the small one.
+- 2027-01-01 (The Horizon): Uncle Stone ends with "explore, build, hunt, survive and more". Building the new tutorial now, no publish.
