@@ -1632,3 +1632,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2026-12-31 The Horizon: scroll bar stays as it is; new 2x Resources picture sent, waiting for OK to upload.
 - 2026-12-31 The Horizon: Shop and Genetics swapped in the lobby menu; new 2x Resources picture approved and uploaded.
 - 2027-01-01 The Horizon: Shop/Genetics swap and new 2x Resources picture INSTALLED in NewUIs on his phone (real game not touched).
+- 2027-01-01 The Horizon: New world mode switch now fades both ways (Hardcore <-> Survival / Creative).
