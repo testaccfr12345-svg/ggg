@@ -1710,3 +1710,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: stuck place prompt fixed, Uncle Stone bigger with a light shadow, no more collision with quest pop-ups, name fix.
 - 2027-01-01: The Horizon: new Uncle Stone voice (106469228282699) uploaded and in the test place, different talking per text.
 - 2027-01-01: The Horizon test place: more stones, craft circle stays still, Uncle Stone never cut off, new simple sleeping screen (big clock + faces), waiting for his opinion.
+- 2027-01-01: The Horizon sleeping screen: in-game characters in the circles, no Roblox avatars.
