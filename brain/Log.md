@@ -1689,3 +1689,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): new lobby menu layout is better than the old one (his words); Genetics icon was too small, now bigger (37).
 - 2027-01-01 (The Horizon): next on the shop list = item 8, "Yours forever" line in the shop. Draft sent, waiting for his yes.
 - 2027-01-01 (The Horizon): "Yours forever" box in the shop side panel rejected ("shitty"). New draft: yellow "forever" inside each card text, waiting for his yes.
+- 2027-01-01 (The Horizon): Caveman Friend shop picture: club must sit right in the hand, no scratches on his arm, tooth band stays.
