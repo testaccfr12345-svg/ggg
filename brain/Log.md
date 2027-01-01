@@ -1644,3 +1644,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): Keep Inventory 199 -> 149 (his decision). Item 4 Starter Pack offer before night 1: design sent.
 - 2027-01-01 (The Horizon): Starter Pack offer v1 "make it better"; v2 with the packed leather bag sent, waiting for his yes.
 - 2027-01-01 (The Horizon): he wants a 3rd Starter Pack offer and a blind test with 10 players, 500 Robux each. v3 made, test started.
+- 2027-01-01 (The Horizon): Starter Pack blind test: 0 of 10 bought; purple card most liked (2.7 / 2.1 / 1.7 out of 10). His choice is open.
