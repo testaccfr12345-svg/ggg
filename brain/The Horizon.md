@@ -1490,3 +1490,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
   - Draft 1 sent, waits for his yes: one short Uncle Stone line + needed items as pictures with counts (full = yellow), needed things nearby get a yellow edge, bag opens right at the item, line/circles only when stuck ~15 s, done things are skipped. Files: roblox-test `pending/tutorial_new/`. Nothing in the game.
   - Research: show instead of text, max 8 words, one thing at a time, help only when stuck (Roblox docs, George Fan / Plants vs Zombies); Minecraft shows one small hint and it goes away when done.
   - User (2027-01-01) noticed: the sprint (stamina) line appears in the same spot. Fact: it overlapped. Fixed in the draft: Uncle Stone sits higher, the line has its own spot under him. Picture sent, waits for his yes.
+  - User (2027-01-01) on the higher spot + sprint line picture: "nice". Then asked for the list of the quests. Build go-ahead not said yet.
