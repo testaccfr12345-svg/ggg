@@ -1683,3 +1683,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): he likes the new 2x XP picture ("nice"). Asked to see the lobby menu with Customize + Achievements small like Shop + Genetics, Leaderboard big: draft sent, waiting for his yes.
 - 2027-01-01 (The Horizon): lobby menu order: Play / Shop, Genetics / Customize, Achievements / Leaderboard (his order). Done in NewUIs.
 - 2027-01-01 (The Horizon): he asked for better sizes, positions and icons in the lobby menu with a comparison picture: draft sent (Now / New), waiting for his yes.
+- 2027-01-01 (The Horizon): he did NOT want redrawn menu icons ("why u change my icons"). Rule: his icons stay. New comparison sent with his icons.
