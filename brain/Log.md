@@ -1705,3 +1705,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: Uncle Stone gibberish voice sample sent, waiting for his yes.
 - 2027-01-01: The Horizon: first Uncle Stone voice rejected; ElevenLabs start/stop loop made and sent, waiting for his yes.
 - 2027-01-01: The Horizon: Uncle Stone voice approved, uploaded (135010317304037) and built into the test place.
+- 2027-01-01: The Horizon: Uncle Stone always at the higher prompt spot; different talking per text made, sample sent.
