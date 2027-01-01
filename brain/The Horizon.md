@@ -1425,3 +1425,16 @@ Open-world survival game (R6, first person, PC + mobile). Full notes: `the-horiz
 - 2026-12-31 (user) 2x RESOURCES new picture APPROVED ("good") and uploaded: id 71228497101209 (private until he makes it public). Old one to archive by hand: 137860400075782.
 - 2026-12-31 (user) LOBBY MENU: SHOP and GENETICS swapped places (Shop left, Genetics right, yellow 1 stays on Genetics). Only that, nothing else. Patch `play_page/swap_patch.py`. In NewUIs only, real game waits for "publish".
 - 2027-01-01 (user) BUG: Hardcore -> Survival on the New world page had no animation. FIXED: Survival / Hardcore / Creative and the Difficulty row fade into each other both ways (0.18 s). Also fixed: Creative -> Hardcore -> Survival now really selects Survival. Patch `play_page/mode_anim_patch.py`. NewUIs only, real game waits for "publish". RULE again: every selection must be animated in BOTH directions.
+
+### Fake-player shop test, round 1 (user, 2027-01-01)
+He sent a superstack.studio TikTok and said: "can u do this exact thing? after ur done tell me what needs to be changed like dont change instantly. do as the video says". So: only REPORT, change nothing until he says so. After his OK: change, then fresh players again, repeat until spending goes up.
+Method: 12 blind agents (ages 9-17), 500 pretend Robux each, clicked through 23 real screenshots of the NEW UI (NewUIs build, not the live shop) + gameplay frames with a neutral walk-through.
+Result: 1 of 12 bought (6 spins, 25 Robux). 25 of 6,000 spent.
+- 8 of 12 wanted to spend most right after dying (things in a bag far away). 7 asked for a cheap one-time "get my bag back" (about 15-25).
+- Keep Inventory almost bought by 8, but 199 felt too much on day one; it is only in the lobby shop, not in the in-game shop.
+- Starter Pack: 0 sales, 10 said the first night was already over.
+- Genetics/traits: all 12 did not understand what they give. Genetics Book text sits on top of the trait names (3 said unreadable).
+- Locked Creative: 7 confused (no price on the card).
+- XP/levels unclear to 6. 4 did not know if passes last forever / work in every world.
+- Faster Raft almost bought by 5 (slow paddling).
+Limits: the walk-through made everybody die once and showed the in-game shop after night 1, so those two numbers are pushed up. Food and water were full in the screenshots, so Feast was not really tested. With 500 Robux nobody could buy Creative (599).
