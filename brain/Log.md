@@ -1642,3 +1642,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): picked item 2, Keep Inventory in the in-game shop and on the death screen; picture sent.
 - 2027-01-01 (The Horizon): Keep Inventory goes in the in-game shop only; the death screen keeps only "Get your stuff back". Next: item 3 (price) and 4 (Starter Pack before the first night).
 - 2027-01-01 (The Horizon): Keep Inventory 199 -> 149 (his decision). Item 4 Starter Pack offer before night 1: design sent.
+- 2027-01-01 (The Horizon): Starter Pack offer v1 "make it better"; v2 with the packed leather bag sent, waiting for his yes.
