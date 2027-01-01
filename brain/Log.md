@@ -1690,3 +1690,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): next on the shop list = item 8, "Yours forever" line in the shop. Draft sent, waiting for his yes.
 - 2027-01-01 (The Horizon): "Yours forever" box in the shop side panel rejected ("shitty"). New draft: yellow "forever" inside each card text, waiting for his yes.
 - 2027-01-01 (The Horizon): Caveman Friend shop picture: club must sit right in the hand, no scratches on his arm, tooth band stays.
+- 2027-01-01 (The Horizon): shop "forever" accepted, Caveman Friend picture done. New job: simpler, not annoying in-game tutorial, quests stay the same. Draft 1 sent, waiting for his yes.
