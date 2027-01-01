@@ -1635,3 +1635,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 The Horizon: New world mode switch now fades both ways (Hardcore <-> Survival / Creative).
 - 2027-01-01 The Horizon: fake-player shop test round 1 done (12 players, 1 bought, 25 Robux). Only reported what to change; nothing changed until he says so.
 - 2027-01-01 (The Horizon): he picked shop-test item 1 ("1 show design"): picture of "Get your things back" for 19 Robux on the death screen sent, waiting for his yes. Real game not touched.
+- 2027-01-01 (The Horizon): stuff is not lost on death, you can walk back for it; death offer now says so and shows "+N more". Waiting for his yes.
