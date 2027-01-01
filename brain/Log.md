@@ -1740,3 +1740,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: Settings right title is "Privacy"; Genetics texts stay.
 - 2027-01-01: The Horizon: 6 world icon drafts sent, waiting for pick.
 - 2027-01-01: The Horizon: world icons 1-6 not picked, 7-12 sent.
+- 2027-01-01: The Horizon: user suggested an island for the world icon; 13-16 sent.
