@@ -1727,3 +1727,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon lobby: My worlds with big world picture approved, Customize tabs lined up (NewUIs).
 - 2027-01-01: The Horizon: My worlds + Customize tabs approved; Customize upgrade list told.
 - 2027-01-01: The Horizon: Customize zoom + bigger options picture sent, waiting for yes.
+- 2027-01-01: The Horizon: Customize zoom + bigger options approved and in NewUIs.
