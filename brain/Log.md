@@ -1751,3 +1751,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: friends list v2 rejected, invite v3 with the campfire picture sent.
 - 2027-01-01: The Horizon: invite button v1 chosen and put in NewUIs.
 - 2027-01-01: The Horizon: rule: screenshots raw, never change lighting; joining screen sent.
+- 2027-01-01: phone screenshots with UI: only tiny ones possible from here, taps do not arrive; told user.
