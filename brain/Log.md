@@ -1660,3 +1660,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): locked Creative design APPROVED. Genetics traits design (item 6) sent, waiting for OK.
 - 2027-01-01 (The Horizon): Genetics, his idea instead of tapping: the ring always turns slowly and the left text explains the trait at the top. Clip sent, waiting for OK.
 - 2027-01-01 (The Horizon): Genetics ring: a bit slower (7 s per trait), changes only when the icon is under the arrow, picked icon bigger. Clip v2 sent.
+- 2027-01-01 (The Horizon): Genetics ring APPROVED, a bit faster (5.5 s per trait). Genetics Book under the list (item 7): picture sent.
