@@ -1711,3 +1711,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: new Uncle Stone voice (106469228282699) uploaded and in the test place, different talking per text.
 - 2027-01-01: The Horizon test place: more stones, craft circle stays still, Uncle Stone never cut off, new simple sleeping screen (big clock + faces), waiting for his opinion.
 - 2027-01-01: The Horizon sleeping screen: in-game characters in the circles, no Roblox avatars.
+- 2027-01-01: The Horizon test place: Uncle Stone hides instantly in menus and talks once per text, waking up at first spawn removed, 2 s wait before eyes open after sleeping.
