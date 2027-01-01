@@ -1446,3 +1446,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
   - **Version 4 APPROVED (2027-01-01).** His rules: if someone else took your loot before you buy, they lose all of it; the box on the ground vanishes when you buy, because you get your stuff back.
   - **No scripting now:** only write the rules down, he sends them to Claude Code later. Written in roblox-test `pending/bag_back/RULES.md`.
 - **He picked item 2 (2027-01-01):** Keep Inventory also in the in-game shop and on the death screen. Design picture sent, waiting for his yes: 6th shop card (199, "Never drop your stuff") + small row under "Get your stuff back".
+  - **DECIDED (2027-01-01): Keep Inventory only in the in-game shop (new card approved). NOT on the death screen**, there only "Get your stuff back" stays.

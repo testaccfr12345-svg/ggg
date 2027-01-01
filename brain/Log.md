@@ -1640,3 +1640,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): death offer v3 "not bad" but green rejected; v4 on our dark panel sent, waiting for his yes.
 - 2027-01-01 (The Horizon): death offer v4 APPROVED. Takers lose the loot when the owner buys, box vanishes. Not scripted, rules written for Claude Code later.
 - 2027-01-01 (The Horizon): picked item 2, Keep Inventory in the in-game shop and on the death screen; picture sent.
+- 2027-01-01 (The Horizon): Keep Inventory goes in the in-game shop only; the death screen keeps only "Get your stuff back". Next: item 3 (price) and 4 (Starter Pack before the first night).
