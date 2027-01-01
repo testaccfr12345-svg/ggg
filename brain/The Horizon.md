@@ -1497,3 +1497,8 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
 ## RULE: WE ONLY DO UI (user, 2027-01-01, angry)
 - "I DIDNT ASK U TO DO THIS WE ONLY DO UI". In The Horizon only make the UI (look, pictures, NewUIs). Never script game logic unless he says "script it".
 - New tutorial: the script part is STOPPED. It stays unused in roblox-test `pending/tutorial_new/` (not finished, not published). Only the look counts.
+
+## TEST PLACES on his phone (user, 2027-01-01)
+- He ordered: save the lobby place, then a NEW EMPTY place with our new UIs, the waking up animation, some stone, wood, trees, bushes and zombies, so he can test. "DONT PUT THE WHOLE MAP IN DO LIKE I SAID".
+- Lobby UIs = `NewUIs.rbxl`. In-game UIs = `NewGameUIs.rbxl` (flat ground, 9 trees, 5 berry bushes, 16 stone, 14 wood, 14 fiber, new tutorial, new in-game shop with fake buying, night starts right after the berries). In his Rustudio only. Real game and egg not touched.
+- So the tutorial script is used in this TEST place because he asked to test it. Recipe: roblox-test `pending/tutorial_new/test_place/`.
