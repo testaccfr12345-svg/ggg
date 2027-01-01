@@ -1654,3 +1654,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): he wants settings / player list moved to make room for the shop button; sent: player list next to the clock, shop next to settings.
 - 2027-01-01 (The Horizon): player list next to the clock rejected ("bruh bad"); sent: settings + players + shop in one joined bar at the old spot.
 - 2027-01-01 (The Horizon): joined bar (settings + players + shop) works for him; tapped state picture sent.
+- 2027-01-01 (The Horizon): his idea: shop button inside the inventory. Picture sent (next to the "Inventory" title), waiting for OK.
