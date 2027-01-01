@@ -1718,3 +1718,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon test place always starts at the clean water lesson now (test only, never publish).
 - 2027-01-01: The Horizon test place: cup loop fixed, pond water counts and can be boiled.
 - 2027-01-01: The Horizon tutorial: pot steps show only a text in the pot (drag the cup / wood in here, take the water), no circle, arrow or dark screen.
+- 2027-01-01: The Horizon test place: Uncle Stone sends you to the water only when the cup is in your hand.
