@@ -1758,3 +1758,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: joining screen text fix APPROVED ("nice").
 - 2027-01-01: user said "do it": death offer, Starter Pack pop-up and inventory Shop button scripted (UI only) in the in-game test place.
 - 2027-01-01: user: purchase message in the in-game shop back to the top; Starter Pack disappears (pop-up + shop) once bought.
+- 2027-01-01: user asked for ONE zip with all lobby + in-game updates and a FULL prompt for his Claude Code. Made and sent: private repo `pending/full_update/Full_update.zip`, merged with the newest live versions (19:45 UTC), test parts removed. Real game NOT published (he asked, checked: last publish by me Dec 28).
