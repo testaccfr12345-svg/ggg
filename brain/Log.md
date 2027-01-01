@@ -1687,3 +1687,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): he wants a new, simple trophy icon for Leaderboard. 4 drafts sent, waiting for his pick.
 - 2027-01-01 (The Horizon): he picked trophy 1 and ordered the final menu sizes and positions (his icons unchanged). Both done in NewUIs.
 - 2027-01-01 (The Horizon): new lobby menu layout is better than the old one (his words); Genetics icon was too small, now bigger (37).
+- 2027-01-01 (The Horizon): next on the shop list = item 8, "Yours forever" line in the shop. Draft sent, waiting for his yes.
