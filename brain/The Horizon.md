@@ -1523,3 +1523,9 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
   - Uncle Stone and quest pop-ups must NEVER show together: old "New quest" / "Quest completed" pop-ups are off during his tutorial, daily pop-ups wait until he is done.
   - His name got mixed into his message once: the message wrapped to 2 lines and grew up into the name. Now it grows down and has more room.
 - 2027-01-01 (user) "yes upload the new voice and put it in": Uncle Stone voice 2 uploaded = rbxassetid://106469228282699 (35.3 s, 20 start points, used in random order, no start point twice until all were used, speed 0.93-1.08). Live in the test place, checked on his phone. Replaces 135010317304037 (not used anymore). At publish: give the real game permission for 106469228282699.
+- 2027-01-01 (user) test feedback 2, all fixed in the test place only:
+  - No stones left for the cooking pot: small test map only had 12. "JS PUT MORE STONE THERE ITS JUST FOR TESTING" = don't build clever fixes for the test map, just put more. Now 45.
+  - Yellow circle on Craft moved after the first tap: the Clear queue button appeared and squeezed it. Now it keeps one size (real game tutorial has the same bug, take the fix at publish).
+  - RULE: Uncle Stone's messages must never be cut off. If the player is faster, the next message waits until he finished talking. Only opening a menu hides him.
+  - SLEEPING SCREEN: "redesifn the sleeping ui its horrible ngl, but keep it simple". New: one big clock that runs to morning, "Sleeping" below; with more players "2 of 3 sleeping" + small round faces (asleep bright, awake dim) + dark quiet Get up button. Removed: Sweet dreams, Everyone has to sleep..., yellow button, "or tap the screen". Code: roblox-test `pending/tutorial_new/test_place/sleepui.py`. Waiting for his opinion.
+  - For testing he starts at the cooking pot, table, campfire and sleeping mat already placed (`resume.luau`, run after Play, not saved).
