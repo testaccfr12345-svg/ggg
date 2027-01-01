@@ -1707,3 +1707,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: Uncle Stone voice approved, uploaded (135010317304037) and built into the test place.
 - 2027-01-01: The Horizon: Uncle Stone always at the higher prompt spot; different talking per text made, sample sent.
 - 2027-01-01: The Horizon: Uncle Stone moved to the top middle, smaller, never moves.
+- 2027-01-01: The Horizon: stuck place prompt fixed, Uncle Stone bigger with a light shadow, no more collision with quest pop-ups, name fix.
