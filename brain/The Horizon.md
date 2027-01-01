@@ -1510,3 +1510,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
 - He wants small changes FAST ("2 min at most").
 - 2027-01-01 (user) side objective "alil bigger": 18 % bigger (fit.Scale * 1.18 in HorizonObjectives), test place only.
 - 2027-01-01 (user) side objective "slightly more" + "3 materials slightly bigger": now 28 % bigger than the original, materials 16 % bigger on top. HIS IDEA, I agreed: material counts are WHITE first and turn YELLOW when you have enough. In the test place.
+- 2027-01-01 (user) "remove the loading screen": off in the test place, it starts straight with the waking up. That one (Quartz logo, bar) only ever runs in Studio / Rustudio; the real game has its own joining screen, not touched.
