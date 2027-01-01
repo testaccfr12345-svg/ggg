@@ -1737,3 +1737,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: Customize closes in 0.08 s, fade not noticeable.
 - 2027-01-01: The Horizon: Achievements page stays the same. Join friends empty page shown.
 - 2027-01-01: The Horizon: explained small Genetics texts and the double Settings title.
+- 2027-01-01: The Horizon: Settings right title is "Privacy"; Genetics texts stay.
