@@ -1742,3 +1742,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: world icons 1-6 not picked, 7-12 sent.
 - 2027-01-01: The Horizon: user suggested an island for the world icon; 13-16 sent.
 - 2027-01-01: The Horizon: world icon = 16, chipped stone island; put in NewUIs.
+- 2027-01-01: The Horizon: wants a new friend icon; 4 stone drafts sent.
