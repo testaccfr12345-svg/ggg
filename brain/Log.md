@@ -1754,3 +1754,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: phone screenshots with UI: only tiny ones possible from here, taps do not arrive; told user.
 - 2027-01-01: joining screen: text shadow removed, name no longer grows while appearing (user order).
 - 2027-01-01: joining screen: texts only fade, no slide (user bug report).
+- 2027-01-01: joining texts must move again, smooth; rule: fix a buggy animation, never remove it (user angry).
