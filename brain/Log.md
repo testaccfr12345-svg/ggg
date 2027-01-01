@@ -1733,3 +1733,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: shop bag at the top of the lobby removed (stays in-game).
 - 2027-01-01: The Horizon: Customize character open/close bug fixed (NewUIs).
 - 2027-01-01: The Horizon: asked about the character fade on closing Customize; offer made.
+- 2027-01-01: The Horizon: Customize character leaves together with the boxes (decided).
