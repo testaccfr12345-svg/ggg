@@ -1443,3 +1443,6 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
   - **His wish:** show a "+" when the player had more items than fit: 6 items, then "+14 more".
   - **Version 2 (dark see-through box, small icons) not good enough: "make it better" (2027-01-01).** Version 3 sent, waiting for his yes: same style as the shop cards (solid dark green, big white name), the real wooden loot box from the game on top of the buy button, 5 items + "+15 more", "Or walk back and pick it up".
   - **Version 3: "not bad", but the GREEN background looks bad (2027-01-01).** Version 4 sent, waiting for his yes: same card on our normal dark panel (rgb 16,21,19, see-through 0.14). No green card on the death screen.
+  - **Version 4 APPROVED (2027-01-01).** His rules: if someone else took your loot before you buy, they lose all of it; the box on the ground vanishes when you buy, because you get your stuff back.
+  - **No scripting now:** only write the rules down, he sends them to Claude Code later. Written in roblox-test `pending/bag_back/RULES.md`.
+- **He picked item 2 (2027-01-01):** Keep Inventory also in the in-game shop and on the death screen. Design picture sent, waiting for his yes: 6th shop card (199, "Never drop your stuff") + small row under "Get your stuff back".
