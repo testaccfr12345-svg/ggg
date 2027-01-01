@@ -1672,3 +1672,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): daily window bright flash fixed (waiting for his check on the phone); he wants the white glow on held trait cards softer and smooth. Done in NewUIs.
 - 2027-01-01 (The Horizon): daily flash was the glow behind SPIN, fixed; ring must keep turning while Daily tasks is open (his order). Done in NewUIs, he checks on the phone.
 - 2027-01-01 (The Horizon): flash + ring fix = "nice"; he wants a live timer instead of "1 hour" in Daily tasks. Done in NewUIs.
+- 2027-01-01 (The Horizon): live timer = "nice". Settings: line between the two switches removed (his order). Done in NewUIs.
