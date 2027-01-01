@@ -1725,3 +1725,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon lobby: tab icons and texts lined up on all pages (NewUIs). Approved shop items get built all together when he says so.
 - 2027-01-01: The Horizon lobby: upgrade list told, My worlds draft with a big world picture sent.
 - 2027-01-01: The Horizon lobby: My worlds with big world picture approved, Customize tabs lined up (NewUIs).
+- 2027-01-01: The Horizon: My worlds + Customize tabs approved; Customize upgrade list told.
