@@ -1457,4 +1457,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
   - New purple card made (v4, text "For your next night") and sent; HE APPROVED IT ("nice", 2027-01-01). Still to do: same picture and items in the in-game shop.
 - **In-game shop button must move (2027-01-01, "so many things show in that spot").** Top middle = compass bar, campfire box, combat timer, warnings, map name.
   - REJECTED: next to the backpack / hotbar ("DEFINITELY not there bro").
-  - Sent, waiting for his OK: top right, left of the clock, round dark button like the settings gear, yellow market stall icon. The FPS counter (only when turned on) must slide about 20 left.
+  - Top right next to the clock: not picked. **"the old spot was best but i hate how things cover it" = button STAYS right of the players button (bag icon); everything that shows at the top middle moves down, under the button row.** Picture sent, waiting for his OK. Scripts to change: `roblox-test/pending/shop_button/RULES.md`.
