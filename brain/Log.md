@@ -1674,3 +1674,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): flash + ring fix = "nice"; he wants a live timer instead of "1 hour" in Daily tasks. Done in NewUIs.
 - 2027-01-01 (The Horizon): live timer = "nice". Settings: line between the two switches removed (his order). Done in NewUIs.
 - 2027-01-01 (The Horizon): both settings switches ON by default (his order); real server already does it, test place fixed.
+- 2027-01-01 (The Horizon): in-game shop centred, 10 % smaller, new Starter Pack picture + Keep Inventory card in (his order). Done in NewUIs.
