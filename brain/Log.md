@@ -1681,3 +1681,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): he picked lock 4 (chipped stone), all locks WHITE not gray, done in NewUIs. Leaderboard avatar pants bug on tab change fixed.
 - 2027-01-01 (The Horizon): 2x XP picture: cavemen moved up so the buttons do not cover them (his order). Done in NewUIs.
 - 2027-01-01 (The Horizon): he likes the new 2x XP picture ("nice"). Asked to see the lobby menu with Customize + Achievements small like Shop + Genetics, Leaderboard big: draft sent, waiting for his yes.
+- 2027-01-01 (The Horizon): lobby menu order: Play / Shop, Genetics / Customize, Achievements / Leaderboard (his order). Done in NewUIs.
