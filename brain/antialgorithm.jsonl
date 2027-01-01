@@ -118,3 +118,4 @@
 {"date": "2027-01-01", "type": "move", "move": "gamepass icon set: the game's old round badge format kept, drawn objects replaced by the real game models, each pass its own colour"}
 {"date": "2027-01-01", "type": "move", "move": "product badges: one real sea and horizon scene tinted per item, spin packs show the exact number of balls, donation hearts by material"}
 {"date": "2027-01-01", "type": "move", "move": "ban UI: no second red button per row, one pop-up where each choice shows its result under it"}
+{"date": "2027-01-01", "type": "move", "move": "name tags: player name big, rank small on one ragged brush stroke in the rank colour, no box or pill"}
