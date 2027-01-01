@@ -1509,3 +1509,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
 - He asked for a gibberish voice for Uncle Stone and longer messages, then stopped that work. Not done (the start lines stay 5 s now). Facts: the caveman voices already in ZombieClient (CAVE_SOUNDS) load on his phone, so no upload would be needed.
 - He wants small changes FAST ("2 min at most").
 - 2027-01-01 (user) side objective "alil bigger": 18 % bigger (fit.Scale * 1.18 in HorizonObjectives), test place only.
+- 2027-01-01 (user) side objective "slightly more" + "3 materials slightly bigger": now 28 % bigger than the original, materials 16 % bigger on top. HIS IDEA, I agreed: material counts are WHITE first and turn YELLOW when you have enough. In the test place.

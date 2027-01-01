@@ -1700,3 +1700,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon tutorial: new first lines from Uncle Stone, yellow ground line removed, items only yellow outline, test place made smaller (lag).
 - 2027-01-01: The Horizon tutorial: back to the OLD look (objective on the left + small Uncle Stone). New look dropped. Uncle Stone voice stopped, may come back.
 - 2027-01-01: The Horizon: side objective 18 % bigger (test place).
+- 2027-01-01: The Horizon: side objective a bit bigger again, materials bigger, counts white first then yellow (test place).
