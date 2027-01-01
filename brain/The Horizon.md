@@ -1536,3 +1536,9 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
   - After sleeping: morning → text fades → 2 seconds black → then the eyes open (SleepServer waits 2 s).
   - He asked how it looks when everyone slept: clip sent (3 of 3 sleeping, clock runs to 7:00 AM, eyes open).
 - 2027-01-01 (user) BUG: "i alr had a clean water so it did not even instruct me how to make clean water". RULE: Uncle Stone always teaches clean water, even when the player already has some. Cause: cup step + boiling step counted ANY clean water; every new player starts with 1 clean water + 3 jerky (FIRST_KIT), so in the real game it skips too. Fixed in the test place: only water boiled during the lesson counts (HorizonTutorial HasAny without cup_clean; QuestServer UNCLE.ask.water + UNCLE.tick `p.old`). Also covers Starter Pack water. Take to the real game at publish.
+- 2027-01-01 (user) CLEAN WATER LESSON, new order: "dont vive me a clean water. just make it make me a cup, then tell me to fill it in a nearby water or sea theboil it and not drink cuz bad". Built in the test place only:
+  1 make cup, 2 hold cup, 3 "Now go to sea or river." (marker "Fill your cup here"), at the water "Look down at water. Tap Fill Cup.", 4 "No drink! Dirty water make you sick. We boil it first.", 5 cooking pot + put down, 6 boil (cup in pot, wood, light, wait, take), 7 drink.
+  - No free clean water at the start anymore (InventoryServer FIRST_KIT = only 3 jerky). At publish: the real game also gives every new player 1 clean water, remove it there too (tell him first).
+  - FACT: on a phone tapping water does NOT fill the cup; only the "Fill Cup" prompt does (shows when looking down at water within 10 studs, cup in hand). On PC a click fills it. Uncle's text must name the right one.
+  - Test map: sea made bigger around the ground (was a tiny strip, so the sea marker never showed).
+  - Files: roblox-test `pending/tutorial_new/test_place/water.py` + `old.py`.
