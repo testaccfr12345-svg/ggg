@@ -4,7 +4,7 @@ def fid(r):h=[c for c in CH[r] if nm(c)=='Head'][0];return idn(P_[[c for c in CH
 PO=[{'Right Arm':(78,0,6),'Left Arm':(62,0,-8),'Head':(6,4,7),'Left Leg':(14,0,0),'Right Leg':(-12,0,0)},{'Right Arm':(96,0,10),'Left Arm':(86,0,-12),'Head':(4,0,-6),'Left Leg':(-12,0,0),'Right Leg':(14,0,0)},{'Right Arm':(58,0,8),'Left Arm':(82,0,-6),'Head':(8,-6,9),'Left Leg':(16,0,0),'Right Leg':(-14,0,0)}]
 n=len(Zs);sp=4.9
 for k,z in enumerate(sorted(Zs,key=nm)):
-    x=(k-(n-1)/2)*sp;_f=find;globals()['find']=lambda p,r=z:r if p=='X' else _f(p);person('X',TR((x,3,0))@fwd(-16+32*(k/(n-1) if n>1 else .5))@RX(-5),PO[k%3],fid(z),bev=.12);globals()['find']=_f
+    x=(k-(n-1)/2)*sp;_f=find;globals()['find']=lambda p,r=z:r if p=='X' else _f(p);person('X',TR((x,3,0))@fwd(v.get('turn',0)-16+32*(k/(n-1) if n>1 else .5))@RX(-5),PO[k%3],fid(z),bev=.12);globals()['find']=_f
 for o in bpy.data.objects:
     if o.type=='MESH' and o.name.startswith('Head'):
         for q in o.data.materials[0].node_tree.nodes:
