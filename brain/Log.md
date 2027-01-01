@@ -1667,3 +1667,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): picking a slot after a spin: middle window REJECTED, same screen as before with only the Trait 1 / Trait 2 design new; Genetics page no longer drops in from the top.
 - 2027-01-01 (The Horizon): slot picking design approved ("nice"). Asked about empty/filled slots; offered a "Replace X?" question and a fix for the same trait in both slots.
 - 2027-01-01 (The Horizon): YES to a confirmation before replacing a trait. RULE: same trait never twice; spinning a trait you already have = only Skip.
+- 2027-01-01 (The Horizon): Faster Raft gamepass REMOVED. 8 new passes + 7 dev products left.
