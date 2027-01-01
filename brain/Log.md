@@ -1650,3 +1650,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01 (The Horizon): he approved the new Starter Pack items (pickaxe + leather helmet instead of axe + spear, shown after the first zombie death). New card sent.
 - 2027-01-01 (The Horizon): new Starter Pack card approved. In-game shop button must leave the top middle; next to the backpack rejected; top right next to the clock sent.
 - 2027-01-01 (The Horizon): shop button stays in the old spot (best); the campfire bar and other top messages move under it. Picture sent.
+- 2027-01-01 (The Horizon): top messages under the buttons rejected ("thats ass"); new picture: the bar slides right of the shop button, one row.
