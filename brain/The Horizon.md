@@ -1599,3 +1599,5 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
 - 2027-01-01: user asked for ONE zip with all lobby + in-game updates and a FULL prompt for his Claude Code. Made and sent: private repo `pending/full_update/Full_update.zip`, merged with the newest live versions (19:45 UTC), test parts removed. Real game NOT published (he asked, checked: last publish by me Dec 28).
 
 - 2027-01-01: game title now is "The Horizon [STONE REWORKED]". User wants a new tag for the next update (new smaller map, islands closer, all the new UIs), not just [Update]. Suggested: [15 ISLANDS]; others [PARTIES], [ISLANDS REWORKED], [NEW ISLANDS + PARTIES]. Not picked yet.
+
+- 2027-01-01: user asked for Roblox icons + name + description for all gamepasses and dev products. Made 15 (8 passes, 7 products): round badges like his old product icons, real game models, name on the badge. Files: private repo `pending/pass_icons/`. Sent, waiting for his opinion. Old products keep their old icons. Not uploaded.
