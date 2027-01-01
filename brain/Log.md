@@ -1746,3 +1746,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-01: The Horizon: friend icon stays; globe is out; 4 Find party icons sent.
 - 2027-01-01: The Horizon: Find party icon = island with people; put in NewUIs.
 - 2027-01-01: The Horizon: new world and Find party icons approved in Rustudio.
+- 2027-01-01: The Horizon: Public = island icon; Invite friends picture sent; XP levels NO, fake player shop test NO, big shop build waits.
