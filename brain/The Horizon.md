@@ -1655,3 +1655,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
 - 2027-01-02: recipe tiles v3 (real game size) = "nice", APPROVED. Showed him the PC screen with the same fix (picture Inventory_on_PC.png), waiting if he likes PC too.
 - 2027-01-02 (user): a hidden (invisible) scroll bar can still be grabbed by accident. He wants it gone: invisible scroll bars must not be grabbable, anywhere.
 - 2027-01-02: recipe row in the inventory: the hidden scroll bar sat on the recipe names; its touch zone is now below the cut edge, so a finger cannot reach it (HorizonInventoryUI.txt sent again, in InventoryTest). He tests. Cause is probable (old Rustudio lets a size 0 bar be grabbed), not proven by finger. Other lists (build menu, lobby lists with faint 4 px bars) not changed, asked him.
+- 2027-01-02: hidden scroll bar fix = "good" (APPROVED). NEW (user): double tap in the inventory moves hotbar <-> backpack INSTANTLY, no fly animation, both ways.
