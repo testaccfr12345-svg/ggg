@@ -1844,3 +1844,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-02 (user, TUTORIAL): never "Good. Night come soon", he reads it as "good night". The line is only "Night come soon! Zombies come. You need spear."
 - 2027-01-02 (user, TUTORIAL): after making the spear it STILL takes too long until night. He asked how long it takes now; do not change it until he says.
 - 2027-01-02 (user, TUTORIAL, FINAL day timing): the day runs so that it is almost night 3:30 min after the tutorial starts. After that the time almost stops until the player HAS the spear (also when he is already at the spear step). Then time goes at normal speed again. Replaces the 7 min estimate.
+- 2027-01-02 (user, TUTORIAL): the day may not wait forever. At the spear mission or not: if the player does nothing for about 1-2 min while the time waits, stop waiting and let it become night. (Built: 1.5 min without a new item or quest step; longest wait 6 min in total.)
