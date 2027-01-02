@@ -1,0 +1,31 @@
+{
+ "who": "FLACO",
+ "about": "38, thin",
+ "skin": [182, 130, 98],
+ "face": {"seed": 20, "eh": 0.076, "ex": 0.114, "tilt": 0.08, "lid": 0.02, "brow": 0.024, "bcol": [24, 20, 19], "bin": 0.03, "bmid": 0.054, "bout": 0.06, "beard": "goatee", "beardcol": [36, 29, 27], "mouth": 0.195, "bend": 0.022, "mt": 0.016},
+ "hair": {"style": "tied", "color": [34, 28, 26], "tie": "tail", "tail": 0.42},
+ "wear": [
+  {"type": "jacket", "color": [66, 67, 71]}
+ ],
+ "bottom": {"type": "jeans", "color": [48, 52, 62]},
+ "belt": {"color": [40, 30, 24], "buckle": "steel", "size": [0.26, 0.18]},
+ "shoes": {"type": "boots", "color": [40, 36, 34], "sole": [24, 22, 21], "worn": 0.5},
+ "build": {
+  "fbx": "FLACO.fbx",
+  "textures": {"C": "FLACO_C.png", "N": "FLACO_N.png", "R": "FLACO_R.png", "F": "FLACO_F.png"},
+  "triangles": 4170,
+  "pixels_per_stud": 168,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [1.999, 2.1389, 1.2634], "offset": [0.0, 0.0696, 0.0143], "triangles": 914},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0438, 1.9998, 1.088], "offset": [-0.0221, 0.0, 0.0], "triangles": 1108},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0438, 1.9998, 1.088], "offset": [0.0221, 0.0, 0.0], "triangles": 1108},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0291, 1.7434, 1.0585], "offset": [-0.0147, 0.1517, 0.0], "triangles": 230},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0291, 1.7434, 1.0585], "offset": [0.0147, 0.1517, 0.0], "triangles": 230},
+   "Hair": {"block": "Head", "size": [1.2879, 1.073, 1.5073], "offset": [0.0042, 0.1645, 0.1527], "triangles": 520},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30}
+  },
+  "soft": true
+ }
+}

@@ -1,0 +1,1798 @@
+local SETTINGS = {
+	GameName = "The Horizon",
+	BackgroundId = 101525946984041,
+	Version = "Version 0.1.3",
+	VersionNote = "Early access",
+	Update = {
+		Title = "Beta",
+		Date = "Oct 13, 2026",
+		Lines = { "New islands", "Updated survival systems", "Bug fixes" },
+	},
+	DefaultMaxWorlds = 3,
+	WorldNameMax = 20,
+	CreativePassId = 0,
+	ReportTitleMax = 100,
+	ReportTextMax = 500,
+	BugLimit = 3,
+	IdeaLimit = 5,
+	AllowedPlayersMax = 20,
+	GroupId = 0,
+	WorldSlotProductId = 0,
+	DonationProductIds = {
+		[100] = 0,
+		[1000] = 0,
+		[10000] = 0,
+		[100000] = 0,
+	},
+	WorldPlaceIds = {},
+	UseDemoData = true,
+	DisableCharacterControls = true,
+	Sounds = {
+		click = { 117258347937945, 0.7 },
+		success = { 86760817898271, 0.75 },
+		error = { 83340678230226, 0.7 },
+		delete = { 116522984298337, 0.7 },
+		celebrate = { 71791164928362, 0.9 },
+	},
+	PanelAlpha = 0.68,
+}
+local ICONS = {
+	play = "rbxassetid://109525590956877",
+	chevron = "rbxassetid://137935344939357",
+	back = "rbxassetid://111560708284255",
+	settings = "rbxassetid://104665479877313",
+	report = "rbxassetid://107155070704002",
+	heart = "rbxassetid://140276282310400",
+	discord = "rbxassetid://84077164721159",
+	worlds = "rbxassetid://96677716547271",
+	plus = "rbxassetid://78321346624602",
+	friends = "rbxassetid://125114985598884",
+	bug = "rbxassetid://126930325854549",
+	idea = "rbxassetid://73907969394468",
+	world = "rbxassetid://70442304029325",
+	trash = "rbxassetid://128382767879403",
+	key = "rbxassetid://87885643038326",
+	lock = "rbxassetid://140045288233909",
+	like = "rbxassetid://75001610972463",
+	check = "rbxassetid://84494786731585",
+	player = "rbxassetid://84450398134221",
+	robux = "rbxassetid://98526440420710",
+	trophy = "rbxassetid://87899217921444",
+	crown = "rbxassetid://120466349341485",
+	dna = "rbxassetid://133124219242510",
+	shop = "rbxassetid://81603692822674",
+}
+local ICON_FALLBACK = { chevron = ">", back = "<", plus = "+" }
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
+local GuiService = game:GetService("GuiService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local GroupService = game:GetService("GroupService")
+local Lighting = game:GetService("Lighting")
+local ContentProvider = game:GetService("ContentProvider")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local K, Party = require(script:WaitForChild("Lobby2Module"))(SETTINGS, ICONS, ICON_FALLBACK)
+local FONT, C, PANEL_T, AVATAR_COLORS, T, QUAD, QUINT, OUT = K.FONT, K.C, K.PANEL_T, K.AVATAR_COLORS, K.T, K.QUAD, K.QUINT, K.OUT
+local IN, DIFFICULTIES, DEVICES, DONATIONS, newGroup, fade, showNow, new = K.IN, K.DIFFICULTIES, K.DEVICES, K.DONATIONS, K.newGroup, K.fade, K.showNow, K.new
+local destroy, setLook, round, pad, listLayout, H, V, CENTER_X = K.destroy, K.setLook, K.round, K.pad, K.listLayout, K.H, K.V, K.CENTER_X
+local CENTER_Y, AUTO_X, AUTO_Y, RIGHT, MID, V2, commas, spaced = K.CENTER_Y, K.AUTO_X, K.AUTO_Y, K.RIGHT, K.MID, K.V2, K.commas, K.spaced
+local markSpaced, letterSpace, frame, text, addStroke, icon, tint, setIcon = K.markSpaced, K.letterSpace, K.frame, K.text, K.addStroke, K.icon, K.tint, K.setIcon
+local setBorder, button, centerRow, circle, input, limitBox = K.setBorder, K.button, K.centerRow, K.circle, K.input, K.limitBox
+Party.initSounds(SETTINGS.Sounds)
+local sfx = Party.sfx
+local busy = false
+local function onClick(btn, fn)
+	btn.Activated:Connect(function()
+		if busy then
+			return
+		end
+		sfx("click")
+		fn()
+	end)
+end
+local function onAction(btn, fn)
+	btn.Activated:Connect(function()
+		if not busy then
+			Party.tap(fn)
+		end
+	end)
+end
+local old = playerGui:FindFirstChild("HorizonLobby")
+if old then
+	old:Destroy()
+end
+local gui = Instance.new("ScreenGui")
+gui.Name = "HorizonLobby"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.DisplayOrder = 10
+pcall(function()
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+end)
+pcall(function()
+	gui.ClipToDeviceSafeArea = false
+end)
+gui.Parent = playerGui
+K.initInputs(playerGui)
+local canvases = {}
+local MARGIN = 40
+local function makeCanvas(name, z, clip, stretch)
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.Size = UDim2.fromOffset(1280, 720)
+	f.AnchorPoint = V2(0.5, 0.5)
+	f.BackgroundTransparency = 1
+	f.ClipsDescendants = clip or false
+	f.ZIndex = z
+	f.Parent = gui
+	local s = Instance.new("UIScale")
+	s.Parent = f
+	table.insert(canvases, { f, s, stretch })
+	return f
+end
+local function layout()
+	local vp = gui.AbsoluteSize
+	if vp.X < 10 or vp.Y < 10 then
+		local cam = workspace.CurrentCamera
+		vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	end
+	local s = math.max(math.min(vp.Y / 720, vp.X / 1280), 0.2)
+	local width = vp.X / s
+	local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * s, vp.Y - 690 * s))
+	for _, c in canvases do
+		c[1].Position = UDim2.fromOffset(vp.X / 2, top + 360 * s)
+		c[1].Size = UDim2.fromOffset(c[3] and width or 1280, 720)
+		c[2].Scale = s
+	end
+	K.setInputScale(s)
+end
+if playerGui:FindFirstChild("HorizonLobbyBackground") then
+	playerGui.HorizonLobbyBackground:Destroy()
+end
+local bgGui = Instance.new("ScreenGui")
+bgGui.Name = "HorizonLobbyBackground"
+bgGui.IgnoreGuiInset = true
+bgGui.ResetOnSpawn = false
+bgGui.DisplayOrder = 9
+pcall(function()
+	bgGui.ScreenInsets = Enum.ScreenInsets.None
+end)
+bgGui.Parent = playerGui
+local backCanvas = new("ImageLabel", { Parent = bgGui, Name = "Forest", Image = "rbxassetid://" .. SETTINGS.BackgroundId, ScaleType = Enum.ScaleType.Crop, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, BackgroundColor3 = C.black, ZIndex = -2 })
+frame(backCanvas, { Name = "Shade", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.65, BackgroundColor3 = C.black })
+task.spawn(function()
+	local failed = false
+	pcall(ContentProvider.PreloadAsync, ContentProvider, { backCanvas }, function(_, status)
+		if status ~= Enum.AssetFetchStatus.Success then
+			failed = true
+		end
+	end)
+	if failed or not backCanvas.IsLoaded then
+		backCanvas.Image = "rbxthumb://type=Asset&id=" .. SETTINGS.BackgroundId .. "&w=768&h=432"
+	end
+end)
+local lobbyCam = workspace:FindFirstChild("LobbyCamera")
+local blur = nil
+if lobbyCam and lobbyCam:IsA("BasePart") then
+	blur = Instance.new("BlurEffect")
+	blur.Size = 0
+	blur.Name = "LobbyBlur"
+	blur.Parent = Lighting
+	local function pinCamera()
+		local cam = workspace.CurrentCamera
+		task.wait()
+		cam.CameraType = Enum.CameraType.Scriptable
+		cam.CFrame = lobbyCam.CFrame
+	end
+	task.spawn(pinCamera)
+	player.CharacterAdded:Connect(pinCamera)
+end
+if SETTINGS.DisableCharacterControls then
+	task.spawn(function()
+		local ok, controls = pcall(function()
+			local module = require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule"))
+			return module:GetControls()
+		end)
+		if ok and controls then
+			controls:Disable()
+		end
+	end)
+end
+local ui = {}
+local dimG = newGroup(nil)
+K.setBuilding(dimG)
+local dim = new("Frame", { Parent = gui, Name = "Dim", Position = UDim2.fromOffset(-300, -300), Size = UDim2.new(1, 600, 1, 600), BackgroundColor3 = C.dim, BackgroundTransparency = 0.58, ZIndex = 2 })
+dimG.root = dim
+local canvas = makeCanvas("Lobby", 3, false, true)
+local mainG = newGroup(nil)
+K.setBuilding(mainG)
+local mainPage = frame(canvas, { Name = "Main", Size = UDim2.fromScale(1, 1) })
+mainG.root = mainPage
+local mainFirst = frame(mainPage, { Name = "First", Size = UDim2.fromScale(1, 1) })
+local mainSecond = frame(mainPage, { Name = "Second", Size = UDim2.fromScale(1, 1) })
+local mainLateG = newGroup(nil)
+mainLateG.root = mainSecond
+local subG = newGroup(nil)
+K.setBuilding(subG)
+local subPage = frame(canvas, { Name = "Pages", Size = UDim2.fromScale(1, 1) })
+subG.root = subPage
+local subFirst = frame(subPage, { Name = "First", Size = UDim2.fromScale(1, 1) })
+local subSecond = frame(subPage, { Name = "Second", Size = UDim2.fromScale(1, 1) })
+local subLateG = newGroup(nil)
+subLateG.root = subSecond
+local dlgDimG = newGroup(nil)
+K.setBuilding(dlgDimG)
+local dlgDim = new("TextButton", {
+	Parent = gui,
+	Name = "PopupDim",
+	Position = UDim2.fromOffset(-300, -300),
+	Size = UDim2.new(1, 600, 1, 600),
+	BackgroundColor3 = C.dim,
+	BackgroundTransparency = 0.42,
+	Text = "",
+	AutoButtonColor = false,
+	ZIndex = 4,
+})
+dlgDimG.root = dlgDim
+local topCanvas = makeCanvas("Top", 5, false, true)
+local ANIM = {
+	pageIn = 0.4,
+	pageRise = 28,
+	pageLate = 0.06,
+	pageOut = 0.16,
+	pageLift = 14,
+	dimIn = 0.18,
+	dimOut = 0.14,
+	tabOut = 0.12,
+	tabLift = 8,
+	tabIn = 0.3,
+	tabRise = 12,
+	popIn = 0.32,
+	popRise = 20,
+	popOut = 0.12,
+}
+T.select = 0.12
+local PAGES = {
+	main = { mainG, mainFirst, mainLateG, mainSecond },
+	sub = { subG, subFirst, subLateG, subSecond },
+}
+local pageSeq = 0
+local function slide(f, pos, time, style, dir)
+	TweenService:Create(f, TweenInfo.new(time, style, dir), { Position = pos }):Play()
+end
+local function pageIn(p)
+	local g1, f1, g2, f2 = p[1], p[2], p[3], p[4]
+	local my = pageSeq
+	showNow(g1, false)
+	showNow(g2, false)
+	f1.Position = UDim2.fromOffset(0, -ANIM.pageRise)
+	f2.Position = UDim2.fromOffset(0, -ANIM.pageRise)
+	fade(g1, 1, ANIM.pageIn, QUAD, OUT)
+	slide(f1, UDim2.fromOffset(0, 0), ANIM.pageIn, QUINT, OUT)
+	task.delay(ANIM.pageLate, function()
+		if pageSeq ~= my then
+			return
+		end
+		fade(g2, 1, ANIM.pageIn, QUAD, OUT)
+		slide(f2, UDim2.fromOffset(0, 0), ANIM.pageIn, QUINT, OUT)
+	end)
+end
+local function pageOut(p)
+	local g1, f1, g2, f2 = p[1], p[2], p[3], p[4]
+	fade(g1, 0, ANIM.pageOut, QUAD, IN)
+	fade(g2, 0, ANIM.pageOut, QUAD, IN)
+	slide(f1, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
+	slide(f2, UDim2.fromOffset(0, -ANIM.pageLift), ANIM.pageOut, QUAD, IN)
+end
+local function showTab(g, on)
+	showNow(g, on)
+	if g.base then
+		g.root.Position = g.base
+	end
+end
+local function tabOut(g)
+	fade(g, 0, ANIM.tabOut, QUAD, IN)
+	if g.base then
+		slide(g.root, g.base + UDim2.fromOffset(0, -ANIM.tabLift), ANIM.tabOut, QUAD, IN)
+	end
+end
+local function tabIn(g)
+	if g.base then
+		g.root.Position = g.base + UDim2.fromOffset(0, -ANIM.tabRise)
+		slide(g.root, g.base, ANIM.tabIn, QUINT, OUT)
+	end
+	fade(g, 1, ANIM.tabIn, QUINT, OUT)
+end
+K.setBuilding(mainG)
+local function textWidth(str, size)
+	return TextService:GetTextSize(str, size, FONT, Vector2.new(4000, 4000)).X
+end
+do
+	local title = text(mainFirst, SETTINGS.GameName, 100, { Name = "Title", Position = UDim2.fromOffset(MARGIN, 66), Size = UDim2.fromOffset(900, 96) })
+	local ts = Instance.new("UIScale")
+	ts.Name = "TextScale"
+	ts.Scale = 1.22
+	ts.Parent = title
+	local w1 = textWidth("Many islands.", 30)
+	local w2 = textWidth("One horizon.", 30)
+	local gap = textWidth(" ", 30)
+	local sub = frame(mainFirst, {
+		Name = "Subtitle",
+		AnchorPoint = V2(0.5, 0),
+		Position = UDim2.fromOffset(MARGIN + textWidth(SETTINGS.GameName, 100) / 2, 78 + 96 + 8),
+		Size = UDim2.fromOffset(w1 + gap + w2, 34),
+	})
+	markSpaced(text(sub, "M a n y   i s l a n d s", 31, { Name = "Many", Position = UDim2.fromOffset(-30, -15), Size = UDim2.fromOffset(110, 34), TextColor3 = C.text, TextTransparency = 0.15, RichText = true }), "Many islands", 1)
+	markSpaced(text(sub, "O n e   h o r i z o n", 31, { Name = "One", Position = UDim2.fromOffset(161, -14), Size = UDim2.fromOffset(104, 34), TextColor3 = C.accent, RichText = true }), "One horizon", 1)
+end
+K.setBuilding(mainLateG)
+do
+	local n = #SETTINGS.Update.Lines
+	local upd = frame(mainSecond, { Name = "UpdatePanel", AnchorPoint = V2(0, 1), Position = UDim2.fromOffset(MARGIN, 664), Size = UDim2.fromOffset(420, 186 + n * 28), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
+	round(upd, 14)
+	local head = frame(upd, { Name = "Header", Position = UDim2.fromOffset(20, 20), Size = UDim2.fromOffset(380, 23) })
+	round(frame(head, { Name = "Dot", Position = UDim2.fromOffset(0, 7.5), Size = UDim2.fromOffset(8, 8), BackgroundTransparency = 0, BackgroundColor3 = C.accent }), 2)
+	text(head, "Latest update", 25, { Name = "LatestUpdate", Position = UDim2.fromOffset(16, -1), Size = UDim2.new(1, -16, 1, 0), TextColor3 = C.accent })
+	text(head, SETTINGS.Update.Date, 23, { Name = "Date", Size = UDim2.fromScale(1, 1), TextXAlignment = RIGHT, TextTransparency = 0.3 })
+	letterSpace(text(upd, SETTINGS.Update.Title, 41, { Name = "UpdateTitle", Position = UDim2.fromOffset(20, 47), Size = UDim2.fromOffset(380, 40) }), 0)
+	local lines = frame(upd, { Name = "Lines", Position = UDim2.fromOffset(20, 91), Size = UDim2.fromOffset(380, n * 28 - 2) })
+	for i, line in SETTINGS.Update.Lines do
+		local r = frame(lines, { Name = "Line" .. i, Position = UDim2.fromOffset(0, (i - 1) * 28), Size = UDim2.new(1, 0, 0, 26) })
+		circle(r, 6, C.text, 0.5, { Name = "Bullet", Position = UDim2.fromOffset(0, 10) })
+		text(r, line, 26, { Name = "LineText", Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -16, 1, 0) })
+	end
+	frame(upd, { Name = "Divider", Position = UDim2.fromOffset(20, 103 + n * 28), Size = UDim2.fromOffset(380, 1), BackgroundTransparency = 0.9, BackgroundColor3 = C.text })
+	local foot = frame(upd, { Name = "Footer", Position = UDim2.fromOffset(20, 118 + n * 28), Size = UDim2.fromOffset(380, 48) })
+	ui.report = button(foot, { name = "ReportButton", size = UDim2.fromOffset(48, 48), r = 10, bgT = 0.93, strokeT = 0.86 })
+	icon(ui.report, "report", 28, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	text(foot, SETTINGS.Version, 26, { Name = "Version", Position = UDim2.fromOffset(62, 1.8), Size = UDim2.new(1, -62, 0, 26) })
+	text(foot, SETTINGS.VersionNote, 22, { Name = "VersionNote", Position = UDim2.fromOffset(62, 22.6), Size = UDim2.new(1, -62, 0, 22), TextTransparency = 0.3 })
+end
+do
+	local stack = frame(mainSecond, { Name = "MenuButtons", AnchorPoint = V2(1, 1), Position = UDim2.new(1, -MARGIN, 0, 664), Size = UDim2.fromOffset(340, 320) })
+	local function menuButton(order, iconName, label, main)
+		local b = button(stack, {
+			name = (string.gsub(label, " ", "")) .. "Button",
+			pos = UDim2.fromOffset(5, ({ -12, 56, 122, 188, 254 })[order]),
+			size = UDim2.new(1, 0, 0, 56),
+			order = order,
+			bg = main and C.accent or C.panel,
+			bgT = main and 0 or PANEL_T,
+			stroke = main and C.accent or C.text,
+			strokeT = main and 0 or 0.86,
+			thick = 1,
+		})
+		local fg = main and C.dark or C.text
+		local sz = ({ play = 35, settings = 31, report = 33, heart = 35 })[iconName] or 32
+		icon(b, iconName, sz, fg, { Name = "Icon", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(34, 28) })
+		markSpaced(text(b, spaced(label, 0), 32, { Name = "Label", Position = UDim2.fromOffset(59, 12), Size = UDim2.new(1, -79, 0, 32), TextColor3 = fg, RichText = true }), label, 0)
+		return b
+	end
+	ui.play = menuButton(3, "play", "Play", true)
+	local function halfButton(order, x, y, iconName, label)
+		local b = button(stack, {
+			name = label .. "Button",
+			pos = UDim2.fromOffset(x, y),
+			size = UDim2.fromOffset(166, 56),
+			order = order,
+			bg = C.panel,
+			bgT = PANEL_T,
+			stroke = C.text,
+			strokeT = 0.86,
+			thick = 1,
+		})
+		local tune = ({ Genetics = { 28, 58, 32 }, Shop = { 28, 59, 32 }, Settings = { 28, 59, 32 }, Support = { 36, 59, 33 } })[label]
+		icon(b, iconName, tune[1], C.text, { Name = "Icon", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(30, 28) })
+		markSpaced(text(b, spaced(label, 0), tune[3], { Name = "Label", Position = UDim2.fromOffset(tune[2], 13), Size = UDim2.fromOffset(97, 30), RichText = true }), label, 0)
+		return b
+	end
+	ui.genetics = halfButton(4, 5, 188, "dna", "Genetics")
+	ui.shop = halfButton(5, 179, 188, "shop", "Shop")
+	ui.settings = halfButton(6, 5, 254, "settings", "Settings")
+	ui.support = halfButton(7, 179, 254, "heart", "Support")
+	local credit = frame(mainSecond, { Name = "Credit", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -15, 0, -10), Size = UDim2.fromOffset(0, 40) })
+	new("UIScale", { Parent = credit, Name = "Big", Scale = 1.15 })
+	new("ImageLabel", { Parent = credit, Name = "Tile", Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Image = "rbxassetid://85501549769861", ScaleType = Enum.ScaleType.Fit })
+	local rowsW = {}
+	local function fitCredit()
+		local w = 0
+		for _, v in rowsW do
+			w = math.max(w, v)
+		end
+		credit.Size = UDim2.fromOffset(50 + w, 40)
+	end
+	local function spacedLine(name, str, font, size, spacing, cy, transp)
+		local row = frame(credit, { Name = name, AnchorPoint = V2(0, 0.5), Position = UDim2.fromOffset(50, cy), Size = UDim2.fromOffset(0, size) })
+		row:SetAttribute("Px", size)
+		row:SetAttribute("LetterSpacing", spacing)
+		local function render()
+			for _, c in row:GetChildren() do
+				if c:GetAttribute("Char") then
+					destroy(c)
+				end
+			end
+			local px, sp = row:GetAttribute("Px"), row:GetAttribute("LetterSpacing")
+			local params = Instance.new("GetTextBoundsParams")
+			params.Font = font
+			params.Size = px
+			params.Width = 4000
+			local x = 0
+			for ch in string.gmatch(str, ".") do
+				params.Text = ch
+				local w = TextService:GetTextBoundsAsync(params).X
+				local l = new("TextLabel", { Parent = row, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w + 2, px), FontFace = font, TextSize = px, Text = ch, TextColor3 = C.text, TextTransparency = transp, TextXAlignment = Enum.TextXAlignment.Left })
+				l:SetAttribute("Char", true)
+				x += w + sp
+			end
+			row.Size = UDim2.fromOffset(x, px)
+			rowsW[name] = x
+			fitCredit()
+		end
+		render()
+		row.AttributeChanged:Connect(function(a)
+			if a == "Px" or a == "LetterSpacing" then
+				render()
+			end
+		end)
+	end
+	spacedLine("Quartz", "QUARTZ", Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold), 24, 4.4, 14.5, 0)
+	spacedLine("Interactive", "INTERACTIVE", Font.new("rbxassetid://12187365364", Enum.FontWeight.Bold), 9.6, 3, 32, 0.2)
+end
+K.setBuilding(subG)
+local nav = frame(subFirst, { Name = "MenuPanel", Position = UDim2.new(0.5, -552, 0, 84), Size = UDim2.fromOffset(264, 576), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
+round(nav, 14)
+ui.navTitle = letterSpace(text(nav, "Play", 46, { Position = UDim2.fromOffset(20, 14), Size = UDim2.new(1, -40, 0, 46) }), 0)
+ui.navSub = text(nav, "", 23, {
+	Position = UDim2.fromOffset(20, 57.7),
+	Size = UDim2.new(1, -40, 0, 23),
+	AutomaticSize = AUTO_Y,
+	TextWrapped = true,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	TextTransparency = 0.3,
+})
+local function navTab(parent, order, iconName, label)
+	local b, s = button(parent, { name = (string.gsub(label, " ", "")) .. "Tab", size = UDim2.new(1, 0, 0, 56), order = order, bgT = 0.93 })
+	local sz = ({ bug = 34, idea = 31, worlds = 31, plus = 31, friends = 31, heart = 36, trophy = 39 })[iconName] or 26
+	local ic = icon(b, iconName, sz, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(28, 28) })
+	local lb = text(b, label, 30, { AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 51, 0.5, 0), Size = UDim2.new(1, -60, 0, 30) })
+	return { btn = b, stroke = s, icon = ic, label = lb }
+end
+ui.playTabs = frame(nav, { Position = UDim2.fromOffset(20, 118.5), Size = UDim2.new(1, -40, 0, 184) })
+listLayout(ui.playTabs, V, 8)
+ui.tWorlds = navTab(ui.playTabs, 1, "worlds", "My worlds")
+ui.tWorlds.right = text(ui.tWorlds.btn, "", 23, {
+	AnchorPoint = V2(1, 0.5),
+	Position = UDim2.new(1, -17, 0.5, 0),
+	Size = UDim2.fromOffset(60, 23),
+	TextXAlignment = RIGHT,
+	TextTransparency = 0.2,
+})
+ui.tNew = navTab(ui.playTabs, 2, "plus", "New world")
+ui.tFriends = navTab(ui.playTabs, 3, "friends", "Join friends")
+ui.friendBadge = text(ui.tFriends.btn, "0", 22, {
+	AnchorPoint = V2(1, 0.5),
+	Position = UDim2.new(1, -17, 0.5, 0),
+	Size = UDim2.fromOffset(24, 24),
+	AutomaticSize = AUTO_X,
+	BackgroundTransparency = 0,
+	BackgroundColor3 = C.accent,
+	TextColor3 = C.dark,
+	TextXAlignment = MID,
+	Visible = false,
+})
+round(ui.friendBadge, 12)
+pad(ui.friendBadge, 6, 0, 6, 0)
+ui.reportTabs = frame(nav, { Position = UDim2.fromOffset(20, 118.5), Size = UDim2.new(1, -40, 0, 120), Visible = false })
+listLayout(ui.reportTabs, V, 8)
+ui.tBug = navTab(ui.reportTabs, 1, "bug", "Bug report")
+ui.tIdea = navTab(ui.reportTabs, 2, "idea", "Suggestion")
+ui.supportTabs = frame(nav, { Position = UDim2.fromOffset(20, 118.5), Size = UDim2.new(1, -40, 0, 120), Visible = false })
+listLayout(ui.supportTabs, V, 8)
+ui.tDonate = navTab(ui.supportTabs, 1, "heart", "Support")
+ui.tTop = navTab(ui.supportTabs, 2, "trophy", "Leaderboard")
+ui.tTop.colored = true
+ui.settingsTabs = frame(nav, { Position = UDim2.fromOffset(20, 98.1), Size = UDim2.new(1, -40, 0, 56), Visible = false })
+ui.tPrivacy = navTab(ui.settingsTabs, 1, "lock", "Privacy")
+ui.back = button(nav, { name = "BackButton", pos = UDim2.fromOffset(20, 504), size = UDim2.new(1, -40, 0, 52), bgT = 0.93, strokeT = 0.86 })
+icon(ui.back, "back", 26, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(27, 26) })
+text(ui.back, "Back", 30, { AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 47, 0.5, 0), Size = UDim2.new(1, -60, 0, 30) })
+K.setBuilding(subLateG)
+local content = frame(subSecond, { Name = "ContentPanel", Position = UDim2.new(0.5, -268, 0, 84), Size = UDim2.fromOffset(820, 576), BackgroundTransparency = PANEL_T, BackgroundColor3 = C.panel })
+round(content, 14)
+local function tabGroup(parentGroup, parentFrame, pos, size, name)
+	local g = newGroup(parentGroup)
+	K.setBuilding(g)
+	g.root = frame(parentFrame, { Name = name or "Page", Position = pos or UDim2.fromOffset(24, 20), Size = size or UDim2.new(1, -48, 0, 532), Visible = false })
+	g.base = g.root.Position
+	return g, g.root
+end
+local floatBox, primaryButton, paintPrimary, emptyState = K.floatBox, K.primaryButton, K.paintPrimary, K.emptyState
+local Backend = K.Backend
+local function header(parent, title)
+	local t = letterSpace(text(parent, title, 41, { Size = UDim2.new(1, 0, 0, 40) }), 0)
+	local r = text(parent, "", 26, { Size = UDim2.new(1, 0, 0, 40), TextXAlignment = RIGHT, TextTransparency = 0.3 })
+	return t, r
+end
+local gWorlds, fWorlds = tabGroup(subLateG, content, nil, nil, "MyWorlds")
+do
+	local _, slots = header(fWorlds, "My worlds")
+	ui.worldsSlots = slots
+	ui.withWorlds = frame(fWorlds, { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 0, 478) })
+	ui.worldList = new("ScrollingFrame", {
+		Parent = ui.withWorlds,
+		Size = UDim2.fromOffset(284, 480),
+		Position = UDim2.fromOffset(-2, -2),
+		BackgroundTransparency = 1,
+		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = C.text,
+		ScrollBarImageTransparency = 0.75,
+		AutomaticCanvasSize = AUTO_Y,
+		CanvasSize = UDim2.new(),
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+	})
+	listLayout(ui.worldList, V, 8)
+	pad(ui.worldList, 2, 2, 4, 2)
+	local nb = button(ui.worldList, { size = UDim2.new(1, 0, 0, 56), order = 9999, strokeT = 0.8, thick = 2 })
+	local row = centerRow(nb, 8)
+	icon(row, "plus", 18, C.text, { LayoutOrder = 1 }, 0.2)
+	text(row, "New world", 27, { Size = UDim2.fromOffset(0, 27), AutomaticSize = AUTO_X, TextTransparency = 0.2, LayoutOrder = 2 })
+	ui.newFromList = nb
+	local gDetail = newGroup(gWorlds)
+	K.setBuilding(gDetail)
+	local d = frame(ui.withWorlds, { Position = UDim2.fromOffset(296, 0), Size = UDim2.new(1, -296, 0, 478), BackgroundTransparency = 0.95, BackgroundColor3 = C.white })
+	gDetail.root = d
+	gDetail.base = d.Position
+	round(d, 12)
+	ui.gDetail = gDetail
+	ui.selName = text(d, "", 54, { Position = UDim2.fromOffset(20, 13), Size = UDim2.new(1, -150, 0, 54), TextTruncate = Enum.TextTruncate.AtEnd })
+	ui.selChip = text(d, "", 24, {
+		AnchorPoint = V2(1, 0),
+		Position = UDim2.new(1, -20, 0, 25),
+		Size = UDim2.fromOffset(0, 30),
+		AutomaticSize = AUTO_X,
+		TextXAlignment = MID,
+	})
+	round(ui.selChip, 15)
+	pad(ui.selChip, 12, 0, 12, 0)
+	ui.selChipStroke = addStroke(ui.selChip, C.accent, 0.5, 1)
+	local stats = frame(d, { Position = UDim2.fromOffset(20, 78), Size = UDim2.new(1, -40, 0, 76.6) })
+	listLayout(stats, H, 10)
+	local function stat(order, label)
+		local tile = frame(stats, { Size = UDim2.new(1 / 3, -20 / 3, 1, 0), BackgroundTransparency = 0.78, BackgroundColor3 = C.black, LayoutOrder = order })
+		round(tile, 10)
+		text(tile, label, 22, { Position = UDim2.fromOffset(14, 12), Size = UDim2.new(1, -28, 0, 22), TextTransparency = 0.3 })
+		return text(tile, "", 35, { Position = UDim2.fromOffset(14, 32), Size = UDim2.new(1, -28, 0, 35), TextTruncate = Enum.TextTruncate.AtEnd })
+	end
+	ui.selDay = stat(1, "World day")
+	ui.selAge = stat(2, "World age")
+	ui.selLast = stat(3, "Last played")
+	ui.join = primaryButton(d, { pos = UDim2.fromOffset(20, 398), size = UDim2.new(1, -110, 0, 60), icon = "play", iconSize = 33, iconBox = 20 }, "Join world", 38)
+	letterSpace(ui.join.label, 0)
+	local del, delStroke = button(d, { anchor = V2(1, 0), pos = UDim2.new(1, -20, 0, 398), size = UDim2.fromOffset(60, 60), bgT = 0.93, strokeT = 0.86 })
+	icon(del, "trash", 30, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	ui.del, ui.delStroke = del, delStroke
+	K.setBuilding(gWorlds)
+	ui.noWorlds = frame(fWorlds, { Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 0, 492), Visible = false })
+	local es = emptyState(ui.noWorlds, "worlds", "No worlds yet", "Make your first survival world to start playing.")
+	frame(es, { Size = UDim2.fromOffset(1, 8), LayoutOrder = 5 })
+	ui.createFirst = primaryButton(es, { size = UDim2.fromOffset(224, 56), order = 6 }, "Create new world", 32)
+	letterSpace(ui.createFirst.label, 0)
+end
+local gNew, fNew = tabGroup(subLateG, content, nil, nil, "NewWorld")
+do
+	local _, slots = header(fNew, "New world")
+	ui.newSlots = slots
+	text(fNew, "Start a new survival world.", 24, { Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 25), TextTransparency = 0.3 })
+	text(fNew, "World name", 26, { Position = UDim2.fromOffset(0, 87), Size = UDim2.new(1, 0, 0, 26) })
+	ui.nameCount = text(fNew, "", 26, { Position = UDim2.fromOffset(0, 87), Size = UDim2.new(1, 0, 0, 26), TextXAlignment = RIGHT, TextTransparency = 0.4 })
+	ui.nameBox = floatBox(input(fNew, { pos = UDim2.fromOffset(0, 119), size = UDim2.new(1, 0, 0, 56), placeholder = "Enter a world name", textSize = 30 }))
+	text(fNew, "Difficulty", 26, { Position = UDim2.fromOffset(0, 197), Size = UDim2.new(1, 0, 0, 26) })
+	local cards = frame(fNew, { Position = UDim2.fromOffset(0, 229), Size = UDim2.new(1, 0, 0, 92) })
+	listLayout(cards, H, 10)
+	ui.diffCards = {}
+	for i, dd in DIFFICULTIES do
+		local b, s = button(cards, { size = UDim2.new(1 / 3, -20 / 3, 1, 0), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
+		local sf = K.selFade(b)
+		local pipBox = frame(b, { Name = "DifficultyIcon", Position = UDim2.fromOffset(18, 25.5), Size = UDim2.fromOffset(24, 14) })
+		local pips = {}
+		for k = 1, 3 do
+			local p = frame(pipBox, { Name = "Bar" .. k, Position = UDim2.fromScale((k - 1) * 9 / 24, 0), Size = UDim2.fromScale(6 / 24, 1), BackgroundTransparency = 0, BackgroundColor3 = C.text })
+			round(p, UDim.new(0.33, 0))
+			pips[k] = p
+		end
+		local name = text(b, dd.id, 35, { Position = UDim2.fromOffset(50, 14.5), Size = UDim2.new(1, -58, 0, 35) })
+		local desc = text(b, dd.desc, 23, { Position = UDim2.fromOffset(18, 49.5), Size = UDim2.new(1, -26, 0, 23), TextTransparency = 0.28, TextTruncate = Enum.TextTruncate.AtEnd })
+		ui.diffCards[dd.id] = { btn = b, stroke = s, pips = pips, name = name, desc = desc, level = dd.level, sf = sf }
+	end
+	text(fNew, "Mode", 26, { Position = UDim2.fromOffset(0, 333), Size = UDim2.new(1, 0, 0, 26) })
+	local modes = frame(fNew, { Position = UDim2.fromOffset(0, 365), Size = UDim2.new(1, 0, 0, 80) })
+	listLayout(modes, H, 10)
+	ui.modeCards = {}
+	for i, m in ipairs({ { "Survival", "Gather, craft and stay alive" }, { "Creative", "You make the rules" } }) do
+		local b, s = button(modes, { name = m[1] .. "Mode", size = UDim2.new(0.5, -5, 1, 0), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
+		local sf = K.selFade(b)
+		local name = text(b, m[1], 35, { Position = UDim2.fromOffset(18, 6), Size = UDim2.new(1, -70, 0, 35) })
+		local desc = text(b, m[2], 23, { Position = UDim2.fromOffset(18, 42), Size = UDim2.new(1, -70, 0, 23), TextTransparency = 0.28, TextTruncate = Enum.TextTruncate.AtEnd })
+		local lk = m[1] == "Creative" and icon(b, "lock", 30, C.text, { AnchorPoint = V2(1, 0.5), Position = UDim2.new(1, -20, 0.5, 0) }) or nil
+		ui.modeCards[m[1]] = { btn = b, stroke = s, name = name, desc = desc, text = m[2], lock = lk, sf = sf }
+	end
+	ui.newMsg = text(fNew, "", 24, { Position = UDim2.fromOffset(0, 472), Size = UDim2.new(1, -276, 0, 60), TextColor3 = C.danger, TextWrapped = true })
+	ui.create = primaryButton(fNew, { anchor = V2(1, 0), pos = UDim2.new(1, 0, 0, 472), size = UDim2.fromOffset(260, 60) }, "Create world", 38)
+	letterSpace(ui.create.label, 0)
+end
+local gFriends, fFriends = tabGroup(subLateG, content, nil, nil, "JoinFriends")
+local gPlaying, gCode
+do
+	letterSpace(text(fFriends, "Join friends", 41, { Size = UDim2.new(1, 0, 0, 40) }), 0)
+	local pills = frame(fFriends, { Name = "FriendTabs", AnchorPoint = V2(1, 0), Position = UDim2.new(1, 0, 0, 2), Size = UDim2.fromOffset(0, 36), AutomaticSize = AUTO_X })
+	listLayout(pills, H, 8, Enum.HorizontalAlignment.Right, CENTER_Y)
+	ui.fTabs = {}
+	for i, t in { { "playing", "Friends playing" }, { "code", "Join with code" } } do
+		local b, s = button(pills, { name = (string.gsub(t[2], " ", "")) .. "Tab", size = UDim2.fromOffset(0, 36), auto = AUTO_X, order = i, r = 18, bgT = 0.93 })
+		pad(b, 16, 0, 16, 0)
+		local lb = text(b, t[2], 26, { Size = UDim2.fromOffset(0, 36), AutomaticSize = AUTO_X })
+		ui.fTabs[t[1]] = { btn = b, stroke = s, label = lb }
+	end
+	gPlaying, ui.fPlaying = tabGroup(gFriends, fFriends, UDim2.fromOffset(0, 54), UDim2.new(1, 0, 0, 478), "FriendsPlaying")
+	ui.friendList = new("ScrollingFrame", {
+		Parent = ui.fPlaying,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = C.text,
+		ScrollBarImageTransparency = 0.75,
+		AutomaticCanvasSize = AUTO_Y,
+		CanvasSize = UDim2.new(),
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+	})
+	listLayout(ui.friendList, V, 8)
+	ui.noFriends = frame(ui.fPlaying, { Size = UDim2.fromScale(1, 1), Visible = false })
+	local es = emptyState(ui.noFriends, "friends", "No friends playing", "When your friends are in The Horizon, they show up here.")
+	frame(es, { Size = UDim2.fromOffset(1, 8), LayoutOrder = 5 })
+	ui.toCode = primaryButton(es, { size = UDim2.fromOffset(174, 52), order = 6 }, "Join with a code", 30)
+	gCode, ui.fCode = tabGroup(gFriends, fFriends, UDim2.fromOffset(0, 54), UDim2.new(1, 0, 0, 478), "JoinWithCode")
+	local col = frame(ui.fCode, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(480, 258) })
+	local c = circle(col, 72, C.white, 0.94, { Position = UDim2.fromOffset(204, 0) })
+	icon(c, "key", 35, C.accent, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	text(col, "Join a private world", 43, { Position = UDim2.fromOffset(0, 82), Size = UDim2.new(1, 0, 0, 43), TextXAlignment = MID })
+	text(col, "Type the world code a friend shared with you.", 24, { Position = UDim2.fromOffset(0, 127), Size = UDim2.new(1, 0, 0, 25), TextXAlignment = MID, TextTransparency = 0.3 })
+	text(col, "World code", 26, { Position = UDim2.fromOffset(0, 170), Size = UDim2.new(1, 0, 0, 26) })
+	local r = frame(col, { Position = UDim2.fromOffset(0, 202), Size = UDim2.new(1, 0, 0, 56) })
+	ui.codeBox = floatBox(input(r, { size = UDim2.new(1, -150, 1, 0), placeholder = "Enter world code", textSize = 32 }))
+	ui.codeJoin = primaryButton(r, { anchor = V2(1, 0), pos = UDim2.fromScale(1, 0), size = UDim2.fromOffset(140, 56) }, "Join", 32)
+	ui.codeTint = frame(ui.codeBox.field, { Name = "Tint", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.danger })
+	round(ui.codeTint, 12)
+end
+local gReport, fReport = tabGroup(subLateG, content, nil, nil, "ReportForm")
+do
+	local t, left = header(fReport, "Bug report")
+	ui.formTitle, ui.formLeft = t, left
+	ui.formSub = text(fReport, "", 24, { Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 25), TextTransparency = 0.3 })
+	ui.fieldTitle = text(fReport, "Bug title", 26, { Position = UDim2.fromOffset(0, 83), Size = UDim2.new(1, 0, 0, 26) })
+	ui.titleCount = text(fReport, "", 26, { Position = UDim2.fromOffset(0, 83), Size = UDim2.new(1, 0, 0, 26), TextXAlignment = RIGHT, TextTransparency = 0.4 })
+	ui.titleBox = floatBox(input(fReport, { pos = UDim2.fromOffset(0, 115), size = UDim2.new(1, 0, 0, 52), textSize = 28 }))
+	text(fReport, "Description", 26, { Position = UDim2.fromOffset(0, 181), Size = UDim2.new(1, 0, 0, 26) })
+	ui.descCount = text(fReport, "", 26, { Position = UDim2.fromOffset(0, 181), Size = UDim2.new(1, 0, 0, 26), TextXAlignment = RIGHT, TextTransparency = 0.4 })
+	ui.descBox = floatBox(input(fReport, { pos = UDim2.fromOffset(0, 213), size = UDim2.new(1, 0, 0, 150), textSize = 27, multi = true }))
+	ui.deviceArea = frame(fReport, { Position = UDim2.fromOffset(0, 377), Size = UDim2.new(1, 0, 0, 76) })
+	text(ui.deviceArea, "Device", 26, { Size = UDim2.new(1, 0, 0, 26) })
+	local row = frame(ui.deviceArea, { Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 44) })
+	listLayout(row, H, 8)
+	ui.devices = {}
+	for i, dv in DEVICES do
+		local b, s = button(row, { size = UDim2.new(0.25, -6, 1, 0), order = i, r = 10, bgT = 0.94, stroke = C.accent, strokeT = 1, thick = 2 })
+		local sf = K.selFade(b, 10)
+		local lb = text(b, dv, 27, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+		ui.devices[dv] = { btn = b, stroke = s, label = lb, sf = sf }
+	end
+	ui.formMsg = text(fReport, "", 24, { Position = UDim2.fromOffset(0, 474), Size = UDim2.new(1, -256, 0, 58), TextColor3 = C.danger, TextWrapped = true })
+	ui.submit = primaryButton(fReport, { anchor = V2(1, 0), pos = UDim2.new(1, 0, 0, 474), size = UDim2.fromOffset(240, 58) }, "Send report", 35)
+	letterSpace(ui.submit.label, 0)
+end
+local gSupport, fSupport = tabGroup(subLateG, content, nil, nil, "SupportUs")
+do
+	local cards = frame(fSupport, { Name = "SupportCards", Size = UDim2.new(1, 0, 0, 156) })
+	local function card(order, iconName, title, desc, label, top, descY, btnY)
+		local f = frame(cards, { Position = UDim2.new(0.5 * (order - 1), (order - 1) * 7, 0, 0), Size = UDim2.new(0.5, -7, 1, 0), BackgroundTransparency = 0.94, BackgroundColor3 = C.white })
+		round(f, 12)
+		local box = frame(f, { Position = UDim2.fromOffset(16, top), Size = UDim2.fromOffset(48, 48), BackgroundTransparency = 0.75, BackgroundColor3 = C.black })
+		round(box, 12)
+		icon(box, iconName, 31, C.accent, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+		text(f, title, 35, { Position = UDim2.fromOffset(76, descY - 29.6), Size = UDim2.new(1, -92, 0, 35) })
+		text(f, desc, 23, {
+			Position = UDim2.fromOffset(76, descY),
+			Size = UDim2.new(1, -92, 0, 46),
+			TextWrapped = true,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			TextTransparency = 0.28,
+		})
+		return primaryButton(f, { pos = UDim2.fromOffset(16, btnY), size = UDim2.new(1, -32, 0, 48) }, label, 30)
+	end
+	ui.group = card(1, "friends", "Join the group", "Join our Roblox group to support the game and stay updated.", "Join group", 25, 41.6, 92)
+	ui.like = card(2, "like", "Like the game", "A like helps more players find The Horizon.", "Like game", 25, 41.6, 92)
+	letterSpace(text(fSupport, "Donate Robux", 38, { Position = UDim2.fromOffset(0, 174), Size = UDim2.new(1, 0, 0, 38) }), 0)
+	text(fSupport, "Every donation goes into development.", 24, { Position = UDim2.fromOffset(0, 184), Size = UDim2.new(1, 0, 0, 25), TextXAlignment = RIGHT, TextTransparency = 0.3 })
+	local tiles = frame(fSupport, { Name = "DonateTiles", Position = UDim2.fromOffset(0, 222), Size = UDim2.new(1, 0, 0, 310) })
+	listLayout(tiles, H, 10)
+	ui.donate = {}
+	for i, amount in DONATIONS do
+		local f = frame(tiles, { Size = UDim2.new(0.25, -7.5, 1, 0), BackgroundTransparency = 0.94, BackgroundColor3 = C.white, LayoutOrder = i })
+		round(f, 12)
+		local c = circle(f, 64, C.black, 0.75, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 16) })
+		icon(c, "robux", ({ 39, 43, 46, 49 })[i] or 39, C.accent, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+		text(f, commas(amount), 46, { Position = UDim2.fromOffset(0, 82), Size = UDim2.new(1, 0, 0, 46), TextXAlignment = MID })
+		text(f, "Robux", 23, { Position = UDim2.fromOffset(0, 124), Size = UDim2.new(1, 0, 0, 23), TextXAlignment = MID, TextTransparency = 0.3 })
+		ui.donate[i] = primaryButton(f, { pos = UDim2.fromOffset(14, 248), size = UDim2.new(1, -28, 0, 48) }, "Donate", 30)
+	end
+end
+local gDialog = newGroup(nil)
+K.setBuilding(gDialog)
+local box = require(script:WaitForChild("Confirm"))({ make = function(className, props, parent)
+	props.Parent = parent
+	return new(className, props)
+end, look = setLook, parent = topCanvas, z = 1, text = C.text, accent = C.accent, dark = C.dark, panel = C.panel, danger = Color3.fromRGB(196, 85, 63), thumbIcon = function(t)
+	icon(t, "world", 34, C.muted, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3 })
+end })
+local dlg = box.card
+gDialog.root = dlg
+ui.dlgCancel = box.cancel
+ui.dlgOk = box.ok
+local Notify = Party.notifier(topCanvas)
+K.setBuilding(nil)
+local state = {
+	screen = "main",
+	tab = "worlds",
+	ftab = "playing",
+	rtab = "bug",
+	stab = "support",
+	worlds = {},
+	maxWorlds = SETTINGS.DefaultMaxWorlds,
+	sel = nil,
+	diff = "Medium",
+	friends = {},
+	left = { bug = SETTINGS.BugLimit, idea = SETTINGS.IdeaLimit },
+	drafts = { bug = { title = "", text = "", device = "" }, idea = { title = "", text = "", device = "" } },
+	group = "none",
+	mode = "Survival",
+	creativeOwned = false,
+	dialog = nil,
+	creating = false,
+	sending = false,
+}
+local function ago(t)
+	if not t then
+		return "Never"
+	end
+	local d = os.time() - t
+	if d < 60 then
+		return "Just now"
+	elseif d < 3600 then
+		return (d // 60) .. " min ago"
+	elseif d < 86400 then
+		local h = d // 3600
+		return h == 1 and "1 hour ago" or h .. " hours ago"
+	elseif d < 172800 then
+		return "Yesterday"
+	end
+	return (d // 86400) .. " days ago"
+end
+local function age(t)
+	if not t then
+		return "-"
+	end
+	local d = os.time() - t
+	if d < 60 then
+		return "Just now"
+	elseif d < 3600 then
+		return (d // 60) .. "m"
+	elseif d < 86400 then
+		return (d // 3600) .. "h"
+	end
+	return (d // 86400) .. "d " .. ((d % 86400) // 3600) .. "h"
+end
+local function selectedWorld()
+	for _, w in state.worlds do
+		if w.id == state.sel then
+			return w
+		end
+	end
+	return state.worlds[1]
+end
+local function paintNavTab(t, on, time)
+	setLook(t.btn, { BackgroundColor3 = on and C.accent or C.white, BackgroundTransparency = on and 0 or 0.93 }, time)
+	setBorder(t.btn, t.stroke, C.accent, on and 0 or 1, time)
+	local fg = on and C.dark or C.text
+	tint(t.icon, (on or not t.colored) and fg or C.white, time)
+	setLook(t.label, { TextColor3 = fg }, time)
+	if t.right then
+		setLook(t.right, { TextColor3 = fg }, time)
+	end
+end
+local function paintNav(tab, rtab, time, stab)
+	stab = stab or state.stab
+	paintNavTab(ui.tDonate, stab ~= "top", time)
+	paintNavTab(ui.tTop, stab == "top", time)
+	paintNavTab(ui.tWorlds, tab == "worlds", time)
+	paintNavTab(ui.tNew, tab == "new", time)
+	paintNavTab(ui.tFriends, tab == "friends", time)
+	local on = tab == "friends"
+	setLook(ui.friendBadge, { BackgroundColor3 = on and C.dark or C.accent, TextColor3 = on and C.accent or C.dark }, time)
+	paintNavTab(ui.tBug, rtab == "bug", time)
+	paintNavTab(ui.tIdea, rtab == "idea", time)
+	paintNavTab(ui.tPrivacy, true, time)
+end
+local function paintPills(ftab, time)
+	for id, p in ui.fTabs do
+		local on = id == ftab
+		setLook(p.btn, { BackgroundColor3 = on and C.accent or C.white, BackgroundTransparency = on and 0 or 0.93 }, time)
+		setBorder(p.btn, p.stroke, C.accent, 1, time)
+		setLook(p.label, { TextColor3 = on and C.dark or C.text }, time)
+	end
+end
+local worldCards = {}
+local refreshNew
+local function paintWorldCard(card, on, time)
+	setLook(card.sf, { BackgroundTransparency = on and 0 or 1 }, time)
+	setBorder(card.btn, card.stroke, C.accent, 1, time)
+	tint(card.icon, on and C.text or C.muted, time)
+end
+local function fillDetail()
+	local w = selectedWorld()
+	if not w then
+		return
+	end
+	ui.selName.Text = w.name
+	ui.selChip.Text = w.difficulty or "?"
+	local color = w.difficulty == "Hard" and C.danger or w.difficulty == "Medium" and C.accent or C.text
+	setLook(ui.selChip, { TextColor3 = color })
+	setLook(ui.selChipStroke, { Color = color, Transparency = w.difficulty == "Easy" and 0.7 or 0.5 })
+	ui.selDay.Text = "Day " .. tostring(w.day or 1)
+	ui.selAge.Text = age(w.createdAt)
+	ui.selLast.Text = ago(w.lastPlayed)
+end
+local detailSeq = 0
+local function selectWorld(id)
+	if state.sel == id then
+		return
+	end
+	state.sel = id
+	for wid, card in worldCards do
+		paintWorldCard(card, wid == id, T.select)
+	end
+	detailSeq += 1
+	local my = detailSeq
+	tabOut(ui.gDetail)
+	task.delay(ANIM.tabOut, function()
+		if detailSeq ~= my then
+			return
+		end
+		fillDetail()
+		tabIn(ui.gDetail)
+	end)
+end
+local worldSig = nil
+local function refreshWorlds()
+	local slotText = #state.worlds .. " / " .. state.maxWorlds
+	ui.worldsSlots.Text = slotText .. " slots used"
+	ui.tWorlds.right.Text = slotText
+	ui.newSlots.Text = slotText .. " slots used"
+	local sig = {}
+	for _, w in state.worlds do
+		table.insert(sig, tostring(w.id) .. "|" .. tostring(w.name) .. "|" .. tostring(w.difficulty) .. "|" .. tostring(w.day))
+	end
+	sig = table.concat(sig, "\n")
+	local same = sig == worldSig
+	worldSig = sig
+	if not same then
+		for _, card in worldCards do
+			destroy(card.btn)
+		end
+		worldCards = {}
+	end
+	local found = false
+	for _, w in state.worlds do
+		if w.id == state.sel then
+			found = true
+		end
+	end
+	if not found then
+		state.sel = state.worlds[1] and state.worlds[1].id or nil
+	end
+	local prev = K.getBuilding()
+	K.setBuilding(gWorlds)
+	for i, w in (same and {} or state.worlds) do
+		local b, s = button(ui.worldList, { size = UDim2.new(1, 0, 0, 68), order = i, bgT = 0.95, stroke = C.accent, strokeT = 1, thick = 2 })
+		local sf = K.selFade(b)
+		local box = frame(b, { Position = UDim2.fromOffset(16, 14), Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 0.75, BackgroundColor3 = C.black })
+		round(box, 10)
+		local ic = icon(box, "world", 22, C.muted, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+		text(b, w.name, 30, { Position = UDim2.fromOffset(68, 10.1), Size = UDim2.new(1, -84, 0, 30), TextTruncate = Enum.TextTruncate.AtEnd })
+		text(b, (w.difficulty or "?") .. " · Day " .. tostring(w.day or 1), 22, { Position = UDim2.fromOffset(68, 34.3), Size = UDim2.new(1, -84, 0, 22), TextTransparency = 0.3 })
+		local card = { btn = b, stroke = s, icon = ic, sf = sf }
+		worldCards[w.id] = card
+		paintWorldCard(card, w.id == state.sel, 0)
+		onClick(b, function()
+			selectWorld(w.id)
+		end)
+	end
+	K.setBuilding(prev)
+	if same then
+		for id, card in worldCards do
+			paintWorldCard(card, id == state.sel, 0)
+		end
+	end
+	local has = #state.worlds > 0
+	ui.withWorlds.Visible = has
+	ui.noWorlds.Visible = not has
+	if has then
+		fillDetail()
+		if not ui.gDetail.root.Visible then
+			showTab(ui.gDetail, true)
+		end
+	end
+	if refreshNew then
+		refreshNew()
+	end
+end
+local function loadWorlds()
+	local worlds, max = Backend.getWorlds()
+	state.worlds = worlds
+	state.maxWorlds = max
+	refreshWorlds()
+end
+local function paintDiff(time)
+	for id, card in ui.diffCards do
+		local on = id == state.diff
+		setLook(card.btn, { BackgroundTransparency = 0.95 }, time)
+		setLook(card.sf, { BackgroundTransparency = on and 0 or 1 }, time)
+		setBorder(card.btn, card.stroke, C.accent, 1, time)
+		setLook(card.name, { TextTransparency = 0 }, time)
+		setLook(card.desc, { TextTransparency = 0.28 }, time)
+		for k, pip in card.pips do
+			local filled = k <= card.level
+			setLook(pip, {
+				BackgroundColor3 = C.text,
+				BackgroundTransparency = filled and (on and 0 or 0.25) or 0.82,
+			}, time)
+		end
+	end
+	for id, card in ui.modeCards do
+		local on = id == state.mode
+		local locked = card.lock ~= nil and not state.creativeOwned
+		setLook(card.btn, { BackgroundTransparency = locked and 0.97 or 0.95 }, time)
+		setLook(card.sf, { BackgroundTransparency = on and 0 or 1 }, time)
+		setBorder(card.btn, card.stroke, C.accent, 1, time)
+		setLook(card.name, { TextTransparency = locked and 0.55 or 0 }, time)
+		card.desc.Text = locked and "Needs the Creative World pass" or card.text
+		setLook(card.desc, { TextTransparency = locked and 0.65 or 0.28 }, time)
+		if card.lock then
+			setLook(card.lock, { ImageTransparency = locked and 0.45 or 1 }, time)
+		end
+	end
+end
+local newError = ""
+function refreshNew()
+	local name = ui.nameBox.box.Text
+	ui.nameCount.Text = #name .. " / " .. SETTINGS.WorldNameMax
+	local full = #state.worlds >= state.maxWorlds
+	ui.newMsg.Text = newError ~= "" and newError or (full and "All world slots are used." or "")
+	local ok = string.match(name, "%S") ~= nil and not state.creating
+	paintPrimary(ui.create, ok, T.select)
+	ui.create.label.Text = state.creating and "Creating..." or "Create world"
+end
+local friendRows = {}
+local thumbCache = {}
+local Pages
+local function joinScreen(kicker, title, sub, quiet)
+	local tr = require(script:WaitForChild("Travel"))("lobby", title, sub, "Joining world...", SETTINGS.BackgroundId)
+	if quiet then
+		tr.still()
+	else
+		busy = true
+		pageOut(PAGES.sub)
+		task.wait(0.18)
+		tr.play(playerGui)
+	end
+	pcall(function()
+		game:GetService("TeleportService"):SetTeleportGui(tr.gui)
+	end)
+	return tr
+end
+local function joinFailed(tr)
+	if tr.shown then
+		task.wait(1.5)
+		tr.close()
+		pageIn(PAGES.sub)
+		busy = false
+	end
+end
+local friendSig = nil
+local function refreshFriends()
+	local sig = {}
+	for _, f in state.friends do
+		table.insert(sig, tostring(f.userId) .. "|" .. tostring(f.name) .. "|" .. tostring(f.worldName) .. "|" .. tostring(f.difficulty) .. "|" .. tostring(f.players) .. "|" .. tostring(f.canJoin))
+	end
+	sig = table.concat(sig, "\n")
+	if sig == friendSig then
+		return
+	end
+	friendSig = sig
+	for _, row in friendRows do
+		destroy(row)
+	end
+	friendRows = {}
+	local list = state.friends
+	ui.friendBadge.Text = tostring(#list)
+	ui.friendBadge.Visible = #list > 0
+	ui.noFriends.Visible = #list == 0
+	ui.friendList.Visible = #list > 0
+	local prev = K.getBuilding()
+	K.setBuilding(gPlaying)
+	for i, f in list do
+		local row = frame(ui.friendList, { Size = UDim2.new(1, 0, 0, 76), BackgroundTransparency = 0.94, BackgroundColor3 = C.white, LayoutOrder = i })
+		round(row, 12)
+		local av = circle(row, 52, AVATAR_COLORS[(i - 1) % #AVATAR_COLORS + 1], 0, { Position = UDim2.fromOffset(14, 12) })
+		local initial = text(av, string.upper(string.sub(f.name or "?", 1, 1)), 35, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+		local pic = new("ImageLabel", { Parent = av, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "" })
+		round(pic, UDim.new(0.5, 0))
+		circle(circle(av, 20, C.ring, 0, { Position = UDim2.fromOffset(36, 36), ZIndex = 2 }), 14, C.accent, 0, { Position = UDim2.fromOffset(3, 3), ZIndex = 2 })
+		if f.userId then
+			task.spawn(function()
+				local img = thumbCache[f.userId]
+				if not img then
+					local ok, res = pcall(Players.GetUserThumbnailAsync, Players, f.userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+					img = ok and res or nil
+					thumbCache[f.userId] = img
+				end
+				if img and pic.Parent then
+					pic.Image = img
+					initial.Visible = false
+				end
+			end)
+		end
+		text(row, f.name or "", 30, { Position = UDim2.fromOffset(80, 12.6), Size = UDim2.new(1, -330, 0, 30), TextTruncate = Enum.TextTruncate.AtEnd })
+		local world = f.worldName or ""
+		if f.difficulty then
+			world ..= " · " .. f.difficulty
+		end
+		text(row, world, 23, { Position = UDim2.fromOffset(80, 38.9), Size = UDim2.new(1, -330, 0, 23), TextTransparency = 0.28, TextTruncate = Enum.TextTruncate.AtEnd })
+		if f.players then
+			local pt = f.players .. (f.players == 1 and " player" or " players")
+			local pw = math.ceil(textWidth(pt, 24))
+			local pl = frame(row, { AnchorPoint = V2(1, 0.5), Position = UDim2.new(1, -138, 0.5, 0), Size = UDim2.fromOffset(24 + pw, 24) })
+			icon(pl, "player", 28, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(9, 12) }, 0.2)
+			text(pl, pt, 24, { Position = UDim2.fromOffset(24, 0), Size = UDim2.fromOffset(pw, 24), TextTransparency = 0.2 })
+		end
+		if f.canJoin then
+			local j = primaryButton(row, { anchor = V2(1, 0.5), pos = UDim2.new(1, -14, 0.5, 0), size = UDim2.fromOffset(110, 48) }, "Join", 30)
+			onClick(j.btn, function()
+				task.spawn(function()
+					local tr = joinScreen("", f.worldName or "", tostring(f.difficulty or "?") .. " · " .. tostring(f.players or 1) .. ((f.players or 1) == 1 and " player" or " players"))
+					local ok, msg = Backend.joinFriend(f.userId)
+					if not ok then
+						if msg == "full" or msg == "That world is full" then
+							sfx("error")
+							Notify("That world is full", false)
+						end
+						joinFailed(tr)
+					end
+				end)
+			end)
+		else
+			local off = text(row, "Joining off", 23, {
+				AnchorPoint = V2(1, 0.5),
+				Position = UDim2.new(1, -14, 0.5, 0),
+				Size = UDim2.fromOffset(110, 48),
+				TextXAlignment = MID,
+				TextTransparency = 0.4,
+			})
+			round(off, 12)
+			addStroke(off, C.text, 0.86, 1)
+		end
+		table.insert(friendRows, row)
+	end
+	K.setBuilding(prev)
+end
+local function loadFriends()
+	state.friends = Backend.getFriendWorlds()
+	refreshFriends()
+end
+local function refreshCode()
+	local has = string.match(ui.codeBox.box.Text, "%S") ~= nil
+	paintPrimary(ui.codeJoin, has, T.select)
+end
+local loadingDraft = false
+local function paintDevices(time)
+	local cur = state.drafts.bug.device
+	for id, d in ui.devices do
+		local on = id == cur
+		setLook(d.sf, { BackgroundTransparency = on and 0 or 1 }, time)
+		setBorder(d.btn, d.stroke, C.accent, 1, time)
+	end
+end
+local function refreshReport(full)
+	local kind = state.rtab
+	local isBug = kind == "bug"
+	local draft = state.drafts[kind]
+	local left = state.left[kind] or 0
+	local max = isBug and SETTINGS.BugLimit or SETTINGS.IdeaLimit
+	if full then
+		ui.formTitle.Text = isBug and "Bug report" or "Suggestion"
+		ui.formSub.Text = isBug and "Tell us what went wrong and how it happened." or "Share an idea that would make the game better."
+		ui.fieldTitle.Text = isBug and "Bug title" or "Suggestion title"
+		ui.titleBox.box.PlaceholderText = isBug and "e.g. Fell through the floor on the beach" or "e.g. Add fishing"
+		ui.descBox.box.PlaceholderText = isBug and "What happened? What did you do right before it?" or "Explain your idea and why it would be fun."
+		ui.descBox.field.Size = UDim2.new(1, 0, 0, isBug and 150 or 222)
+		ui.deviceArea.Visible = isBug
+		ui.submit.label.Text = isBug and "Send report" or "Send idea"
+		loadingDraft = true
+		ui.titleBox.box.Text = draft.title
+		ui.descBox.box.Text = draft.text
+		loadingDraft = false
+		ui.formMsg.Text = ""
+		paintDevices(0)
+	end
+	ui.formLeft.Text = left .. " of " .. max .. " left (12 hours)"
+	ui.titleCount.Text = #draft.title .. " / " .. SETTINGS.ReportTitleMax
+	ui.descCount.Text = #draft.text .. " / " .. SETTINGS.ReportTextMax
+	if left <= 0 then
+		ui.formMsg.Text = "Limit reached. Try again later."
+	end
+	paintPrimary(ui.submit, left > 0 and not state.sending, T.select)
+end
+local function refreshSupport()
+	local g = state.group
+	ui.group.label.Text = g == "joined" and "Joined" or g == "pending" and "Request sent" or "Join group"
+	local active = g == "none"
+	paintPrimary(ui.group, active, T.select)
+end
+local pageTabGroups = { worlds = gWorlds, new = gNew, friends = gFriends }
+local keepBuilding = K.getBuilding()
+Pages = Party.pages({ ui = ui, state = state, SETTINGS = SETTINGS, thumbCache = thumbCache, header = header, tabGroup = tabGroup, subLateG = subLateG, content = content, onClick = onClick, onAction = onAction, sfx = sfx })
+local gSettings, refreshSettings, loadSettings, gTop = Pages.gSettings, Pages.refreshSettings, Pages.loadSettings, Pages.gTop
+K.setBuilding(keepBuilding)
+
+local function setupPage(screen)
+	local navText = {
+		play = { "Play", "Pick a world, make a new one, or join a friend." },
+		report = { "Report", "Found a bug or have an idea? Tell us." },
+		support = { "Support us", "Your support helps The Horizon grow." },
+		settings = { "Settings", "Choose who can join your worlds." },
+		shop = { "Shop", "Passes and items for your worlds." },
+	}
+	if screen == "support" then
+		state.stab = "support"
+	end
+	ui.supportTabs.Visible = screen == "support"
+	ui.settingsTabs.Visible = screen == "settings"
+	showTab(gTop, false)
+	ui.navTitle.Text = navText[screen][1]
+	ui.navSub.Text = navText[screen][2]
+	ui.playTabs.Visible = screen == "play"
+	ui.reportTabs.Visible = screen == "report"
+	if ui.shopPage then
+		ui.shopPage.setup(screen)
+	end
+	for id, g in pageTabGroups do
+		showTab(g, screen == "play" and state.tab == id)
+	end
+	showTab(gPlaying, state.ftab == "playing")
+	showTab(gCode, state.ftab == "code")
+	showTab(gReport, screen == "report")
+	showTab(gSupport, screen == "support")
+	showTab(gSettings, screen == "settings")
+	paintNav(state.tab, state.rtab, 0)
+	paintPills(state.ftab, 0)
+	if screen == "play" then
+		refreshWorlds()
+		if state.tab == "worlds" then
+			showTab(ui.gDetail, true)
+		end
+		task.spawn(loadWorlds)
+		task.spawn(loadFriends)
+	elseif screen == "report" then
+		refreshReport(true)
+	elseif screen == "support" then
+		refreshSupport()
+	elseif screen == "settings" then
+		refreshSettings()
+		task.spawn(loadSettings)
+	end
+end
+local function go(screen, tab)
+	if busy or state.screen == screen then
+		return
+	end
+	busy = true
+	pageSeq += 1
+	if state.screen == "main" then
+		pageOut(PAGES.main)
+	else
+		pageOut(PAGES.sub)
+		fade(dimG, 0, ANIM.dimOut, QUAD, IN)
+		if blur then
+			TweenService:Create(blur, TweenInfo.new(ANIM.dimOut, QUAD, IN), { Size = 0 }):Play()
+		end
+	end
+	task.wait(ANIM.pageOut)
+	state.screen = screen
+	if tab then
+		state.tab = tab
+	end
+	if screen == "main" then
+		pageIn(PAGES.main)
+	else
+		setupPage(screen)
+		fade(dimG, 1, ANIM.dimIn, QUAD, OUT)
+		if blur then
+			TweenService:Create(blur, TweenInfo.new(ANIM.dimIn, QUAD, OUT), { Size = 14 }):Play()
+		end
+		pageIn(PAGES.sub)
+	end
+	busy = false
+end
+local function setTab(key, value)
+	if busy or state[key] == value then
+		return
+	end
+	busy = true
+	local oldG, newG
+	if key == "tab" then
+		oldG, newG = pageTabGroups[state.tab], pageTabGroups[value]
+		paintNav(value, state.rtab, 0)
+	elseif key == "ftab" then
+		oldG = state.ftab == "playing" and gPlaying or gCode
+		newG = value == "playing" and gPlaying or gCode
+		paintPills(value, T.select)
+	elseif key == "stab" then
+		oldG = state.stab == "top" and gTop or gSupport
+		newG = value == "top" and gTop or gSupport
+		paintNav(state.tab, state.rtab, 0, value)
+	else
+		oldG, newG = gReport, gReport
+		paintNav(state.tab, value, 0)
+	end
+	tabOut(oldG)
+	task.wait(ANIM.tabOut)
+	state[key] = value
+	if key == "rtab" then
+		refreshReport(true)
+	elseif key == "tab" and value == "worlds" then
+		showTab(ui.gDetail, true)
+	elseif key == "tab" and value == "new" then
+		refreshNew()
+	elseif key == "tab" and value == "friends" then
+		task.spawn(loadFriends)
+	elseif key == "stab" and value == "top" then
+		task.spawn(Pages.openTop)
+	elseif key == "stab" then
+		refreshSupport()
+	end
+	tabIn(newG)
+	busy = false
+end
+local slotPriceText = nil
+local function openDialog(kind, subject)
+	local d = {
+		discord = { title = "Discord", note = "Find our community Discord in the Social Links on The Horizon's Roblox game page.", no = false, yes = "Got it" },
+		delete = { title = "Delete world", thumbName = subject or "World", thumbText = "This cannot be undone.", yes = "Hold to delete", hold = true },
+		limit = {
+			title = "World limit reached",
+			note = "You can have " .. state.maxWorlds .. " worlds. Delete one, or buy another world slot to make more.",
+			yes = slotPriceText and ("Buy slot · R$ " .. slotPriceText) or "Buy slot",
+		},
+	}
+	state.dialog = kind
+	box.set(d[kind])
+	dlg.Position = UDim2.new(0.5, 0, 0.5, -ANIM.popRise)
+	fade(dlgDimG, 1, ANIM.dimIn, QUAD, OUT)
+	fade(gDialog, 1, ANIM.popIn, QUINT, OUT)
+	slide(dlg, UDim2.fromScale(0.5, 0.5), ANIM.popIn, QUINT, OUT)
+end
+local function closeDialog()
+	if not state.dialog then
+		return
+	end
+	state.dialog = nil
+	fade(dlgDimG, 0, ANIM.popOut, QUAD, IN)
+	fade(gDialog, 0, ANIM.popOut, QUAD, IN)
+end
+local function promptProduct(id)
+	if not id or id == 0 then
+		return
+	end
+	MarketplaceService:PromptProductPurchase(player, id)
+end
+local function openNew()
+	if #state.worlds >= state.maxWorlds then
+		sfx("error")
+		openDialog("limit")
+		return
+	end
+	sfx("click")
+	if state.screen == "play" then
+		setTab("tab", "new")
+	end
+end
+local function createWorld()
+	if state.creating then
+		return
+	end
+	local name = string.gsub(ui.nameBox.box.Text, "^%s+", "")
+	name = string.gsub(name, "%s+$", "")
+	if #name < 3 then
+		sfx("error")
+		newError = "The name needs at least 3 letters."
+		refreshNew()
+		return
+	end
+	if #state.worlds >= state.maxWorlds then
+		sfx("error")
+		openDialog("limit")
+		return
+	end
+	state.creating = true
+	newError = ""
+	refreshNew()
+	local ok, result = Backend.createWorld(name, state.diff, state.mode)
+	state.creating = false
+	if ok and type(result) == "table" then
+		table.insert(state.worlds, result)
+		state.sel = result.id
+		ui.nameBox.box.Text = ""
+		state.diff = "Medium"
+		state.mode = "Survival"
+		paintDiff(0)
+		refreshWorlds()
+		sfx("success")
+		Notify("Created " .. result.name, true)
+		setTab("tab", "worlds")
+	else
+		sfx("error")
+		newError = typeof(result) == "string" and result or "Couldn't create the world. Try again."
+		refreshNew()
+	end
+end
+local function deleteSelected()
+	local w = selectedWorld()
+	closeDialog()
+	if not w then
+		return
+	end
+	local ok = Backend.deleteWorld(w.id)
+	if not ok then
+		sfx("error")
+		return
+	end
+	sfx("delete")
+	local idx = table.find(state.worlds, w)
+	if idx then
+		table.remove(state.worlds, idx)
+	end
+	state.sel = state.worlds[1] and state.worlds[1].id or nil
+	refreshWorlds()
+	if state.worlds[1] then
+		showTab(ui.gDetail, false)
+		tabIn(ui.gDetail)
+	end
+	Notify("Deleted " .. w.name, true)
+end
+local function submitReport()
+	local kind = state.rtab
+	local draft = state.drafts[kind]
+	if state.sending or (state.left[kind] or 0) <= 0 then
+		return
+	end
+	if #(string.gsub(draft.title, "%s", "")) < 3 then
+		sfx("error")
+		ui.formMsg.Text = "Add a short title first."
+		return
+	end
+	if #(string.gsub(draft.text, "%s", "")) < 10 then
+		sfx("error")
+		ui.formMsg.Text = "Write a bit more in the description."
+		return
+	end
+	if kind == "bug" and draft.device == "" then
+		sfx("error")
+		ui.formMsg.Text = "Pick the device you play on."
+		return
+	end
+	state.sending = true
+	ui.formMsg.Text = ""
+	refreshReport(false)
+	local ok, msg, left = Backend.submitReport(kind, draft.title, draft.text, kind == "bug" and draft.device or nil)
+	state.sending = false
+	if ok then
+		if type(left) == "number" then
+			state.left[kind] = left
+		end
+		state.drafts[kind] = { title = "", text = "", device = "" }
+		refreshReport(true)
+		sfx("success")
+		Notify(kind == "bug" and "Report sent. Thank you!" or "Suggestion sent. Thank you!", true)
+	else
+		sfx("error")
+		ui.formMsg.Text = msg or "Couldn't send it. Try again."
+		if type(left) == "number" then
+			state.left[kind] = left
+		end
+		refreshReport(false)
+	end
+end
+local function joinGroup()
+	if state.group ~= "none" then
+		return
+	end
+	if SETTINGS.GroupId == 0 then
+		return
+	end
+	local ok, status = pcall(GroupService.PromptJoinAsync, GroupService, SETTINGS.GroupId)
+	if not ok then
+		return
+	end
+	local name = typeof(status) == "EnumItem" and status.Name or ""
+	if name == "Joined" or name == "AlreadyMember" then
+		sfx("success")
+		state.group = "joined"
+	elseif name == "JoinRequestPending" then
+		sfx("success")
+		state.group = "pending"
+	end
+	refreshSupport()
+end
+onClick(ui.play, function()
+	go("play", "worlds")
+end)
+onClick(ui.report, function()
+	go("report")
+end)
+local Gen = require(script:WaitForChild("Genetics"))(K, Party, { gui = gui, canvas = makeCanvas("Genetics", 3, false, true), notify = Notify, onClick = onClick, onAction = onAction, sfx = sfx, demo = SETTINGS.UseDemoData, back = function()
+	state.screen = "main"
+	pageSeq += 1
+	pageIn(PAGES.main)
+end })
+onClick(ui.genetics, function()
+	if busy or state.screen ~= "main" then
+		return
+	end
+	busy = true
+	pageSeq += 1
+	pageOut(PAGES.main)
+	task.wait(ANIM.pageOut)
+	state.screen = "genetics"
+	Gen.open()
+	busy = false
+end)
+ui.shopPage = require(script:WaitForChild("Shop"))(K, { nav = nav, content = content, navTab = navTab, tabGroup = tabGroup, header = header, subG = subG, subLateG = subLateG, showTab = showTab, paintNavTab = paintNavTab, notify = Notify, onClick = onClick, onAction = onAction, demo = SETTINGS.UseDemoData, creativeId = SETTINGS.CreativePassId, onUnlock = function(key)
+	if key == "creative" then
+		state.creativeOwned = true
+		paintDiff(0)
+	end
+end })
+onClick(ui.shop, function()
+	go("shop")
+end)
+onClick(ui.support, function()
+	go("support")
+end)
+onClick(ui.settings, function()
+	go("settings")
+end)
+onClick(ui.back, function()
+	go("main")
+end)
+onClick(ui.tWorlds.btn, function()
+	setTab("tab", "worlds")
+end)
+onAction(ui.tNew.btn, openNew)
+onClick(ui.tFriends.btn, function()
+	setTab("tab", "friends")
+end)
+onClick(ui.tBug.btn, function()
+	setTab("rtab", "bug")
+end)
+onClick(ui.tIdea.btn, function()
+	setTab("rtab", "idea")
+end)
+onClick(ui.tDonate.btn, function()
+	setTab("stab", "support")
+end)
+onClick(ui.tPrivacy.btn, function() end)
+onClick(ui.tTop.btn, function()
+	setTab("stab", "top")
+end)
+Pages.toSupport = function()
+	setTab("stab", "support")
+end
+for id, p in ui.fTabs do
+	onClick(p.btn, function()
+		setTab("ftab", id)
+	end)
+end
+onAction(ui.newFromList, openNew)
+onAction(ui.createFirst.btn, openNew)
+onClick(ui.join.btn, function()
+	local w = selectedWorld()
+	if not w then
+		return
+	end
+	task.spawn(function()
+		local tr = joinScreen("", w.name or "", tostring(w.difficulty or "?") .. " · Day " .. tostring(w.day or 1))
+		local ok, msg = Backend.joinWorld(w.id)
+		if not ok then
+			if msg == "full" or msg == "That world is full" then
+				sfx("error")
+				Notify("That world is full", false)
+			end
+			joinFailed(tr)
+		end
+	end)
+end)
+onClick(ui.del, function()
+	local w = selectedWorld()
+	if w then
+		openDialog("delete", w.name)
+	end
+end)
+for id, card in ui.diffCards do
+	onClick(card.btn, function()
+		state.diff = id
+		paintDiff(T.select)
+	end)
+end
+for id, card in ui.modeCards do
+	card.btn.Activated:Connect(function()
+		if busy or id == state.mode or (card.lock and not state.creativeOwned) then
+			return
+		end
+		sfx("click")
+		state.mode = id
+		paintDiff(T.select)
+	end)
+end
+if SETTINGS.CreativePassId ~= 0 then
+	task.spawn(function()
+		local ok, own = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, SETTINGS.CreativePassId)
+		if ok and own then
+			state.creativeOwned = true
+			paintDiff(0)
+		end
+	end)
+end
+limitBox(ui.nameBox.box, SETTINGS.WorldNameMax, function(t)
+	return (string.gsub(t, "[\r\n]", ""))
+end, function()
+	newError = ""
+	refreshNew()
+end)
+onAction(ui.create.btn, function()
+	if ui.create.enabled then
+		createWorld()
+	end
+end)
+local codeRed, codeRedSeq = false, 0
+local function setCodeRed(on)
+	if on == codeRed then
+		return
+	end
+	codeRed = on
+	if not on then
+		codeRedSeq += 1
+	end
+	local s = ui.codeBox.stroke
+	setLook(s, { Color = on and C.danger or C.text, Transparency = on and 0 or 0.84 }, 0.18)
+	TweenService:Create(s, TweenInfo.new(0.18), { Thickness = on and 2 or 1 }):Play()
+	setLook(ui.codeTint, { BackgroundTransparency = on and 0.88 or 1 }, 0.18)
+end
+onClick(ui.toCode.btn, function()
+	setTab("ftab", "code")
+end)
+limitBox(ui.codeBox.box, 12, function(t)
+	return string.upper((string.gsub(t, "%s", "")))
+end, function()
+	setCodeRed(false)
+	refreshCode()
+end)
+ui.codeBox.box.Focused:Connect(function()
+	setCodeRed(false)
+end)
+onAction(ui.codeJoin.btn, function()
+	if not ui.codeJoin.enabled then
+		return
+	end
+	local code = ui.codeBox.box.Text
+	paintPrimary(ui.codeJoin, false, T.select)
+	joinScreen("", code, nil, true)
+	local ok, msg = Backend.joinWithCode(code)
+	if not ok then
+		sfx("error")
+		local full = msg == "full" or msg == "That world is full"
+		Notify(full and "That world is full" or "World not found", false)
+		if not full and not codeRed then
+			setCodeRed(true)
+			codeRedSeq += 1
+			local my = codeRedSeq
+			task.delay(2, function()
+				if my == codeRedSeq then
+					setCodeRed(false)
+				end
+			end)
+		end
+	end
+	refreshCode()
+end)
+limitBox(ui.titleBox.box, SETTINGS.ReportTitleMax, function(t)
+	return (string.gsub(t, "[\r\n]", ""))
+end, function(t)
+	if loadingDraft then
+		return
+	end
+	state.drafts[state.rtab].title = t
+	ui.formMsg.Text = ""
+	refreshReport(false)
+end)
+limitBox(ui.descBox.box, SETTINGS.ReportTextMax, nil, function(t)
+	if loadingDraft then
+		return
+	end
+	state.drafts[state.rtab].text = t
+	ui.formMsg.Text = ""
+	refreshReport(false)
+end)
+for id, d in ui.devices do
+	onClick(d.btn, function()
+		state.drafts.bug.device = id
+		ui.formMsg.Text = ""
+		paintDevices(T.select)
+	end)
+end
+onAction(ui.submit.btn, function()
+	if ui.submit.enabled then
+		submitReport()
+	end
+end)
+onClick(ui.group.btn, function()
+	if ui.group.enabled then
+		joinGroup()
+	end
+end)
+onClick(ui.like.btn, function() end)
+local celebrate = Party.makeCelebration(gui, makeCanvas("Celebrate", 7, false, true), SETTINGS.GameName)
+local function thank(amount)
+	Pages.addMyTotal(amount)
+	celebrate(amount)
+	if state.screen == "support" and state.stab == "top" then
+		Pages.refreshTop()
+	end
+end
+for i, amount in DONATIONS do
+	onClick(ui.donate[i].btn, function()
+		local id = SETTINGS.DonationProductIds[amount]
+		if (not id or id == 0) and SETTINGS.UseDemoData then
+			task.delay(0.45, thank, amount)
+			return
+		end
+		promptProduct(id)
+	end)
+end
+onClick(ui.dlgCancel, closeDialog)
+onClick(dlgDim, closeDialog)
+onClick(box.close, closeDialog)
+box.onHold = function()
+	if state.dialog == "delete" then
+		deleteSelected()
+	end
+end
+onAction(ui.dlgOk, function()
+	local kind = state.dialog
+	if kind == "delete" then
+		return
+	elseif kind == "limit" then
+		closeDialog()
+		promptProduct(SETTINGS.WorldSlotProductId)
+	else
+		closeDialog()
+	end
+end)
+MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, productId, purchased)
+	if userId ~= player.UserId or not purchased then
+		return
+	end
+	if productId == SETTINGS.WorldSlotProductId and productId ~= 0 then
+		task.delay(1, function()
+			local before = state.maxWorlds
+			loadWorlds()
+			if state.maxWorlds > before then
+				sfx("success")
+				Notify("World slot unlocked", true)
+			end
+		end)
+		return
+	end
+	for amount, id in SETTINGS.DonationProductIds do
+		if id ~= 0 and id == productId then
+			thank(amount)
+		end
+	end
+end)
+layout()
+local function watchCamera()
+	local cam = workspace.CurrentCamera
+	if cam then
+		cam:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+	end
+	layout()
+end
+watchCamera()
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(watchCamera)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+K.startInputs(gui, function()
+	return state.dialog ~= nil
+end)
+for _, g in { dimG, subG, subLateG, mainLateG, dlgDimG, gDialog, gWorlds, gNew, gFriends, gReport, gSupport, gSettings, gPlaying, gCode, ui.gDetail } do
+	showTab(g, false)
+end
+paintDiff(0)
+paintNav(state.tab, state.rtab, 0)
+paintPills(state.ftab, 0)
+refreshNew()
+refreshCode()
+task.spawn(loadWorlds)
+task.spawn(function()
+	local left = Backend.getReportsLeft()
+	state.left.bug = left.bug or state.left.bug
+	state.left.idea = left.idea or state.left.idea
+end)
+task.spawn(function()
+	if SETTINGS.GroupId ~= 0 then
+		local ok, inGroup = pcall(player.IsInGroup, player, SETTINGS.GroupId)
+		if ok and inGroup then
+			state.group = "joined"
+		end
+	end
+	refreshSupport()
+end)
+task.spawn(function()
+	local id = SETTINGS.WorldSlotProductId
+	if id ~= 0 then
+		local ok, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, id, Enum.InfoType.Product)
+		if ok and info and info.PriceInRobux then
+			slotPriceText = commas(info.PriceInRobux)
+		end
+	end
+end)
+pageIn(PAGES.main)
+local introFn = new("BindableFunction", { Parent = gui, Name = "Intro" })
+introFn.OnInvoke = function(info)
+	ui.intro = ui.intro or { gui = gui, mainG = mainG, lateG = mainLateG, first = mainFirst, second = mainSecond, page = mainPage, scale = canvas:FindFirstChildOfClass("UIScale"), busy = function(v)
+		busy = v
+	end }
+	return K.intro(ui.intro, info)
+end
+task.spawn(function()
+	local seen, list = {}, {}
+	local function add(id)
+		if type(id) == "string" and id ~= "" and not seen[id] then
+			seen[id] = true
+			table.insert(list, id)
+		end
+	end
+	for _, id in ICONS do
+		add(id)
+	end
+	add("rbxthumb://type=Asset&id=" .. SETTINGS.BackgroundId .. "&w=256&h=144")
+	for _, rootObj in { playerGui, game:GetService("SoundService") } do
+		for _, d in rootObj:GetDescendants() do
+			if d:IsA("ImageLabel") or d:IsA("ImageButton") then
+				add(d.Image)
+			elseif d:IsA("Sound") then
+				add(d.SoundId)
+			end
+		end
+	end
+	pcall(ContentProvider.PreloadAsync, ContentProvider, list)
+end)

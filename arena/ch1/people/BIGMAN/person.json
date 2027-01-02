@@ -1,0 +1,32 @@
+{
+ "who": "BIGMAN",
+ "about": "45, two words",
+ "scale": 1.12,
+ "skin": [164, 114, 84],
+ "face": {"seed": 11, "ew": 0.084, "eh": 0.072, "ex": 0.112, "tilt": 0.09, "lid": 0.03, "brow": 0.054, "bcol": [58, 53, 50], "bin": 0.022, "bmid": 0.05, "bout": 0.044, "frown": 2, "bag": 1, "beard": "full", "beardcol": [122, 117, 110], "mouth": 0.26, "bend": 0.022, "mt": 0.022},
+ "hair": {"style": "crop", "color": [84, 79, 75], "grey": 0.5},
+ "wear": [
+  {"type": "shirt", "color": [36, 35, 38], "collar": "camp", "vee": 0.52, "vw": 0.28, "sleeves": "rolled", "pockets": ["chest"], "buttons": [92, 88, 84]}
+ ],
+ "bottom": {"type": "trousers", "color": [58, 56, 58]},
+ "belt": {"color": [44, 32, 24], "buckle": "dull", "size": [0.36, 0.23]},
+ "shoes": {"type": "boots", "color": [40, 36, 34], "sole": [24, 22, 21], "worn": 0.5},
+ "build": {
+  "fbx": "BIGMAN.fbx",
+  "textures": {"C": "BIGMAN_C.png", "N": "BIGMAN_N.png", "R": "BIGMAN_R.png", "F": "BIGMAN_F.png"},
+  "triangles": 4818,
+  "pixels_per_stud": 169,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.0659, 1.174], "offset": [0.0, 0.0331, -0.009], "triangles": 1850},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0257, 1.9998, 1.06], "offset": [-0.0132, 0.0, -0.004], "triangles": 657},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0257, 1.9998, 1.06], "offset": [0.0132, 0.0, -0.004], "triangles": 657},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0405, 1.1825, 1.0813], "offset": [-0.0204, 0.4253, 0.0], "triangles": 567},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0405, 1.1825, 1.0813], "offset": [0.0204, 0.4253, 0.0], "triangles": 567},
+   "Hair": {"block": "Head", "size": [1.24, 0.983, 1.2296], "offset": [0.0005, 0.1465, 0.0129], "triangles": 460},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.896, 0.995], "offset": [0.0, -0.548, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.896, 0.995], "offset": [0.0, -0.548, 0.0], "triangles": 30}
+  },
+  "soft": true
+ }
+}

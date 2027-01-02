@@ -1,0 +1,38 @@
+<!doctype html><html><body style="margin:0;background:transparent"><canvas id="c" width="512" height="512"></canvas>
+<script type="module">
+import * as T from './three.module.js';
+const r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(512,512,false);
+r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:o.r??.55,metalness:o.m??0,transparent:o.t!=null,opacity:o.t??1,emissive:o.e??0x000000,emissiveIntensity:o.ei??1});
+function mesh(g,m,p=[0,0,0],rot=[0,0,0],s=[1,1,1]){const x=new T.Mesh(g,m);x.position.set(...p);x.rotation.set(...rot);x.scale.set(...s);x.castShadow=true;x.receiveShadow=true;return x}
+const B=(w,h,d)=>new T.BoxGeometry(w,h,d),C=(rt,rb,h,s=40)=>new T.CylinderGeometry(rt,rb,h,s),S=(r)=>new T.SphereGeometry(r,48,32);
+function rbox(w,h,d,rad){const s=new T.Shape();const x=-w/2,y=-h/2;s.moveTo(x+rad,y);s.lineTo(x+w-rad,y);s.quadraticCurveTo(x+w,y,x+w,y+rad);s.lineTo(x+w,y+h-rad);s.quadraticCurveTo(x+w,y+h,x+w-rad,y+h);s.lineTo(x+rad,y+h);s.quadraticCurveTo(x,y+h,x,y+h-rad);s.lineTo(x,y+rad);s.quadraticCurveTo(x,y,x+rad,y);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:3});g.translate(0,0,-d/2);return g}
+const GR=M(0x5fbf45),DI=M(0x8a5a32),ST=M(0x9aa3b2,{r:.7}),WO=M(0x9a6a3e,{r:.7}),GO=M(0xf7bc3a,{r:.35}),IR=M(0xc4ccd6,{r:.35});
+const B_={};
+B_.creative=g=>{const b=new T.Group();b.add(mesh(B(1.4,.35,1.4),GR,[0,.52,0]));b.add(mesh(B(1.4,1.05,1.4),DI,[0,-.17,0]));g.add(b);b.rotation.y=.7;
+ const h=new T.Group();h.add(mesh(C(.07,.07,1.6),WO,[0,0,0]));h.add(mesh(B(.75,.32,.32),IR,[0,.8,0]));h.position.set(.85,.1,.6);h.rotation.set(0,.4,-.6);g.add(h);};
+B_.beacon=g=>{g.add(mesh(C(1.2,1.25,.18,48),GR,[0,-1,0]));const s=new T.Group();s.add(mesh(B(1.1,1.2,.35),ST,[0,-.3,0]));s.add(mesh(C(.55,.55,.35,48),ST,[0,.3,0],[Math.PI/2,0,0]));
+ s.add(mesh(B(.14,.7,.06),M(0x6b7384),[0,0,.19]));s.add(mesh(B(.48,.14,.06),M(0x6b7384),[0,.12,.19]));s.rotation.y=-.35;g.add(s);
+ const beam=mesh(C(.28,.38,4,32),M(0xffe08a,{t:.35,e:0xffd060,ei:1.5}),[0,1.6,0]);beam.castShadow=false;g.add(beam);g.add(mesh(C(.12,.16,4,24),M(0xfff6d8,{t:.7,e:0xfff0c0,ei:2}),[0,1.6,0]));};
+B_.worlds=g=>{const isl=(x,y,z,s)=>{const i=new T.Group();i.add(mesh(C(.6,.6,.16),GR,[0,0,0]));i.add(mesh(C(.6,.05,.9,7),DI,[0,-.52,0]));i.add(mesh(C(.05,.06,.35),WO,[0,.25,0]));i.add(mesh(S(.25),M(0x3f9f3a),[0,.55,0]));i.position.set(x,y,z);i.scale.setScalar(s);g.add(i)};
+ isl(-.75,-.45,0,.85);isl(.8,-.3,-.2,.95);isl(0,.45,-.4,.75);const tk=new T.Group();tk.add(mesh(new T.TorusGeometry(.32,.09,24,64),GO,[-.3,0,0]));tk.add(mesh(new T.TorusGeometry(.32,.09,24,64),GO,[.3,0,0]));tk.position.set(0,1.25,.2);g.add(tk);};
+B_.dna=g=>{for(let i=0;i<22;i++){const y=-1.3+i*.125,a=i*.42;const x=Math.cos(a)*.55,z=Math.sin(a)*.55;g.add(mesh(S(.13),M(0x8f5cf0,{r:.35}),[x,y,z]));g.add(mesh(S(.13),M(0xd9c6ff,{r:.35}),[-x,y,-z]));
+ if(i%2==0){const r=mesh(C(.045,.045,1.1,12),M(i%4==0?0xff5e9e:0x3fc4f0),[0,y,0],[0,-a,Math.PI/2]);g.add(r)}}
+ const bd=new T.Group();bd.add(mesh(C(.32,.32,.12,40),GO,[0,0,0],[Math.PI/2,0,0]));bd.position.set(.75,1.05,.3);g.add(bd);};
+B_.book=g=>{const b=new T.Group();b.add(mesh(B(1.3,1.7,.1),M(0x7a44e0,{r:.6}),[0,0,.2]));b.add(mesh(B(1.3,1.7,.1),M(0x5a2eb8,{r:.6}),[0,0,-.2]));b.add(mesh(B(1.2,1.6,.32),M(0xfff3d8,{r:.8}),[.04,0,0]));b.add(mesh(B(.12,1.7,.5),M(0x5a2eb8),[-.65,0,0]));
+ b.add(mesh(C(.3,.3,.04,40),GO,[0,.1,.27],[Math.PI/2,0,0]));b.add(mesh(B(.2,.2,.04),GO,[.56,.76,.27],[0,0,.78]));b.rotation.set(-.15,.45,.08);g.add(b);};
+B_.spin=g=>{g.add(mesh(C(.55,.7,.3,48),GO,[0,-.95,0]));g.add(mesh(S(.9),M(0x9b6cf0,{r:.08,t:.85,e:0x5a2ab0,ei:.35}),[0,.05,0]));g.add(mesh(S(.35),M(0xffd0ff,{e:0xff8fd0,ei:1.2}),[.1,.05,.1]));
+ const t=mesh(new T.TorusGeometry(1.25,.07,16,80,Math.PI*1.4),M(0xffffff,{r:.3}),[0,.05,0],[1.25,0,0]);g.add(t);};
+B_.luck=g=>{const L=new T.Group();for(let k=0;k<4;k++){const lf=new T.Group();lf.add(mesh(S(.33),M(0x4fc44a,{r:.45}),[-.2,.58,0],[0,0,0],[1,1,.35]));lf.add(mesh(S(.33),M(0x4fc44a,{r:.45}),[.2,.58,0],[0,0,0],[1,1,.35]));lf.add(mesh(S(.28),M(0x4fc44a,{r:.45}),[0,.32,0],[0,0,0],[.9,1,.32]));lf.rotation.z=k*Math.PI/2;L.add(lf)}
+ L.add(mesh(S(.12),M(0x2f8a36),[0,0,.05]));L.add(mesh(C(.06,.06,1.2,12),M(0x3a9a3a),[.25,-.8,0],[0,0,.35]));L.rotation.set(-.35,.4,0);g.add(L);};
+B_.kit=g=>{const k=new T.Group();k.add(mesh(B(1.8,.95,1.05),WO,[0,-.35,0]));k.add(mesh(B(1.82,.12,1.07),M(0x6b4424),[0,.06,0]));k.add(mesh(new T.CylinderGeometry(.53,.53,1.8,32,1,false,0,Math.PI),WO,[0,.1,0],[0,0,Math.PI/2]));
+ for(const x of [-.6,.6]){k.add(mesh(B(.14,1.0,1.1),IR,[x,-.33,0]));k.add(mesh(new T.CylinderGeometry(.56,.56,.14,32,1,false,0,Math.PI),IR,[x,.1,0],[0,0,Math.PI/2]))}
+ k.add(mesh(B(.28,.34,.08),GO,[0,0,.56]));const ax=new T.Group();ax.add(mesh(C(.05,.05,1.5),WO,[0,0,0]));ax.add(mesh(B(.45,.3,.06),IR,[.2,.6,0]));ax.position.set(-.45,.6,-.2);ax.rotation.z=.45;k.add(ax);
+ const pk=new T.Group();pk.add(mesh(C(.05,.05,1.5),WO,[0,0,0]));pk.add(mesh(new T.TorusGeometry(.5,.06,10,40,Math.PI*.8),IR,[0,.45,0],[0,0,Math.PI*.1]));pk.position.set(.5,.6,-.25);pk.rotation.z=-.4;k.add(pk);k.rotation.set(.15,-.45,0);g.add(k);};
+window.render=(name)=>{const sc=new T.Scene();const cam=new T.PerspectiveCamera(30,1,.1,100);cam.position.set(2.2,1.8,6.2);cam.lookAt(0,0,0);
+ sc.add(new T.HemisphereLight(0xffffff,0x404050,1.2));const d=new T.DirectionalLight(0xffffff,2.2);d.position.set(-3,5,4);d.castShadow=true;d.shadow.mapSize.set(1024,1024);d.shadow.radius=6;Object.assign(d.shadow.camera,{left:-3,right:3,top:3,bottom:-3});sc.add(d);
+ const rim=new T.DirectionalLight(0xbfd8ff,1.2);rim.position.set(4,2,-4);sc.add(rim);
+ const g=new T.Group();B_[name](g);sc.add(g);const box=new T.Box3().setFromObject(g);const s=box.getSize(new T.Vector3()),c0=box.getCenter(new T.Vector3());g.position.sub(c0);const k=2.6/Math.max(s.x,s.y,s.z);g.scale.setScalar(k);g.position.multiplyScalar(k);
+ r.setClearColor(0x000000,0);r.render(sc,cam);return c.toDataURL('image/png');};
+window.ready=true;
+</script></body></html>

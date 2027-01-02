@@ -1,0 +1,359 @@
+{
+ "gun": "USP_Compact",
+ "models": [
+  "ReplicatedStorage.Guns.USP_Compact"
+ ],
+ "fbx": "USP_Compact.fbx",
+ "fbx_axes": "Blender (x,y,z) -> Roblox (-x,z,y), LoadAsset + ScaleTo(0.01) like maps/blender/props.py; set Size from this file anyway",
+ "textures": {
+  "ColorMap": "USP_Compact_Color.png",
+  "NormalMap": "USP_Compact_Normal.png",
+  "RoughnessMap": "USP_Compact_Roughness.png",
+  "MetalnessMap": "USP_Compact_Metalness.png"
+ },
+ "texture_fallback": {
+  "TextureID": "USP_Compact_Color.png",
+  "note": "same colour map on MeshPart.TextureID, MeshPart.Color white"
+ },
+ "surface_appearance": {
+  "AlphaMode": "Opaque",
+  "Color": [
+   255,
+   255,
+   255
+  ]
+ },
+ "common": {
+  "ClassName": "MeshPart",
+  "Color": [
+   255,
+   255,
+   255
+  ],
+  "Material": "SmoothPlastic",
+  "Reflectance": 0,
+  "CanCollide": false,
+  "CanQuery": false,
+  "CanTouch": false,
+  "CastShadow": "as the old part",
+  "CollisionFidelity": "Box",
+  "RenderFidelity": "Precise",
+  "DoubleSided": false
+ },
+ "cframe_rule": "newPart.CFrame = oldPart.CFrame * CFrame.new(offset). Move the old welds / Motor6Ds over with C0 (or C1 when the part is Part1) * offset; the offset is under 0.002 stud everywhere so it may also be left out.",
+ "tris": {
+  "before": 5981,
+  "after": 6526,
+  "drawn_after": 6526
+ },
+ "notes": [
+  "DO THIS IN THE SAME STEP AS THE NEW PARTS: PistolClient line 587, write hammer.Size.Y * 0.526 instead of hammer.Size.Y * 0.4. The old Hammer part was 0.2 high, the new mesh is 0.152, else the pin moves 0.019 stud. The script itself was not touched.",
+  "The biggest Slide part by Size is still the Slide."
+ ],
+ "parts": [
+  {
+   "part": "Hammer",
+   "mesh": "Hammer",
+   "same_mesh_as": null,
+   "size": [
+    0.03685,
+    0.1524,
+    0.09544
+   ],
+   "offset": [
+    -0.0,
+    -1e-05,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.05,
+    0.2,
+    0.125
+   ],
+   "old_mesh_size": [
+    0.03685,
+    0.15242,
+    0.09544
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4917281021",
+   "tris_before": 206,
+   "tris_after": 306
+  },
+  {
+   "part": "Magazine",
+   "mesh": "Magazine",
+   "same_mesh_as": null,
+   "size": [
+    0.14434,
+    0.74038,
+    0.36621
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.25,
+    0.725,
+    0.345
+   ],
+   "old_mesh_size": [
+    0.14434,
+    0.74038,
+    0.36622
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4917275305",
+   "tris_before": 920,
+   "tris_after": 1064
+  },
+  {
+   "part": "MagRelease",
+   "mesh": "MagRelease",
+   "same_mesh_as": null,
+   "size": [
+    0.11087,
+    0.03194,
+    0.04502
+   ],
+   "offset": [
+    -1e-05,
+    0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.25,
+    0.06,
+    0.075
+   ],
+   "old_mesh_size": [
+    0.11088,
+    0.03194,
+    0.04502
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4917270578",
+   "tris_before": 252,
+   "tris_after": 208
+  },
+  {
+   "part": "Frame",
+   "mesh": "Frame",
+   "same_mesh_as": null,
+   "size": [
+    0.14399,
+    0.65207,
+    1.03339
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.15,
+    0.675,
+    1
+   ],
+   "old_mesh_size": [
+    0.14399,
+    0.65207,
+    1.03339
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4917267541",
+   "tris_before": 2468,
+   "tris_after": 2549
+  },
+  {
+   "part": "Trigger",
+   "mesh": "Trigger",
+   "same_mesh_as": null,
+   "size": [
+    0.05464,
+    0.15217,
+    0.08112
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.25,
+    0.16,
+    0.075
+   ],
+   "old_mesh_size": [
+    0.05464,
+    0.15217,
+    0.08112
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4917273815",
+   "tris_before": 450,
+   "tris_after": 344
+  },
+  {
+   "part": "SlideStop",
+   "mesh": "SlideStop",
+   "same_mesh_as": null,
+   "size": [
+    0.04027,
+    0.08031,
+    0.55422
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.1,
+    0.075,
+    0.575
+   ],
+   "old_mesh_size": [
+    0.04027,
+    0.08031,
+    0.55422
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4917277490",
+   "tris_before": 381,
+   "tris_after": 375
+  },
+  {
+   "part": "Slide",
+   "mesh": "Slide",
+   "same_mesh_as": null,
+   "size": [
+    0.16012,
+    0.21568,
+    1.01944
+   ],
+   "offset": [
+    -0.0,
+    -0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.2,
+    0.225,
+    1.025
+   ],
+   "old_mesh_size": [
+    0.16012,
+    0.21568,
+    1.01944
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4917262897",
+   "tris_before": 1075,
+   "tris_after": 1453
+  },
+  {
+   "part": "Barrel",
+   "mesh": "Barrel",
+   "same_mesh_as": null,
+   "size": [
+    0.08014,
+    0.11644,
+    0.62705
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.1,
+    0.075,
+    0.625
+   ],
+   "old_mesh_size": [
+    0.08014,
+    0.11644,
+    0.62705
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4917269281",
+   "tris_before": 229,
+   "tris_after": 227
+  }
+ ]
+}

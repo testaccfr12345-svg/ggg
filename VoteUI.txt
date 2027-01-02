@@ -1,0 +1,735 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local GuiService = game:GetService("GuiService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local DURATION = 7
+local BAR_WIDTH = 396
+local CARD_W, CARD_H, CARD_GAP, CARD_Y = 240, 310, 34, 192
+local YELLOW = Color3.fromRGB(255, 222, 30)
+local DANGER = Color3.fromRGB(255, 64, 64)
+local DARK = Color3.fromRGB(14, 16, 28)
+local CREAM = Color3.fromRGB(255, 240, 225)
+local RESULT_GREEN = Color3.fromRGB(104, 255, 59)
+local FONT = Enum.Font.FredokaOne
+local random = Random.new()
+local alive = true
+local thumbnailCache = {}
+
+local ICONS = {
+	Animals = "rbxassetid://123075200307928",
+	Countries = "rbxassetid://131264505882614",
+	Space = "rbxassetid://110664843204682",
+	Easy = "rbxassetid://133252098903353",
+	Medium = "rbxassetid://73804519354322",
+	Hard = "rbxassetid://73511049481732",
+}
+
+local ICON_BOUNDS = {
+	Animals = { 31 / 1254, 83 / 1254, 1213 / 1254, 1226 / 1254 },
+	Countries = { 12 / 1254, 269 / 1254, 1249 / 1254, 1074 / 1254 },
+	Space = { 35 / 1254, 155 / 1254, 1217 / 1254, 1099 / 1254 },
+	Easy = { 20 / 1254, 157 / 1254, 1231 / 1254, 1142 / 1254 },
+	Medium = { 36 / 1254, 109 / 1254, 1214 / 1254, 1176 / 1254 },
+	Hard = { 26 / 1254, 105 / 1254, 1225 / 1254, 1195 / 1254 },
+}
+
+local CATEGORY_OPTIONS = {
+	{ name = "Animals", color = Color3.fromRGB(240, 128, 34), desc = "Guess animals from around the world", icon = true },
+	{ name = "Countries", color = Color3.fromRGB(52, 128, 232), desc = "Countries from all over the world", icon = true },
+	{ name = "Space", color = Color3.fromRGB(122, 66, 214), desc = "Planets, stars and more", icon = true },
+}
+
+local DIFFICULTY_OPTIONS = {
+	{ name = "Easy", color = Color3.fromRGB(80, 196, 60), desc = "Relaxed questions for everyone", icon = true },
+	{ name = "Medium", color = Color3.fromRGB(240, 186, 30), desc = "A fair challenge", icon = true },
+	{ name = "Hard", color = Color3.fromRGB(222, 52, 52), desc = "Only for the real experts", icon = true },
+}
+
+local function tween(object, duration, properties, style, direction)
+	local animation = TweenService:Create(object,
+		TweenInfo.new(duration, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out), properties)
+	animation:Play()
+	return animation
+end
+
+local function create(className, name, parent, properties)
+	local instance = Instance.new(className)
+	instance.Name = name
+	for key, value in pairs(properties or {}) do
+		instance[key] = value
+	end
+	instance.Parent = parent
+	return instance
+end
+
+local function stroke(parent, thickness, color)
+	return create("UIStroke", "Outline", parent, {
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+		Color = color or DARK,
+		Thickness = thickness,
+		LineJoinMode = Enum.LineJoinMode.Round,
+	})
+end
+
+local function label(name, parent, value, x, y, width, height, size, color, outline)
+	local text = create("TextLabel", name, parent, {
+		Position = UDim2.fromOffset(x, y),
+		Size = UDim2.fromOffset(width, height),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Font = FONT,
+		Text = value,
+		TextSize = size,
+		TextColor3 = color,
+		TextWrapped = true,
+		ZIndex = 6,
+	})
+	if outline then stroke(text, outline) end
+	return text
+end
+
+local previous = playerGui:FindFirstChild("CategoryVoteUI")
+if previous then previous:Destroy() end
+
+local gui = create("ScreenGui", "CategoryVoteUI", playerGui, {
+	IgnoreGuiInset = true,
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 10,
+})
+
+local blur = Lighting:FindFirstChild("VoteBlur") or create("BlurEffect", "VoteBlur", Lighting, { Size = 0 })
+blur.Size = 0
+blur.Enabled = true
+tween(blur, 0.35, { Size = 18 })
+
+local root = create("Frame", "Root", gui, {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.new(0, 0, 0),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+})
+tween(root, 0.35, { BackgroundTransparency = 0.8 })
+
+local canvas = create("Frame", "ReferenceCanvas", root, {
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(1280, 592),
+	BackgroundTransparency = 1,
+})
+local fitScale = create("UIScale", "FitToScreen", canvas, { Scale = 1 })
+
+local function fit()
+	local size = root.AbsoluteSize
+	if size.X > 0 and size.Y > 0 then
+		fitScale.Scale = math.min(size.X / 1280, size.Y / 592)
+	end
+end
+
+local connections = {}
+gui.Destroying:Connect(function()
+	alive = false
+	for _, connection in ipairs(connections) do connection:Disconnect() end
+	if blur.Parent then blur:Destroy() end
+end)
+table.insert(connections, root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))
+fit()
+task.defer(fit)
+
+local current = nil
+
+local function isPress(input)
+	return input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1
+end
+
+local function pointerPosition(input)
+	if input.UserInputType == Enum.UserInputType.Touch then
+		local inset = GuiService:GetGuiInset()
+		return Vector2.new(input.Position.X, input.Position.Y) + inset
+	end
+	return UserInputService:GetMouseLocation()
+end
+
+local function cardAt(position)
+	if not current then return nil end
+	for _, card in pairs(current.cards) do
+		local topLeft = card.frame.AbsolutePosition
+		local size = card.frame.AbsoluteSize
+		if position.X >= topLeft.X and position.X <= topLeft.X + size.X
+			and position.Y >= topLeft.Y and position.Y <= topLeft.Y + size.Y then
+			return card
+		end
+	end
+	return nil
+end
+
+local function updateHeld()
+	if not current then return end
+	local target = nil
+	if current.pointer and current.phase == "Voting" then
+		target = cardAt(pointerPosition(current.pointer))
+	end
+	if target ~= current.heldCard then
+		if current.heldCard then current.heldCard.held = nil end
+		current.heldCard = target
+		if target then target.held = true end
+		current.refresh()
+	end
+end
+
+table.insert(connections, UserInputService.InputBegan:Connect(function(input)
+	if not current or current.phase ~= "Voting" or current.pointer or not isPress(input) then return end
+	current.pointer = input
+	updateHeld()
+end))
+
+table.insert(connections, UserInputService.InputEnded:Connect(function(input)
+	if not current or input ~= current.pointer then return end
+	local released = current.phase == "Voting" and cardAt(pointerPosition(input))
+	current.pointer = nil
+	updateHeld()
+	if released then current.vote(released.name) end
+end))
+
+table.insert(connections, RunService.RenderStepped:Connect(function()
+	if not alive or not current then return end
+	local now = os.clock()
+	if current.pointer then updateHeld() end
+	if current.phase ~= "Voting" then return end
+	local remaining = math.max(0, current.endsAt - now)
+	if remaining <= 3 and not current.dangerShown then
+		current.dangerShown = true
+		current.danger()
+	end
+	local ratio = math.clamp(remaining / DURATION, 0, 1)
+	current.fill.Visible = ratio > 0
+	current.fill.Size = UDim2.fromOffset(BAR_WIDTH * ratio, 14)
+	current.footer.Text = current.myVote and "You can change your vote" or "No votes = random pick"
+	if remaining <= 0 then current.finish() end
+end))
+
+local function addPortrait(card, userId)
+	local avatar = create("ImageLabel", "Voter_" .. userId, card.row, {
+		Size = UDim2.fromOffset(42, 42),
+		BackgroundColor3 = CREAM,
+		BorderSizePixel = 0,
+		Image = "",
+		ZIndex = 7,
+	})
+	create("UICorner", "Circle", avatar, { CornerRadius = UDim.new(1, 0) })
+	create("UIStroke", "AvatarOutline", avatar, {
+		Color = DARK, Thickness = 2.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	})
+	local pop = create("UIScale", "PopIn", avatar, { Scale = 0.1 })
+	tween(pop, 0.28, { Scale = 1 }, Enum.EasingStyle.Back)
+	task.spawn(function()
+		local content = thumbnailCache[userId]
+		if not content then
+			for _ = 1, 3 do
+				local ok, url, isReady = pcall(function()
+					return Players:GetUserThumbnailAsync(userId,
+						Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+				end)
+				if ok then
+					content = url
+					if isReady then thumbnailCache[userId] = url break end
+				end
+				if not avatar.Parent then return end
+				task.wait(0.5)
+			end
+		end
+		if avatar.Parent and content then avatar.Image = content end
+	end)
+	return avatar
+end
+
+local function runVote(titleText, options, resultText)
+	local round = { phase = "Entering", cards = {}, myVote = nil }
+	local done = Instance.new("BindableEvent")
+
+	local page = create("Frame", "Page", canvas, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+	})
+	local pageScale = create("UIScale", "PageScale", page, { Scale = 1 })
+
+	local title = label("Title", page, titleText, 240, 62, 800, 72, 56, Color3.new(1, 1, 1), 3.5)
+	title.TextWrapped = false
+	create("UIGradient", "TitleGradient", title, {
+		Rotation = 90,
+		Color = ColorSequence.new(Color3.fromRGB(255, 238, 90), Color3.fromRGB(255, 176, 30)),
+	})
+	local titleScale = create("UIScale", "TitlePop", title, { Scale = 0.6 })
+	tween(titleScale, 0.32, { Scale = 1 }, Enum.EasingStyle.Back)
+
+	local track = create("Frame", "TimerTrack", page, {
+		Position = UDim2.fromOffset(440, 146),
+		Size = UDim2.fromOffset(400, 18),
+		BackgroundColor3 = Color3.fromRGB(32, 32, 38),
+		BorderSizePixel = 0,
+		ZIndex = 2,
+	})
+	create("UICorner", "Round", track, { CornerRadius = UDim.new(1, 0) })
+	create("UIStroke", "TrackBorder", track, { Color = DARK, Thickness = 2 })
+	local fill = create("Frame", "CountdownFill", track, {
+		Position = UDim2.fromOffset(2, 2),
+		Size = UDim2.fromOffset(BAR_WIDTH, 14),
+		BackgroundColor3 = YELLOW,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	})
+	create("UICorner", "Round", fill, { CornerRadius = UDim.new(1, 0) })
+	round.fill = fill
+	round.track = track
+
+	round.danger = function()
+		tween(fill, 0.25, { BackgroundColor3 = DANGER })
+	end
+
+	local footer = label("Footer", page, "No votes = random pick", 240, 528, 800, 46, 30, CREAM, 2.5)
+	local footerScale = create("UIScale", "FooterPop", footer, { Scale = 1 })
+	round.footer = footer
+
+	local totalWidth = #options * CARD_W + (#options - 1) * CARD_GAP
+	local startX = (1280 - totalWidth) / 2
+
+	round.refresh = function()
+		for name, card in pairs(round.cards) do
+			local finished = round.phase == "Finished"
+			local winner = finished and round.winner == name
+			local picked = round.myVote == name
+			local voting = round.phase == "Voting"
+			local hovering = card.hovered and voting
+			local holding = card.held ~= nil and voting
+			local size, lift = 1, 0
+			if finished then
+				size, lift = winner and 1.08 or 0.95, winner and -8 or 4
+			elseif holding then
+				size, lift = 1.04, -3
+			elseif picked then
+				size, lift = 1.05, -6
+			elseif hovering then
+				size, lift = 1.03, -4
+			end
+			local outlined = winner or (not finished and (picked or hovering))
+			local shade = (finished and not winner) and 0.45 or 1
+			local signature = size .. ":" .. tostring(outlined) .. ":" .. shade
+			if signature ~= card.signature then
+				card.signature = signature
+				if card.scaleTween then card.scaleTween:Cancel() end
+				if card.positionTween then card.positionTween:Cancel() end
+				card.scaleTween = tween(card.scale, holding and 0.07 or 0.2, { Scale = size },
+					holding and Enum.EasingStyle.Quad or Enum.EasingStyle.Back)
+				card.positionTween = tween(card.frame, 0.18,
+					{ Position = UDim2.fromOffset(card.baseX, card.baseY + lift) }, Enum.EasingStyle.Back)
+				tween(card.glow, 0.12, { Color = outlined and YELLOW or DARK, Thickness = outlined and 4 or 3 })
+				tween(card.dimmer, 0.2, { BackgroundTransparency = shade })
+			end
+			card.frame.ZIndex = winner and 6 or ((picked or hovering or holding) and 4 or 2)
+		end
+	end
+
+	local function vote(name)
+		if round.phase ~= "Voting" or os.clock() >= round.endsAt then return end
+		if round.myVote == name then return end
+		if round.portrait then round.portrait:Destroy() end
+		round.myVote = name
+		local card = round.cards[name]
+		round.portrait = addPortrait(card, player.UserId)
+		card.iconKick = os.clock()
+		round.refresh()
+	end
+
+	round.vote = vote
+
+	for index, option in ipairs(options) do
+		local baseX = startX + (index - 1) * (CARD_W + CARD_GAP) + CARD_W / 2
+		local baseY = CARD_Y + CARD_H / 2
+		local holder = create("Frame", option.name .. "Card", page, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(baseX, baseY),
+			Size = UDim2.fromOffset(CARD_W, CARD_H),
+			BackgroundTransparency = 1,
+			ZIndex = 2,
+		})
+		local cardScale = create("UIScale", "CardScale", holder, { Scale = 1 })
+		local float = create("Frame", "Float", holder, {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			ZIndex = 2,
+		})
+		local shadow = create("Frame", "Shadow", float, {
+			Position = UDim2.fromOffset(0, 9),
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 0.55,
+			BorderSizePixel = 0,
+			ZIndex = 1,
+		})
+		create("UICorner", "Round", shadow, { CornerRadius = UDim.new(0, 18) })
+		local edge = create("Frame", "Edge", float, {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = option.color:Lerp(Color3.new(0, 0, 0), 0.38),
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		})
+		create("UICorner", "Round", edge, { CornerRadius = UDim.new(0, 18) })
+		local glow = create("UIStroke", "Border", edge, { Color = DARK, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+		local body = create("Frame", "Body", float, {
+			Size = UDim2.new(1, 0, 1, -10),
+			BackgroundColor3 = option.color,
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		})
+		create("UICorner", "Round", body, { CornerRadius = UDim.new(0, 18) })
+		create("UIGradient", "Depth", body, {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(215, 215, 215)),
+		})
+		local gloss = create("Frame", "Gloss", float, {
+			Position = UDim2.fromOffset(8, 6),
+			Size = UDim2.new(1, -16, 0.4, 0),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BorderSizePixel = 0,
+			ZIndex = 3,
+		})
+		create("UICorner", "Round", gloss, { CornerRadius = UDim.new(0, 14) })
+		create("UIGradient", "Fade", gloss, {
+			Rotation = 90,
+			Transparency = NumberSequence.new(0.8, 1),
+		})
+		local info = {
+			frame = holder, scale = cardScale, float = float, glow = glow, body = body,
+			name = option.name, baseX = baseX, baseY = baseY, hovered = false, held = nil,
+			idleOffset = index * 1.7,
+		}
+
+		if option.icon then
+			local bounds = ICON_BOUNDS[option.name]
+			local cropW, cropH = bounds[3] - bounds[1], bounds[4] - bounds[2]
+			local fitBy = math.min(200 / cropW, 128 / cropH)
+			local iconW, iconH = cropW * fitBy, cropH * fitBy
+			info.iconX, info.iconY = CARD_W / 2, 82
+			local slot = create("Frame", "Icon", float, {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(info.iconX, info.iconY),
+				Size = UDim2.fromOffset(iconW, iconH),
+				BackgroundTransparency = 1,
+				ZIndex = 4,
+			})
+			info.icon = slot
+			slot.Position = UDim2.fromOffset(info.iconX, info.iconY + 2)
+			task.delay(index * 0.35, function()
+				if not slot.Parent then return end
+				TweenService:Create(slot,
+					TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+					{ Position = UDim2.fromOffset(info.iconX, info.iconY - 2) }):Play()
+			end)
+			create("ImageLabel", "Artwork", slot, {
+				Position = UDim2.fromScale(-bounds[1] / cropW, -bounds[2] / cropH),
+				Size = UDim2.fromScale(1 / cropW, 1 / cropH),
+				BackgroundTransparency = 1,
+				Image = ICONS[option.name],
+				ScaleType = Enum.ScaleType.Stretch,
+				ZIndex = 4,
+			})
+			label("CardTitle", float, string.upper(option.name), 8, 152, CARD_W - 16, 42, 40, Color3.new(1, 1, 1), 3.5)
+			label("Description", float, option.desc, 16, 196, CARD_W - 32, 44, 19, Color3.new(1, 1, 1), 2)
+		end
+
+		local row = create("Frame", "VoterAvatars", float, {
+			Position = UDim2.fromOffset(10, 246),
+			Size = UDim2.fromOffset(CARD_W - 20, 46),
+			BackgroundTransparency = 1,
+			ZIndex = 6,
+		})
+		create("UIListLayout", "Layout", row, {
+			FillDirection = Enum.FillDirection.Horizontal,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 8),
+		})
+		info.row = row
+
+		local dimmer = create("Frame", "Dimmer", float, {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(0, 0, 0),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 9,
+		})
+		create("UICorner", "Round", dimmer, { CornerRadius = UDim.new(0, 17) })
+		info.dimmer = dimmer
+
+		local button = create("TextButton", "VoteButton", holder, {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Text = "",
+			AutoButtonColor = false,
+			ZIndex = 10,
+		})
+		info.button = button
+		round.cards[option.name] = info
+
+		button.MouseEnter:Connect(function()
+			if UserInputService.MouseEnabled and round.phase == "Voting" then
+				info.hovered = true
+				round.refresh()
+			end
+		end)
+		button.MouseLeave:Connect(function() info.hovered = false round.refresh() end)
+
+	end
+
+	round.finish = function()
+		if round.phase ~= "Voting" then return end
+		round.phase = "Finished"
+		fill.Visible = false
+		local winner = round.myVote or options[random:NextInteger(1, #options)].name
+		round.winner = winner
+		for _, card in pairs(round.cards) do
+			card.hovered, card.held = false, nil
+			round.heldCard = nil
+			round.pointer = nil
+			card.button.Active = false
+		end
+		round.refresh()
+		round.cards[winner].iconKick = os.clock()
+		footer.Text = string.format(resultText, string.upper(winner))
+		footer.TextColor3 = RESULT_GREEN
+		footer.TextSize = 38
+		footerScale.Scale = 0.5
+		tween(footerScale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+		task.delay(1.6, function()
+			if not alive then done:Fire(winner) return end
+			tween(pageScale, 0.09, { Scale = 1.03 })
+			task.wait(0.09)
+			tween(pageScale, 0.25, { Scale = 0.85 })
+			local exit = tween(page, 0.25, { Position = UDim2.fromScale(0.5, 1.6) },
+				Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			exit.Completed:Wait()
+			done:Fire(winner)
+		end)
+	end
+
+	current = round
+	task.wait(0.4)
+	round.phase = "Voting"
+	round.endsAt = os.clock() + DURATION
+	round.refresh()
+
+	local winner = done.Event:Wait()
+	done:Destroy()
+	current = nil
+	page:Destroy()
+	return winner
+end
+
+local FAKE_OPPONENT = { userId = 1, displayName = "Opponent", name = "opponent" }
+
+local function colorOf(list, name)
+	for _, option in ipairs(list) do
+		if option.name == name then return option.color end
+	end
+	return YELLOW
+end
+
+local function loadHeadshot(image, userId)
+	task.spawn(function()
+		for _ = 1, 3 do
+			local ok, url, isReady = pcall(function()
+				return Players:GetUserThumbnailAsync(userId,
+					Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
+			end)
+			if ok and image.Parent then image.Image = url end
+			if (ok and isReady) or not image.Parent then return end
+			task.wait(0.5)
+		end
+	end)
+end
+
+local CARD_CREAM = Color3.fromRGB(255, 244, 230)
+
+local function playerPanel(page, centerX, userId, displayName, username)
+	local holder = create("Frame", "PlayerPanel", page, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(centerX, 250),
+		Size = UDim2.fromOffset(280, 330),
+		BackgroundTransparency = 1,
+		ZIndex = 2,
+	})
+	local shadow = create("Frame", "Shadow", holder, {
+		Position = UDim2.fromOffset(0, 9),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.55,
+		BorderSizePixel = 0,
+		ZIndex = 1,
+	})
+	create("UICorner", "Round", shadow, { CornerRadius = UDim.new(0, 18) })
+	local edge = create("Frame", "Edge", holder, {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(196, 178, 160),
+		BorderSizePixel = 0,
+		ZIndex = 2,
+	})
+	create("UICorner", "Round", edge, { CornerRadius = UDim.new(0, 18) })
+	create("UIStroke", "Border", edge, { Color = DARK, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	local body = create("Frame", "Body", holder, {
+		Size = UDim2.new(1, 0, 1, -10),
+		BackgroundColor3 = CARD_CREAM,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+	})
+	create("UICorner", "Round", body, { CornerRadius = UDim.new(0, 18) })
+	create("UIGradient", "Depth", body, {
+		Rotation = 90,
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(215, 215, 215)),
+	})
+	local headshot = create("ImageLabel", "Headshot", holder, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromOffset(140, 22),
+		Size = UDim2.fromOffset(200, 200),
+		BackgroundColor3 = Color3.fromRGB(226, 212, 196),
+		BorderSizePixel = 0,
+		Image = "",
+		ZIndex = 4,
+	})
+	create("UICorner", "Round", headshot, { CornerRadius = UDim.new(0, 22) })
+	create("UIStroke", "Border", headshot, { Color = DARK, Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	loadHeadshot(headshot, userId)
+	local nameLabel = label("DisplayName", holder, displayName, 8, 230, 264, 46, 38, Color3.new(1, 1, 1), 3.5)
+	nameLabel.TextWrapped = false
+	nameLabel.TextScaled = true
+	create("UITextSizeConstraint", "MaxSize", nameLabel, { MaxTextSize = 38 })
+	label("Username", holder, "@" .. username, 8, 276, 264, 26, 20, Color3.fromRGB(110, 96, 84))
+	return holder
+end
+
+local function runVersus(category, difficulty)
+	local page = create("Frame", "VersusPage", canvas, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+	})
+	local pageScale = create("UIScale", "PageScale", page, { Scale = 1 })
+
+	local pivot = create("Frame", "SplitPivot", page, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(640, 296),
+		Size = UDim2.fromOffset(0, 0),
+		Rotation = 12,
+		BackgroundTransparency = 1,
+		ZIndex = 1,
+	})
+	local leftHalf = create("Frame", "LeftHalf", pivot, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.fromOffset(-1900, 0),
+		Size = UDim2.fromOffset(1900, 2000),
+		BackgroundColor3 = Color3.fromRGB(24, 28, 48),
+		BackgroundTransparency = 0.12,
+		BorderSizePixel = 0,
+		ZIndex = 1,
+	})
+	local rightHalf = create("Frame", "RightHalf", pivot, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.fromOffset(1900, 0),
+		Size = UDim2.fromOffset(1900, 2000),
+		BackgroundColor3 = Color3.fromRGB(12, 14, 26),
+		BackgroundTransparency = 0.12,
+		BorderSizePixel = 0,
+		ZIndex = 1,
+	})
+	local seam = create("Frame", "Seam", pivot, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(0, 0),
+		Size = UDim2.fromOffset(8, 0),
+		BackgroundColor3 = YELLOW,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+	})
+	create("UIStroke", "SeamBorder", seam, { Color = DARK, Thickness = 2 })
+
+	local mine = playerPanel(page, 330, player.UserId, player.DisplayName, player.Name)
+	local theirs = playerPanel(page, 950, FAKE_OPPONENT.userId, FAKE_OPPONENT.displayName, FAKE_OPPONENT.name)
+	mine.Position = UDim2.fromOffset(-260, 250)
+	theirs.Position = UDim2.fromOffset(1540, 250)
+
+	local versus = label("Versus", page, "VS", 540, 180, 200, 140, 120, Color3.new(1, 1, 1), 6)
+	versus.ZIndex = 8
+	create("UIGradient", "VersusGradient", versus, {
+		Rotation = 90,
+		Color = ColorSequence.new(Color3.fromRGB(255, 238, 90), Color3.fromRGB(255, 140, 20)),
+	})
+	local versusScale = create("UIScale", "VersusPop", versus, { Scale = 0 })
+
+	local info = create("Frame", "MatchInfo", page, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(640, 466),
+		Size = UDim2.fromOffset(420, 54),
+		BackgroundColor3 = DARK,
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		ZIndex = 5,
+	})
+	create("UICorner", "Round", info, { CornerRadius = UDim.new(1, 0) })
+	local infoScale = create("UIScale", "InfoPop", info, { Scale = 0 })
+	local infoText = create("TextLabel", "Text", info, {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Font = FONT,
+		RichText = true,
+		TextSize = 30,
+		TextColor3 = Color3.new(1, 1, 1),
+		ZIndex = 6,
+		Text = string.format('<font color="#%s">%s</font>  •  <font color="#%s">%s</font>',
+			colorOf(CATEGORY_OPTIONS, category):Lerp(Color3.new(1, 1, 1), 0.25):ToHex(), string.upper(category),
+			colorOf(DIFFICULTY_OPTIONS, difficulty):Lerp(Color3.new(1, 1, 1), 0.25):ToHex(), string.upper(difficulty)),
+	})
+	stroke(infoText, 2.5)
+
+	tween(leftHalf, 0.4, { Position = UDim2.fromOffset(0, 0) }, Enum.EasingStyle.Quart)
+	tween(rightHalf, 0.4, { Position = UDim2.fromOffset(0, 0) }, Enum.EasingStyle.Quart)
+	task.wait(0.25)
+	if not alive then return end
+	tween(seam, 0.3, { Size = UDim2.fromOffset(8, 1400) }, Enum.EasingStyle.Quart)
+	tween(mine, 0.45, { Position = UDim2.fromOffset(330, 250) }, Enum.EasingStyle.Back)
+	tween(theirs, 0.45, { Position = UDim2.fromOffset(950, 250) }, Enum.EasingStyle.Back)
+	task.wait(0.4)
+	if not alive then return end
+	tween(versusScale, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
+	task.wait(0.15)
+	tween(infoScale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+	task.wait(2.5)
+
+	tween(pageScale, 0.09, { Scale = 1.03 })
+	task.wait(0.09)
+	tween(pageScale, 0.25, { Scale = 0.85 })
+	tween(page, 0.25, { Position = UDim2.fromScale(0.5, 1.6) },
+		Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Wait()
+	page:Destroy()
+end
+
+local category = runVote("VOTE FOR A CATEGORY!", CATEGORY_OPTIONS, "PLAYING %s!")
+gui:SetAttribute("SelectedCategory", category)
+
+local difficulty = alive and runVote("VOTE FOR A DIFFICULTY!", DIFFICULTY_OPTIONS, "%s IT IS!")
+gui:SetAttribute("SelectedDifficulty", difficulty)
+
+if alive and category and difficulty then
+	runVersus(category, difficulty)
+end
+
+tween(root, 0.3, { BackgroundTransparency = 1 })
+tween(blur, 0.3, { Size = 0 }).Completed:Wait()
+blur:Destroy()
+gui.Enabled = false

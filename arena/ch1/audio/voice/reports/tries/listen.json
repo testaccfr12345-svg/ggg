@@ -1,0 +1,590 @@
+{
+ "lines": {
+  "CONTA_A_1": {
+   "who": "CONTA_A",
+   "text": "He lets it ring six times. Then he sends somebody.",
+   "heard": "He lets it scream six times, then he sends some baby.",
+   "word_error": 0.3,
+   "mos": 3.97,
+   "why": [
+    "heard 'He lets it scream six times, then he sends some baby.'"
+   ],
+   "bad": 0.9
+  },
+  "CONTA_A_2": {
+   "who": "CONTA_A",
+   "text": "Flat side on the wood. Hold it till it's red.",
+   "heard": "Flat side on the wood, hold it till it's red.",
+   "word_error": 0.0,
+   "mos": 4.37,
+   "why": [],
+   "bad": 0.0
+  },
+  "CONTA_A_3": {
+   "who": "CONTA_A",
+   "text": "I count crates. I never met your brother.",
+   "heard": "I count crates. I never met your brother.",
+   "word_error": 0.0,
+   "mos": 4.36,
+   "why": [],
+   "bad": 0.0
+  },
+  "CONTA_B_1": {
+   "who": "CONTA_B",
+   "text": "He lets it ring six times. Then he sends somebody.",
+   "heard": "He lets it ring six times, then he sends somebody.",
+   "word_error": 0.0,
+   "mos": 3.61,
+   "why": [
+    "ends abruptly"
+   ],
+   "bad": 0.894
+  },
+  "CONTA_B_2": {
+   "who": "CONTA_B",
+   "text": "Flat side on the wood. Hold it till it's red.",
+   "heard": "Flat side on the wood. Hold it till it's red.",
+   "word_error": 0.0,
+   "mos": 4.3,
+   "why": [],
+   "bad": 0.0
+  },
+  "CONTA_B_3": {
+   "who": "CONTA_B",
+   "text": "I count crates. I never met your brother.",
+   "heard": "I count crates. I never met your brother.",
+   "word_error": 0.0,
+   "mos": 4.31,
+   "why": [],
+   "bad": 0.0
+  },
+  "CONTA_C_1": {
+   "who": "CONTA_C",
+   "text": "He lets it ring six times. Then he sends somebody.",
+   "heard": "He lets it ring six times. Then he sends somebody.",
+   "word_error": 0.0,
+   "mos": 2.94,
+   "why": [
+    "sounds a little artificial (2.9 of 5)",
+    "ends abruptly"
+   ],
+   "bad": 1.561
+  },
+  "CONTA_C_2": {
+   "who": "CONTA_C",
+   "text": "Flat side on the wood. Hold it till it's red.",
+   "heard": "Flat side on the wood, hold it till it's red.",
+   "word_error": 0.0,
+   "mos": 4.25,
+   "why": [],
+   "bad": 0.0
+  },
+  "CONTA_C_3": {
+   "who": "CONTA_C",
+   "text": "I count crates. I never met your brother.",
+   "heard": "I count crates. I never met your brother.",
+   "word_error": 0.0,
+   "mos": 3.51,
+   "why": [],
+   "bad": 0.391
+  },
+  "CONTA_D_1": {
+   "who": "CONTA_D",
+   "text": "He lets it ring six times. Then he sends somebody.",
+   "heard": "A let's say string six times. Then he sent somebody.",
+   "word_error": 0.45,
+   "mos": 3.92,
+   "why": [
+    "heard \"A let's say string six times. Then he sent somebody.\"",
+    "ends abruptly"
+   ],
+   "bad": 1.95
+  },
+  "CONTA_D_2": {
+   "who": "CONTA_D",
+   "text": "Flat side on the wood. Hold it till it's red.",
+   "heard": "Flat side on the wood hold it till it's red.",
+   "word_error": 0.0,
+   "mos": 4.37,
+   "why": [],
+   "bad": 0.0
+  },
+  "CONTA_D_3": {
+   "who": "CONTA_D",
+   "text": "I count crates. I never met your brother.",
+   "heard": "I count crates. I never met your brother.",
+   "word_error": 0.0,
+   "mos": 4.39,
+   "why": [],
+   "bad": 0.0
+  },
+  "ROSA_A_1": {
+   "who": "ROSA_A",
+   "text": "Six years I drove his Fridays, and I never went in.",
+   "heard": "Six years I drove his Fridays and I never went in.",
+   "word_error": 0.0,
+   "mos": 4.34,
+   "why": [],
+   "bad": 0.0
+  },
+  "ROSA_A_2": {
+   "who": "ROSA_A",
+   "text": "There's one light. It's always red.",
+   "heard": "There's one light, it's always red.",
+   "word_error": 0.0,
+   "mos": 4.34,
+   "why": [],
+   "bad": 0.0
+  },
+  "ROSA_A_3": {
+   "who": "ROSA_A",
+   "text": "That was one. He has four.",
+   "heard": "That was one he has for.",
+   "word_error": 0.042,
+   "mos": 4.15,
+   "why": [
+    "heard 'That was one he has for.'",
+    "monotone"
+   ],
+   "bad": 0.625
+  },
+  "ROSA_B_1": {
+   "who": "ROSA_B",
+   "text": "Six years I drove his Fridays, and I never went in.",
+   "heard": "Six years I drove his Fridays and I never went in.",
+   "word_error": 0.0,
+   "mos": 4.42,
+   "why": [],
+   "bad": 0.0
+  },
+  "ROSA_B_2": {
+   "who": "ROSA_B",
+   "text": "There's one light. It's always red.",
+   "heard": "There's one light. It's always red.",
+   "word_error": 0.0,
+   "mos": 4.3,
+   "why": [],
+   "bad": 0.0
+  },
+  "ROSA_B_3": {
+   "who": "ROSA_B",
+   "text": "That was one. He has four.",
+   "heard": "That was one, he has four.",
+   "word_error": 0.0,
+   "mos": 3.99,
+   "why": [],
+   "bad": 0.0
+  },
+  "ROSA_C_1": {
+   "who": "ROSA_C",
+   "text": "Six years I drove his Fridays, and I never went in.",
+   "heard": "Six years I drove his Fridays and I never went in.",
+   "word_error": 0.0,
+   "mos": 4.44,
+   "why": [],
+   "bad": 0.0
+  },
+  "ROSA_C_2": {
+   "who": "ROSA_C",
+   "text": "There's one light. It's always red.",
+   "heard": "There's one light it's always red.",
+   "word_error": 0.0,
+   "mos": 4.41,
+   "why": [],
+   "bad": 0.0
+  },
+  "ROSA_C_3": {
+   "who": "ROSA_C",
+   "text": "That was one. He has four.",
+   "heard": "That was one. He has four.",
+   "word_error": 0.0,
+   "mos": 4.24,
+   "why": [],
+   "bad": 0.0
+  },
+  "TITO_A_1": {
+   "who": "TITO_A",
+   "text": "Nuevo. Open the back.",
+   "heard": "Nuevo, open the back.",
+   "word_error": 0.0,
+   "mos": 3.49,
+   "why": [],
+   "bad": 0.414
+  },
+  "TITO_A_2": {
+   "who": "TITO_A",
+   "text": "Stay on that corner!",
+   "heard": "Stay on that corner.",
+   "word_error": 0.0,
+   "mos": 3.68,
+   "why": [],
+   "bad": 0.215
+  },
+  "TITO_A_3": {
+   "who": "TITO_A",
+   "text": "I can't see him.",
+   "heard": "I can't see him.",
+   "word_error": 0.0,
+   "mos": 3.87,
+   "why": [],
+   "bad": 0.033
+  },
+  "TITO_B_1": {
+   "who": "TITO_B",
+   "text": "Nuevo. Open the back.",
+   "heard": "Nuebo, open the back.",
+   "word_error": 0.0,
+   "mos": 3.76,
+   "why": [
+    "ends abruptly"
+   ],
+   "bad": 0.741
+  },
+  "TITO_B_2": {
+   "who": "TITO_B",
+   "text": "Stay on that corner!",
+   "heard": "Stay on that corner.",
+   "word_error": 0.0,
+   "mos": 3.48,
+   "why": [],
+   "bad": 0.42
+  },
+  "TITO_B_3": {
+   "who": "TITO_B",
+   "text": "I can't see him.",
+   "heard": "I can't see him.",
+   "word_error": 0.0,
+   "mos": 4.1,
+   "why": [],
+   "bad": 0.0
+  },
+  "LOADER_A_1": {
+   "who": "LOADER_A",
+   "text": "Wrenches. All of them. A hundred.",
+   "heard": "Wrenches, all of them, a hundred.",
+   "word_error": 0.0,
+   "mos": 3.7,
+   "why": [],
+   "bad": 0.197
+  },
+  "LOADER_A_2": {
+   "who": "LOADER_A",
+   "text": "He looked after these.",
+   "heard": "He looked after these.",
+   "word_error": 0.0,
+   "mos": 3.37,
+   "why": [
+    "sounds a little artificial (3.4 of 5)"
+   ],
+   "bad": 0.535
+  },
+  "LOADER_A_3": {
+   "who": "LOADER_A",
+   "text": "Nuevo? What was that?",
+   "heard": "Rovo, what was that?",
+   "word_error": 0.125,
+   "mos": 1.54,
+   "why": [
+    "heard 'Rovo, what was that?'",
+    "sounds a little artificial (1.5 of 5)",
+    "ends abruptly"
+   ],
+   "bad": 3.337
+  },
+  "LOADER_B_1": {
+   "who": "LOADER_B",
+   "text": "Wrenches. All of them. A hundred.",
+   "heard": "Wrenches. All of them. A hundred.",
+   "word_error": 0.0,
+   "mos": 3.54,
+   "why": [
+    "ends abruptly"
+   ],
+   "bad": 0.955
+  },
+  "LOADER_B_2": {
+   "who": "LOADER_B",
+   "text": "He looked after these.",
+   "heard": "He looked after these.",
+   "word_error": 0.0,
+   "mos": 3.4,
+   "why": [
+    "sounds a little artificial (3.4 of 5)"
+   ],
+   "bad": 0.501
+  },
+  "LOADER_B_3": {
+   "who": "LOADER_B",
+   "text": "Nuevo? What was that?",
+   "heard": "Move all what was that?",
+   "word_error": 0.375,
+   "mos": 2.79,
+   "why": [
+    "heard 'Move all what was that?'",
+    "sounds a little artificial (2.8 of 5)"
+   ],
+   "bad": 2.233
+  },
+  "NUEVO_A_1": {
+   "who": "NUEVO_A",
+   "text": "You look just like him.",
+   "heard": "You look just like him.",
+   "word_error": 0.0,
+   "mos": 3.54,
+   "why": [],
+   "bad": 0.362
+  },
+  "NUEVO_A_2": {
+   "who": "NUEVO_A",
+   "text": "I held the door. Vargo walked in.",
+   "heard": "I held the door. Varga walked in.",
+   "word_error": 0.0,
+   "mos": 3.63,
+   "why": [],
+   "bad": 0.267
+  },
+  "NUEVO_A_3": {
+   "who": "NUEVO_A",
+   "text": "Why didn't you just go!",
+   "heard": "Why didn't you just go?",
+   "word_error": 0.0,
+   "mos": 2.84,
+   "why": [
+    "sounds a little artificial (2.8 of 5)"
+   ],
+   "bad": 1.06
+  },
+  "NUEVO_B_1": {
+   "who": "NUEVO_B",
+   "text": "You look just like him.",
+   "heard": "You look just like him.",
+   "word_error": 0.0,
+   "mos": 3.4,
+   "why": [
+    "sounds a little artificial (3.4 of 5)"
+   ],
+   "bad": 0.504
+  },
+  "NUEVO_B_2": {
+   "who": "NUEVO_B",
+   "text": "I held the door. Vargo walked in.",
+   "heard": "I held the door, Vargo walked in.",
+   "word_error": 0.0,
+   "mos": 3.08,
+   "why": [
+    "sounds a little artificial (3.1 of 5)"
+   ],
+   "bad": 0.817
+  },
+  "NUEVO_B_3": {
+   "who": "NUEVO_B",
+   "text": "Why didn't you just go!",
+   "heard": "Why didn't you just go?",
+   "word_error": 0.0,
+   "mos": 2.66,
+   "why": [
+    "sounds a little artificial (2.7 of 5)"
+   ],
+   "bad": 1.236
+  },
+  "V1_A_1": {
+   "who": "V1_A",
+   "text": "Somebody should tell Vargo.",
+   "heard": "Somebody should tell Vargo.",
+   "word_error": 0.0,
+   "mos": 4.25,
+   "why": [],
+   "bad": 0.0
+  },
+  "V1_A_2": {
+   "who": "V1_A",
+   "text": "Tomorrow. He pays tomorrow.",
+   "heard": "Tomorrow, he be",
+   "word_error": 0.5,
+   "mos": 4.05,
+   "why": [
+    "heard 'Tomorrow, he be'"
+   ],
+   "bad": 1.5
+  },
+  "V1_A_3": {
+   "who": "V1_A",
+   "text": "There! By the wall!",
+   "heard": "There, by the ball.",
+   "word_error": 0.25,
+   "mos": 3.11,
+   "why": [
+    "heard 'There, by the ball.'",
+    "sounds a little artificial (3.1 of 5)",
+    "ends abruptly"
+   ],
+   "bad": 2.135
+  },
+  "V1_B_1": {
+   "who": "V1_B",
+   "text": "Somebody should tell Vargo.",
+   "heard": "Somebody should tell Vargo.",
+   "word_error": 0.0,
+   "mos": 4.18,
+   "why": [],
+   "bad": 0.0
+  },
+  "V1_B_2": {
+   "who": "V1_B",
+   "text": "Tomorrow. He pays tomorrow.",
+   "heard": "Tomorrow. He pays to morrow.",
+   "word_error": 0.0,
+   "mos": 4.03,
+   "why": [],
+   "bad": 0.0
+  },
+  "V1_B_3": {
+   "who": "V1_B",
+   "text": "There! By the wall!",
+   "heard": "There by the wall.",
+   "word_error": 0.0,
+   "mos": 3.4,
+   "why": [
+    "ends abruptly"
+   ],
+   "bad": 1.1
+  },
+  "V1_C_1": {
+   "who": "V1_C",
+   "text": "Somebody should tell Vargo.",
+   "heard": "Somebody should tell Vargo.",
+   "word_error": 0.0,
+   "mos": 4.0,
+   "why": [],
+   "bad": 0.0
+  },
+  "V1_C_2": {
+   "who": "V1_C",
+   "text": "Tomorrow. He pays tomorrow.",
+   "heard": "Tomorrow he pays to morrow.",
+   "word_error": 0.0,
+   "mos": 3.89,
+   "why": [],
+   "bad": 0.01
+  },
+  "V1_C_3": {
+   "who": "V1_C",
+   "text": "There! By the wall!",
+   "heard": "There by the wall.",
+   "word_error": 0.0,
+   "mos": 3.4,
+   "why": [],
+   "bad": 0.5
+  },
+  "COUNTER_F_A_1": {
+   "who": "COUNTER_F_A",
+   "text": "The ones before us were forty short.",
+   "heard": "The ones before us were forty short.",
+   "word_error": 0.0,
+   "mos": 4.27,
+   "why": [],
+   "bad": 0.0
+  },
+  "COUNTER_F_A_2": {
+   "who": "COUNTER_F_A",
+   "text": "Two fourteen three. Don't forget the three.",
+   "heard": "214 3. Don't forget the 3.",
+   "word_error": 0.0,
+   "mos": 4.05,
+   "why": [],
+   "bad": 0.0
+  },
+  "COUNTER_F_A_3": {
+   "who": "COUNTER_F_A",
+   "text": "We didn't see you.",
+   "heard": "We didn't see you.",
+   "word_error": 0.0,
+   "mos": 4.04,
+   "why": [],
+   "bad": 0.0
+  },
+  "COUNTER_F_B_1": {
+   "who": "COUNTER_F_B",
+   "text": "The ones before us were forty short.",
+   "heard": "The ones before us were forty short.",
+   "word_error": 0.0,
+   "mos": 4.22,
+   "why": [],
+   "bad": 0.0
+  },
+  "COUNTER_F_B_2": {
+   "who": "COUNTER_F_B",
+   "text": "Two fourteen three. Don't forget the three.",
+   "heard": "2 14 3. Don't forget the 3.",
+   "word_error": 0.0,
+   "mos": 4.17,
+   "why": [],
+   "bad": 0.0
+  },
+  "COUNTER_F_B_3": {
+   "who": "COUNTER_F_B",
+   "text": "We didn't see you.",
+   "heard": "We didn't see you.",
+   "word_error": 0.0,
+   "mos": 3.67,
+   "why": [],
+   "bad": 0.231
+  }
+ },
+ "worst": [
+  "LOADER_A_3",
+  "LOADER_B_3",
+  "V1_A_3",
+  "CONTA_D_1",
+  "CONTA_C_1",
+  "V1_A_2",
+  "NUEVO_B_3",
+  "V1_B_3",
+  "NUEVO_A_3",
+  "LOADER_B_1",
+  "CONTA_A_1",
+  "CONTA_B_1",
+  "NUEVO_B_2",
+  "TITO_B_1",
+  "ROSA_A_3",
+  "LOADER_A_2",
+  "NUEVO_B_1",
+  "LOADER_B_2",
+  "V1_C_3",
+  "TITO_B_2",
+  "TITO_A_1",
+  "CONTA_C_3",
+  "NUEVO_A_1",
+  "NUEVO_A_2",
+  "COUNTER_F_B_3",
+  "TITO_A_2",
+  "LOADER_A_1",
+  "TITO_A_3",
+  "V1_C_2",
+  "CONTA_A_2",
+  "CONTA_A_3",
+  "CONTA_B_2",
+  "CONTA_B_3",
+  "CONTA_C_2",
+  "CONTA_D_2",
+  "CONTA_D_3",
+  "ROSA_A_1",
+  "ROSA_A_2",
+  "ROSA_B_1",
+  "ROSA_B_2",
+  "ROSA_B_3",
+  "ROSA_C_1",
+  "ROSA_C_2",
+  "ROSA_C_3",
+  "TITO_B_3",
+  "V1_A_1",
+  "V1_B_1",
+  "V1_B_2",
+  "V1_C_1",
+  "COUNTER_F_A_1",
+  "COUNTER_F_A_2",
+  "COUNTER_F_A_3",
+  "COUNTER_F_B_1",
+  "COUNTER_F_B_2"
+ ]
+}

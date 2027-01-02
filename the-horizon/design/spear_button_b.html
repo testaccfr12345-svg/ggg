@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0c0f0e; font-family: 'Patrick Hand', cursive; color: #EDE8DC; }
+  .wrap { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .row { display: flex; align-items: center; gap: 18px; }
+  .tag { width: 200px; font-size: 27px; line-height: 1.1; }
+  .tag small { display: block; font-size: 16px; opacity: 0.65; margin-top: 4px; }
+  .cell { width: 190px; height: 190px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: linear-gradient(180deg, #8fa79b 0%, #8fa79b 48%, #55704d 49%, #41593a 100%); position: relative; }
+  .cell span { font-size: 17px; opacity: 0.85; }
+  .btn { width: 116px; height: 116px; border-radius: 50%; background: rgba(16,21,19,0.5); box-shadow: inset 0 0 0 2px rgba(237,232,220,0.25);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .lab { font-size: 30px; line-height: 22px; margin-top: 5px; }
+  .dots { position: absolute; bottom: 12px; display: flex; gap: 6px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(237,232,220,0.3); display: block; }
+  .dots i.on { background: #EDE8DC; }
+  .pill { width: 150px; height: 74px; border-radius: 37px; background: rgba(16,21,19,0.5); box-shadow: inset 0 0 0 2px rgba(237,232,220,0.25);
+    display: flex; align-items: center; justify-content: space-around; position: relative; }
+  .pill .half { width: 64px; height: 60px; border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .pill .sel { background: rgba(237,232,220,0.16); box-shadow: inset 0 0 0 1px rgba(237,232,220,0.7); }
+  .pill .half svg { opacity: 0.45; }
+  .pill .sel svg { opacity: 1; }
+  .pill .half div { font-size: 15px; line-height: 12px; opacity: 0.45; }
+  .pill .sel div { opacity: 1; }
+  .swap { position: absolute; top: 14px; right: 18px; }
+  .hud { position: relative; width: 448px; height: 207px; border-radius: 12px; overflow: hidden;
+    background: linear-gradient(180deg, #7d9a95 0%, #9db3a8 40%, #5c7a52 41%, #41593a 100%); }
+  .mini { position: absolute; border-radius: 50%; background: rgba(16,21,19,0.5); box-shadow: inset 0 0 0 1px rgba(237,232,220,0.25);
+    transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; line-height: 7px; }
+  .minipill { position: absolute; border-radius: 20px; background: rgba(16,21,19,0.5); box-shadow: inset 0 0 0 1px rgba(237,232,220,0.25); transform: translate(-50%,-50%); }
+  .hot { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); display: flex; gap: 2px; }
+  .hot i { width: 22px; height: 22px; border-radius: 4px; background: rgba(0,0,0,0.41); display: block; }
+  .dot { position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap" id="w"></div>
+<script>
+const THRUST = (s, c = "#fff") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 H17"/><path d="M15 8.5 L21 12 L15 15.5 Z" fill="${c}"/><path d="M3 7.5 H8 M2 16.5 H6"/></svg>`;
+const THROW = (s, c = "#fff") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 L16 7"/><path d="M13.5 5.2 L20 4 L18.8 10.5 Z" fill="${c}"/><path d="M3 12 Q4.5 6 10 4" stroke-dasharray="1.2 3"/></svg>`;
+const SWAP = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EDE8DC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"><path d="M4 9 H18 L14.5 5.5"/><path d="M20 15 H6 L9.5 18.5"/></svg>`;
+
+
+function cell(inner, cap) { return `<div class="cell">${inner}<span>${cap}</span></div>`; }
+function icon(mode, sz) { return mode === "thrust" ? THRUST(sz) : THROW(sz); }
+function name(mode) { return mode === "thrust" ? "Thrust" : "Throw"; }
+const OTHER = (m) => m === "thrust" ? "throw" : "thrust";
+
+const ARR = {
+  a: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5 H18"/><path d="M14.5 5 L18 8.5 L14.5 12"/><path d="M19 15.5 H6"/><path d="M9.5 12 L6 15.5 L9.5 19"/></svg>`,
+  b: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 10 A7.5 7.5 0 0 0 6.2 7.2"/><path d="M5.5 3.8 V7.8 H9.5"/><path d="M4.5 14 A7.5 7.5 0 0 0 17.8 16.8"/><path d="M18.5 20.2 V16.2 H14.5"/></svg>`,
+  c: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 Q12 2 20 9"/><path d="M16 9.5 L20 9 L19.5 5"/><path d="M20 15 Q12 22 4 15"/><path d="M8 14.5 L4 15 L4.5 19"/></svg>`,
+};
+function badge(kind, d) {
+  return `<div style="position:absolute;top:-4px;right:-4px;width:${d}px;height:${d}px;border-radius:50%;background:rgba(16,21,19,0.5);box-shadow:inset 0 0 0 2px rgba(237,232,220,0.25);display:flex;align-items:center;justify-content:center;backdrop-filter:none">${ARR[kind]}</div>`;
+}
+function V(kind) {
+  return (mode) => cell(`<div class="btn">${icon(mode, 40)}<div class="lab">${name(mode)}</div>${badge(kind, 40)}</div>`, name(mode) + " mode");
+}
+const ROWS = [
+  ["1", "Clean swap arrows", "two straight arrows, thicker, rounded", V("a")],
+  ["2", "Circle arrows", "two arrows going round", V("b")],
+  ["3", "Curved swap", "two curved arrows, softer", V("c")],
+];
+document.getElementById("w").innerHTML = ROWS.map(([k, t, s, f]) =>
+  `<div class="row"><div class="tag">${k}. ${t}<small>${s}</small></div>${f("thrust")}${f("throw")}</div>`).join("");
+</script>
+</body>
+</html>

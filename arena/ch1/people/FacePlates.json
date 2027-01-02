@@ -1,0 +1,163 @@
+{
+ "fbx": "FacePlates.fbx",
+ "about": "all places in head space; a cell of the sheet is 512 x 204",
+ "eyes": [
+  "open",
+  "narrow",
+  "shut",
+  "worry",
+  "hard"
+ ],
+ "mouths": [
+  "rest",
+  "a",
+  "o",
+  "e",
+  "hard"
+ ],
+ "plates": {
+  "Eyes_open": {
+   "size": [
+    0.9866,
+    0.4548,
+    0.2738
+   ],
+   "offset": [
+    0.0,
+    0.1924,
+    -0.4678
+   ],
+   "triangles": 66
+  },
+  "Eyes_narrow": {
+   "size": [
+    0.9866,
+    0.4548,
+    0.2738
+   ],
+   "offset": [
+    0.0,
+    0.1924,
+    -0.4678
+   ],
+   "triangles": 66
+  },
+  "Eyes_shut": {
+   "size": [
+    0.9866,
+    0.4548,
+    0.2738
+   ],
+   "offset": [
+    0.0,
+    0.1924,
+    -0.4678
+   ],
+   "triangles": 66
+  },
+  "Eyes_worry": {
+   "size": [
+    0.9866,
+    0.4548,
+    0.2738
+   ],
+   "offset": [
+    0.0,
+    0.1924,
+    -0.4678
+   ],
+   "triangles": 66
+  },
+  "Eyes_hard": {
+   "size": [
+    0.9866,
+    0.4548,
+    0.2738
+   ],
+   "offset": [
+    0.0,
+    0.1924,
+    -0.4678
+   ],
+   "triangles": 66
+  },
+  "Mouth_rest": {
+   "size": [
+    0.9866,
+    0.4549,
+    0.3008
+   ],
+   "offset": [
+    0.0,
+    -0.2625,
+    -0.4543
+   ],
+   "triangles": 88
+  },
+  "Mouth_a": {
+   "size": [
+    0.9866,
+    0.4549,
+    0.3008
+   ],
+   "offset": [
+    0.0,
+    -0.2625,
+    -0.4543
+   ],
+   "triangles": 88
+  },
+  "Mouth_o": {
+   "size": [
+    0.9866,
+    0.4549,
+    0.3008
+   ],
+   "offset": [
+    0.0,
+    -0.2625,
+    -0.4543
+   ],
+   "triangles": 88
+  },
+  "Mouth_e": {
+   "size": [
+    0.9866,
+    0.4549,
+    0.3008
+   ],
+   "offset": [
+    0.0,
+    -0.2625,
+    -0.4543
+   ],
+   "triangles": 88
+  },
+  "Mouth_hard": {
+   "size": [
+    0.9866,
+    0.4549,
+    0.3008
+   ],
+   "offset": [
+    0.0,
+    -0.2625,
+    -0.4543
+   ],
+   "triangles": 88
+  },
+  "Head": {
+   "size": [
+    1.1978,
+    1.2024,
+    1.1978
+   ],
+   "offset": [
+    0,
+    0.0,
+    0
+   ],
+   "triangles": 846
+  }
+ }
+}

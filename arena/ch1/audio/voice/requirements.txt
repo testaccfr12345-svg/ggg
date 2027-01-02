@@ -1,0 +1,19 @@
+# What say.py and pack.py need, exactly as tested. setup.sh installs torch and torchaudio (from https://download.pytorch.org/whl/cpu)
+# and, without their own wishes, speechbrain, HyperPyYAML and ruamel.yaml.
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+soxr==1.2.0
+pyloudnorm==0.2.0
+praat-parselmouth==0.4.7
+onnx-asr==0.13.0
+onnxruntime==1.32.0
+safetensors==0.8.0
+sentencepiece==0.2.3
+PyYAML==6.0.5
+joblib==1.6.0
+tqdm==4.70.2
+packaging==26.4
+requests==2.34.2
+huggingface-hub==2.8.0
+setuptools==78.1.0

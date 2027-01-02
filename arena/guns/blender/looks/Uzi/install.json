@@ -1,0 +1,321 @@
+{
+ "gun": "Uzi",
+ "models": [
+  "ReplicatedStorage.Uzi_Viewmodel"
+ ],
+ "fbx": "Uzi.fbx",
+ "fbx_axes": "Blender (x,y,z) -> Roblox (-x,z,y), LoadAsset + ScaleTo(0.01) like maps/blender/props.py; set Size from this file anyway",
+ "textures": {
+  "ColorMap": "Uzi_Color.png",
+  "NormalMap": "Uzi_Normal.png",
+  "RoughnessMap": "Uzi_Roughness.png",
+  "MetalnessMap": "Uzi_Metalness.png"
+ },
+ "texture_fallback": {
+  "TextureID": "Uzi_Color.png",
+  "note": "same colour map on MeshPart.TextureID, MeshPart.Color white"
+ },
+ "surface_appearance": {
+  "AlphaMode": "Opaque",
+  "Color": [
+   255,
+   255,
+   255
+  ]
+ },
+ "common": {
+  "ClassName": "MeshPart",
+  "Color": [
+   255,
+   255,
+   255
+  ],
+  "Material": "SmoothPlastic",
+  "Reflectance": 0,
+  "CanCollide": false,
+  "CanQuery": false,
+  "CanTouch": false,
+  "CastShadow": "as the old part",
+  "CollisionFidelity": "Box",
+  "RenderFidelity": "Precise",
+  "DoubleSided": false
+ },
+ "cframe_rule": "newPart.CFrame = oldPart.CFrame * CFrame.new(offset). Move the old welds / Motor6Ds over with C0 (or C1 when the part is Part1) * offset; the offset is under 0.002 stud everywhere so it may also be left out.",
+ "tris": {
+  "before": 5386,
+  "after": 5562,
+  "drawn_after": 5562
+ },
+ "notes": [
+  "MagWell (the small dark plate, a plain Part without a mesh) stays as it is.",
+  "UziClient line 198 uses Mag.Size.Y / 2 to find the bottom of the magazine: old part 0.578, new mesh see size. The point moves by 0.004 stud, not visible."
+ ],
+ "parts": [
+  {
+   "part": "Knob",
+   "mesh": "Knob",
+   "same_mesh_as": null,
+   "size": [
+    0.06191,
+    0.05371,
+    0.28579
+   ],
+   "offset": [
+    0.0,
+    -0.0,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.105,
+    0.0525,
+    0.2415
+   ],
+   "old_mesh_size": [
+    0.06191,
+    0.05371,
+    0.28579
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "5095316879",
+   "tris_before": 356,
+   "tris_after": 356
+  },
+  {
+   "part": "UP2",
+   "mesh": "UP2",
+   "same_mesh_as": null,
+   "size": [
+    0.03551,
+    0.08499,
+    0.0367
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.21,
+    0.0875,
+    0.07
+   ],
+   "old_mesh_size": [
+    0.03551,
+    0.08499,
+    0.0367
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4951531299",
+   "tris_before": 126,
+   "tris_after": 126
+  },
+  {
+   "part": "UP3",
+   "mesh": "UP3",
+   "same_mesh_as": null,
+   "size": [
+    0.06677,
+    0.06654,
+    0.31641
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.126,
+    0.105,
+    0.315
+   ],
+   "old_mesh_size": [
+    0.06677,
+    0.06654,
+    0.31641
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "5095309205",
+   "tris_before": 100,
+   "tris_after": 146
+  },
+  {
+   "part": "Mag",
+   "mesh": "Mag",
+   "same_mesh_as": null,
+   "size": [
+    0.06291,
+    0.58609,
+    0.08678
+   ],
+   "offset": [
+    -0.0,
+    -0.0,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.07,
+    0.5775,
+    0.105
+   ],
+   "old_mesh_size": [
+    0.06291,
+    0.58609,
+    0.08678
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4951514570",
+   "tris_before": 242,
+   "tris_after": 282
+  },
+  {
+   "part": "UP5",
+   "mesh": "UP5",
+   "same_mesh_as": null,
+   "size": [
+    0.02928,
+    0.08732,
+    0.04521
+   ],
+   "offset": [
+    -0.0,
+    -0.0,
+    0.00016,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.21,
+    0.0875,
+    0.07
+   ],
+   "old_mesh_size": [
+    0.02928,
+    0.08732,
+    0.04552
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "4951522273",
+   "tris_before": 66,
+   "tris_after": 134
+  },
+  {
+   "part": "UP8",
+   "mesh": "UP8",
+   "same_mesh_as": null,
+   "size": [
+    0.11489,
+    0.12141,
+    0.25259
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.105,
+    0.0875,
+    0.2415
+   ],
+   "old_mesh_size": [
+    0.11489,
+    0.12141,
+    0.25259
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "5095284863",
+   "tris_before": 598,
+   "tris_after": 724
+  },
+  {
+   "part": "UP6",
+   "mesh": "UP6",
+   "same_mesh_as": null,
+   "size": [
+    0.10352,
+    0.54818,
+    1.00183
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.10353,
+    0.548184,
+    1.001826
+   ],
+   "old_mesh_size": [
+    0.10352,
+    0.54818,
+    1.00183
+   ],
+   "old_class": "MeshPart",
+   "old_mesh_id": "114690835597100",
+   "tris_before": 3898,
+   "tris_after": 3794
+  }
+ ]
+}

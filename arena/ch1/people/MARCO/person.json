@@ -1,0 +1,40 @@
+{
+ "who": "MARCO",
+ "about": "34, older brother, car shop, warm and tired",
+ "skin": [206, 152, 116],
+ "face": {"seed": 3, "point": 0.0, "ew": 0.082, "eh": 0.094, "tilt": -0.045, "lid": 0.019, "brow": 0.034, "bcol": [34, 27, 24], "bin": 0.052, "bmid": 0.07, "bout": 0.04, "bag": 1, "beard": "short", "beardcol": [44, 33, 28], "mouth": 0.225, "bend": 0.012, "mt": 0.018, "lipmark": 0.0},
+ "hair": {"style": "crop", "color": [36, 28, 25], "under_hat": false},
+ "hat": {"type": "cap", "back": true, "color": [128, 46, 38], "worn": 0.7, "thumb": true},
+ "wear": [
+  {"type": "tee", "color": [214, 204, 182]},
+  {"type": "overall", "color": [62, 82, 108], "dirt": 0.4, "collar": "small"}
+ ],
+ "bottom": {"type": "work", "color": [62, 82, 108], "dirt": 0.6},
+ "shoes": {"type": "boots", "color": [72, 52, 38], "dirt": 0.6},
+ "extras": [
+  {"type": "chain", "own": true, "metal": "steel", "on": "inner", "low": 0.5, "wide": 0.22, "hangs": "nut"},
+  {"type": "patch"},
+  {"type": "rag"},
+  {"type": "gloves", "kind": "stains", "color": [30, 27, 26]}
+ ],
+ "build": {
+  "fbx": "MARCO.fbx",
+  "textures": {"C": "MARCO_C.png", "N": "MARCO_N.png", "R": "MARCO_R.png", "F": "MARCO_F.png"},
+  "triangles": 6413,
+  "pixels_per_stud": 165,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.0659, 1.152], "offset": [0.0, 0.0331, 0.002], "triangles": 1270},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0518, 1.9998, 1.116], "offset": [-0.0261, 0.0, 0.006], "triangles": 1122},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0518, 1.9998, 1.104], "offset": [0.0261, 0.0, 0.0], "triangles": 1106},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0457, 2.0222, 1.0916], "offset": [-0.023, 0.0095, 0.0], "triangles": 793},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0457, 2.0222, 1.0916], "offset": [0.023, 0.0095, 0.0], "triangles": 793},
+   "Hair": {"block": "Head", "size": [1.2368, 0.983, 1.2226], "offset": [0.0019, 0.1465, 0.0097], "triangles": 460},
+   "Hat": {"block": "Head", "size": [1.3944, 0.6203, 1.8283], "offset": [0.0, 0.4629, 0.2498], "triangles": 641},
+   "Extra_Chain": {"block": "Torso", "size": [0.4641, 0.6713, 0.0462], "offset": [0.0, 0.6727, -0.5189], "triangles": 168},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.896, 0.995], "offset": [0.0, -0.548, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.896, 0.995], "offset": [0.0, -0.548, 0.0], "triangles": 30}
+  },
+  "soft": true
+ }
+}

@@ -1,0 +1,744 @@
+{
+ "gun": "AKM",
+ "models": [
+  "ReplicatedStorage.AKM_Viewmodel",
+  "ReplicatedStorage.Guns.AKM"
+ ],
+ "fbx": "AKM.fbx",
+ "fbx_axes": "Blender (x,y,z) -> Roblox (-x,z,y), LoadAsset + ScaleTo(0.01) like maps/blender/props.py; set Size from this file anyway",
+ "textures": {
+  "ColorMap": "AKM_Color.png",
+  "NormalMap": "AKM_Normal.png",
+  "RoughnessMap": "AKM_Roughness.png",
+  "MetalnessMap": "AKM_Metalness.png"
+ },
+ "texture_fallback": {
+  "TextureID": "AKM_Color.png",
+  "note": "same colour map on MeshPart.TextureID, MeshPart.Color white"
+ },
+ "surface_appearance": {
+  "AlphaMode": "Opaque",
+  "Color": [
+   255,
+   255,
+   255
+  ]
+ },
+ "common": {
+  "ClassName": "MeshPart",
+  "Color": [
+   255,
+   255,
+   255
+  ],
+  "Material": "SmoothPlastic",
+  "Reflectance": 0,
+  "CanCollide": false,
+  "CanQuery": false,
+  "CanTouch": false,
+  "CastShadow": "as the old part",
+  "CollisionFidelity": "Box",
+  "RenderFidelity": "Precise",
+  "DoubleSided": false
+ },
+ "cframe_rule": "newPart.CFrame = oldPart.CFrame * CFrame.new(offset). Move the old welds / Motor6Ds over with C0 (or C1 when the part is Part1) * offset; the offset is under 0.002 stud everywhere so it may also be left out.",
+ "tris": {
+  "before": 43990,
+  "after": 29524,
+  "drawn_after": 27412
+ },
+ "notes": [
+  "P14 lies exactly inside P12 and P16 exactly inside P10 (doubled already in the old model): keep them with Transparency 1 so nothing is drawn twice.",
+  "No gun script uses the size of an AKM gun part, only of the arms."
+ ],
+ "parts": [
+  {
+   "part": "P1",
+   "mesh": "P1",
+   "same_mesh_as": null,
+   "size": [
+    0.02327,
+    0.06849,
+    0.32434
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    2e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.04125,
+    0.055,
+    0.33
+   ],
+   "old_mesh_size": [
+    0.02327,
+    0.06849,
+    0.3243
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3729398425",
+   "tris_before": 862,
+   "tris_after": 728
+  },
+  {
+   "part": "P2",
+   "mesh": "P2",
+   "same_mesh_as": null,
+   "size": [
+    0.13778,
+    0.22313,
+    0.43655
+   ],
+   "offset": [
+    -0.0,
+    -1e-05,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.13777,
+    0.223152,
+    0.436557
+   ],
+   "old_mesh_size": [
+    0.13778,
+    0.22315,
+    0.43655
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953115301",
+   "tris_before": 2249,
+   "tris_after": 1418
+  },
+  {
+   "part": "P3",
+   "mesh": "P3",
+   "same_mesh_as": null,
+   "size": [
+    0.10024,
+    0.28615,
+    0.02988
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    -2e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.100237,
+    0.286154,
+    0.029904
+   ],
+   "old_mesh_size": [
+    0.10024,
+    0.28615,
+    0.02991
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953262154",
+   "tris_before": 534,
+   "tris_after": 468
+  },
+  {
+   "part": "P4",
+   "mesh": "P4",
+   "same_mesh_as": null,
+   "size": [
+    0.106,
+    0.30221,
+    0.79702
+   ],
+   "offset": [
+    0.0,
+    1e-05,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.105996,
+    0.302181,
+    0.797027
+   ],
+   "old_mesh_size": [
+    0.106,
+    0.30219,
+    0.79702
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953260983",
+   "tris_before": 1061,
+   "tris_after": 947
+  },
+  {
+   "part": "P5",
+   "mesh": "P5",
+   "same_mesh_as": null,
+   "size": [
+    0.1708,
+    0.11814,
+    0.98623
+   ],
+   "offset": [
+    0.00014,
+    -7e-05,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.15125,
+    0.0825,
+    0.8525
+   ],
+   "old_mesh_size": [
+    0.17052,
+    0.11828,
+    0.98623
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3729375093",
+   "tris_before": 2662,
+   "tris_after": 1743
+  },
+  {
+   "part": "Mag",
+   "mesh": "Mag",
+   "same_mesh_as": null,
+   "size": [
+    0.08393,
+    0.55183,
+    0.42073
+   ],
+   "offset": [
+    -0.0,
+    0.0,
+    -9e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.06875,
+    0.55,
+    0.44
+   ],
+   "old_mesh_size": [
+    0.08393,
+    0.55183,
+    0.42091
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953873741",
+   "tris_before": 5963,
+   "tris_after": 3632
+  },
+  {
+   "part": "P7",
+   "mesh": "P7",
+   "same_mesh_as": null,
+   "size": [
+    0.08071,
+    0.28196,
+    0.73138
+   ],
+   "offset": [
+    3e-05,
+    -5e-05,
+    4e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.080652,
+    0.282057,
+    0.73133
+   ],
+   "old_mesh_size": [
+    0.08065,
+    0.28206,
+    0.73133
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953263539",
+   "tris_before": 1846,
+   "tris_after": 1283
+  },
+  {
+   "part": "P8",
+   "mesh": "P8",
+   "same_mesh_as": null,
+   "size": [
+    0.0911,
+    0.21822,
+    0.31346
+   ],
+   "offset": [
+    2e-05,
+    -0.0,
+    -3e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.09625,
+    0.1925,
+    0.4125
+   ],
+   "old_mesh_size": [
+    0.09106,
+    0.21822,
+    0.31342
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3729372906",
+   "tris_before": 1344,
+   "tris_after": 918
+  },
+  {
+   "part": "P9",
+   "mesh": "P9",
+   "same_mesh_as": null,
+   "size": [
+    0.05015,
+    0.04976,
+    0.08637
+   ],
+   "offset": [
+    0.0,
+    4e-05,
+    -1e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.06875,
+    0.055,
+    0.11
+   ],
+   "old_mesh_size": [
+    0.05015,
+    0.04969,
+    0.08631
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953267125",
+   "tris_before": 874,
+   "tris_after": 606
+  },
+  {
+   "part": "P10",
+   "mesh": "P10",
+   "same_mesh_as": null,
+   "size": [
+    0.09544,
+    0.09182,
+    0.5015
+   ],
+   "offset": [
+    -0.0,
+    1e-05,
+    2e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.06875,
+    0.0825,
+    0.517
+   ],
+   "old_mesh_size": [
+    0.09544,
+    0.09186,
+    0.50147
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953118901",
+   "tris_before": 2120,
+   "tris_after": 1330
+  },
+  {
+   "part": "P11",
+   "mesh": "P11",
+   "same_mesh_as": null,
+   "size": [
+    0.08574,
+    0.02851,
+    0.15982
+   ],
+   "offset": [
+    -0.0,
+    4e-05,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.06875,
+    0.055,
+    0.165
+   ],
+   "old_mesh_size": [
+    0.08574,
+    0.02843,
+    0.15982
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3729392567",
+   "tris_before": 758,
+   "tris_after": 482
+  },
+  {
+   "part": "P12",
+   "mesh": "P12",
+   "same_mesh_as": null,
+   "size": [
+    0.11609,
+    0.10047,
+    0.05088
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.12375,
+    0.11,
+    0.055
+   ],
+   "old_mesh_size": [
+    0.11609,
+    0.10047,
+    0.05088
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953306206",
+   "tris_before": 1139,
+   "tris_after": 782
+  },
+  {
+   "part": "P13",
+   "mesh": "P13",
+   "same_mesh_as": null,
+   "size": [
+    0.11321,
+    0.09784,
+    0.64502
+   ],
+   "offset": [
+    -0.0,
+    -1e-05,
+    -1e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.09625,
+    0.11,
+    0.6325
+   ],
+   "old_mesh_size": [
+    0.11321,
+    0.09785,
+    0.64505
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3729371199",
+   "tris_before": 2782,
+   "tris_after": 1880
+  },
+  {
+   "part": "P14",
+   "mesh": "P14",
+   "same_mesh_as": "P12",
+   "size": [
+    0.11609,
+    0.10047,
+    0.05088
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.12375,
+    0.11,
+    0.055
+   ],
+   "old_mesh_size": [
+    0.11609,
+    0.10047,
+    0.05088
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953306206",
+   "tris_before": 1139,
+   "tris_after": 782,
+   "hidden_twin_of": "P12",
+   "transparency": 1
+  },
+  {
+   "part": "P15",
+   "mesh": "P15",
+   "same_mesh_as": null,
+   "size": [
+    0.0826,
+    0.21792,
+    1.04827
+   ],
+   "offset": [
+    0.0,
+    -6e-05,
+    -0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.06325,
+    0.1925,
+    0.968
+   ],
+   "old_mesh_size": [
+    0.0826,
+    0.21781,
+    1.04826
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953446063",
+   "tris_before": 5685,
+   "tris_after": 3831
+  },
+  {
+   "part": "P16",
+   "mesh": "P16",
+   "same_mesh_as": "P10",
+   "size": [
+    0.09544,
+    0.09182,
+    0.5015
+   ],
+   "offset": [
+    -0.0,
+    1e-05,
+    2e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.06875,
+    0.0825,
+    0.517
+   ],
+   "old_mesh_size": [
+    0.09544,
+    0.09186,
+    0.50147
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953118901",
+   "tris_before": 2120,
+   "tris_after": 1330,
+   "hidden_twin_of": "P10",
+   "transparency": 1
+  },
+  {
+   "part": "P17",
+   "mesh": "P17",
+   "same_mesh_as": null,
+   "size": [
+    0.11258,
+    0.32435,
+    0.85506
+   ],
+   "offset": [
+    8e-05,
+    -1e-05,
+    6e-05,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.06875,
+    0.33,
+    0.8525
+   ],
+   "old_mesh_size": [
+    0.11274,
+    0.32403,
+    0.85517
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3729366820",
+   "tris_before": 10000,
+   "tris_after": 6599
+  },
+  {
+   "part": "P18",
+   "mesh": "P18",
+   "same_mesh_as": null,
+   "size": [
+    0.07914,
+    0.31489,
+    0.21441
+   ],
+   "offset": [
+    -0.0,
+    1e-05,
+    0.0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1
+   ],
+   "old_part_size": [
+    0.07914,
+    0.314864,
+    0.214412
+   ],
+   "old_mesh_size": [
+    0.07914,
+    0.31486,
+    0.21441
+   ],
+   "old_class": "Part",
+   "old_mesh_id": "3953256225",
+   "tris_before": 852,
+   "tris_after": 765
+  }
+ ]
+}

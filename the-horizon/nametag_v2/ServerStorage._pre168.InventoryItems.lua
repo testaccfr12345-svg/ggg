@@ -1,0 +1,179 @@
+local Shared = {}
+
+Shared.BACKPACK_SLOTS = 24
+Shared.HOTBAR_SLOTS = 7
+Shared.QUEUE_MAX = 8
+Shared.WEAR_SLOTS = { "Helmet", "Chest", "Gloves", "Legs", "Boots" }
+
+Shared.ITEMS = {
+	planks = { Name = "Planks", Image = "rbxassetid://129088461418397" },
+	stone = { Name = "Stone", Image = "rbxassetid://122804890575974" },
+	leaves = { Name = "Leaves", Image = "rbxassetid://82470519762109" },
+	rope = { Name = "Rope", Image = "rbxassetid://81966258522603", Desc = "Used in most tool recipes." },
+	fiber = { Name = "Fiber", Image = "rbxassetid://113015461498077" },
+	scrap = { Name = "Scrap", Image = "rbxassetid://118791823989532" },
+	plastic = { Name = "Plastic", Image = "rbxassetid://98348879058478" },
+	nails = { Name = "Nails", Image = "rbxassetid://72961033569368", Desc = "Used for building." },
+	hide = { Name = "Hide", Image = "rbxassetid://118631008408737" },
+	cup_clean = { Name = "Clean Water Cup", Image = "rbxassetid://136595056395928", Desc = "Safe drinking water." },
+	cup_sea = { Name = "Seawater Cup", Image = "rbxassetid://118764254337614" },
+	stone_axe = { Name = "Stone Axe", Image = "rbxassetid://110300861855927", Desc = "Chops trees for wood.", Durability = 100, Tool = "Stone Axe" },
+	stone_pickaxe = { Name = "Stone Pickaxe", Image = "rbxassetid://84184771172270", Desc = "Mines stone from rocks.", Durability = 100, Tool = "Stone Pickaxe" },
+	stone_spear = { Name = "Stone Spear", Image = "rbxassetid://138204638081343", Desc = "A long-reach thrusting weapon.", Durability = 100, Tool = "Stone Spear" },
+	wooden_club = { Name = "Wooden Club", Image = "rbxassetid://77083485217621", Desc = "A heavy, simple striking weapon.", Durability = 100, Tool = "Club" },
+	stone_sword = { Name = "Stone Sword", Image = "rbxassetid://88615123507235", Desc = "A basic slashing weapon.", Durability = 100, Tool = "Stone Sword" },
+	torch = { Name = "Torch", Image = "rbxassetid://128672619441958", Desc = "Lights up the dark." },
+	bow = { Name = "Bow", Image = "rbxassetid://130103911939072", Desc = "A wooden bow for firing arrows.", Durability = 100, Tool = "Bow" },
+	stone_arrows = { Name = "Stone Arrows", Image = "rbxassetid://74364960087355", Desc = "Stone-tipped arrows for a bow." },
+	wooden_shield = { Name = "Wooden Shield", Image = "rbxassetid://104624286311499", Desc = "Blocks incoming attacks.", Durability = 100 },
+	building_hammer = { Name = "Building Hammer", Image = "rbxassetid://76759990540222", Desc = "A tool for planning and placing structures.", Durability = 100, Tool = "Hammer" },
+	hide_helmet = { Name = "Hide Helmet", Image = "rbxassetid://117121110655857", Desc = "Leather cap. Armor 2.", Wear = "Helmet", Armor = 2, Durability = 100 },
+	hide_chest = { Name = "Hide Chestplate", Image = "rbxassetid://104913321021217", Desc = "Leather vest. Armor 4.", Wear = "Chest", Armor = 4, Durability = 100 },
+	hide_gloves = { Name = "Hide Gloves", Image = "rbxassetid://75089366205178", Desc = "Leather gloves. Armor 1.", Wear = "Gloves", Armor = 1, Durability = 100 },
+	hide_legs = { Name = "Hide Leggings", Image = "rbxassetid://112153135369550", Desc = "Leather leggings. Armor 3.", Wear = "Legs", Armor = 3, Durability = 100 },
+	hide_boots = { Name = "Hide Boots", Image = "rbxassetid://128266658952321", Desc = "Leather boots. Armor 1.", Wear = "Boots", Armor = 1, Durability = 100 },
+	map = { Name = "Map", Image = "", Desc = "Shows the islands and where you are." },
+	compass = { Name = "Compass", Image = "", Desc = "Points the way while you explore." },
+
+	grappling_hook = { Name = "Grappling Hook", Image = "rbxassetid://102285712083860", Desc = "Fires a hook to pull yourself up.", Tool = "Grappling Hook" },
+	iron_sword = { Name = "Iron Sword", Image = "rbxassetid://78111284241816", Desc = "A strong metal blade.", Durability = 100, Tool = "Iron Sword" },
+	cutlass = { Name = "Cutlass", Image = "rbxassetid://112284488051687", Desc = "A curved pirate blade.", Durability = 100, Tool = "Cutlass" },
+	captain_cutlass = { Name = "Captain Cutlass", Image = "rbxassetid://135758669773644", Desc = "A captain's fine cutlass.", Durability = 100, Tool = "Captain Cutlass" },
+	iron_spear = { Name = "Iron Spear", Image = "rbxassetid://79879936496416", Desc = "A metal-tipped spear.", Durability = 100, Tool = "Iron Spear" },
+	metal_axe = { Name = "Metal Axe", Image = "rbxassetid://125777492394826", Desc = "Chops trees fast.", Durability = 100, Tool = "Metal Axe" },
+	metal_pickaxe = { Name = "Metal Pickaxe", Image = "rbxassetid://140469688295433", Desc = "Mines rock fast.", Durability = 100, Tool = "Metal Pickaxe" },
+	knife = { Name = "Knife", Image = "rbxassetid://137066772736595", Desc = "A small blade.", Durability = 100, Tool = "Knife" },
+	fishing_rod = { Name = "Fishing Rod", Image = "rbxassetid://128362225839181", Desc = "Cast it into the water to catch fish.", Tool = "Fishing Rod" },
+	hoe = { Name = "Hoe", Image = "", Desc = "Tills soil for planting.", Tool = "Hoe" },
+	building_plan = { Name = "Building Plan", Image = "rbxassetid://131151985925398", Desc = "Plan the pieces of your base.", Tool = "Building Plan" },
+	high_stone_wall = { Name = "High External Stone Wall", Image = "rbxassetid://78933244212353", Desc = "A tall stone wall.", Tool = "High External Stone Wall" },
+	high_wood_wall = { Name = "High External Wooden Wall", Image = "rbxassetid://132305955671811", Desc = "A tall wooden wall.", Tool = "High External Wooden Wall" },
+	high_stone_gate = { Name = "High External Stone Gate", Image = "rbxassetid://92726586271337", Desc = "A tall stone gate.", Tool = "High External Stone Gate" },
+	high_wood_gate = { Name = "High External Wooden Gate", Image = "rbxassetid://73690647285641", Desc = "A tall wooden gate.", Tool = "High External Wooden Gate" },
+	wood_barricade = { Name = "Wooden Barricade Cover", Image = "rbxassetid://116047983077857", Desc = "A low wooden cover.", Tool = "Wooden Barricade Cover" },
+
+	raw_meat = { Name = "Raw Meat", Image = "rbxassetid://132967065978289", Desc = "Cook it on a campfire or dry it on a rack." },
+	cooked_meat = { Name = "Cooked Meat", Image = "rbxassetid://121214031929295", Desc = "Cooked over a fire." },
+	spoiled_food = { Name = "Spoiled Food", Image = "rbxassetid://126648767821539", Desc = "Gone bad. Good for the compost bin." },
+	jerky = { Name = "Jerky", Image = "", Desc = "Dried meat. Keeps for a long time." },
+	fertilizer = { Name = "Fertilizer", Image = "", Desc = "Helps crops grow." },
+	metal_ore = { Name = "Metal Ore", Image = "rbxassetid://120363095737311", Desc = "Smelt it in a forge." },
+	metal_ingot = { Name = "Metal Ingot", Image = "rbxassetid://120251139279768", Desc = "Smelted metal." },
+	raw_fish = { Name = "Raw Fish", Image = "rbxassetid://75522883477679", Desc = "Cook it on a campfire." },
+	raw_clownfish = { Name = "Raw Clownfish", Image = "rbxassetid://124193573749956", Desc = "Cook it on a campfire." },
+	raw_blue_tang = { Name = "Raw Blue Tang", Image = "rbxassetid://136113339450277", Desc = "Cook it on a campfire." },
+	raw_damsel = { Name = "Raw Yellowbelly Damsel", Image = "rbxassetid://104950596914823", Desc = "Cook it on a campfire." },
+	raw_sergeant_major = { Name = "Raw Sergeant Major", Image = "rbxassetid://118924954387782", Desc = "Cook it on a campfire." },
+	cooked_fish = { Name = "Cooked Fish", Image = "rbxassetid://76633596253258", Desc = "Cooked over a fire." },
+	cooked_clownfish = { Name = "Cooked Clownfish", Image = "rbxassetid://132052099846055", Desc = "Cooked over a fire." },
+	cooked_blue_tang = { Name = "Cooked Blue Tang", Image = "rbxassetid://73714496568156", Desc = "Cooked over a fire." },
+	cooked_damsel = { Name = "Cooked Yellowbelly Damsel", Image = "rbxassetid://107586290778062", Desc = "Cooked over a fire." },
+	cooked_sergeant_major = { Name = "Cooked Sergeant Major", Image = "rbxassetid://104114599816258", Desc = "Cooked over a fire." },
+}
+
+Shared.FISH_ITEM = { ["Raw Fish"] = "raw_fish", ["Clownfish"] = "raw_clownfish", ["Blue Tang"] = "raw_blue_tang", ["Yellowbelly Damsel"] = "raw_damsel", ["Sergeant Major"] = "raw_sergeant_major" }
+
+Shared.RECIPES = {
+	Tools = {
+		{ id = "stone_pickaxe", mats = { { "planks", 4 }, { "stone", 4 }, { "rope", 2 } } },
+		{ id = "stone_axe", mats = { { "planks", 3 }, { "stone", 4 }, { "rope", 2 } } },
+		{ id = "stone_spear", mats = { { "planks", 3 }, { "stone", 1 }, { "rope", 1 } } },
+		{ id = "wooden_club", mats = { { "planks", 3 }, { "rope", 1 } } },
+		{ id = "stone_sword", mats = { { "planks", 3 }, { "stone", 5 }, { "rope", 2 } } },
+		{ id = "torch", mats = { { "planks", 1 }, { "leaves", 4 }, { "rope", 1 } } },
+		{ id = "bow", mats = nil },
+		{ id = "stone_arrows", mats = nil },
+		{ id = "building_hammer", mats = nil },
+	},
+	Resources = {
+		{ id = "rope", mats = { { "leaves", 3 } } },
+		{ id = "nails", mats = { { "scrap", 1 } } },
+	},
+	Consumables = {
+		{ id = "cup_clean", mats = nil },
+	},
+}
+
+Shared.CRAFT_TIME = {
+	stone_pickaxe = 4, stone_axe = 4, stone_spear = 3, wooden_club = 2.5, stone_sword = 5,
+	torch = 2, rope = 1.5, nails = 1,
+}
+
+Shared.START_ITEMS = { { "planks", 12 }, { "stone", 9 }, { "leaves", 14 }, { "rope", 3 }, { "fiber", 6 }, { "scrap", 2 }, { "hide", 3 }, { "cup_clean", 1 } }
+
+do
+	local mats = { "planks", "stone", "rope", "leaves", "fiber", "scrap", "hide", "plastic", "nails" }
+	local counts = { 4, 3, 3 }
+	local rng = Random.new(7)
+	local n = 0
+	for tab, name in ipairs({ "Table1", "Table2", "Table3" }) do
+		Shared.RECIPES[name] = {}
+		for _ = 1, counts[tab] do
+			n += 1
+			local id = "table_item_" .. n
+			Shared.ITEMS[id] = { Name = "No name", Image = "", Glyph = "?", Desc = "No description yet." }
+			local list, used = {}, {}
+			for _ = 1, rng:NextInteger(2, 3) do
+				local mat
+				repeat
+					mat = mats[rng:NextInteger(1, #mats)]
+				until not used[mat]
+				used[mat] = true
+				table.insert(list, { mat, rng:NextInteger(1, 6) })
+			end
+			table.insert(Shared.RECIPES[name], { id = id, mats = list })
+		end
+	end
+end
+
+Shared.TOOL_ITEM = {}
+for id, def in pairs(Shared.ITEMS) do
+	if def.Tool then
+		Shared.TOOL_ITEM[def.Tool] = id
+	end
+end
+
+function Shared.findRecipe(id)
+	for _, list in pairs(Shared.RECIPES) do
+		for _, recipe in ipairs(list) do
+			if recipe.id == id then
+				return recipe
+			end
+		end
+	end
+	return nil
+end
+
+local LOOSE_ICONS = {
+	["raw fish"] = "rbxassetid://75522883477679",
+	["clownfish"] = "rbxassetid://124193573749956",
+	["blue tang"] = "rbxassetid://136113339450277",
+	["yellowbelly damsel"] = "rbxassetid://104950596914823",
+	["sergeant major"] = "rbxassetid://118924954387782",
+	["arrow"] = "rbxassetid://74364960087355",
+	["wheat seeds"] = "rbxassetid://133255069134819",
+	["potato seeds"] = "rbxassetid://92418361975838",
+	["berry bush seeds"] = "rbxassetid://117277738217489",
+	["pineapple seeds"] = "rbxassetid://75033328050442",
+	["carrot seeds"] = "rbxassetid://93874106973377",
+}
+
+function Shared.looseName(toolName)
+	local name = toolName:gsub("%s*%[%d+%]$", ""):gsub("%s*%(%d+%)$", ""):gsub("%s+%d+x$", "")
+	return name
+end
+
+function Shared.looseCount(tool)
+	local count = tool:GetAttribute("Count")
+	if type(count) == "number" then
+		return math.max(1, math.floor(count))
+	end
+	local n = tool.Name:match("%[(%d+)%]$") or tool.Name:match("%((%d+)%)$") or tool.Name:match("%s(%d+)x$")
+	return math.max(1, tonumber(n) or 1)
+end
+
+function Shared.looseIcon(name, texture)
+	return LOOSE_ICONS[name:lower()] or texture or ""
+end
+
+return Shared

@@ -1,0 +1,708 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local SoundService = game:GetService("SoundService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local remote = ReplicatedStorage:WaitForChild("StationRemote")
+
+local OUTLINE = Color3.fromRGB(18, 20, 38)
+local NAVY = Color3.fromRGB(52, 64, 130)
+local NAVY_DARK = Color3.fromRGB(30, 36, 78)
+local WHITE = Color3.new(1, 1, 1)
+local BLACK = Color3.new(0, 0, 0)
+local CYAN = Color3.fromRGB(40, 200, 255)
+local GREEN = Color3.fromRGB(88, 214, 70)
+local YELLOW = Color3.fromRGB(255, 204, 40)
+local ORANGE = Color3.fromRGB(255, 140, 40)
+local RED = Color3.fromRGB(240, 70, 80)
+local PURPLE = Color3.fromRGB(160, 90, 255)
+local GREY = Color3.fromRGB(120, 128, 150)
+local FONT = Enum.Font.FredokaOne
+
+local SOUND_IDS = {
+	Click = { id = "rbxasset://sounds/clickfast.wav", volume = 0.5 },
+	Charge = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.35 },
+	Sell = { id = "rbxasset://sounds/snap.mp3", volume = 0.7 },
+	Build = { id = "rbxasset://sounds/bass.wav", volume = 0.7 },
+	Upgrade = { id = "rbxasset://sounds/button.wav", volume = 0.7 },
+	Error = { id = "rbxasset://sounds/switch.wav", volume = 0.6 },
+	Rebirth = { id = "rbxasset://sounds/victory.wav", volume = 0.7 },
+	Whoosh = { id = "rbxasset://sounds/swoosh.wav", volume = 0.6 },
+}
+
+local sounds = {}
+for name, info in pairs(SOUND_IDS) do
+	local sound = Instance.new("Sound")
+	sound.Name = "Station" .. name
+	sound.SoundId = info.id
+	sound.Volume = info.volume
+	sound.Parent = SoundService
+	sounds[name] = sound
+end
+
+local function play(name, speed)
+	local sound = sounds[name]
+	if not sound then return end
+	sound.PlaybackSpeed = speed or 1
+	sound.TimePosition = 0
+	sound:Play()
+end
+
+local function new(className, props, parent)
+	local instance = Instance.new(className)
+	for key, value in pairs(props) do
+		instance[key] = value
+	end
+	instance.Parent = parent
+	return instance
+end
+
+local function tween(object, time, props, style, direction)
+	local t = TweenService:Create(object, TweenInfo.new(time, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out), props)
+	t:Play()
+	return t
+end
+
+local function corner(parent, radius)
+	return new("UICorner", { CornerRadius = radius == "round" and UDim.new(1, 0) or UDim.new(0, radius) }, parent)
+end
+
+local function formatNumber(n)
+	n = math.floor(n or 0)
+	if n < 1000 then return tostring(n) end
+	local suffixes = { "", "K", "M", "B", "T", "Qa", "Qi" }
+	local index = 1
+	local value = n
+	while value >= 1000 and index < #suffixes do
+		value = value / 1000
+		index = index + 1
+	end
+	if value >= 100 then
+		return string.format("%.0f%s", value, suffixes[index])
+	elseif value >= 10 then
+		return string.format("%.1f%s", value, suffixes[index])
+	end
+	return string.format("%.2f%s", value, suffixes[index])
+end
+
+local function text(parent, str, size, position, textSize, color, thickness, align)
+	local label = new("TextLabel", {
+		BackgroundTransparency = 1,
+		Size = size,
+		Position = position,
+		Text = str,
+		TextSize = textSize,
+		TextColor3 = color or WHITE,
+		Font = FONT,
+		TextXAlignment = align or Enum.TextXAlignment.Center,
+		ZIndex = 6,
+	}, parent)
+	if thickness ~= 0 then
+		new("UIStroke", { Color = OUTLINE, Thickness = thickness or 2.5, LineJoinMode = Enum.LineJoinMode.Round }, label)
+	end
+	return label
+end
+
+local function chunky(parent, size, position, anchor, color, radius, depth)
+	radius = radius or 14
+	depth = depth or 6
+	local holder = new("Frame", {
+		Size = size,
+		Position = position,
+		AnchorPoint = anchor or Vector2.new(0, 0),
+		BackgroundTransparency = 1,
+	}, parent)
+	local edge = new("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = color:Lerp(BLACK, 0.42),
+		BorderSizePixel = 0,
+		ZIndex = 2,
+	}, holder)
+	corner(edge, radius)
+	new("UIStroke", { Color = OUTLINE, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, edge)
+	local face = new("Frame", {
+		Size = UDim2.new(1, 0, 1, -depth),
+		BackgroundColor3 = color,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, holder)
+	corner(face, radius)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(WHITE, Color3.fromRGB(200, 200, 200)) }, face)
+	local gloss = new("Frame", {
+		Size = UDim2.new(1, -14, 0.36, 0),
+		Position = UDim2.fromOffset(7, 5),
+		BackgroundColor3 = WHITE,
+		BackgroundTransparency = 0.8,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+	}, face)
+	corner(gloss, radius == "round" and "round" or math.max(4, radius - 5))
+	local piece = { holder = holder, edge = edge, face = face, depth = depth }
+	piece.setColor = function(newColor)
+		face.BackgroundColor3 = newColor
+		edge.BackgroundColor3 = newColor:Lerp(BLACK, 0.42)
+	end
+	return piece
+end
+
+local function clickable(piece, callback)
+	local button = new("TextButton", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		ZIndex = 10,
+	}, piece.holder)
+	local scale = new("UIScale", { Scale = 1 }, piece.holder)
+	piece.scale = scale
+	local function release()
+		tween(piece.face, 0.12, { Position = UDim2.fromOffset(0, 0) }, Enum.EasingStyle.Back)
+	end
+	button.MouseButton1Down:Connect(function()
+		tween(piece.face, 0.05, { Position = UDim2.fromOffset(0, piece.depth - 2) })
+	end)
+	button.MouseButton1Up:Connect(release)
+	button.MouseLeave:Connect(function()
+		release()
+		tween(scale, 0.15, { Scale = 1 })
+	end)
+	button.MouseEnter:Connect(function()
+		if UserInputService.MouseEnabled then tween(scale, 0.15, { Scale = 1.05 }, Enum.EasingStyle.Back) end
+	end)
+	button.Activated:Connect(function()
+		callback()
+	end)
+	piece.button = button
+	return piece
+end
+
+local function bump(piece, amount)
+	if not piece.scale then return end
+	piece.scale.Scale = amount or 1.12
+	tween(piece.scale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+end
+
+local oldGui = playerGui:FindFirstChild("StationHUD")
+if oldGui then oldGui:Destroy() end
+
+local gui = new("ScreenGui", {
+	Name = "StationHUD",
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	IgnoreGuiInset = false,
+}, playerGui)
+
+local root = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, gui)
+local uiScale = new("UIScale", { Scale = 1 }, root)
+
+local function centerOf(object)
+	local position = object.AbsolutePosition + object.AbsoluteSize / 2 - root.AbsolutePosition
+	return position / uiScale.Scale
+end
+
+local wallet = chunky(root, UDim2.fromOffset(270, 60), UDim2.new(0.5, 0, 0, 6), Vector2.new(0.5, 0), NAVY, 20, 6)
+local walletScale = new("UIScale", { Scale = 1 }, wallet.holder)
+local coin = new("Frame", {
+	Size = UDim2.fromOffset(40, 40),
+	Position = UDim2.fromOffset(9, 7),
+	BackgroundColor3 = YELLOW,
+	BorderSizePixel = 0,
+	ZIndex = 5,
+}, wallet.face)
+corner(coin, "round")
+new("UIStroke", { Color = OUTLINE, Thickness = 3 }, coin)
+new("UIGradient", { Rotation = 90, Color = ColorSequence.new(WHITE, Color3.fromRGB(255, 190, 120)) }, coin)
+text(coin, "$", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 26, WHITE, 2.5)
+local creditsText = text(wallet.face, "0", UDim2.new(1, -66, 1, 0), UDim2.fromOffset(58, 0), 32, WHITE, 3, Enum.TextXAlignment.Left)
+
+local energyBar = new("Frame", {
+	Size = UDim2.fromOffset(340, 32),
+	Position = UDim2.new(0.5, 0, 0, 74),
+	AnchorPoint = Vector2.new(0.5, 0),
+	BackgroundColor3 = NAVY_DARK,
+	BorderSizePixel = 0,
+	ZIndex = 2,
+}, root)
+corner(energyBar, 12)
+new("UIStroke", { Color = OUTLINE, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, energyBar)
+local fillClip = new("Frame", {
+	Size = UDim2.new(1, -8, 1, -8),
+	Position = UDim2.fromOffset(4, 4),
+	BackgroundTransparency = 1,
+	ClipsDescendants = true,
+	ZIndex = 3,
+}, energyBar)
+local fill = new("Frame", {
+	Size = UDim2.fromScale(0, 1),
+	BackgroundColor3 = WHITE,
+	BorderSizePixel = 0,
+	ZIndex = 3,
+}, fillClip)
+corner(fill, 8)
+local fillGradient = new("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(120, 240, 255), Color3.fromRGB(20, 150, 255)) }, fill)
+local energyText = text(energyBar, "ENERGY 0 / 100", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 18, WHITE, 2.5)
+local rateText = text(root, "+0 / SEC", UDim2.fromOffset(340, 22), UDim2.new(0.5, -170, 0, 110), 17, CYAN, 2.5)
+
+local actions = new("Frame", { Size = UDim2.fromOffset(272, 132), BackgroundTransparency = 1 }, root)
+
+local chargePiece = chunky(actions, UDim2.fromOffset(128, 128), UDim2.fromOffset(144, 0), nil, CYAN, "round", 9)
+text(chargePiece.face, "CHARGE", UDim2.new(1, 0, 0, 28), UDim2.new(0, 0, 0.5, -30), 23, WHITE, 3)
+local chargeAmount = text(chargePiece.face, "+1", UDim2.new(1, 0, 0, 24), UDim2.new(0, 0, 0.5, 0), 20, YELLOW, 2.5)
+
+local sellPiece = chunky(actions, UDim2.fromOffset(132, 78), UDim2.fromOffset(0, 50), nil, GREEN, 18, 7)
+text(sellPiece.face, "SELL", UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 6), 27, WHITE, 3)
+local sellValue = text(sellPiece.face, "$0", UDim2.new(1, 0, 0, 22), UDim2.fromOffset(0, 38), 19, YELLOW, 2.5)
+
+local function keyTag(parent, key, position)
+	local tag = new("Frame", {
+		Size = UDim2.fromOffset(26, 26),
+		Position = position,
+		BackgroundColor3 = WHITE,
+		BorderSizePixel = 0,
+		ZIndex = 12,
+	}, parent)
+	corner(tag, 7)
+	new("UIStroke", { Color = OUTLINE, Thickness = 2.5 }, tag)
+	local label = text(tag, key, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 17, OUTLINE, 0)
+	label.ZIndex = 13
+	return tag
+end
+local chargeKey = keyTag(chargePiece.holder, "E", UDim2.new(1, -30, 0, -4))
+local sellKey = keyTag(sellPiece.holder, "Q", UDim2.new(0, -6, 0, -10))
+
+local menu = new("Frame", { Size = UDim2.fromOffset(140, 190), BackgroundTransparency = 1 }, root)
+new("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, menu)
+
+local function menuButton(label, color, order)
+	local piece = chunky(menu, UDim2.fromOffset(140, 54), UDim2.fromOffset(0, 0), nil, color, 16, 6)
+	piece.holder.LayoutOrder = order
+	text(piece.face, label, UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 21, WHITE, 3)
+	return piece
+end
+
+local upgradesPiece = menuButton("UPGRADES", CYAN, 1)
+local rebirthPiece = menuButton("REBIRTH", PURPLE, 2)
+local homePiece = menuButton("HOME", ORANGE, 3)
+
+local rebirthDot = new("Frame", {
+	Size = UDim2.fromOffset(22, 22),
+	Position = UDim2.new(1, -12, 0, -8),
+	BackgroundColor3 = RED,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 12,
+}, rebirthPiece.holder)
+corner(rebirthDot, "round")
+new("UIStroke", { Color = OUTLINE, Thickness = 2.5 }, rebirthDot)
+text(rebirthDot, "!", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 16, WHITE, 0).ZIndex = 13
+
+local touchLayout = nil
+local function applyLayout()
+	local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	if touch == touchLayout then return end
+	touchLayout = touch
+	if touch then
+		actions.AnchorPoint = Vector2.new(1, 0.5)
+		actions.Position = UDim2.new(1, -16, 0.42, 0)
+		menu.AnchorPoint = Vector2.new(0, 0.5)
+		menu.Position = UDim2.new(0, 14, 0.4, 0)
+	else
+		actions.AnchorPoint = Vector2.new(0.5, 1)
+		actions.Position = UDim2.new(0.5, 0, 1, -18)
+		menu.AnchorPoint = Vector2.new(0, 0.5)
+		menu.Position = UDim2.new(0, 16, 0.5, 0)
+	end
+	chargeKey.Visible = not touch
+	sellKey.Visible = not touch
+end
+
+local function fit()
+	local size = gui.AbsoluteSize
+	if size.X <= 0 then return end
+	uiScale.Scale = math.clamp(math.min(size.X / 1100, size.Y / 620), 0.55, 1.3)
+	applyLayout()
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+UserInputService.LastInputTypeChanged:Connect(applyLayout)
+fit()
+
+local toasts = new("Frame", {
+	Size = UDim2.fromOffset(460, 200),
+	Position = UDim2.new(0.5, 0, 0, 140),
+	AnchorPoint = Vector2.new(0.5, 0),
+	BackgroundTransparency = 1,
+}, root)
+new("UIListLayout", { Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, toasts)
+local toastCount = 0
+local TOAST_COLORS = { good = GREEN, bad = RED, info = CYAN, build = ORANGE, rebirth = PURPLE, checkpoint = YELLOW }
+
+local function toast(message, kind)
+	toastCount = toastCount + 1
+	local frame = new("Frame", {
+		Size = UDim2.fromOffset(420, 40),
+		BackgroundColor3 = TOAST_COLORS[kind] or CYAN,
+		BorderSizePixel = 0,
+		LayoutOrder = toastCount,
+		ZIndex = 14,
+	}, toasts)
+	corner(frame, 14)
+	new("UIStroke", { Color = OUTLINE, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, frame)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(WHITE, Color3.fromRGB(200, 200, 200)) }, frame)
+	local label = text(frame, message, UDim2.new(1, -16, 1, 0), UDim2.fromOffset(8, 0), 18, WHITE, 2.5)
+	label.ZIndex = 15
+	label.TextScaled = true
+	new("UITextSizeConstraint", { MaxTextSize = 18, MinTextSize = 10 }, label)
+	local scale = new("UIScale", { Scale = 0.4 }, frame)
+	tween(scale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+	task.delay(2.8, function()
+		if not frame.Parent then return end
+		tween(scale, 0.2, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		task.wait(0.22)
+		frame:Destroy()
+	end)
+	local list = {}
+	for _, child in ipairs(toasts:GetChildren()) do
+		if child:IsA("Frame") then table.insert(list, child) end
+	end
+	table.sort(list, function(a, b) return a.LayoutOrder < b.LayoutOrder end)
+	if #list > 3 then list[1]:Destroy() end
+end
+
+local function floatText(message, color, fromObject)
+	local position = centerOf(fromObject)
+	local floater = text(root, message, UDim2.fromOffset(200, 34), UDim2.fromOffset(position.X - 100 + math.random(-30, 30), position.Y - 50), 26, color, 3)
+	floater.ZIndex = 16
+	floater.Rotation = math.random(-12, 12)
+	local scale = new("UIScale", { Scale = 0.5 }, floater)
+	tween(scale, 0.2, { Scale = 1 }, Enum.EasingStyle.Back)
+	tween(floater, 0.8, { Position = floater.Position + UDim2.fromOffset(0, -80) })
+	task.delay(0.6, function()
+		tween(scale, 0.2, { Scale = 0 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.wait(0.22)
+		floater:Destroy()
+	end)
+end
+
+local function coinBurst(fromObject)
+	local from = centerOf(fromObject)
+	local to = centerOf(coin)
+	for i = 1, 8 do
+		local flying = new("Frame", {
+			Size = UDim2.fromOffset(22, 22),
+			Position = UDim2.fromOffset(from.X, from.Y),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = YELLOW,
+			BorderSizePixel = 0,
+			ZIndex = 17,
+		}, root)
+		corner(flying, "round")
+		new("UIStroke", { Color = OUTLINE, Thickness = 2.5 }, flying)
+		local spread = UDim2.fromOffset(from.X + math.random(-70, 70), from.Y + math.random(-70, 30))
+		tween(flying, 0.22, { Position = spread })
+		task.delay(0.2 + i * 0.03, function()
+			tween(flying, 0.35, { Position = UDim2.fromOffset(to.X, to.Y), Size = UDim2.fromOffset(12, 12) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			task.wait(0.36)
+			flying:Destroy()
+			play("Click", 1.6 + i * 0.05)
+		end)
+	end
+end
+
+local flash = new("Frame", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = WHITE,
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ZIndex = 40,
+}, gui)
+
+local overlay = new("TextButton", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = BLACK,
+	BackgroundTransparency = 1,
+	Text = "",
+	AutoButtonColor = false,
+	Visible = false,
+	ZIndex = 20,
+}, gui)
+local overlayScale = new("UIScale", { Scale = 1 }, overlay)
+
+local openPanel = nil
+
+local function closePanel()
+	if not openPanel then return end
+	local panel = openPanel
+	openPanel = nil
+	play("Whoosh", 1.3)
+	tween(overlay, 0.2, { BackgroundTransparency = 1 })
+	local closing = tween(panel.scale, 0.18, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+	closing.Completed:Connect(function()
+		if openPanel ~= panel then panel.holder.Visible = false end
+		if not openPanel then overlay.Visible = false end
+	end)
+end
+
+local function showPanel(panel)
+	if openPanel == panel then closePanel() return end
+	if openPanel then openPanel.holder.Visible = false end
+	openPanel = panel
+	overlay.Visible = true
+	panel.holder.Visible = true
+	panel.scale.Scale = 0.5
+	play("Whoosh", 1)
+	tween(panel.scale, 0.3, { Scale = uiScale.Scale }, Enum.EasingStyle.Back)
+	tween(overlay, 0.2, { BackgroundTransparency = 0.5 })
+end
+
+overlay.Activated:Connect(closePanel)
+
+local function modal(title, color)
+	local panel = chunky(overlay, UDim2.fromOffset(540, 400), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5), NAVY, 24, 9)
+	panel.holder.Visible = false
+	panel.scale = new("UIScale", { Scale = 1 }, panel.holder)
+	new("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 1 }, panel.holder)
+	local header = new("Frame", {
+		Size = UDim2.new(1, -24, 0, 54),
+		Position = UDim2.fromOffset(12, 12),
+		BackgroundColor3 = color,
+		BorderSizePixel = 0,
+		ZIndex = 5,
+	}, panel.face)
+	corner(header, 16)
+	new("UIStroke", { Color = OUTLINE, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, header)
+	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(WHITE, Color3.fromRGB(200, 200, 200)) }, header)
+	text(header, title, UDim2.new(1, -70, 1, 0), UDim2.fromOffset(18, 0), 30, WHITE, 3, Enum.TextXAlignment.Left)
+	local close = chunky(panel.face, UDim2.fromOffset(46, 46), UDim2.new(1, -62, 0, 16), nil, RED, 12, 5)
+	close.holder.ZIndex = 8
+	text(close.face, "X", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 24, WHITE, 2.5)
+	clickable(close, function()
+		play("Click")
+		closePanel()
+	end)
+	return panel
+end
+
+local upgradesPanel = modal("UPGRADES", CYAN)
+
+local UPGRADE_INFO = {
+	{ kind = "Capacity", title = "BATTERY SIZE", effect = "+50% max energy", color = CYAN },
+	{ kind = "Charge", title = "CHARGE POWER", effect = "+2 energy per tap", color = YELLOW },
+	{ kind = "Sell", title = "ENERGY PRICE", effect = "+20% sell value", color = GREEN },
+}
+
+local upgradeRows = {}
+for index, info in ipairs(UPGRADE_INFO) do
+	local row = new("Frame", {
+		Size = UDim2.new(1, -24, 0, 94),
+		Position = UDim2.fromOffset(12, 78 + (index - 1) * 102),
+		BackgroundColor3 = NAVY_DARK,
+		BorderSizePixel = 0,
+		ZIndex = 5,
+	}, upgradesPanel.face)
+	corner(row, 16)
+	new("UIStroke", { Color = OUTLINE, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, row)
+	local badge = new("Frame", {
+		Size = UDim2.fromOffset(62, 62),
+		Position = UDim2.fromOffset(14, 16),
+		BackgroundColor3 = info.color,
+		BorderSizePixel = 0,
+		ZIndex = 6,
+	}, row)
+	corner(badge, 14)
+	new("UIStroke", { Color = OUTLINE, Thickness = 3 }, badge)
+	local level = text(badge, "0", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 30, WHITE, 3)
+	level.ZIndex = 7
+	text(row, info.title, UDim2.new(1, -270, 0, 28), UDim2.fromOffset(90, 18), 23, WHITE, 2.5, Enum.TextXAlignment.Left)
+	text(row, info.effect, UDim2.new(1, -270, 0, 22), UDim2.fromOffset(90, 50), 17, Color3.fromRGB(190, 205, 255), 2, Enum.TextXAlignment.Left)
+	local buyPiece = chunky(row, UDim2.fromOffset(150, 60), UDim2.new(1, -164, 0, 16), nil, GREEN, 16, 6)
+	buyPiece.holder.ZIndex = 6
+	local price = text(buyPiece.face, "$0", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 24, WHITE, 3)
+	clickable(buyPiece, function()
+		remote:FireServer("Upgrade", info.kind)
+	end)
+	upgradeRows[info.kind] = { level = level, piece = buyPiece, price = price }
+end
+
+local rebirthPanel = modal("REBIRTH", PURPLE)
+local rebirthBox = new("Frame", {
+	Size = UDim2.new(1, -24, 0, 96),
+	Position = UDim2.fromOffset(12, 78),
+	BackgroundColor3 = NAVY_DARK,
+	BorderSizePixel = 0,
+	ZIndex = 5,
+}, rebirthPanel.face)
+corner(rebirthBox, 16)
+new("UIStroke", { Color = OUTLINE, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, rebirthBox)
+local rebirthCount = text(rebirthBox, "REBIRTHS: 0", UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, 12), 22, WHITE, 2.5)
+local rebirthMultiplier = text(rebirthBox, "x1.0  >  x1.5", UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 44), 34, YELLOW, 3)
+local rebirthInfo = text(rebirthPanel.face, "Resets credits, buildings and upgrades.\nYou keep +0.5x energy and money forever!",
+	UDim2.new(1, -40, 0, 56), UDim2.fromOffset(20, 184), 19, WHITE, 2.5)
+rebirthInfo.TextWrapped = true
+local rebirthRequirement = text(rebirthPanel.face, "NEEDS: WARP GATE", UDim2.new(1, -40, 0, 26), UDim2.fromOffset(20, 246), 20, RED, 2.5)
+local rebirthConfirm = chunky(rebirthPanel.face, UDim2.fromOffset(260, 72), UDim2.new(0.5, -130, 0, 286), nil, PURPLE, 20, 7)
+text(rebirthConfirm.face, "REBIRTH!", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), 32, WHITE, 3)
+clickable(rebirthConfirm, function()
+	if player:GetAttribute("CanRebirth") then
+		remote:FireServer("Rebirth")
+		closePanel()
+	else
+		play("Error", 0.7)
+		toast("Build the Warp Gate first!", "bad")
+	end
+end)
+
+local function fitOverlay()
+	if openPanel then openPanel.scale.Scale = uiScale.Scale end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitOverlay)
+overlayScale.Scale = 1
+
+local function doCharge()
+	remote:FireServer("Charge")
+	local energy = player:GetAttribute("Energy") or 0
+	local capacity = math.max(1, player:GetAttribute("Capacity") or 100)
+	if energy >= capacity and not player:GetAttribute("AutoSell") then
+		floatText("FULL! SELL IT", RED, chargePiece.holder)
+		play("Error", 0.9)
+		bump(sellPiece, 1.18)
+	else
+		floatText("+" .. formatNumber(player:GetAttribute("ChargePower") or 1), CYAN, chargePiece.holder)
+		play("Charge", 0.9 + math.clamp(energy / capacity, 0, 1) * 0.7)
+	end
+	bump(chargePiece, 0.9)
+end
+
+local function doSell()
+	if (player:GetAttribute("Energy") or 0) < 1 then
+		play("Error", 0.7)
+		toast("No energy yet! Tap CHARGE first", "bad")
+		return
+	end
+	remote:FireServer("Sell")
+	bump(sellPiece, 0.9)
+end
+
+clickable(chargePiece, doCharge)
+clickable(sellPiece, doSell)
+clickable(upgradesPiece, function()
+	play("Click")
+	showPanel(upgradesPanel)
+end)
+clickable(rebirthPiece, function()
+	play("Click")
+	showPanel(rebirthPanel)
+end)
+clickable(homePiece, function()
+	play("Whoosh", 1.2)
+	remote:FireServer("Home")
+end)
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then return end
+	if input.KeyCode == Enum.KeyCode.E then
+		doCharge()
+	elseif input.KeyCode == Enum.KeyCode.Q then
+		doSell()
+	end
+end)
+
+local shownCredits = 0
+local targetCredits = 0
+local lastCredits = nil
+
+local function refresh()
+	local credits = player:GetAttribute("Credits") or 0
+	local energy = player:GetAttribute("Energy") or 0
+	local capacity = math.max(1, player:GetAttribute("Capacity") or 100)
+	local rate = player:GetAttribute("Rate") or 0
+	local sell = player:GetAttribute("SellValue") or 1
+	local rebirths = player:GetAttribute("Rebirths") or 0
+	local multiplier = player:GetAttribute("Multiplier") or 1
+	local canRebirth = player:GetAttribute("CanRebirth") == true
+
+	if lastCredits and credits > lastCredits then
+		walletScale.Scale = 1.1
+		tween(walletScale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+	end
+	lastCredits = credits
+	targetCredits = credits
+
+	local ratio = math.clamp(energy / capacity, 0, 1)
+	tween(fill, 0.2, { Size = UDim2.fromScale(ratio, 1) })
+	if ratio >= 1 then
+		fillGradient.Color = ColorSequence.new(Color3.fromRGB(255, 150, 150), RED)
+	else
+		fillGradient.Color = ColorSequence.new(Color3.fromRGB(120, 240, 255), Color3.fromRGB(20, 150, 255))
+	end
+	energyText.Text = (ratio >= 1 and "FULL " or "ENERGY ") .. formatNumber(energy) .. " / " .. formatNumber(capacity)
+	rateText.Text = "+" .. formatNumber(rate) .. " / SEC" .. (player:GetAttribute("AutoSell") and "   AUTO-SELL ON" or "")
+	chargeAmount.Text = "+" .. formatNumber(player:GetAttribute("ChargePower") or 1)
+	sellValue.Text = "$" .. formatNumber(energy * sell)
+	sellPiece.setColor(energy >= 1 and GREEN or GREY)
+
+	for kind, row in pairs(upgradeRows) do
+		local level = player:GetAttribute(kind .. "Level") or 0
+		local cost = player:GetAttribute(kind .. "Cost") or 0
+		row.level.Text = tostring(level)
+		row.price.Text = "$" .. formatNumber(cost)
+		row.piece.setColor(credits >= cost and GREEN or GREY)
+	end
+
+	rebirthCount.Text = "REBIRTHS: " .. rebirths
+	rebirthMultiplier.Text = string.format("x%.1f  >  x%.1f", multiplier, multiplier + 0.5)
+	rebirthRequirement.Text = canRebirth and "WARP GATE READY!" or "NEEDS: WARP GATE"
+	rebirthRequirement.TextColor3 = canRebirth and GREEN or RED
+	rebirthConfirm.setColor(canRebirth and PURPLE or GREY)
+	rebirthDot.Visible = canRebirth
+end
+
+player.AttributeChanged:Connect(refresh)
+refresh()
+
+RunService.RenderStepped:Connect(function(dt)
+	shownCredits = shownCredits + (targetCredits - shownCredits) * math.clamp(dt * 10, 0, 1)
+	if math.abs(targetCredits - shownCredits) < 1 then shownCredits = targetCredits end
+	creditsText.Text = formatNumber(shownCredits)
+	if rebirthDot.Visible then
+		local pulse = 1 + math.sin(os.clock() * 6) * 0.12
+		rebirthDot.Size = UDim2.fromOffset(22 * pulse, 22 * pulse)
+	end
+end)
+
+remote.OnClientEvent:Connect(function(kind, a, b)
+	if kind == "Notify" then
+		toast(a, b)
+		play(b == "bad" and "Error" or "Upgrade", b == "bad" and 0.7 or 1.2)
+	elseif kind == "Built" then
+		toast("BUILT: " .. string.upper(a) .. "!", "build")
+		play("Build", 1.1)
+	elseif kind == "Sold" then
+		floatText("+$" .. formatNumber(a), GREEN, b and wallet.holder or sellPiece.holder)
+		play("Sell", 1.1)
+		if not b then coinBurst(sellPiece.holder) end
+	elseif kind == "Upgraded" then
+		toast("UPGRADED TO LEVEL " .. b .. "!", "good")
+		play("Upgrade", 1.3)
+	elseif kind == "Rebirthed" then
+		toast("REBIRTH " .. a .. "! NOW x" .. string.format("%.1f", b), "rebirth")
+		play("Rebirth")
+		flash.BackgroundTransparency = 0
+		tween(flash, 0.8, { BackgroundTransparency = 1 })
+	elseif kind == "Checkpoint" then
+		toast("CHECKPOINT: " .. a, "checkpoint")
+		play("Charge", 1.5)
+	elseif kind == "Fell" then
+		toast("You fell! Back to your checkpoint", "info")
+		play("Whoosh", 0.8)
+	end
+end)
+
+task.delay(2, function()
+	toast("Step on the glowing pads to build!", "info")
+	task.wait(1.2)
+	toast("Tap CHARGE for energy, then SELL it!", "info")
+end)

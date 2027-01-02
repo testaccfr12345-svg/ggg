@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0c0f0e; font-family: 'Patrick Hand', cursive; color: #EDE8DC; }
+  .wrap { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .row { display: flex; align-items: center; gap: 22px; }
+  .tag { width: 210px; font-size: 28px; line-height: 1.1; }
+  .tag small { display: block; font-size: 17px; opacity: 0.65; margin-top: 4px; }
+  .cell { width: 170px; height: 170px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(180deg, #8fa79b 0%, #8fa79b 48%, #55704d 49%, #41593a 100%); }
+  .cell span { font-size: 16px; opacity: 0.8; }
+  .btn { width: 108px; height: 108px; border-radius: 50%; background: rgba(16,21,19,0.5); box-shadow: inset 0 0 0 2px rgba(237,232,220,0.25);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .btn.on { box-shadow: inset 0 0 0 2px #EDE8DC; }
+  .btn.gold { box-shadow: inset 0 0 0 2px #E9B949; }
+  .lab { font-size: 30px; line-height: 22px; margin-top: 4px; }
+  .hud { position: relative; width: 448px; height: 207px; border-radius: 12px; overflow: hidden;
+    background: linear-gradient(180deg, #7d9a95 0%, #9db3a8 40%, #5c7a52 41%, #41593a 100%); }
+  .mini { position: absolute; border-radius: 50%; background: rgba(16,21,19,0.5); box-shadow: inset 0 0 0 1px rgba(237,232,220,0.25);
+    transform: translate(-50%,-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; line-height: 6px; }
+  .dot { position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff; }
+  .hot { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); display: flex; gap: 2px; }
+  .hot i { width: 22px; height: 22px; border-radius: 4px; background: rgba(0,0,0,0.41); display: block; }
+</style>
+</head>
+<body>
+<div class="wrap" id="w"></div>
+<script>
+const ICONS = {
+  A: (c) => `<svg width="38" height="38" viewBox="0 0 25 25" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15.2 15.2 L21 21" stroke-width="2.8"/><path d="M10.5 7.8 V13.2 M7.8 10.5 H13.2"/></svg>`,
+  B: (c) => `<svg width="38" height="38" viewBox="0 0 25 25" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><circle cx="12.5" cy="12.5" r="7.5"/><path d="M12.5 2.5 V7 M12.5 18 V22.5 M2.5 12.5 H7 M18 12.5 H22.5"/><circle cx="12.5" cy="12.5" r="1" fill="${c}" stroke="none"/></svg>`,
+  C: (c) => `<svg width="38" height="38" viewBox="0 0 25 25" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9 V4 H9 M16 4 H21 V9 M21 16 V21 H16 M9 21 H4 V16"/><circle cx="12.5" cy="12.5" r="1.4" fill="${c}" stroke="none"/></svg>`,
+  D: (c) => `<svg width="38" height="38" viewBox="0 0 25 25" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><circle cx="12.5" cy="12.5" r="9"/><circle cx="12.5" cy="12.5" r="5"/><circle cx="12.5" cy="12.5" r="1.3" fill="${c}" stroke="none"/></svg>`,
+};
+const NAMES = {
+  A: ["Magnifier +", "zoom-in glass, like a map zoom"],
+  B: ["Scope", "sniper scope circle with 4 ticks"],
+  C: ["Focus frame", "camera focus corners + dot"],
+  D: ["Target", "rings like an archery target"],
+};
+function big(k, state) {
+  const cls = state === "on" ? "btn on" : state === "gold" ? "btn gold" : "btn";
+  const col = state === "gold" ? "#E9B949" : "#fff";
+  return `<div class="cell"><div class="${cls}">${ICONS[k](col)}<div class="lab"${state === "gold" ? ' style="color:#E9B949"' : ""}>Zoom</div></div><span>${state === "off" ? "off" : state === "on" ? "on (white rim)" : "on (yellow)"}</span></div>`;
+}
+function hud(k) {
+  const W = 400, H = 207, s = 0.5;
+  const at = (r, b) => `left:${24 + W - r * s}px;top:${H - b * s}px`;
+  const m = (r, b, d, html) => `<div class="mini" style="${at(r, b)};width:${d * s}px;height:${d * s}px">${html}</div>`;
+  const z = ICONS[k]("#fff").replace('width="38" height="38"', 'width="10" height="10"');
+  return `<div class="hud"><div class="dot"></div><div class="hot">${"<i></i>".repeat(6)}</div>
+    ${m(48, 46, 70, "Jump")}${m(67, 133, 58, "Sprint")}${m(124, 28, 54, "Crouch")}${m(130, 100, 54, z + "Zoom")}</div>`;
+}
+document.getElementById("w").innerHTML = ["A", "B", "C", "D"].map(k =>
+  `<div class="row"><div class="tag">${k}. ${NAMES[k][0]}<small>${NAMES[k][1]}</small></div>${big(k, "off")}${big(k, "on")}${big(k, "gold")}${hud(k)}</div>`).join("");
+</script>
+</body>
+</html>

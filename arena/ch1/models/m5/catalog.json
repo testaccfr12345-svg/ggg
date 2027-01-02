@@ -1,0 +1,1165 @@
+{
+ "BeamBlack10": {
+  "meshes": {
+   "Beam": {
+    "set": "P5_Beam",
+    "mat": "Wood"
+   }
+  },
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "BeamBlack20": {
+  "meshes": {
+   "Beam": {
+    "set": "P5_Beam",
+    "mat": "Wood"
+   }
+  },
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "BeamBlackBrace": {
+  "meshes": {
+   "Brace": {
+    "set": "P5_Beam",
+    "mat": "Wood"
+   }
+  },
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "BeamBlackPost": {
+  "meshes": {
+   "Post": {
+    "set": "P5_Beam",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     9.4,
+     0.0
+    ],
+    "size": [
+     1.3,
+     18.8,
+     1.3
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "CalendarFriday": {
+  "meshes": {
+   "Page": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cardboard"
+  },
+  "shadow": true
+ },
+ "CalendarShop": {
+  "meshes": {
+   "Page": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cardboard"
+  },
+  "shadow": true
+ },
+ "CameraBox": {
+  "meshes": {
+   "Box": {
+    "set": "P5_Metal",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "P5_Metal",
+    "mat": "Metal"
+   },
+   "Led": {
+    "neon": [
+     90,
+     230,
+     120
+    ]
+   },
+   "LedBad": {
+    "neon": [
+     235,
+     60,
+     46
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.0,
+     0.34
+    ],
+    "size": [
+     1.6,
+     2.2,
+     0.68
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "metal"
+  },
+  "shadow": true
+ },
+ "DrainFoot": {
+  "meshes": {
+   "Pipe": {
+    "set": "P5_Metal",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.8,
+     0.55
+    ],
+    "size": [
+     0.5,
+     1.6,
+     0.9
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "metal"
+  },
+  "shadow": true
+ },
+ "DrainPipe": {
+  "meshes": {
+   "Pipe": {
+    "set": "P5_Metal",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     5.0,
+     0.42
+    ],
+    "size": [
+     0.44,
+     10.0,
+     0.5
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "metal"
+  },
+  "shadow": true
+ },
+ "DrainTop": {
+  "meshes": {
+   "Pipe": {
+    "set": "P5_Metal",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.2,
+     0.5
+    ],
+    "size": [
+     1.4,
+     1.2,
+     1.0
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "metal"
+  },
+  "shadow": true
+ },
+ "DryingRack": {
+  "meshes": {
+   "Rack": {
+    "set": "P5_Wood",
+    "mat": "Wood"
+   },
+   "Sheets": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.75,
+     0.0
+    ],
+    "size": [
+     3.4,
+     5.5,
+     2.7
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "metal"
+  },
+  "shadow": true
+ },
+ "EnvelopeShelf": {
+  "meshes": {
+   "Shelf": {
+    "set": "P5_Wood",
+    "mat": "Wood"
+   },
+   "Envelopes": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   },
+   "PrintShop": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   },
+   "Cards": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     3.3,
+     0.68
+    ],
+    "size": [
+     8.6,
+     6.6,
+     1.36
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "ImposingTable": {
+  "meshes": {
+   "Table": {
+    "set": "P5_Wood",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.8,
+     0.0
+    ],
+    "size": [
+     6.0,
+     0.5,
+     3.2
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.7,
+     0.0
+    ],
+    "size": [
+     5.6,
+     1.1,
+     2.8
+    ]
+   },
+   {
+    "at": [
+     -2.68,
+     1.4,
+     0.0
+    ],
+    "size": [
+     0.5,
+     2.8,
+     3.0
+    ]
+   },
+   {
+    "at": [
+     2.68,
+     1.4,
+     0.0
+    ],
+    "size": [
+     0.5,
+     2.8,
+     3.0
+    ]
+   }
+  ],
+  "solidMat": "Slate",
+  "attr": {
+   "Kind": "stone"
+  },
+  "shadow": true
+ },
+ "InkCans": {
+  "meshes": {
+   "Cans": {
+    "set": "P5_Wood",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.5,
+     -0.05
+    ],
+    "size": [
+     1.7,
+     1.0,
+     1.2
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "metal"
+  },
+  "shadow": true
+ },
+ "LampPress": {
+  "meshes": {
+   "Hook": {
+    "set": "P5_Metal",
+    "mat": "Metal"
+   },
+   "Swing": {
+    "set": "P5_Metal",
+    "mat": "Metal"
+   },
+   "Bulb": {
+    "neon": [
+     255,
+     226,
+     170
+    ]
+   }
+  },
+  "attr": {
+   "Kind": "lamp"
+  },
+  "shadow": true
+ },
+ "MainSwitch": {
+  "meshes": {
+   "Box": {
+    "set": "P5_Metal",
+    "mat": "Metal"
+   },
+   "Lever": {
+    "set": "P5_Metal",
+    "mat": "Metal"
+   },
+   "Lamp": {
+    "neon": [
+     255,
+     96,
+     60
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.0,
+     0.33
+    ],
+    "size": [
+     1.8,
+     2.6,
+     0.66
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "metal"
+  },
+  "shadow": true
+ },
+ "NameWall": {
+  "meshes": {
+   "Frame": {
+    "set": "P5_Front",
+    "mat": "Wood"
+   },
+   "Painted": {
+    "set": "P5_NamePainted",
+    "mat": "Concrete"
+   },
+   "Half": {
+    "set": "P5_NameHalf",
+    "mat": "Concrete"
+   },
+   "Readable": {
+    "set": "P5_NameReadable",
+    "mat": "Concrete"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.6,
+     0.1
+    ],
+    "size": [
+     12.7,
+     5.2,
+     0.2
+    ]
+   }
+  ],
+  "solidMat": "Slate",
+  "attr": {
+   "Kind": "stone"
+  },
+  "shadow": true
+ },
+ "PaperPallet": {
+  "meshes": {
+   "Stack": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   },
+   "Skid": {
+    "set": "P5_Beam",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.6,
+     0.0
+    ],
+    "size": [
+     4.0,
+     3.2,
+     3.2
+    ]
+   }
+  ],
+  "solidMat": "Cardboard",
+  "attr": {
+   "Kind": "cardboard"
+  },
+  "shadow": true
+ },
+ "PaperReam": {
+  "meshes": {
+   "Ream": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cardboard"
+  },
+  "shadow": true
+ },
+ "PaperReams": {
+  "meshes": {
+   "Reams": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.6,
+     0.0
+    ],
+    "size": [
+     2.4,
+     1.2,
+     1.6
+    ]
+   }
+  ],
+  "solidMat": "Cardboard",
+  "attr": {
+   "Kind": "cardboard"
+  },
+  "shadow": true
+ },
+ "PaperRoll": {
+  "meshes": {
+   "Roll": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.1,
+     0.0
+    ],
+    "size": [
+     3.32,
+     2.0,
+     1.9
+    ]
+   }
+  ],
+  "solidMat": "Cardboard",
+  "attr": {
+   "Kind": "cardboard"
+  },
+  "shadow": true
+ },
+ "PaperRolls": {
+  "meshes": {
+   "Rolls": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.1,
+     0.0
+    ],
+    "size": [
+     3.5,
+     2.2,
+     4.3
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     2.9,
+     0.0
+    ],
+    "size": [
+     3.4,
+     2.0,
+     1.9
+    ]
+   }
+  ],
+  "solidMat": "Cardboard",
+  "attr": {
+   "Kind": "cardboard"
+  },
+  "shadow": true
+ },
+ "PistolCase": {
+  "meshes": {
+   "Box": {
+    "set": "P5_Metal",
+    "mat": "Wood"
+   },
+   "Lid": {
+    "set": "P5_Metal",
+    "mat": "Wood"
+   },
+   "Card": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.26,
+     0.0
+    ],
+    "size": [
+     2.16,
+     0.52,
+     1.96
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "PlasticCover": {
+  "meshes": {
+   "Sheet": {
+    "set": "P5_Plastic",
+    "mat": "Plastic",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.75,
+     0.0
+    ],
+    "size": [
+     3.9,
+     3.5,
+     3.0
+    ]
+   }
+  ],
+  "solidMat": "Fabric",
+  "attr": {
+   "Kind": "cloth",
+   "DoubleSided": true
+  },
+  "double": true
+ },
+ "PlasticSheet": {
+  "meshes": {
+   "Sheet": {
+    "set": "P5_Plastic",
+    "mat": "Plastic",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "Batten": {
+    "mat": "Wood",
+    "col": [
+     112,
+     92,
+     68
+    ]
+   },
+   "Cords": {
+    "mat": "Fabric",
+    "col": [
+     150,
+     140,
+     118
+    ]
+   }
+  },
+  "attr": {
+   "Kind": "cloth",
+   "DoubleSided": true
+  },
+  "double": true
+ },
+ "PlasticSlit": {
+  "meshes": {
+   "Left": {
+    "set": "P5_Plastic",
+    "mat": "Plastic",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "Right": {
+    "set": "P5_Plastic",
+    "mat": "Plastic",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "Batten": {
+    "mat": "Wood",
+    "col": [
+     112,
+     92,
+     68
+    ]
+   },
+   "Cords": {
+    "mat": "Fabric",
+    "col": [
+     150,
+     140,
+     118
+    ]
+   }
+  },
+  "attr": {
+   "Kind": "cloth",
+   "DoubleSided": true
+  },
+  "double": true
+ },
+ "PressOld": {
+  "meshes": {
+   "Frame": {
+    "set": "P5_Press",
+    "mat": "Metal"
+   },
+   "Tables": {
+    "set": "P5_PressTable",
+    "mat": "Metal"
+   },
+   "Flywheel": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "Cylinder": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "Idler": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "Bed": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "Flyer": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "FeedArm": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "RollA": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "RollB": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "RollC": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "RollD": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "RollE": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "Belt": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "Pulley": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "Lever": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   },
+   "Pile": {
+    "set": "P5_PressMove",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -0.15,
+     1.55,
+     0.0
+    ],
+    "size": [
+     10.0,
+     3.1,
+     4.1
+    ]
+   },
+   {
+    "at": [
+     0.2,
+     4.2,
+     0.0
+    ],
+    "size": [
+     3.4,
+     2.4,
+     4.2
+    ]
+   },
+   {
+    "at": [
+     3.4,
+     5.0,
+     0.0
+    ],
+    "size": [
+     4.4,
+     3.4,
+     4.0
+    ]
+   },
+   {
+    "at": [
+     -5.85,
+     1.95,
+     0.0
+    ],
+    "size": [
+     2.4,
+     3.9,
+     4.0
+    ]
+   },
+   {
+    "at": [
+     3.45,
+     2.0,
+     2.95
+    ],
+    "size": [
+     3.6,
+     3.7,
+     1.0
+    ]
+   },
+   {
+    "at": [
+     5.8,
+     0.75,
+     2.65
+    ],
+    "size": [
+     1.4,
+     1.5,
+     1.6
+    ]
+   },
+   {
+    "at": [
+     -0.55,
+     0.33,
+     2.75
+    ],
+    "size": [
+     3.5,
+     0.66,
+     1.3
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "metal",
+   "Cycle": 2.4
+  },
+  "shadow": true
+ },
+ "PrintSheet": {
+  "meshes": {
+   "Sheet": {
+    "set": "P5_Paper",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cardboard"
+  },
+  "shadow": true
+ },
+ "ShopFrontWhite": {
+  "meshes": {
+   "Front": {
+    "set": "P5_Front",
+    "mat": "Wood"
+   },
+   "Glass": {
+    "set": "P5_Front",
+    "mat": "Wood"
+   },
+   "Door": {
+    "set": "P5_Front",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -3.4,
+     6.5,
+     0.45
+    ],
+    "size": [
+     13.2,
+     13.0,
+     0.9
+    ]
+   },
+   {
+    "at": [
+     9.28,
+     6.5,
+     0.45
+    ],
+    "size": [
+     1.1,
+     13.0,
+     0.9
+    ]
+   },
+   {
+    "at": [
+     6.25,
+     10.9,
+     0.45
+    ],
+    "size": [
+     4.6,
+     4.4,
+     0.9
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "Skylight": {
+  "meshes": {
+   "Frame": {
+    "set": "P5_Beam",
+    "mat": "Wood"
+   },
+   "WingA": {
+    "set": "P5_Beam",
+    "mat": "Wood"
+   },
+   "GlassA": {
+    "mat": "Glass",
+    "col": [
+     120,
+     134,
+     138
+    ],
+    "tr": 0.55
+   },
+   "WingB": {
+    "set": "P5_Beam",
+    "mat": "Wood"
+   },
+   "GlassB": {
+    "mat": "Glass",
+    "col": [
+     120,
+     134,
+     138
+    ],
+    "tr": 0.55
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -2.85,
+     0.45,
+     0.0
+    ],
+    "size": [
+     0.5,
+     0.9,
+     8.2
+    ]
+   },
+   {
+    "at": [
+     2.85,
+     0.45,
+     0.0
+    ],
+    "size": [
+     0.5,
+     0.9,
+     8.2
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.45,
+     3.95
+    ],
+    "size": [
+     5.2,
+     0.9,
+     0.5
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.45,
+     -3.95
+    ],
+    "size": [
+     5.2,
+     0.9,
+     0.5
+    ]
+   }
+  ],
+  "solidMat": "Glass",
+  "attr": {
+   "Kind": "glass"
+  },
+  "shadow": true
+ },
+ "TypeCabinet": {
+  "meshes": {
+   "Cabinet": {
+    "set": "P5_Wood",
+    "mat": "Wood"
+   },
+   "Drawer": {
+    "set": "P5_Wood",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.95,
+     0.0
+    ],
+    "size": [
+     4.6,
+     3.9,
+     2.3
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "TypeCase": {
+  "meshes": {
+   "Case": {
+    "set": "P5_Wood",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.1,
+     0.0
+    ],
+    "size": [
+     3.2,
+     0.2,
+     1.9
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "WallPhone": {
+  "meshes": {
+   "Body": {
+    "set": "P5_Metal",
+    "mat": "Plastic"
+   },
+   "Dial": {
+    "set": "P5_Metal",
+    "mat": "Plastic"
+   },
+   "Handset": {
+    "set": "P5_Metal",
+    "mat": "Plastic"
+   },
+   "Cord": {
+    "set": "P5_Metal",
+    "mat": "Plastic"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.0,
+     0.2
+    ],
+    "size": [
+     1.08,
+     1.72,
+     0.4
+    ]
+   }
+  ],
+  "solidMat": "Plastic",
+  "attr": {
+   "Kind": "plastic"
+  },
+  "shadow": true
+ }
+}

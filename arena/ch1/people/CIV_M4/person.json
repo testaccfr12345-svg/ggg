@@ -1,0 +1,33 @@
+{
+ "who": "CIV_M4",
+ "about": "man in a green check shirt",
+ "skin": [214, 166, 132],
+ "face": {"seed": 34, "eh": 0.088, "tilt": -0.03, "brow": 0.036, "bcol": [112, 80, 54], "bin": 0.046, "bmid": 0.064, "bout": 0.04, "beard": "short", "beardcol": [122, 86, 58], "mouth": 0.22, "bend": 0.01},
+ "hair": {"style": "combed", "color": [122, 86, 58]},
+ "wear": [
+  {"type": "shirt", "color": [104, 142, 104], "collar": "open", "vee": 0.62, "vw": 0.25, "sleeves": "short", "pattern": ["check", [222, 218, 200], 0.26, 0.6]}
+ ],
+ "bottom": {"type": "jeans", "color": [84, 100, 128]},
+ "belt": {"color": [40, 30, 24], "buckle": "steel", "size": [0.26, 0.18]},
+ "shoes": {"type": "boots", "color": [74, 52, 36]},
+ "texture": 512,
+ "faces": 512,
+ "build": {
+  "fbx": "CIV_M4.fbx",
+  "textures": {"C": "CIV_M4_C.png", "N": "CIV_M4_N.png", "R": "CIV_M4_R.png", "F": "CIV_M4_F.png"},
+  "triangles": 5066,
+  "pixels_per_stud": 84,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.0659, 1.174], "offset": [0.0, 0.0331, -0.009], "triangles": 1870},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0438, 1.9998, 1.088], "offset": [-0.0221, 0.0, 0.0], "triangles": 1108},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0438, 1.9998, 1.088], "offset": [0.0221, 0.0, 0.0], "triangles": 1108},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0205, 0.9165, 1.0413], "offset": [-0.0104, 0.5583, 0.0], "triangles": 230},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0205, 0.9165, 1.0413], "offset": [0.0104, 0.5583, 0.0], "triangles": 230},
+   "Hair": {"block": "Head", "size": [1.2965, 1.051, 1.2793], "offset": [0.0033, 0.1805, 0.0126], "triangles": 460},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 1.156, 0.995], "offset": [0.0, -0.418, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 1.156, 0.995], "offset": [0.0, -0.418, 0.0], "triangles": 30}
+  },
+  "soft": true
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "who": "FRIDAY",
+ "about": "only black suit, gloves, umbrella, no face",
+ "noface": true,
+ "skin": [44, 38, 36],
+ "face": {},
+ "hair": {"style": "short", "color": [22, 20, 20]},
+ "wear": [
+  {"type": "shirt", "color": [30, 29, 31], "pockets": [], "buttons": [44, 42, 42]},
+  {"type": "coat", "color": [26, 26, 29], "dirt": 0, "open": 0.02, "vee": 0.2, "vw": 0.24, "buttons": [48, 46, 46]}
+ ],
+ "bottom": {"type": "trousers", "cloth": "wool", "color": [26, 26, 29], "dirt": 0},
+ "shoes": {"type": "dress", "color": [24, 22, 22], "sole": [16, 15, 15], "dirt": 0},
+ "extras": [
+  {"type": "tie", "color": [18, 18, 20]},
+  {"type": "gloves", "color": [24, 22, 22]},
+  {"type": "umbrella"}
+ ],
+ "build": {
+  "fbx": "FRIDAY.fbx",
+  "textures": {"C": "FRIDAY_C.png", "N": "FRIDAY_N.png", "R": "FRIDAY_R.png"},
+  "triangles": 5575,
+  "pixels_per_stud": 152,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [1.999, 2.0699, 1.159], "offset": [0.0, 0.0351, 0.0055], "triangles": 1528},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0274, 1.9998, 1.084], "offset": [-0.0157, 0.0, 0.0], "triangles": 783},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0274, 1.9998, 1.084], "offset": [0.0157, 0.0, 0.0], "triangles": 783},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0361, 2.0345, 1.0722], "offset": [-0.0181, 0.0117, 0.0], "triangles": 861},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0361, 2.0345, 1.0722], "offset": [0.0181, 0.0117, 0.0], "triangles": 862},
+   "Hair": {"block": "Head", "size": [1.2787, 0.9872, 1.2566], "offset": [0.0027, 0.1974, 0.0167], "triangles": 364},
+   "Prop_Umbrella": {"block": "Right Arm", "size": [3.9, 3.9, 3.3695], "offset": [0.0, -0.86, -1.0953], "triangles": 394}
+  },
+  "soft": true
+ }
+}

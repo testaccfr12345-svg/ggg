@@ -1,0 +1,4 @@
+local RS=game:GetService("RunService") local Enc=game:GetService("EncodingService") local buf,n,fr={},0,0 local ids,c={},0
+local function put(v) n+=1 buf[n]=v end
+RS:BindToRenderStep("Rec2",5001,function() local cam=workspace.CurrentCamera local t=time() for _,p in cam:GetDescendants() do if p:IsA("BasePart") and p.Transparency<1 and p.LocalTransparencyModifier<1 and (p.Name:lower():find("arm") and p.Size.Magnitude>1) then local k=p.Parent.Name.."/"..p.Name if not ids[k] then c+=1 ids[k]=c print("HND N",c,(k:gsub(" ","_"))) end local r=cam.CFrame:ToObjectSpace(p.CFrame) local ax,an=r:ToAxisAngle() for _,v in {ids[k],t,r.X,r.Y,r.Z,ax.X*an,ax.Y*an,ax.Z*an,p.Size.Y} do put(v) end end end
+ fr+=1 if fr%60==0 and n>0 then local b=buffer.create(n*4) for i=1,n do buffer.writef32(b,(i-1)*4,buf[i]) end local x=buffer.tostring(Enc:Base64Encode(b)) print("HND S") for i=1,#x,3800 do print("HND D",x:sub(i,i+3799)) end print("HND F") n=0 end end)

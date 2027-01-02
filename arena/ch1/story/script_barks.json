@@ -1,0 +1,7649 @@
+{
+ "mission": "B",
+ "title": "SHOUTS",
+ "notes": [
+  "Do not speak all of it at once: the owner wants few sound files. core = true is the first round (347 of 691 lines, about 10 minutes in the file). The other takes wait for free uploads; without a voice they are left out as long as another take of the group has one.",
+  "Lists in barks stand in order of importance, take 1 of a guard also fits a man who is alone.",
+  "Names of the voices = cast.json of the voice job, 28 Dec 22:03 (V1 to V8). The six talks are cast after its table MEN.",
+  "Barks.lua has one list for all men, these words need one list for each voice: barks[voice][group]. groups[g].brain = the name the brain uses today; <V1>_<brain>_<n> = the n-th take of that list.",
+  "barks_only = takes that are true in one mission only; add them to that mission's lists. when = say it only then. once = at most once in the whole chapter.",
+  "near = he speaks to one of his own: only when one of them stands within 40 studs, nobody gives orders to an empty room.",
+  "Nobody says hit, shot, dead or names the place where it got him: all takes pass vs/danger.py, and no word can contradict what one sees.",
+  "Mission 1 keeps its own shouts. A man never says the same take twice in a row, two men never the same group in one breath.",
+  "On the screen every guard is MAN. Luis and Ortiz are colleagues whom nobody ever sees; Rico, Nando, Dario, Simon and Beni get their name in the moment they fall."
+ ],
+ "voices": {
+  "GUNMAN_A": "V1, pistol. The street man in the style of Beto: lazy, a little nasal, talks about standing, sides and corners. Beto's own voice stays with Beto.",
+  "GUNMAN_B": "V2, pistol. Young, light. He asks before he does anything.",
+  "GUNMAN_C": "V3, pistol. Dark, flat, slow. He says what he sees, a beat too late. Even loud he stays flat.",
+  "SOLDIER_A": "V4, rifle. Foreign, hard and clear. Short orders. He never says I.",
+  "SOLDIER_B": "V5, rifle. Hoarse, the oldest of them. He slows the others down. He knew Marco.",
+  "SOLDIER_C": "V6, rifle. Bright and quick, strong accent. He says the word that matters twice. Spanish words belong to him, one also to the street man.",
+  "HEAVY": "V7. The big men with the shotgun. Mostly three words, a question without a question mark in the voice. BIGMAN of mission 5 gets none of these.",
+  "BODYGUARD": "V8. A hired outsider, cold, exact, he never shortens a word. For other men only: the man with the green watch never speaks (STORY_FINAL 2 and beat 6.6).",
+  "VARGO": "Beat 6.8 only. At most one take every 20 s and never between the three taps: the taps alone tell where he sits. noise = he has heard you, push = he walks at you on the balcony.",
+  "CIVILIAN_M": "The square of mission 3, low under the market. They look away, that is how one lives here. noise = something on the roofs, giveup = after a noise. Nobody in the square ever runs or shouts.",
+  "CIVILIAN_F": "The square of mission 3, the same rules.",
+  "ROSA": "Mission 4 at the wheel, mission 5 over the radio and at the narrow door. spot = a car comes close, friend_down = one of their cars rolls out, suppress = he is too near her doors. She never tells him to aim at a man.",
+  "ELENA": "Radio, from the moment her cameras are dead (5.7) and in mission 6. She only hears. Never while a man is within 12 studs of you: her silence is the alarm, that is why she has no spot and no suspicious. giveup = the one who was close has gone."
+ },
+ "groups": {
+  "calm": {
+   "brain": "new: mumble",
+   "loud": false,
+   "when": "alone at his post, every 25 to 40 s; breaks off when he notices something"
+  },
+  "chat": {
+   "brain": "scenes",
+   "loud": false,
+   "when": "two calm men within 10 studs of each other; scenes chat_*, each once, cut off as soon as one of them notices something"
+  },
+  "suspicious": {
+   "brain": "suspicious",
+   "loud": false,
+   "when": "he half saw or half heard somebody and takes him for one of theirs"
+  },
+  "nothing": {
+   "brain": "calm",
+   "loud": false,
+   "when": "it was nothing, he goes back (not ordered, the brain has it)"
+  },
+  "noise": {
+   "brain": "noise",
+   "loud": false,
+   "when": "a thing made a noise and he goes there"
+  },
+  "lights_out": {
+   "brain": "light",
+   "loud": false,
+   "when": "a lamp near him went out, or the whole house"
+  },
+  "camera": {
+   "brain": "new: camera",
+   "loud": false,
+   "when": "a guard camera has somebody in its picture; said by the man who goes there"
+  },
+  "shots": {
+   "brain": "shots",
+   "loud": true,
+   "when": "he hears that it has started and has seen nobody (not ordered, the brain has it)"
+  },
+  "spot": {
+   "brain": "spot",
+   "loud": true,
+   "when": "he sees you and knows that you do not belong here"
+  },
+  "call_help": {
+   "brain": "alarm",
+   "loud": true,
+   "when": "he had time to call the others"
+  },
+  "flank": {
+   "brain": "around",
+   "loud": true,
+   "when": "one goes to your side, or sends somebody"
+  },
+  "suppress": {
+   "brain": "pin",
+   "loud": true,
+   "when": "he shoots at the corner you are behind"
+  },
+  "push": {
+   "brain": "push",
+   "loud": true,
+   "when": "he walks at you: the big man, the outsider, Vargo on the balcony (not ordered, the brain has it)"
+  },
+  "reload": {
+   "brain": "empty",
+   "loud": true,
+   "when": "his magazine is empty: your moment"
+  },
+  "hit": {
+   "brain": "hit",
+   "loud": true,
+   "when": "words only, no cry; he goes on fighting"
+  },
+  "friend_down": {
+   "brain": "down",
+   "loud": true,
+   "when": "one of them falls while he sees it"
+  },
+  "body": {
+   "brain": "body",
+   "loud": false,
+   "when": "he finds one who lies there"
+  },
+  "lost": {
+   "brain": "lost",
+   "loud": true,
+   "when": "you are out of his sight"
+  },
+  "search": {
+   "brain": "search",
+   "loud": false,
+   "when": "he walks from place to place and looks for you"
+  },
+  "giveup": {
+   "brain": "quit",
+   "loud": false,
+   "when": "he stops after a real search and agrees with himself what to say about it"
+  },
+  "alone": {
+   "brain": "alone",
+   "loud": true,
+   "when": "the last one of his group, 2.5 s after the other fell (not ordered, the brain has it)"
+  },
+  "flee": {
+   "brain": "flee",
+   "loud": true,
+   "when": "he has had enough: his gun falls, he runs to the nearest way out and is gone. From the first word on nothing can hurt him, and your gun sinks when it points at him (as Memo in Mission 1)"
+  },
+  "win": {
+   "brain": "won",
+   "loud": false,
+   "when": "you have fallen, he stands nearest"
+  },
+  "car": {
+   "brain": "new: car",
+   "loud": true,
+   "when": "mission 4 only: a car honks and its lamps blind him"
+  }
+ },
+ "barks": {
+  "GUNMAN_A": {
+   "calm": [
+    "B_GUNMAN_A_01",
+    "B_GUNMAN_A_02",
+    "B_GUNMAN_A_03",
+    "B_GUNMAN_A_04"
+   ],
+   "suspicious": [
+    "B_GUNMAN_A_05",
+    "B_GUNMAN_A_06",
+    "B_GUNMAN_A_07",
+    "B_GUNMAN_A_08"
+   ],
+   "nothing": [
+    "B_GUNMAN_A_09",
+    "B_GUNMAN_A_10"
+   ],
+   "noise": [
+    "B_GUNMAN_A_11",
+    "B_GUNMAN_A_12",
+    "B_GUNMAN_A_13"
+   ],
+   "lights_out": [
+    "B_GUNMAN_A_14",
+    "B_GUNMAN_A_15",
+    "B_GUNMAN_A_16"
+   ],
+   "camera": [
+    "B_GUNMAN_A_17",
+    "B_GUNMAN_A_18",
+    "B_GUNMAN_A_19"
+   ],
+   "shots": [
+    "B_GUNMAN_A_20",
+    "B_GUNMAN_A_21"
+   ],
+   "spot": [
+    "B_GUNMAN_A_22",
+    "B_GUNMAN_A_23",
+    "B_GUNMAN_A_24",
+    "B_GUNMAN_A_25"
+   ],
+   "call_help": [
+    "B_GUNMAN_A_26",
+    "B_GUNMAN_A_27",
+    "B_GUNMAN_A_28"
+   ],
+   "flank": [
+    "B_GUNMAN_A_29",
+    "B_GUNMAN_A_30",
+    "B_GUNMAN_A_31"
+   ],
+   "suppress": [
+    "B_GUNMAN_A_32",
+    "B_GUNMAN_A_33",
+    "B_GUNMAN_A_34"
+   ],
+   "reload": [
+    "B_GUNMAN_A_35",
+    "B_GUNMAN_A_36",
+    "B_GUNMAN_A_37"
+   ],
+   "hit": [
+    "B_GUNMAN_A_38",
+    "B_GUNMAN_A_39",
+    "B_GUNMAN_A_40"
+   ],
+   "friend_down": [
+    "B_GUNMAN_A_41",
+    "B_GUNMAN_A_42",
+    "B_GUNMAN_A_43",
+    "B_GUNMAN_A_44"
+   ],
+   "body": [
+    "B_GUNMAN_A_45",
+    "B_GUNMAN_A_46",
+    "B_GUNMAN_A_47"
+   ],
+   "lost": [
+    "B_GUNMAN_A_48",
+    "B_GUNMAN_A_49",
+    "B_GUNMAN_A_50",
+    "B_GUNMAN_A_51"
+   ],
+   "search": [
+    "B_GUNMAN_A_52",
+    "B_GUNMAN_A_53",
+    "B_GUNMAN_A_54",
+    "B_GUNMAN_A_55"
+   ],
+   "giveup": [
+    "B_GUNMAN_A_56",
+    "B_GUNMAN_A_57",
+    "B_GUNMAN_A_58"
+   ],
+   "alone": [
+    "B_GUNMAN_A_59",
+    "B_GUNMAN_A_60"
+   ],
+   "flee": [
+    "B_GUNMAN_A_61",
+    "B_GUNMAN_A_62"
+   ],
+   "win": [
+    "B_GUNMAN_A_63",
+    "B_GUNMAN_A_64",
+    "B_GUNMAN_A_65"
+   ]
+  },
+  "GUNMAN_B": {
+   "calm": [
+    "B_GUNMAN_B_01",
+    "B_GUNMAN_B_02",
+    "B_GUNMAN_B_03",
+    "B_GUNMAN_B_04"
+   ],
+   "suspicious": [
+    "B_GUNMAN_B_05",
+    "B_GUNMAN_B_06",
+    "B_GUNMAN_B_07",
+    "B_GUNMAN_B_08"
+   ],
+   "nothing": [
+    "B_GUNMAN_B_09",
+    "B_GUNMAN_B_10",
+    "B_GUNMAN_B_11"
+   ],
+   "noise": [
+    "B_GUNMAN_B_12",
+    "B_GUNMAN_B_13",
+    "B_GUNMAN_B_14"
+   ],
+   "lights_out": [
+    "B_GUNMAN_B_15",
+    "B_GUNMAN_B_16",
+    "B_GUNMAN_B_17"
+   ],
+   "camera": [
+    "B_GUNMAN_B_18",
+    "B_GUNMAN_B_19",
+    "B_GUNMAN_B_20"
+   ],
+   "shots": [
+    "B_GUNMAN_B_21",
+    "B_GUNMAN_B_22"
+   ],
+   "spot": [
+    "B_GUNMAN_B_23",
+    "B_GUNMAN_B_24",
+    "B_GUNMAN_B_25",
+    "B_GUNMAN_B_26"
+   ],
+   "call_help": [
+    "B_GUNMAN_B_27",
+    "B_GUNMAN_B_28",
+    "B_GUNMAN_B_29"
+   ],
+   "flank": [
+    "B_GUNMAN_B_30",
+    "B_GUNMAN_B_31",
+    "B_GUNMAN_B_32"
+   ],
+   "suppress": [
+    "B_GUNMAN_B_33",
+    "B_GUNMAN_B_34",
+    "B_GUNMAN_B_35"
+   ],
+   "reload": [
+    "B_GUNMAN_B_36",
+    "B_GUNMAN_B_37",
+    "B_GUNMAN_B_38",
+    "B_GUNMAN_B_39"
+   ],
+   "hit": [
+    "B_GUNMAN_B_40",
+    "B_GUNMAN_B_41",
+    "B_GUNMAN_B_42"
+   ],
+   "friend_down": [
+    "B_GUNMAN_B_43",
+    "B_GUNMAN_B_44",
+    "B_GUNMAN_B_45",
+    "B_GUNMAN_B_46"
+   ],
+   "body": [
+    "B_GUNMAN_B_47",
+    "B_GUNMAN_B_48",
+    "B_GUNMAN_B_49"
+   ],
+   "lost": [
+    "B_GUNMAN_B_50",
+    "B_GUNMAN_B_51",
+    "B_GUNMAN_B_52",
+    "B_GUNMAN_B_53"
+   ],
+   "search": [
+    "B_GUNMAN_B_54",
+    "B_GUNMAN_B_55",
+    "B_GUNMAN_B_56",
+    "B_GUNMAN_B_57"
+   ],
+   "giveup": [
+    "B_GUNMAN_B_58",
+    "B_GUNMAN_B_59",
+    "B_GUNMAN_B_60"
+   ],
+   "alone": [
+    "B_GUNMAN_B_61",
+    "B_GUNMAN_B_62"
+   ],
+   "flee": [
+    "B_GUNMAN_B_63",
+    "B_GUNMAN_B_64"
+   ],
+   "win": [
+    "B_GUNMAN_B_65",
+    "B_GUNMAN_B_66",
+    "B_GUNMAN_B_67"
+   ]
+  },
+  "GUNMAN_C": {
+   "calm": [
+    "B_GUNMAN_C_01",
+    "B_GUNMAN_C_02",
+    "B_GUNMAN_C_03",
+    "B_GUNMAN_C_04"
+   ],
+   "suspicious": [
+    "B_GUNMAN_C_05",
+    "B_GUNMAN_C_06",
+    "B_GUNMAN_C_07",
+    "B_GUNMAN_C_08"
+   ],
+   "nothing": [
+    "B_GUNMAN_C_09",
+    "B_GUNMAN_C_10",
+    "B_GUNMAN_C_11"
+   ],
+   "noise": [
+    "B_GUNMAN_C_12",
+    "B_GUNMAN_C_13",
+    "B_GUNMAN_C_14"
+   ],
+   "lights_out": [
+    "B_GUNMAN_C_15",
+    "B_GUNMAN_C_16",
+    "B_GUNMAN_C_17"
+   ],
+   "camera": [
+    "B_GUNMAN_C_18",
+    "B_GUNMAN_C_19",
+    "B_GUNMAN_C_20"
+   ],
+   "shots": [
+    "B_GUNMAN_C_21",
+    "B_GUNMAN_C_22"
+   ],
+   "spot": [
+    "B_GUNMAN_C_23",
+    "B_GUNMAN_C_24",
+    "B_GUNMAN_C_25",
+    "B_GUNMAN_C_26"
+   ],
+   "call_help": [
+    "B_GUNMAN_C_27",
+    "B_GUNMAN_C_28",
+    "B_GUNMAN_C_29"
+   ],
+   "flank": [
+    "B_GUNMAN_C_30",
+    "B_GUNMAN_C_31",
+    "B_GUNMAN_C_32"
+   ],
+   "suppress": [
+    "B_GUNMAN_C_33",
+    "B_GUNMAN_C_34",
+    "B_GUNMAN_C_35"
+   ],
+   "reload": [
+    "B_GUNMAN_C_36",
+    "B_GUNMAN_C_37",
+    "B_GUNMAN_C_38",
+    "B_GUNMAN_C_39"
+   ],
+   "hit": [
+    "B_GUNMAN_C_40",
+    "B_GUNMAN_C_41",
+    "B_GUNMAN_C_42"
+   ],
+   "friend_down": [
+    "B_GUNMAN_C_43",
+    "B_GUNMAN_C_44",
+    "B_GUNMAN_C_45"
+   ],
+   "body": [
+    "B_GUNMAN_C_46",
+    "B_GUNMAN_C_47",
+    "B_GUNMAN_C_48"
+   ],
+   "lost": [
+    "B_GUNMAN_C_49",
+    "B_GUNMAN_C_50",
+    "B_GUNMAN_C_51",
+    "B_GUNMAN_C_52"
+   ],
+   "search": [
+    "B_GUNMAN_C_53",
+    "B_GUNMAN_C_54",
+    "B_GUNMAN_C_55",
+    "B_GUNMAN_C_56"
+   ],
+   "giveup": [
+    "B_GUNMAN_C_57",
+    "B_GUNMAN_C_58",
+    "B_GUNMAN_C_59"
+   ],
+   "alone": [
+    "B_GUNMAN_C_60",
+    "B_GUNMAN_C_61"
+   ],
+   "flee": [
+    "B_GUNMAN_C_62",
+    "B_GUNMAN_C_63"
+   ],
+   "win": [
+    "B_GUNMAN_C_64",
+    "B_GUNMAN_C_65",
+    "B_GUNMAN_C_66"
+   ]
+  },
+  "SOLDIER_A": {
+   "calm": [
+    "B_SOLDIER_A_01",
+    "B_SOLDIER_A_02",
+    "B_SOLDIER_A_03",
+    "B_SOLDIER_A_04"
+   ],
+   "suspicious": [
+    "B_SOLDIER_A_05",
+    "B_SOLDIER_A_06",
+    "B_SOLDIER_A_07",
+    "B_SOLDIER_A_08"
+   ],
+   "nothing": [
+    "B_SOLDIER_A_09",
+    "B_SOLDIER_A_10",
+    "B_SOLDIER_A_11"
+   ],
+   "noise": [
+    "B_SOLDIER_A_12",
+    "B_SOLDIER_A_13",
+    "B_SOLDIER_A_14"
+   ],
+   "lights_out": [
+    "B_SOLDIER_A_15",
+    "B_SOLDIER_A_16",
+    "B_SOLDIER_A_17",
+    "B_SOLDIER_A_18"
+   ],
+   "camera": [
+    "B_SOLDIER_A_19",
+    "B_SOLDIER_A_20",
+    "B_SOLDIER_A_21"
+   ],
+   "shots": [
+    "B_SOLDIER_A_22",
+    "B_SOLDIER_A_23"
+   ],
+   "spot": [
+    "B_SOLDIER_A_24",
+    "B_SOLDIER_A_25",
+    "B_SOLDIER_A_26",
+    "B_SOLDIER_A_27"
+   ],
+   "call_help": [
+    "B_SOLDIER_A_28",
+    "B_SOLDIER_A_29",
+    "B_SOLDIER_A_30"
+   ],
+   "flank": [
+    "B_SOLDIER_A_31",
+    "B_SOLDIER_A_32",
+    "B_SOLDIER_A_33"
+   ],
+   "suppress": [
+    "B_SOLDIER_A_34",
+    "B_SOLDIER_A_35",
+    "B_SOLDIER_A_36"
+   ],
+   "reload": [
+    "B_SOLDIER_A_37",
+    "B_SOLDIER_A_38",
+    "B_SOLDIER_A_39"
+   ],
+   "hit": [
+    "B_SOLDIER_A_40",
+    "B_SOLDIER_A_41",
+    "B_SOLDIER_A_42"
+   ],
+   "friend_down": [
+    "B_SOLDIER_A_43",
+    "B_SOLDIER_A_44",
+    "B_SOLDIER_A_45"
+   ],
+   "body": [
+    "B_SOLDIER_A_46",
+    "B_SOLDIER_A_47",
+    "B_SOLDIER_A_48"
+   ],
+   "lost": [
+    "B_SOLDIER_A_49",
+    "B_SOLDIER_A_50",
+    "B_SOLDIER_A_51",
+    "B_SOLDIER_A_52"
+   ],
+   "search": [
+    "B_SOLDIER_A_53",
+    "B_SOLDIER_A_54",
+    "B_SOLDIER_A_55",
+    "B_SOLDIER_A_56"
+   ],
+   "giveup": [
+    "B_SOLDIER_A_57",
+    "B_SOLDIER_A_58",
+    "B_SOLDIER_A_59",
+    "B_SOLDIER_A_60"
+   ],
+   "alone": [
+    "B_SOLDIER_A_61",
+    "B_SOLDIER_A_62"
+   ],
+   "flee": [
+    "B_SOLDIER_A_63",
+    "B_SOLDIER_A_64"
+   ],
+   "win": [
+    "B_SOLDIER_A_65",
+    "B_SOLDIER_A_66",
+    "B_SOLDIER_A_67",
+    "B_SOLDIER_A_68"
+   ]
+  },
+  "SOLDIER_B": {
+   "calm": [
+    "B_SOLDIER_B_01",
+    "B_SOLDIER_B_02",
+    "B_SOLDIER_B_03",
+    "B_SOLDIER_B_04"
+   ],
+   "suspicious": [
+    "B_SOLDIER_B_05",
+    "B_SOLDIER_B_06",
+    "B_SOLDIER_B_07",
+    "B_SOLDIER_B_08"
+   ],
+   "nothing": [
+    "B_SOLDIER_B_09",
+    "B_SOLDIER_B_10",
+    "B_SOLDIER_B_11"
+   ],
+   "noise": [
+    "B_SOLDIER_B_12",
+    "B_SOLDIER_B_13",
+    "B_SOLDIER_B_14"
+   ],
+   "lights_out": [
+    "B_SOLDIER_B_15",
+    "B_SOLDIER_B_16",
+    "B_SOLDIER_B_17"
+   ],
+   "camera": [
+    "B_SOLDIER_B_18",
+    "B_SOLDIER_B_19",
+    "B_SOLDIER_B_20"
+   ],
+   "shots": [
+    "B_SOLDIER_B_21",
+    "B_SOLDIER_B_22"
+   ],
+   "spot": [
+    "B_SOLDIER_B_23",
+    "B_SOLDIER_B_24",
+    "B_SOLDIER_B_25",
+    "B_SOLDIER_B_26"
+   ],
+   "call_help": [
+    "B_SOLDIER_B_27",
+    "B_SOLDIER_B_28",
+    "B_SOLDIER_B_29"
+   ],
+   "flank": [
+    "B_SOLDIER_B_30",
+    "B_SOLDIER_B_31",
+    "B_SOLDIER_B_32"
+   ],
+   "suppress": [
+    "B_SOLDIER_B_33",
+    "B_SOLDIER_B_34",
+    "B_SOLDIER_B_35"
+   ],
+   "reload": [
+    "B_SOLDIER_B_36",
+    "B_SOLDIER_B_37",
+    "B_SOLDIER_B_38",
+    "B_SOLDIER_B_39"
+   ],
+   "hit": [
+    "B_SOLDIER_B_40",
+    "B_SOLDIER_B_41",
+    "B_SOLDIER_B_42"
+   ],
+   "friend_down": [
+    "B_SOLDIER_B_43",
+    "B_SOLDIER_B_44",
+    "B_SOLDIER_B_45",
+    "B_SOLDIER_B_46"
+   ],
+   "body": [
+    "B_SOLDIER_B_47",
+    "B_SOLDIER_B_48",
+    "B_SOLDIER_B_49"
+   ],
+   "lost": [
+    "B_SOLDIER_B_50",
+    "B_SOLDIER_B_51",
+    "B_SOLDIER_B_52",
+    "B_SOLDIER_B_53"
+   ],
+   "search": [
+    "B_SOLDIER_B_54",
+    "B_SOLDIER_B_55",
+    "B_SOLDIER_B_56",
+    "B_SOLDIER_B_57"
+   ],
+   "giveup": [
+    "B_SOLDIER_B_58",
+    "B_SOLDIER_B_59",
+    "B_SOLDIER_B_60"
+   ],
+   "alone": [
+    "B_SOLDIER_B_61",
+    "B_SOLDIER_B_62"
+   ],
+   "flee": [
+    "B_SOLDIER_B_63",
+    "B_SOLDIER_B_64"
+   ],
+   "win": [
+    "B_SOLDIER_B_65",
+    "B_SOLDIER_B_66",
+    "B_SOLDIER_B_67"
+   ]
+  },
+  "SOLDIER_C": {
+   "calm": [
+    "B_SOLDIER_C_01",
+    "B_SOLDIER_C_02",
+    "B_SOLDIER_C_03",
+    "B_SOLDIER_C_04"
+   ],
+   "suspicious": [
+    "B_SOLDIER_C_05",
+    "B_SOLDIER_C_06",
+    "B_SOLDIER_C_07",
+    "B_SOLDIER_C_08"
+   ],
+   "nothing": [
+    "B_SOLDIER_C_09",
+    "B_SOLDIER_C_10",
+    "B_SOLDIER_C_11"
+   ],
+   "noise": [
+    "B_SOLDIER_C_12",
+    "B_SOLDIER_C_13",
+    "B_SOLDIER_C_14"
+   ],
+   "lights_out": [
+    "B_SOLDIER_C_15",
+    "B_SOLDIER_C_16",
+    "B_SOLDIER_C_17"
+   ],
+   "camera": [
+    "B_SOLDIER_C_18",
+    "B_SOLDIER_C_19",
+    "B_SOLDIER_C_20"
+   ],
+   "shots": [
+    "B_SOLDIER_C_21",
+    "B_SOLDIER_C_22"
+   ],
+   "spot": [
+    "B_SOLDIER_C_23",
+    "B_SOLDIER_C_24",
+    "B_SOLDIER_C_25",
+    "B_SOLDIER_C_26"
+   ],
+   "call_help": [
+    "B_SOLDIER_C_27",
+    "B_SOLDIER_C_28",
+    "B_SOLDIER_C_29"
+   ],
+   "flank": [
+    "B_SOLDIER_C_30",
+    "B_SOLDIER_C_31",
+    "B_SOLDIER_C_32"
+   ],
+   "suppress": [
+    "B_SOLDIER_C_33",
+    "B_SOLDIER_C_34",
+    "B_SOLDIER_C_35"
+   ],
+   "reload": [
+    "B_SOLDIER_C_36",
+    "B_SOLDIER_C_37",
+    "B_SOLDIER_C_38",
+    "B_SOLDIER_C_39"
+   ],
+   "hit": [
+    "B_SOLDIER_C_40",
+    "B_SOLDIER_C_41",
+    "B_SOLDIER_C_42"
+   ],
+   "friend_down": [
+    "B_SOLDIER_C_43",
+    "B_SOLDIER_C_44",
+    "B_SOLDIER_C_45"
+   ],
+   "body": [
+    "B_SOLDIER_C_46",
+    "B_SOLDIER_C_47",
+    "B_SOLDIER_C_48"
+   ],
+   "lost": [
+    "B_SOLDIER_C_49",
+    "B_SOLDIER_C_50",
+    "B_SOLDIER_C_51",
+    "B_SOLDIER_C_52"
+   ],
+   "search": [
+    "B_SOLDIER_C_53",
+    "B_SOLDIER_C_54",
+    "B_SOLDIER_C_55",
+    "B_SOLDIER_C_56"
+   ],
+   "giveup": [
+    "B_SOLDIER_C_57",
+    "B_SOLDIER_C_58",
+    "B_SOLDIER_C_59",
+    "B_SOLDIER_C_60"
+   ],
+   "alone": [
+    "B_SOLDIER_C_61",
+    "B_SOLDIER_C_62"
+   ],
+   "flee": [
+    "B_SOLDIER_C_63",
+    "B_SOLDIER_C_64"
+   ],
+   "win": [
+    "B_SOLDIER_C_65",
+    "B_SOLDIER_C_66",
+    "B_SOLDIER_C_67"
+   ]
+  },
+  "HEAVY": {
+   "calm": [
+    "B_HEAVY_01",
+    "B_HEAVY_02",
+    "B_HEAVY_03"
+   ],
+   "suspicious": [
+    "B_HEAVY_04",
+    "B_HEAVY_05",
+    "B_HEAVY_06"
+   ],
+   "nothing": [
+    "B_HEAVY_07",
+    "B_HEAVY_08"
+   ],
+   "noise": [
+    "B_HEAVY_09",
+    "B_HEAVY_10",
+    "B_HEAVY_11"
+   ],
+   "lights_out": [
+    "B_HEAVY_12",
+    "B_HEAVY_13",
+    "B_HEAVY_14"
+   ],
+   "camera": [
+    "B_HEAVY_15",
+    "B_HEAVY_16",
+    "B_HEAVY_17"
+   ],
+   "shots": [
+    "B_HEAVY_18",
+    "B_HEAVY_19"
+   ],
+   "spot": [
+    "B_HEAVY_20",
+    "B_HEAVY_21",
+    "B_HEAVY_22"
+   ],
+   "call_help": [
+    "B_HEAVY_23",
+    "B_HEAVY_24",
+    "B_HEAVY_25"
+   ],
+   "flank": [
+    "B_HEAVY_26",
+    "B_HEAVY_27",
+    "B_HEAVY_28"
+   ],
+   "suppress": [
+    "B_HEAVY_29",
+    "B_HEAVY_30",
+    "B_HEAVY_31"
+   ],
+   "push": [
+    "B_HEAVY_32",
+    "B_HEAVY_33",
+    "B_HEAVY_34"
+   ],
+   "reload": [
+    "B_HEAVY_35",
+    "B_HEAVY_36",
+    "B_HEAVY_37"
+   ],
+   "hit": [
+    "B_HEAVY_38",
+    "B_HEAVY_39",
+    "B_HEAVY_40"
+   ],
+   "friend_down": [
+    "B_HEAVY_41",
+    "B_HEAVY_42",
+    "B_HEAVY_43"
+   ],
+   "body": [
+    "B_HEAVY_44",
+    "B_HEAVY_45",
+    "B_HEAVY_46"
+   ],
+   "lost": [
+    "B_HEAVY_47",
+    "B_HEAVY_48",
+    "B_HEAVY_49"
+   ],
+   "search": [
+    "B_HEAVY_50",
+    "B_HEAVY_51",
+    "B_HEAVY_52",
+    "B_HEAVY_53"
+   ],
+   "giveup": [
+    "B_HEAVY_54",
+    "B_HEAVY_55",
+    "B_HEAVY_56"
+   ],
+   "alone": [
+    "B_HEAVY_57",
+    "B_HEAVY_58"
+   ],
+   "win": [
+    "B_HEAVY_59",
+    "B_HEAVY_60",
+    "B_HEAVY_61"
+   ]
+  },
+  "BODYGUARD": {
+   "calm": [
+    "B_BODYGUARD_01",
+    "B_BODYGUARD_02",
+    "B_BODYGUARD_03"
+   ],
+   "suspicious": [
+    "B_BODYGUARD_04",
+    "B_BODYGUARD_05",
+    "B_BODYGUARD_06"
+   ],
+   "nothing": [
+    "B_BODYGUARD_07",
+    "B_BODYGUARD_08"
+   ],
+   "noise": [
+    "B_BODYGUARD_09",
+    "B_BODYGUARD_10",
+    "B_BODYGUARD_11"
+   ],
+   "lights_out": [
+    "B_BODYGUARD_12",
+    "B_BODYGUARD_13",
+    "B_BODYGUARD_14"
+   ],
+   "camera": [
+    "B_BODYGUARD_15",
+    "B_BODYGUARD_16",
+    "B_BODYGUARD_17"
+   ],
+   "shots": [
+    "B_BODYGUARD_18",
+    "B_BODYGUARD_19",
+    "B_BODYGUARD_20"
+   ],
+   "spot": [
+    "B_BODYGUARD_21",
+    "B_BODYGUARD_22",
+    "B_BODYGUARD_23"
+   ],
+   "call_help": [
+    "B_BODYGUARD_24",
+    "B_BODYGUARD_25",
+    "B_BODYGUARD_26"
+   ],
+   "flank": [
+    "B_BODYGUARD_27",
+    "B_BODYGUARD_28",
+    "B_BODYGUARD_29"
+   ],
+   "suppress": [
+    "B_BODYGUARD_30",
+    "B_BODYGUARD_31",
+    "B_BODYGUARD_32"
+   ],
+   "push": [
+    "B_BODYGUARD_33",
+    "B_BODYGUARD_34"
+   ],
+   "reload": [
+    "B_BODYGUARD_35",
+    "B_BODYGUARD_36",
+    "B_BODYGUARD_37",
+    "B_BODYGUARD_38"
+   ],
+   "hit": [
+    "B_BODYGUARD_39",
+    "B_BODYGUARD_40",
+    "B_BODYGUARD_41"
+   ],
+   "friend_down": [
+    "B_BODYGUARD_42",
+    "B_BODYGUARD_43",
+    "B_BODYGUARD_44"
+   ],
+   "body": [
+    "B_BODYGUARD_45",
+    "B_BODYGUARD_46",
+    "B_BODYGUARD_47"
+   ],
+   "lost": [
+    "B_BODYGUARD_48",
+    "B_BODYGUARD_49",
+    "B_BODYGUARD_50"
+   ],
+   "search": [
+    "B_BODYGUARD_51",
+    "B_BODYGUARD_52",
+    "B_BODYGUARD_53",
+    "B_BODYGUARD_54"
+   ],
+   "giveup": [
+    "B_BODYGUARD_55",
+    "B_BODYGUARD_56",
+    "B_BODYGUARD_57"
+   ],
+   "alone": [
+    "B_BODYGUARD_58",
+    "B_BODYGUARD_59"
+   ],
+   "flee": [
+    "B_BODYGUARD_60",
+    "B_BODYGUARD_61"
+   ],
+   "win": [
+    "B_BODYGUARD_62",
+    "B_BODYGUARD_63",
+    "B_BODYGUARD_64"
+   ]
+  },
+  "VARGO": {
+   "calm": [
+    "B_VARGO_01",
+    "B_VARGO_02",
+    "B_VARGO_03"
+   ],
+   "noise": [
+    "B_VARGO_04",
+    "B_VARGO_05",
+    "B_VARGO_06"
+   ],
+   "spot": [
+    "B_VARGO_07",
+    "B_VARGO_08",
+    "B_VARGO_09"
+   ],
+   "push": [
+    "B_VARGO_10",
+    "B_VARGO_11",
+    "B_VARGO_12"
+   ],
+   "reload": [
+    "B_VARGO_13",
+    "B_VARGO_14",
+    "B_VARGO_15"
+   ],
+   "hit": [
+    "B_VARGO_16",
+    "B_VARGO_17",
+    "B_VARGO_18"
+   ],
+   "friend_down": [
+    "B_VARGO_19",
+    "B_VARGO_20",
+    "B_VARGO_21"
+   ],
+   "lost": [
+    "B_VARGO_22",
+    "B_VARGO_23",
+    "B_VARGO_24"
+   ],
+   "win": [
+    "B_VARGO_25",
+    "B_VARGO_26",
+    "B_VARGO_27"
+   ]
+  },
+  "CIVILIAN_M": {
+   "calm": [
+    "B_CIVILIAN_M_01",
+    "B_CIVILIAN_M_02",
+    "B_CIVILIAN_M_03",
+    "B_CIVILIAN_M_04",
+    "B_CIVILIAN_M_05"
+   ],
+   "suspicious": [
+    "B_CIVILIAN_M_06",
+    "B_CIVILIAN_M_07",
+    "B_CIVILIAN_M_08"
+   ],
+   "noise": [
+    "B_CIVILIAN_M_09",
+    "B_CIVILIAN_M_10",
+    "B_CIVILIAN_M_11"
+   ],
+   "giveup": [
+    "B_CIVILIAN_M_18",
+    "B_CIVILIAN_M_19",
+    "B_CIVILIAN_M_20"
+   ]
+  },
+  "CIVILIAN_F": {
+   "calm": [
+    "B_CIVILIAN_F_01",
+    "B_CIVILIAN_F_02",
+    "B_CIVILIAN_F_03",
+    "B_CIVILIAN_F_04",
+    "B_CIVILIAN_F_05"
+   ],
+   "suspicious": [
+    "B_CIVILIAN_F_06",
+    "B_CIVILIAN_F_07",
+    "B_CIVILIAN_F_08"
+   ],
+   "noise": [
+    "B_CIVILIAN_F_09",
+    "B_CIVILIAN_F_10",
+    "B_CIVILIAN_F_11"
+   ],
+   "giveup": [
+    "B_CIVILIAN_F_18",
+    "B_CIVILIAN_F_19",
+    "B_CIVILIAN_F_20"
+   ]
+  },
+  "ELENA": {
+   "noise": [
+    "B_ELENA_01",
+    "B_ELENA_02",
+    "B_ELENA_03"
+   ],
+   "call_help": [
+    "B_ELENA_04"
+   ],
+   "reload": [
+    "B_ELENA_07",
+    "B_ELENA_08",
+    "B_ELENA_09"
+   ],
+   "hit": [
+    "B_ELENA_10",
+    "B_ELENA_11",
+    "B_ELENA_12"
+   ],
+   "friend_down": [
+    "B_ELENA_13",
+    "B_ELENA_14",
+    "B_ELENA_15"
+   ],
+   "lost": [
+    "B_ELENA_16",
+    "B_ELENA_18"
+   ],
+   "giveup": [
+    "B_ELENA_19",
+    "B_ELENA_20",
+    "B_ELENA_21"
+   ],
+   "win": [
+    "B_ELENA_22",
+    "B_ELENA_23",
+    "B_ELENA_24"
+   ]
+  }
+ },
+ "barks_only": {
+  "M2": {
+   "GUNMAN_A": {
+    "suspicious": [
+     "B_GUNMAN_A_66",
+     "B_GUNMAN_A_67"
+    ],
+    "noise": [
+     "B_GUNMAN_A_68"
+    ]
+   },
+   "GUNMAN_C": {
+    "calm": [
+     "B_GUNMAN_C_67"
+    ],
+    "search": [
+     "B_GUNMAN_C_68"
+    ]
+   },
+   "SOLDIER_A": {
+    "call_help": [
+     "B_SOLDIER_A_69"
+    ]
+   },
+   "SOLDIER_B": {
+    "lost": [
+     "B_SOLDIER_B_68"
+    ]
+   },
+   "SOLDIER_C": {
+    "reload": [
+     "B_SOLDIER_C_68"
+    ]
+   }
+  },
+  "M3": {
+   "GUNMAN_C": {
+    "spot": [
+     "B_GUNMAN_C_69"
+    ],
+    "lost": [
+     "B_GUNMAN_C_70"
+    ]
+   }
+  },
+  "M4": {
+   "GUNMAN_B": {
+    "car": [
+     "B_GUNMAN_B_68"
+    ]
+   },
+   "GUNMAN_C": {
+    "car": [
+     "B_GUNMAN_C_71"
+    ]
+   },
+   "SOLDIER_A": {
+    "car": [
+     "B_SOLDIER_A_70"
+    ]
+   },
+   "SOLDIER_B": {
+    "search": [
+     "B_SOLDIER_B_69"
+    ],
+    "car": [
+     "B_SOLDIER_B_70"
+    ]
+   },
+   "SOLDIER_C": {
+    "spot": [
+     "B_SOLDIER_C_69"
+    ],
+    "car": [
+     "B_SOLDIER_C_70"
+    ]
+   },
+   "ROSA": {
+    "spot": [
+     "B_ROSA_01",
+     "B_ROSA_02",
+     "B_ROSA_03"
+    ],
+    "suppress": [
+     "B_ROSA_04",
+     "B_ROSA_05",
+     "B_ROSA_06"
+    ],
+    "reload": [
+     "B_ROSA_07",
+     "B_ROSA_08",
+     "B_ROSA_09"
+    ],
+    "hit": [
+     "B_ROSA_10",
+     "B_ROSA_11",
+     "B_ROSA_12"
+    ],
+    "friend_down": [
+     "B_ROSA_13",
+     "B_ROSA_14",
+     "B_ROSA_15"
+    ]
+   }
+  },
+  "M5": {
+   "GUNMAN_A": {
+    "calm": [
+     "B_GUNMAN_A_69"
+    ]
+   },
+   "SOLDIER_A": {
+    "call_help": [
+     "B_SOLDIER_A_71"
+    ]
+   },
+   "ROSA": {
+    "calm": [
+     "B_ROSA_16",
+     "B_ROSA_17",
+     "B_ROSA_18"
+    ],
+    "call_help": [
+     "B_ROSA_19",
+     "B_ROSA_20",
+     "B_ROSA_21"
+    ]
+   },
+   "ELENA": {
+    "call_help": [
+     "B_ELENA_05",
+     "B_ELENA_06"
+    ]
+   },
+   "SOLDIER_B": {
+    "search": [
+     "B_SOLDIER_B_69"
+    ]
+   },
+   "SOLDIER_C": {
+    "spot": [
+     "B_SOLDIER_C_69"
+    ]
+   }
+  },
+  "M6": {
+   "GUNMAN_C": {
+    "shots": [
+     "B_GUNMAN_C_72"
+    ]
+   },
+   "SOLDIER_A": {
+    "calm": [
+     "B_SOLDIER_A_72"
+    ],
+    "call_help": [
+     "B_SOLDIER_A_71"
+    ]
+   },
+   "SOLDIER_B": {
+    "lights_out": [
+     "B_SOLDIER_B_71"
+    ],
+    "search": [
+     "B_SOLDIER_B_69"
+    ]
+   },
+   "SOLDIER_C": {
+    "calm": [
+     "B_SOLDIER_C_71"
+    ],
+    "suspicious": [
+     "B_SOLDIER_C_72"
+    ],
+    "spot": [
+     "B_SOLDIER_C_69"
+    ]
+   },
+   "BODYGUARD": {
+    "calm": [
+     "B_BODYGUARD_65"
+    ]
+   },
+   "ELENA": {
+    "calm": [
+     "B_ELENA_25",
+     "B_ELENA_26",
+     "B_ELENA_27"
+    ],
+    "lost": [
+     "B_ELENA_17"
+    ]
+   }
+  }
+ },
+ "lines": {
+  "B_GUNMAN_A_01": {
+   "who": "GUNMAN_A",
+   "text": "Stand here, he says. I'm standing.",
+   "mood": "low, tired, to himself",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_GUNMAN_A_02": {
+   "who": "GUNMAN_A",
+   "text": "My mother thinks I sell tires.",
+   "mood": "quiet, flat, tired of the lie",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_GUNMAN_A_03": {
+   "who": "GUNMAN_A",
+   "text": "Could've left me a chair.",
+   "mood": "muttering, annoyed, shifts his feet",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_GUNMAN_A_04": {
+   "who": "GUNMAN_A",
+   "text": "Nobody walks here after ten.",
+   "mood": "muttering, sleepy, looks down the row",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_GUNMAN_A_05": {
+   "who": "GUNMAN_A",
+   "text": "Oye. This side's closed.",
+   "say": "Oh-yeh. This side's closed.",
+   "mood": "easy, wary, as to a passer-by",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_GUNMAN_A_06": {
+   "who": "GUNMAN_A",
+   "text": "If that's Luis, say so.",
+   "mood": "low, doubtful, leans forward",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_GUNMAN_A_07": {
+   "who": "GUNMAN_A",
+   "text": "Somebody's standing there. ...No?",
+   "mood": "slow, unsure, narrows his eyes",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_GUNMAN_A_08": {
+   "who": "GUNMAN_A",
+   "text": "That's not your door.",
+   "mood": "lazy, suspicious, does not move yet",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_GUNMAN_A_09": {
+   "who": "GUNMAN_A",
+   "text": "There's never anybody.",
+   "mood": "flat, tired, turns away",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_GUNMAN_A_10": {
+   "who": "GUNMAN_A",
+   "text": "My eyes are tired.",
+   "mood": "muttering, weary, lets it go",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_GUNMAN_A_11": {
+   "who": "GUNMAN_A",
+   "text": "Now I have to walk over.",
+   "mood": "muttering, irritated, leaves the wall",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_GUNMAN_A_12": {
+   "who": "GUNMAN_A",
+   "text": "Who's throwing things?",
+   "mood": "annoyed, wary, lifts his head",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_GUNMAN_A_13": {
+   "who": "GUNMAN_A",
+   "text": "That's not my corner.",
+   "mood": "low, uneasy, not sure of it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_GUNMAN_A_14": {
+   "who": "GUNMAN_A",
+   "text": "There goes the light.",
+   "mood": "dry, tired, looks up",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "core": true
+  },
+  "B_GUNMAN_A_15": {
+   "who": "GUNMAN_A",
+   "text": "Vargo won't pay for lamps.",
+   "mood": "low, bitter, to himself",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_GUNMAN_A_16": {
+   "who": "GUNMAN_A",
+   "text": "Same bulb. Every night.",
+   "mood": "muttering, annoyed, goes to it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_GUNMAN_A_17": {
+   "who": "GUNMAN_A",
+   "text": "The camera saw somebody.",
+   "mood": "wary, loud enough for two",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "core": true
+  },
+  "B_GUNMAN_A_18": {
+   "who": "GUNMAN_A",
+   "text": "Camera's got one near you.",
+   "mood": "calling across, alert, to the next man",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "near": true
+  },
+  "B_GUNMAN_A_19": {
+   "who": "GUNMAN_A",
+   "text": "There's a man on the screen.",
+   "mood": "surprised, low, leans to the screen",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera"
+  },
+  "B_GUNMAN_A_20": {
+   "who": "GUNMAN_A",
+   "text": "Was that here?",
+   "mood": "surprised, sharp, turns his head",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "core": true
+  },
+  "B_GUNMAN_A_21": {
+   "who": "GUNMAN_A",
+   "text": "That's no car.",
+   "mood": "low, tense, stops walking",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots"
+  },
+  "B_GUNMAN_A_22": {
+   "who": "GUNMAN_A",
+   "text": "He's on my side! Here!",
+   "mood": "shouting, urgent, backing off",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_GUNMAN_A_23": {
+   "who": "GUNMAN_A",
+   "text": "You don't live here!",
+   "mood": "shouting, sharp, points at him",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_GUNMAN_A_24": {
+   "who": "GUNMAN_A",
+   "text": "He's got something in his hand!",
+   "mood": "shouting, scared, one step back",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_GUNMAN_A_25": {
+   "who": "GUNMAN_A",
+   "text": "Nobody told me about him!",
+   "mood": "shouting, alarmed, wide awake now",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_GUNMAN_A_26": {
+   "who": "GUNMAN_A",
+   "text": "Come out here! All of you!",
+   "mood": "shouting, urgent, over his shoulder",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true
+  },
+  "B_GUNMAN_A_27": {
+   "who": "GUNMAN_A",
+   "text": "I'm not doing this alone!",
+   "mood": "shouting, angry, looks for help",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_GUNMAN_A_28": {
+   "who": "GUNMAN_A",
+   "text": "Somebody wake the others!",
+   "mood": "shouting, hurried, bangs on the wall",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_GUNMAN_A_29": {
+   "who": "GUNMAN_A",
+   "text": "Keep him busy. I'm walking.",
+   "mood": "loud, firm, starts to go round",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank",
+   "core": true
+  },
+  "B_GUNMAN_A_30": {
+   "who": "GUNMAN_A",
+   "text": "He only watches one side.",
+   "mood": "sharp, low, to the next man",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_GUNMAN_A_31": {
+   "who": "GUNMAN_A",
+   "text": "I'll come along the wall.",
+   "mood": "loud, breathless, already moving",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_GUNMAN_A_32": {
+   "who": "GUNMAN_A",
+   "text": "He stays there! He stays!",
+   "mood": "shouting, tense, eyes on one spot",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress",
+   "core": true
+  },
+  "B_GUNMAN_A_33": {
+   "who": "GUNMAN_A",
+   "text": "Don't let him off that wall!",
+   "mood": "shouting, order, arm stretched out",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_GUNMAN_A_34": {
+   "who": "GUNMAN_A",
+   "text": "Nobody lets him up!",
+   "mood": "shouting, angry, to both sides",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_GUNMAN_A_35": {
+   "who": "GUNMAN_A",
+   "text": "I've got nothing! Nothing!",
+   "mood": "shouting, urgent, pats his pockets",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_GUNMAN_A_36": {
+   "who": "GUNMAN_A",
+   "text": "It won't go in. Wait!",
+   "mood": "loud, nervous, fingers too quick",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_GUNMAN_A_37": {
+   "who": "GUNMAN_A",
+   "text": "Already? I counted wrong.",
+   "mood": "loud, surprised, looks at his hands",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_GUNMAN_A_38": {
+   "who": "GUNMAN_A",
+   "text": "Close. ...No, that was me.",
+   "mood": "low, surprised, understands it late",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_GUNMAN_A_39": {
+   "who": "GUNMAN_A",
+   "text": "It's not much. Go on.",
+   "mood": "flat, tired, almost calm",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_GUNMAN_A_40": {
+   "who": "GUNMAN_A",
+   "text": "Tell them he found me.",
+   "mood": "loud, flat, to the next man",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "near": true
+  },
+  "B_GUNMAN_A_41": {
+   "who": "GUNMAN_A",
+   "text": "No. Not him. Come on.",
+   "mood": "low, shocked, does not want it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_GUNMAN_A_42": {
+   "who": "GUNMAN_A",
+   "text": "He wasn't even on tonight!",
+   "mood": "loud, bitter, cannot believe it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "once": true,
+   "not": [
+    "M3"
+   ]
+  },
+  "B_GUNMAN_A_43": {
+   "who": "GUNMAN_A",
+   "text": "Don't step over him! Hey!",
+   "mood": "shouting, angry, at the others",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true
+  },
+  "B_GUNMAN_A_44": {
+   "who": "GUNMAN_A",
+   "text": "Rico? Rico, it's cold. Get up.",
+   "mood": "loud, scared, leans out",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "once": true
+  },
+  "B_GUNMAN_A_45": {
+   "who": "GUNMAN_A",
+   "text": "Who put him there?",
+   "mood": "low, shocked, stops short",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "core": true
+  },
+  "B_GUNMAN_A_46": {
+   "who": "GUNMAN_A",
+   "text": "He doesn't sleep at work.",
+   "mood": "slow, worried, bends down",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_GUNMAN_A_47": {
+   "who": "GUNMAN_A",
+   "text": "Turn him around. Is that Luis?",
+   "mood": "low, scared, does not want to know",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_GUNMAN_A_48": {
+   "who": "GUNMAN_A",
+   "text": "He was standing right there!",
+   "mood": "loud, tense, points at the place",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_GUNMAN_A_49": {
+   "who": "GUNMAN_A",
+   "text": "He was on my side.",
+   "mood": "loud, unsure, turns round",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_GUNMAN_A_50": {
+   "who": "GUNMAN_A",
+   "text": "He went around the corner.",
+   "mood": "loud, hurried, points the way",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_GUNMAN_A_51": {
+   "who": "GUNMAN_A",
+   "text": "There's nobody there now.",
+   "mood": "flat, uneasy, lowers his arm",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_GUNMAN_A_52": {
+   "who": "GUNMAN_A",
+   "text": "You want to go home too.",
+   "mood": "low, friendly, slow steps",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_GUNMAN_A_53": {
+   "who": "GUNMAN_A",
+   "text": "Come on. It's late, man.",
+   "mood": "easy, tired, into the dark",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true,
+   "not": [
+    "M3"
+   ]
+  },
+  "B_GUNMAN_A_54": {
+   "who": "GUNMAN_A",
+   "text": "I'm not going in there.",
+   "mood": "low, uneasy, stops before the dark",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search"
+  },
+  "B_GUNMAN_A_55": {
+   "who": "GUNMAN_A",
+   "text": "What does he even look like?",
+   "mood": "low, annoyed, to himself",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search"
+  },
+  "B_GUNMAN_A_56": {
+   "who": "GUNMAN_A",
+   "text": "I looked. Everybody saw me look.",
+   "mood": "dry, tired, done with it",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_GUNMAN_A_57": {
+   "who": "GUNMAN_A",
+   "text": "Let the next one find him.",
+   "mood": "flat, weary, walks back",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_GUNMAN_A_58": {
+   "who": "GUNMAN_A",
+   "text": "He's home in bed by now.",
+   "mood": "muttering, sleepy, wants it to be true",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_GUNMAN_A_59": {
+   "who": "GUNMAN_A",
+   "text": "Is anybody still standing?",
+   "mood": "loud, scared, looks round",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone",
+   "core": true
+  },
+  "B_GUNMAN_A_60": {
+   "who": "GUNMAN_A",
+   "text": "Oye. Anybody? ...Luis?",
+   "say": "Oh-yeh. Anybody? ...Luis?",
+   "mood": "low, shaky, gets no answer",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone"
+  },
+  "B_GUNMAN_A_61": {
+   "who": "GUNMAN_A",
+   "text": "Keep your Friday!",
+   "mood": "shouting, breathless, running off",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flee",
+   "core": true
+  },
+  "B_GUNMAN_A_62": {
+   "who": "GUNMAN_A",
+   "text": "I'm going home. I'm going!",
+   "mood": "loud, scared, backing away",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flee"
+  },
+  "B_GUNMAN_A_63": {
+   "who": "GUNMAN_A",
+   "text": "His phone's still on.",
+   "mood": "low, uneasy, looks down at it",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_GUNMAN_A_64": {
+   "who": "GUNMAN_A",
+   "text": "Go tell Vargo. I'll wait.",
+   "mood": "low, worried, to the next man",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_GUNMAN_A_65": {
+   "who": "GUNMAN_A",
+   "text": "I'm not carrying him.",
+   "mood": "flat, tired, lets his arms hang",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win"
+  },
+  "B_GUNMAN_A_66": {
+   "who": "GUNMAN_A",
+   "text": "Tito? Is that Tito?",
+   "mood": "low, nervous, a little glad",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "only": "M2",
+   "when": "only without memoRan",
+   "once": true,
+   "core": true
+  },
+  "B_GUNMAN_A_67": {
+   "who": "GUNMAN_A",
+   "text": "Goyo? ...You can hum again.",
+   "mood": "low, uneasy, misses it already",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "only": "M2",
+   "when": "GOYO is gone and nobody has hummed for 10 s",
+   "once": true,
+   "core": true
+  },
+  "B_GUNMAN_A_68": {
+   "who": "GUNMAN_A",
+   "text": "Somebody's walking on the salt.",
+   "mood": "low, suspicious, turns his head",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "only": "M2",
+   "when": "SALTYARD, you walked upright on salt",
+   "core": true
+  },
+  "B_GUNMAN_A_69": {
+   "who": "GUNMAN_A",
+   "text": "This paint comes off on everything.",
+   "mood": "muttering, annoyed, looks at his sleeve",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M5",
+   "when": "BACKYARD, M5_1 under the lamp by the back door",
+   "core": true
+  },
+  "B_GUNMAN_A_70": {
+   "who": "GUNMAN_A",
+   "text": "What does he write down?",
+   "mood": "low, tired, a little curious",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_GUNMAN_A_71": {
+   "who": "GUNMAN_A",
+   "text": "...I wasn't asleep.",
+   "mood": "quiet, worried, too late",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_GUNMAN_B_01": {
+   "who": "GUNMAN_B",
+   "text": "Stay by the door. Okay.",
+   "mood": "quiet, nervous, repeats his order",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_GUNMAN_B_02": {
+   "who": "GUNMAN_B",
+   "text": "They didn't say how long.",
+   "mood": "low, tired, looks at the time",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_GUNMAN_B_03": {
+   "who": "GUNMAN_B",
+   "text": "I told them I can drive.",
+   "mood": "quiet, neutral, a little proud",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_GUNMAN_B_04": {
+   "who": "GUNMAN_B",
+   "text": "Two knocks, or three?",
+   "mood": "muttering, unsure, counts on his fingers",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_GUNMAN_B_05": {
+   "who": "GUNMAN_B",
+   "text": "Is that you, boss?",
+   "mood": "nervous, polite, stands up straight",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_GUNMAN_B_06": {
+   "who": "GUNMAN_B",
+   "text": "Are you the new shift?",
+   "mood": "unsure, friendly, takes a step",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_GUNMAN_B_07": {
+   "who": "GUNMAN_B",
+   "text": "Hello? ...I can hear you.",
+   "mood": "low, uneasy, stands very still",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_GUNMAN_B_08": {
+   "who": "GUNMAN_B",
+   "text": "Should you be in here?",
+   "mood": "polite, wary, does not come closer",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_GUNMAN_B_09": {
+   "who": "GUNMAN_B",
+   "text": "Okay. Nobody. Okay.",
+   "mood": "quiet, shaky, lets the air out",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_GUNMAN_B_10": {
+   "who": "GUNMAN_B",
+   "text": "It was nothing. Right?",
+   "mood": "low, doubtful, to himself",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_GUNMAN_B_11": {
+   "who": "GUNMAN_B",
+   "text": "I won't tell them I asked.",
+   "mood": "muttering, ashamed, turns back",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing"
+  },
+  "B_GUNMAN_B_12": {
+   "who": "GUNMAN_B",
+   "text": "Did you drop something?",
+   "mood": "neutral, unsure, to somebody he can't see",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_GUNMAN_B_13": {
+   "who": "GUNMAN_B",
+   "text": "Do I go and look?",
+   "mood": "nervous, low, looks for someone to ask",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "near": true
+  },
+  "B_GUNMAN_B_14": {
+   "who": "GUNMAN_B",
+   "text": "Is somebody there? Or not?",
+   "mood": "wary, nervous, half turned",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_GUNMAN_B_15": {
+   "who": "GUNMAN_B",
+   "text": "Did you turn that off?",
+   "mood": "worried, low, into the dark",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "core": true
+  },
+  "B_GUNMAN_B_16": {
+   "who": "GUNMAN_B",
+   "text": "Where's the switch in here?",
+   "mood": "uneasy, low, feels along the wall",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_GUNMAN_B_17": {
+   "who": "GUNMAN_B",
+   "text": "Is it supposed to do that?",
+   "mood": "nervous, low, looks up at the lamp",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_GUNMAN_B_18": {
+   "who": "GUNMAN_B",
+   "text": "Who's that on the screen?",
+   "mood": "surprised, quick, points at it",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "core": true
+  },
+  "B_GUNMAN_B_19": {
+   "who": "GUNMAN_B",
+   "text": "There's one too many on the screen.",
+   "mood": "low, worried, counts them again",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera"
+  },
+  "B_GUNMAN_B_20": {
+   "who": "GUNMAN_B",
+   "text": "Is he with us? That one?",
+   "mood": "unsure, low, looks closer",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "near": true
+  },
+  "B_GUNMAN_B_21": {
+   "who": "GUNMAN_B",
+   "text": "Was that ours?",
+   "mood": "scared, quick, ducks his head",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "core": true
+  },
+  "B_GUNMAN_B_22": {
+   "who": "GUNMAN_B",
+   "text": "Has it started? Who started?",
+   "mood": "loud, nervous, turns round twice",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots"
+  },
+  "B_GUNMAN_B_23": {
+   "who": "GUNMAN_B",
+   "text": "He's not with us!",
+   "mood": "shouting, alarmed, points",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_GUNMAN_B_24": {
+   "who": "GUNMAN_B",
+   "text": "I see him! What now?",
+   "mood": "shouting, scared, waits for an answer",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_GUNMAN_B_25": {
+   "who": "GUNMAN_B",
+   "text": "Stop! They said nobody gets in!",
+   "mood": "loud, scared, tries to sound firm",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_GUNMAN_B_26": {
+   "who": "GUNMAN_B",
+   "text": "He's right in front of me!",
+   "mood": "shouting, shocked, steps back",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_GUNMAN_B_27": {
+   "who": "GUNMAN_B",
+   "text": "Can somebody come here? Now!",
+   "mood": "shouting, nervous, voice goes up",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true
+  },
+  "B_GUNMAN_B_28": {
+   "who": "GUNMAN_B",
+   "text": "Tell them! Somebody tell them!",
+   "mood": "shouting, urgent, to anyone who hears",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_GUNMAN_B_29": {
+   "who": "GUNMAN_B",
+   "text": "What's the number? Call them!",
+   "mood": "shouting, hurried, fumbles with the phone",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_GUNMAN_B_30": {
+   "who": "GUNMAN_B",
+   "text": "I go around? I'm going around.",
+   "mood": "loud, nervous, talks himself into it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank",
+   "core": true
+  },
+  "B_GUNMAN_B_31": {
+   "who": "GUNMAN_B",
+   "text": "Is there another way around?",
+   "mood": "loud, hurried, looks for it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_GUNMAN_B_32": {
+   "who": "GUNMAN_B",
+   "text": "If I run now... okay. Now!",
+   "mood": "low, breathless, the last word loud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_GUNMAN_B_33": {
+   "who": "GUNMAN_B",
+   "text": "He's not coming out. Is he?",
+   "mood": "loud, nervous, keeps his aim",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress",
+   "core": true
+  },
+  "B_GUNMAN_B_34": {
+   "who": "GUNMAN_B",
+   "text": "I'm keeping him there! Go!",
+   "mood": "shouting, firm, to the next man",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_GUNMAN_B_35": {
+   "who": "GUNMAN_B",
+   "text": "Like this? He stays down!",
+   "mood": "shouting, tense, a little proud",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_GUNMAN_B_36": {
+   "who": "GUNMAN_B",
+   "text": "It's empty. Is it empty?",
+   "mood": "loud, shaky, pulls once more",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_GUNMAN_B_37": {
+   "who": "GUNMAN_B",
+   "text": "Wait. I have to change it.",
+   "mood": "loud, hurried, both hands busy",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_GUNMAN_B_38": {
+   "who": "GUNMAN_B",
+   "text": "Where's my other magazine?",
+   "mood": "loud, scared, pats his belt",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_GUNMAN_B_39": {
+   "who": "GUNMAN_B",
+   "text": "How many did I have?",
+   "mood": "loud, nervous, looks at his pistol",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_GUNMAN_B_40": {
+   "who": "GUNMAN_B",
+   "text": "Was that me?",
+   "mood": "shocked, low, looks down",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_GUNMAN_B_41": {
+   "who": "GUNMAN_B",
+   "text": "I'm okay. Am I okay?",
+   "mood": "quick, shaky, asks himself",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_GUNMAN_B_42": {
+   "who": "GUNMAN_B",
+   "text": "I can still stand. I can.",
+   "mood": "shaky, loud, wants it to be true",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_GUNMAN_B_43": {
+   "who": "GUNMAN_B",
+   "text": "He's not answering me!",
+   "mood": "loud, scared, looks for help",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_GUNMAN_B_44": {
+   "who": "GUNMAN_B",
+   "text": "He was standing next to me!",
+   "mood": "loud, shocked, cannot believe it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "once": true
+  },
+  "B_GUNMAN_B_45": {
+   "who": "GUNMAN_B",
+   "text": "Is he coming back up?",
+   "mood": "loud, worried, to the next man",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true
+  },
+  "B_GUNMAN_B_46": {
+   "who": "GUNMAN_B",
+   "text": "Nando? Nando, say something!",
+   "mood": "shouting, scared, wants to go there",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "friend_down",
+   "once": true
+  },
+  "B_GUNMAN_B_47": {
+   "who": "GUNMAN_B",
+   "text": "Is he asleep? Is he?",
+   "mood": "low, scared, steps closer",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "core": true
+  },
+  "B_GUNMAN_B_48": {
+   "who": "GUNMAN_B",
+   "text": "I was here a minute ago.",
+   "mood": "quiet, shocked, to himself",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_GUNMAN_B_49": {
+   "who": "GUNMAN_B",
+   "text": "Why's he on the floor?",
+   "mood": "low, unsure, stops in front of him",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_GUNMAN_B_50": {
+   "who": "GUNMAN_B",
+   "text": "I only looked away once.",
+   "mood": "low, worried, guilty",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_GUNMAN_B_51": {
+   "who": "GUNMAN_B",
+   "text": "Did anybody see him go?",
+   "mood": "loud, nervous, to all sides",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "near": true,
+   "core": true
+  },
+  "B_GUNMAN_B_52": {
+   "who": "GUNMAN_B",
+   "text": "Left? Did he go left?",
+   "mood": "loud, hurried, turns the wrong way",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_GUNMAN_B_53": {
+   "who": "GUNMAN_B",
+   "text": "He was here. He was!",
+   "mood": "loud, shaky, defends himself",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_GUNMAN_B_54": {
+   "who": "GUNMAN_B",
+   "text": "Come out. He'll blame me.",
+   "mood": "low, scared, almost asking",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_GUNMAN_B_55": {
+   "who": "GUNMAN_B",
+   "text": "What if he's behind me?",
+   "mood": "whispering, scared, does not turn",
+   "fx": "whisper",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_GUNMAN_B_56": {
+   "who": "GUNMAN_B",
+   "text": "I checked here. I think.",
+   "mood": "muttering, unsure, goes back again",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search"
+  },
+  "B_GUNMAN_B_57": {
+   "who": "GUNMAN_B",
+   "text": "Do I look in there?",
+   "mood": "low, nervous, stops before the dark",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search"
+  },
+  "B_GUNMAN_B_58": {
+   "who": "GUNMAN_B",
+   "text": "So we saw nobody. Okay.",
+   "mood": "quiet, careful, learns it by heart",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_GUNMAN_B_59": {
+   "who": "GUNMAN_B",
+   "text": "Do we say we saw him?",
+   "mood": "low, worried, to the next man",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "near": true,
+   "core": true
+  },
+  "B_GUNMAN_B_60": {
+   "who": "GUNMAN_B",
+   "text": "Can I go back now?",
+   "mood": "tired, low, polite",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_GUNMAN_B_61": {
+   "who": "GUNMAN_B",
+   "text": "Is it only me now?",
+   "mood": "scared, loud, voice goes thin",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone",
+   "core": true
+  },
+  "B_GUNMAN_B_62": {
+   "who": "GUNMAN_B",
+   "text": "Where is everybody? Hello?",
+   "mood": "loud, shaky, backs against the wall",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone"
+  },
+  "B_GUNMAN_B_63": {
+   "who": "GUNMAN_B",
+   "text": "Tell him I'm sorry!",
+   "mood": "shouting, breathless, running off",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flee",
+   "core": true
+  },
+  "B_GUNMAN_B_64": {
+   "who": "GUNMAN_B",
+   "text": "They said it was only a door!",
+   "mood": "shouting, scared, already running",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flee"
+  },
+  "B_GUNMAN_B_65": {
+   "who": "GUNMAN_B",
+   "text": "Is he... Did I do that?",
+   "mood": "quiet, shocked, lowers the pistol",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_GUNMAN_B_66": {
+   "who": "GUNMAN_B",
+   "text": "Somebody look. I can't.",
+   "mood": "low, shaky, turns his face away",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_GUNMAN_B_67": {
+   "who": "GUNMAN_B",
+   "text": "What do we do with him?",
+   "mood": "low, nervous, waits to be told",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_GUNMAN_B_68": {
+   "who": "GUNMAN_B",
+   "text": "Who's in there? Who's driving?",
+   "mood": "shouting, scared, hand over his eyes",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "car",
+   "only": "M4",
+   "core": true
+  },
+  "B_GUNMAN_B_69": {
+   "who": "GUNMAN_B",
+   "text": "Why's the wall half blue?",
+   "mood": "low, curious, tired of waiting",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_GUNMAN_B_70": {
+   "who": "GUNMAN_B",
+   "text": "Why not?",
+   "mood": "low, neutral, still looking at it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_GUNMAN_B_71": {
+   "who": "GUNMAN_B",
+   "text": "They took Nuevo back.",
+   "mood": "low, neutral, glad to have news",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "chat",
+   "core": true
+  },
+  "B_GUNMAN_B_72": {
+   "who": "GUNMAN_B",
+   "text": "He's up at the house. Kitchen door.",
+   "mood": "low, quick, a little sorry for him",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_GUNMAN_C_01": {
+   "who": "GUNMAN_C",
+   "text": "Vargo never asks how you are.",
+   "mood": "flat, quiet, a little sad",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_GUNMAN_C_02": {
+   "who": "GUNMAN_C",
+   "text": "People never look up.",
+   "mood": "low, flat, looks along the ceiling",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_GUNMAN_C_03": {
+   "who": "GUNMAN_C",
+   "text": "Every night the same noise.",
+   "mood": "flat, slow, to himself",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_GUNMAN_C_04": {
+   "who": "GUNMAN_C",
+   "text": "I counted the lamps. Twice.",
+   "mood": "flat, low, bored with it",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_GUNMAN_C_05": {
+   "who": "GUNMAN_C",
+   "text": "Somebody's breathing.",
+   "mood": "quiet, flat, stands still",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_GUNMAN_C_06": {
+   "who": "GUNMAN_C",
+   "text": "There was a shoulder there.",
+   "mood": "flat, slow, certain of it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_GUNMAN_C_07": {
+   "who": "GUNMAN_C",
+   "text": "Luis. I know you're there.",
+   "mood": "low, flat, waits for him",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_GUNMAN_C_08": {
+   "who": "GUNMAN_C",
+   "text": "You're not where you should be.",
+   "mood": "low, cold, to a colleague",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_GUNMAN_C_09": {
+   "who": "GUNMAN_C",
+   "text": "A shadow. It happens.",
+   "mood": "flat, slow, turns back",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_GUNMAN_C_10": {
+   "who": "GUNMAN_C",
+   "text": "I keep hearing people.",
+   "mood": "low, tired, rubs his ear",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_GUNMAN_C_11": {
+   "who": "GUNMAN_C",
+   "text": "It was the pipes.",
+   "mood": "flat, dry, walks on",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_GUNMAN_C_12": {
+   "who": "GUNMAN_C",
+   "text": "That was a person.",
+   "mood": "low, cold, goes to it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_GUNMAN_C_13": {
+   "who": "GUNMAN_C",
+   "text": "Something fell. It didn't fall alone.",
+   "mood": "low, flat, suspicious",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_GUNMAN_C_14": {
+   "who": "GUNMAN_C",
+   "text": "That was standing before.",
+   "mood": "slow, flat, looks at it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_GUNMAN_C_15": {
+   "who": "GUNMAN_C",
+   "text": "The light went. I'll go.",
+   "mood": "flat, slow, already walking",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "core": true
+  },
+  "B_GUNMAN_C_16": {
+   "who": "GUNMAN_C",
+   "text": "That lamp was new.",
+   "mood": "flat, suspicious, stops under it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_GUNMAN_C_17": {
+   "who": "GUNMAN_C",
+   "text": "Now I see less.",
+   "mood": "flat, dry, waits for his eyes",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_GUNMAN_C_18": {
+   "who": "GUNMAN_C",
+   "text": "The camera has a man.",
+   "mood": "flat, loud, to all of them",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "core": true
+  },
+  "B_GUNMAN_C_19": {
+   "who": "GUNMAN_C",
+   "text": "Someone's walking through the picture.",
+   "mood": "slow, flat, eyes on the screen",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera"
+  },
+  "B_GUNMAN_C_20": {
+   "who": "GUNMAN_C",
+   "text": "He's on the tape now.",
+   "mood": "flat, cold, sure of it",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera"
+  },
+  "B_GUNMAN_C_21": {
+   "who": "GUNMAN_C",
+   "text": "Not thunder. Not a truck.",
+   "mood": "flat, slow, head up",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "core": true
+  },
+  "B_GUNMAN_C_22": {
+   "who": "GUNMAN_C",
+   "text": "Somebody's started.",
+   "mood": "low, flat, takes out the pistol",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots"
+  },
+  "B_GUNMAN_C_23": {
+   "who": "GUNMAN_C",
+   "text": "That's not one of ours.",
+   "mood": "loud, flat, a beat late",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_GUNMAN_C_24": {
+   "who": "GUNMAN_C",
+   "text": "I'm looking right at him.",
+   "mood": "loud, flat, does not blink",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_GUNMAN_C_25": {
+   "who": "GUNMAN_C",
+   "text": "Him. There. By himself.",
+   "mood": "loud, cold, points once",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_GUNMAN_C_26": {
+   "who": "GUNMAN_C",
+   "text": "He's been there the whole time.",
+   "mood": "loud, flat, understands it late",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_GUNMAN_C_27": {
+   "who": "GUNMAN_C",
+   "text": "He's here. Pass it on.",
+   "mood": "loud, flat, to the next man",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true
+  },
+  "B_GUNMAN_C_28": {
+   "who": "GUNMAN_C",
+   "text": "You'd better come. All of you.",
+   "mood": "loud, flat, does not shout",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_GUNMAN_C_29": {
+   "who": "GUNMAN_C",
+   "text": "I need two men here.",
+   "mood": "loud, cold, over his shoulder",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_GUNMAN_C_30": {
+   "who": "GUNMAN_C",
+   "text": "Count to ten. I'll be behind him.",
+   "mood": "loud, cold, goes round",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank",
+   "core": true
+  },
+  "B_GUNMAN_C_31": {
+   "who": "GUNMAN_C",
+   "text": "I'll come from the side.",
+   "mood": "loud, flat, already walking",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_GUNMAN_C_32": {
+   "who": "GUNMAN_C",
+   "text": "He can't watch both of us.",
+   "mood": "loud, calm, moves apart",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_GUNMAN_C_33": {
+   "who": "GUNMAN_C",
+   "text": "I've got that corner. Walk.",
+   "mood": "loud, flat, steady aim",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress",
+   "core": true
+  },
+  "B_GUNMAN_C_34": {
+   "who": "GUNMAN_C",
+   "text": "He looks out, I'm here.",
+   "mood": "loud, flat, patient",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_GUNMAN_C_35": {
+   "who": "GUNMAN_C",
+   "text": "He can stay in there.",
+   "mood": "loud, cold, does not move",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_GUNMAN_C_36": {
+   "who": "GUNMAN_C",
+   "text": "That was the last one.",
+   "mood": "loud, flat, lowers his hands",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_GUNMAN_C_37": {
+   "who": "GUNMAN_C",
+   "text": "Changing it. Somebody watch.",
+   "mood": "loud, calm, looks at his hands",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "near": true,
+   "core": true
+  },
+  "B_GUNMAN_C_38": {
+   "who": "GUNMAN_C",
+   "text": "This takes a moment.",
+   "mood": "loud, flat, does not hurry",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_GUNMAN_C_39": {
+   "who": "GUNMAN_C",
+   "text": "Mine's empty. Yours?",
+   "mood": "loud, flat, to the next man",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "near": true
+  },
+  "B_GUNMAN_C_40": {
+   "who": "GUNMAN_C",
+   "text": "That one was for me.",
+   "mood": "flat, dry, a beat late",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_GUNMAN_C_41": {
+   "who": "GUNMAN_C",
+   "text": "So that's what it's like.",
+   "mood": "low, flat, surprised",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_GUNMAN_C_42": {
+   "who": "GUNMAN_C",
+   "text": "It's all right. I'm standing.",
+   "mood": "flat, calm, loud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_GUNMAN_C_43": {
+   "who": "GUNMAN_C",
+   "text": "He's not getting up.",
+   "mood": "loud, flat, looks twice",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_GUNMAN_C_44": {
+   "who": "GUNMAN_C",
+   "text": "One less on the door.",
+   "mood": "flat, cold, already turning back",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down"
+  },
+  "B_GUNMAN_C_45": {
+   "who": "GUNMAN_C",
+   "text": "That was Dario. Don't look.",
+   "mood": "loud, flat, to the young one",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true,
+   "once": true
+  },
+  "B_GUNMAN_C_46": {
+   "who": "GUNMAN_C",
+   "text": "He didn't lie down himself.",
+   "mood": "flat, low, looks round",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "core": true
+  },
+  "B_GUNMAN_C_47": {
+   "who": "GUNMAN_C",
+   "text": "There's a man here. Ours.",
+   "mood": "loud, flat, stays beside him",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_GUNMAN_C_48": {
+   "who": "GUNMAN_C",
+   "text": "He's lying wrong.",
+   "mood": "low, flat, does not go nearer",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_GUNMAN_C_49": {
+   "who": "GUNMAN_C",
+   "text": "And now he isn't there.",
+   "mood": "loud, flat, stares at the spot",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_GUNMAN_C_50": {
+   "who": "GUNMAN_C",
+   "text": "I blinked.",
+   "mood": "flat, dry, to himself",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_GUNMAN_C_51": {
+   "who": "GUNMAN_C",
+   "text": "He went behind something.",
+   "mood": "flat, loud, points with the pistol",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_GUNMAN_C_52": {
+   "who": "GUNMAN_C",
+   "text": "That's where he was.",
+   "mood": "flat, slow, lowers his aim",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_GUNMAN_C_53": {
+   "who": "GUNMAN_C",
+   "text": "He has to breathe sometime.",
+   "mood": "quiet, cold, listens",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_GUNMAN_C_54": {
+   "who": "GUNMAN_C",
+   "text": "I can wait longer than you.",
+   "mood": "low, calm, into the dark",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_GUNMAN_C_55": {
+   "who": "GUNMAN_C",
+   "text": "I'd hide there. He didn't.",
+   "mood": "flat, low, walks on",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search"
+  },
+  "B_GUNMAN_C_56": {
+   "who": "GUNMAN_C",
+   "text": "There's always one more corner.",
+   "mood": "low, flat, takes it slowly",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search"
+  },
+  "B_GUNMAN_C_57": {
+   "who": "GUNMAN_C",
+   "text": "Write down: quiet night.",
+   "mood": "dry, flat, to the next man",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true,
+   "not": [
+    "M3"
+   ]
+  },
+  "B_GUNMAN_C_58": {
+   "who": "GUNMAN_C",
+   "text": "He left. That's what happened.",
+   "mood": "flat, slow, so that all hear it",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_GUNMAN_C_59": {
+   "who": "GUNMAN_C",
+   "text": "Vargo knows where we live.",
+   "mood": "low, cold, not to anybody",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_GUNMAN_C_60": {
+   "who": "GUNMAN_C",
+   "text": "So it's me, then.",
+   "mood": "flat, low, looks at the door",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone",
+   "core": true
+  },
+  "B_GUNMAN_C_61": {
+   "who": "GUNMAN_C",
+   "text": "Nobody answers any more.",
+   "mood": "flat, quiet, takes it in",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone"
+  },
+  "B_GUNMAN_C_62": {
+   "who": "GUNMAN_C",
+   "text": "No. This isn't mine.",
+   "mood": "flat, loud, steps back",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flee",
+   "core": true
+  },
+  "B_GUNMAN_C_63": {
+   "who": "GUNMAN_C",
+   "text": "I'm leaving. Don't follow me.",
+   "mood": "loud, cold, walking backwards",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flee"
+  },
+  "B_GUNMAN_C_64": {
+   "who": "GUNMAN_C",
+   "text": "He stopped.",
+   "mood": "flat, quiet, a beat late",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_GUNMAN_C_65": {
+   "who": "GUNMAN_C",
+   "text": "Now somebody has to call.",
+   "mood": "flat, uneasy, looks at the others",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_GUNMAN_C_66": {
+   "who": "GUNMAN_C",
+   "text": "Check his pockets. Slowly.",
+   "mood": "low, cold, stays where he is",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_GUNMAN_C_67": {
+   "who": "GUNMAN_C",
+   "text": "My hands taste like salt.",
+   "mood": "flat, low, wipes them",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M2",
+   "core": true
+  },
+  "B_GUNMAN_C_68": {
+   "who": "GUNMAN_C",
+   "text": "These aren't my steps.",
+   "mood": "flat, low, bends down",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "only": "M2",
+   "when": "SALTYARD, his light finds your steps in the salt",
+   "core": true
+  },
+  "B_GUNMAN_C_69": {
+   "who": "GUNMAN_C",
+   "text": "Let the cap through. Stop him.",
+   "mood": "loud, flat, lets the spy pass",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "only": "M3",
+   "when": "RUN, the spy is still in front of you",
+   "core": true
+  },
+  "B_GUNMAN_C_70": {
+   "who": "GUNMAN_C",
+   "text": "He jumped that. He jumped.",
+   "mood": "flat, surprised, stops at the edge",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "only": "M3",
+   "when": "RUN, you went over a gap he does not dare",
+   "core": true
+  },
+  "B_GUNMAN_C_71": {
+   "who": "GUNMAN_C",
+   "text": "It's honking at nobody.",
+   "mood": "loud, flat, understands it late",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "car",
+   "only": "M4",
+   "core": true
+  },
+  "B_GUNMAN_C_72": {
+   "who": "GUNMAN_C",
+   "text": "That was thunder. ...Wasn't it.",
+   "mood": "low, unsure, looks up",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "only": "M6",
+   "when": "GARDEN, M6_5, a man on the roof fell on the thunder",
+   "core": true
+  },
+  "B_GUNMAN_C_73": {
+   "who": "GUNMAN_C",
+   "text": "The one with the notebook was here.",
+   "mood": "flat, low, not pleased",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_GUNMAN_C_74": {
+   "who": "GUNMAN_C",
+   "text": "Who sleeps.",
+   "mood": "flat, dry, slow",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_A_01": {
+   "who": "SOLDIER_A",
+   "text": "Sixty steps. Turn. Sixty steps.",
+   "mood": "clipped, even, walking",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_SOLDIER_A_02": {
+   "who": "SOLDIER_A",
+   "text": "Nobody cleans anything here.",
+   "mood": "cold, low, not pleased",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_SOLDIER_A_03": {
+   "who": "SOLDIER_A",
+   "text": "Relief at four. Not before.",
+   "mood": "clipped, flat, to himself",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_SOLDIER_A_04": {
+   "who": "SOLDIER_A",
+   "text": "Door. Stairs. Door.",
+   "mood": "clipped, low, checks each one",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_SOLDIER_A_05": {
+   "who": "SOLDIER_A",
+   "text": "You there. Name.",
+   "mood": "firm, sharp, stops him",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_SOLDIER_A_06": {
+   "who": "SOLDIER_A",
+   "text": "Who has this side?",
+   "mood": "sharp, low, expects an answer",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_SOLDIER_A_07": {
+   "who": "SOLDIER_A",
+   "text": "Step into the light.",
+   "mood": "clipped, cold, waits for him",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_SOLDIER_A_08": {
+   "who": "SOLDIER_A",
+   "text": "Wrong post. Go back.",
+   "mood": "firm, clipped, to a colleague",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_SOLDIER_A_09": {
+   "who": "SOLDIER_A",
+   "text": "Nobody on this side.",
+   "mood": "clipped, flat, turns round",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_SOLDIER_A_10": {
+   "who": "SOLDIER_A",
+   "text": "Nothing. Eyes open.",
+   "mood": "clipped, low, to himself and others",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_SOLDIER_A_11": {
+   "who": "SOLDIER_A",
+   "text": "Post is quiet. Go on.",
+   "mood": "flat, clipped, walks on",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing"
+  },
+  "B_SOLDIER_A_12": {
+   "who": "SOLDIER_A",
+   "text": "Something there. Slowly.",
+   "mood": "clipped, low, already going",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_SOLDIER_A_13": {
+   "who": "SOLDIER_A",
+   "text": "Noise. Close. Checking.",
+   "mood": "cold, low, turns to it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_SOLDIER_A_14": {
+   "who": "SOLDIER_A",
+   "text": "One man looks. One.",
+   "mood": "firm, clipped, holds up a finger",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "near": true
+  },
+  "B_SOLDIER_A_15": {
+   "who": "SOLDIER_A",
+   "text": "Dark here. Not allowed.",
+   "mood": "clipped, annoyed, goes to it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "core": true
+  },
+  "B_SOLDIER_A_16": {
+   "who": "SOLDIER_A",
+   "text": "No light, no post.",
+   "mood": "cold, clipped, to himself",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_SOLDIER_A_17": {
+   "who": "SOLDIER_A",
+   "text": "Flashlights. All of you.",
+   "mood": "firm, clipped, already has his",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "near": true
+  },
+  "B_SOLDIER_A_18": {
+   "who": "SOLDIER_A",
+   "text": "Nobody moves without light.",
+   "mood": "firm, sharp, stands still",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "near": true
+  },
+  "B_SOLDIER_A_19": {
+   "who": "SOLDIER_A",
+   "text": "Somebody passed the lens.",
+   "mood": "cold, sharp, turns to look",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "core": true
+  },
+  "B_SOLDIER_A_20": {
+   "who": "SOLDIER_A",
+   "text": "He's on the screen. Where?",
+   "mood": "sharp, quick, looks for the place",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera"
+  },
+  "B_SOLDIER_A_21": {
+   "who": "SOLDIER_A",
+   "text": "Camera. One man. Go.",
+   "mood": "clipped, sharp, sends somebody",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "near": true
+  },
+  "B_SOLDIER_A_22": {
+   "who": "SOLDIER_A",
+   "text": "That noise. Which side?",
+   "mood": "sharp, loud, head turns",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "core": true
+  },
+  "B_SOLDIER_A_23": {
+   "who": "SOLDIER_A",
+   "text": "Stay low. Find out where.",
+   "mood": "firm, clipped, already bent down",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots"
+  },
+  "B_SOLDIER_A_24": {
+   "who": "SOLDIER_A",
+   "text": "That man! Stop him!",
+   "mood": "shouting, order, sharp and clear",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_SOLDIER_A_25": {
+   "who": "SOLDIER_A",
+   "text": "Not ours! Turn around!",
+   "mood": "shouting, order, to his own men",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_SOLDIER_A_26": {
+   "who": "SOLDIER_A",
+   "text": "One man! Straight ahead!",
+   "mood": "shouting, clipped, reports it",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_SOLDIER_A_27": {
+   "who": "SOLDIER_A",
+   "text": "Stranger! Right here!",
+   "mood": "shouting, sharp, rifle comes up",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_SOLDIER_A_28": {
+   "who": "SOLDIER_A",
+   "text": "Everybody here! Now!",
+   "mood": "shouting, order, one arm up",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true
+  },
+  "B_SOLDIER_A_29": {
+   "who": "SOLDIER_A",
+   "text": "Doors shut! Nobody goes out!",
+   "mood": "shouting, order, to the back",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_SOLDIER_A_30": {
+   "who": "SOLDIER_A",
+   "text": "Three men here! Quickly!",
+   "mood": "shouting, urgent, clipped",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_SOLDIER_A_31": {
+   "who": "SOLDIER_A",
+   "text": "Behind him! He's not looking!",
+   "mood": "shouting, urgent, already running",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flank",
+   "core": true
+  },
+  "B_SOLDIER_A_32": {
+   "who": "SOLDIER_A",
+   "text": "Watch him. Going around.",
+   "mood": "loud, clipped, already moving",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_SOLDIER_A_33": {
+   "who": "SOLDIER_A",
+   "text": "One stays. One goes around.",
+   "mood": "loud, firm, shows it with his hand",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_SOLDIER_A_34": {
+   "who": "SOLDIER_A",
+   "text": "That corner! Don't stop!",
+   "mood": "shouting, order, over the shots",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress",
+   "core": true
+  },
+  "B_SOLDIER_A_35": {
+   "who": "SOLDIER_A",
+   "text": "Short! One after the other!",
+   "mood": "shouting, firm, keeps the rhythm",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_SOLDIER_A_36": {
+   "who": "SOLDIER_A",
+   "text": "He doesn't move! Not one step!",
+   "mood": "shouting, angry, eyes on the place",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_SOLDIER_A_37": {
+   "who": "SOLDIER_A",
+   "text": "Empty here! Changing!",
+   "mood": "shouting, clipped, drops behind cover",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_SOLDIER_A_38": {
+   "who": "SOLDIER_A",
+   "text": "Bolt won't close! Wait!",
+   "mood": "shouting, irritated, knocks on it",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_SOLDIER_A_39": {
+   "who": "SOLDIER_A",
+   "text": "Somebody take over! Here!",
+   "mood": "shouting, order, hands quick",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "reload",
+   "near": true
+  },
+  "B_SOLDIER_A_40": {
+   "who": "SOLDIER_A",
+   "text": "Nothing. Go on.",
+   "mood": "clipped, loud, flat",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_SOLDIER_A_41": {
+   "who": "SOLDIER_A",
+   "text": "Still standing. Keep going!",
+   "mood": "loud, clipped, angry at himself",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_SOLDIER_A_42": {
+   "who": "SOLDIER_A",
+   "text": "Good aim. Stay low!",
+   "mood": "sharp, loud, warns the others",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "near": true
+  },
+  "B_SOLDIER_A_43": {
+   "who": "SOLDIER_A",
+   "text": "Man fell! Go on!",
+   "mood": "shouting, order, does not stop",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_SOLDIER_A_44": {
+   "who": "SOLDIER_A",
+   "text": "Leave him! Eyes front!",
+   "mood": "shouting, order, does not look back",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true
+  },
+  "B_SOLDIER_A_45": {
+   "who": "SOLDIER_A",
+   "text": "We get him later! Go!",
+   "mood": "shouting, firm, pulls somebody on",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true
+  },
+  "B_SOLDIER_A_46": {
+   "who": "SOLDIER_A",
+   "text": "Who had this post?",
+   "mood": "cold, sharp, asks them all",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "core": true
+  },
+  "B_SOLDIER_A_47": {
+   "who": "SOLDIER_A",
+   "text": "Nobody walks alone now.",
+   "mood": "firm, low, to everybody",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "near": true
+  },
+  "B_SOLDIER_A_48": {
+   "who": "SOLDIER_A",
+   "text": "Man on the floor. Here!",
+   "mood": "loud, sharp, looks round at once",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_SOLDIER_A_49": {
+   "who": "SOLDIER_A",
+   "text": "Stop! Where is the man?",
+   "mood": "loud, sharp, hand up",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_SOLDIER_A_50": {
+   "who": "SOLDIER_A",
+   "text": "Quiet! Listen for shoes.",
+   "mood": "firm, tense, lowers his voice",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "near": true,
+   "core": true
+  },
+  "B_SOLDIER_A_51": {
+   "who": "SOLDIER_A",
+   "text": "Nobody sees him? Nobody?",
+   "mood": "loud, angry, clipped",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "near": true
+  },
+  "B_SOLDIER_A_52": {
+   "who": "SOLDIER_A",
+   "text": "Hold it. He moved.",
+   "mood": "sharp, tense, stops the others",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_SOLDIER_A_53": {
+   "who": "SOLDIER_A",
+   "text": "Front to back. Leave nothing.",
+   "mood": "firm, clipped, starts at the front",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_SOLDIER_A_54": {
+   "who": "SOLDIER_A",
+   "text": "Look behind. Then go on.",
+   "mood": "clipped, low, while walking",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_SOLDIER_A_55": {
+   "who": "SOLDIER_A",
+   "text": "Two and two. Every corner.",
+   "mood": "firm, clipped, sends them off",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "near": true
+  },
+  "B_SOLDIER_A_56": {
+   "who": "SOLDIER_A",
+   "text": "You! Don't stand there. Look!",
+   "mood": "loud, annoyed, at a slow man",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "near": true
+  },
+  "B_SOLDIER_A_57": {
+   "who": "SOLDIER_A",
+   "text": "Nothing happened here.",
+   "mood": "cold, low, decides it",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_SOLDIER_A_58": {
+   "who": "SOLDIER_A",
+   "text": "Nobody reports this. Understood?",
+   "mood": "cold, low, looks at each of them",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "near": true,
+   "core": true
+  },
+  "B_SOLDIER_A_59": {
+   "who": "SOLDIER_A",
+   "text": "He's out. Lock it again.",
+   "mood": "clipped, flat, turns away",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_SOLDIER_A_60": {
+   "who": "SOLDIER_A",
+   "text": "Enough. Back to your posts.",
+   "mood": "firm, tired, lowers the rifle",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "near": true
+  },
+  "B_SOLDIER_A_61": {
+   "who": "SOLDIER_A",
+   "text": "Report! Somebody report!",
+   "mood": "shouting, sharp, gets no answer",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "alone",
+   "core": true
+  },
+  "B_SOLDIER_A_62": {
+   "who": "SOLDIER_A",
+   "text": "All posts. Answer.",
+   "mood": "loud, clipped, a crack in it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone"
+  },
+  "B_SOLDIER_A_63": {
+   "who": "SOLDIER_A",
+   "text": "This post is finished!",
+   "mood": "shouting, angry, backs out",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flee",
+   "core": true
+  },
+  "B_SOLDIER_A_64": {
+   "who": "SOLDIER_A",
+   "text": "Out! Leave everything!",
+   "mood": "shouting, urgent, running",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flee"
+  },
+  "B_SOLDIER_A_65": {
+   "who": "SOLDIER_A",
+   "text": "One man. All this.",
+   "mood": "clipped, tired, looks round",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_SOLDIER_A_66": {
+   "who": "SOLDIER_A",
+   "text": "Count the men.",
+   "mood": "clipped, cold, already turning",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_SOLDIER_A_67": {
+   "who": "SOLDIER_A",
+   "text": "Stop. That's enough. Stop.",
+   "mood": "firm, loud, hand up",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_SOLDIER_A_68": {
+   "who": "SOLDIER_A",
+   "text": "Nobody touches him. Nobody.",
+   "mood": "cold, firm, stands over him",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_SOLDIER_A_69": {
+   "who": "SOLDIER_A",
+   "text": "Get them off the truck!",
+   "mood": "shouting, order, to the gate",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help",
+   "only": "M2",
+   "when": "HALL",
+   "core": true
+  },
+  "B_SOLDIER_A_70": {
+   "who": "SOLDIER_A",
+   "text": "Nobody's in that car!",
+   "mood": "shouting, angry, clipped",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "car",
+   "only": "M4",
+   "core": true
+  },
+  "B_SOLDIER_A_71": {
+   "who": "SOLDIER_A",
+   "text": "No phones! Go and get them!",
+   "mood": "shouting, order, grabs his arm",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help",
+   "only": [
+    "M5",
+    "M6"
+   ],
+   "when": "M5 and M6: Vargo knows by now that somebody reads his phones",
+   "core": true
+  },
+  "B_SOLDIER_A_72": {
+   "who": "SOLDIER_A",
+   "text": "Same woman. Every frame.",
+   "mood": "clipped, low, his light on the wall",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M6",
+   "when": "FLOOR1, M6_11, light on the frames",
+   "core": true
+  },
+  "B_SOLDIER_A_73": {
+   "who": "SOLDIER_A",
+   "text": "Fridays. He puts it in a cup and looks at his hands.",
+   "mood": "clipped, low, tired",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_A_74": {
+   "who": "SOLDIER_A",
+   "text": "He looks at me. That is worse.",
+   "mood": "low, slow, for once not hard",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_A_75": {
+   "who": "SOLDIER_A",
+   "text": "The one who lost his pistol?",
+   "mood": "clipped, cold, does not turn",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_A_76": {
+   "who": "SOLDIER_A",
+   "text": "Good. A door he can hold.",
+   "mood": "clipped, dry, cold",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_B_01": {
+   "who": "SOLDIER_B",
+   "text": "Fourteen doors on Fridays. There were more.",
+   "mood": "low, slow, counts back",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_SOLDIER_B_02": {
+   "who": "SOLDIER_B",
+   "text": "Vargo used to say good evening.",
+   "mood": "quiet, weary, remembers it",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_SOLDIER_B_03": {
+   "who": "SOLDIER_B",
+   "text": "All my life in doorways.",
+   "mood": "low, tired, to himself",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_SOLDIER_B_04": {
+   "who": "SOLDIER_B",
+   "text": "The young ones don't listen.",
+   "mood": "muttering, tired, shakes his head",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_SOLDIER_B_05": {
+   "who": "SOLDIER_B",
+   "text": "That's not how Ortiz walks.",
+   "mood": "quiet, suspicious, listens",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_SOLDIER_B_06": {
+   "who": "SOLDIER_B",
+   "text": "I heard a shoe.",
+   "mood": "low, calm, sure of it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_SOLDIER_B_07": {
+   "who": "SOLDIER_B",
+   "text": "Say something, whoever you are.",
+   "mood": "low, steady, waits for it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_SOLDIER_B_08": {
+   "who": "SOLDIER_B",
+   "text": "Don't creep up on me.",
+   "mood": "low, dry, already turning",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_SOLDIER_B_09": {
+   "who": "SOLDIER_B",
+   "text": "It's always nothing first.",
+   "mood": "low, uneasy, keeps looking",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_SOLDIER_B_10": {
+   "who": "SOLDIER_B",
+   "text": "Old ears. Forget it.",
+   "mood": "muttering, tired, goes back",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_SOLDIER_B_11": {
+   "who": "SOLDIER_B",
+   "text": "The building talks at night.",
+   "mood": "quiet, calm, to himself",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_SOLDIER_B_12": {
+   "who": "SOLDIER_B",
+   "text": "That's bait. I'll look anyway.",
+   "mood": "low, dry, starts to walk",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_SOLDIER_B_13": {
+   "who": "SOLDIER_B",
+   "text": "Slowly. It could be ours.",
+   "mood": "low, calm, keeps a man back",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "near": true
+  },
+  "B_SOLDIER_B_14": {
+   "who": "SOLDIER_B",
+   "text": "I'll see. You stay put.",
+   "mood": "calm, firm, to a younger man",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "near": true
+  },
+  "B_SOLDIER_B_15": {
+   "who": "SOLDIER_B",
+   "text": "Fuses don't go that often.",
+   "mood": "low, suspicious, looks round",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "core": true
+  },
+  "B_SOLDIER_B_16": {
+   "who": "SOLDIER_B",
+   "text": "Somebody likes it dark.",
+   "mood": "quiet, cold, does not move",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_SOLDIER_B_17": {
+   "who": "SOLDIER_B",
+   "text": "Stand still. Let your eyes work.",
+   "mood": "low, steady, to a younger man",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "near": true
+  },
+  "B_SOLDIER_B_18": {
+   "who": "SOLDIER_B",
+   "text": "That one walks like a stranger.",
+   "mood": "low, suspicious, eyes on the screen",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "core": true
+  },
+  "B_SOLDIER_B_19": {
+   "who": "SOLDIER_B",
+   "text": "The camera's not wrong. Go.",
+   "mood": "firm, tired, sends a man",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "near": true
+  },
+  "B_SOLDIER_B_20": {
+   "who": "SOLDIER_B",
+   "text": "He looked right into it.",
+   "mood": "low, surprised, to the others",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera"
+  },
+  "B_SOLDIER_B_21": {
+   "who": "SOLDIER_B",
+   "text": "I knew it'd be tonight.",
+   "mood": "low, weary, gets up slowly",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "core": true,
+   "not": [
+    "M3"
+   ]
+  },
+  "B_SOLDIER_B_22": {
+   "who": "SOLDIER_B",
+   "text": "Doors don't sound like that.",
+   "mood": "low, tense, stops talking",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_SOLDIER_B_23": {
+   "who": "SOLDIER_B",
+   "text": "There. Slowly. Don't lose him.",
+   "mood": "loud, steady, eyes on him",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_SOLDIER_B_24": {
+   "who": "SOLDIER_B",
+   "text": "I told you I heard one!",
+   "mood": "shouting, angry, points",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_SOLDIER_B_25": {
+   "who": "SOLDIER_B",
+   "text": "Careful! He's not here by mistake!",
+   "mood": "shouting, tense, waves them back",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_SOLDIER_B_26": {
+   "who": "SOLDIER_B",
+   "text": "That's the mechanic's brother!",
+   "mood": "shouting, surprised, hoarse",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_SOLDIER_B_27": {
+   "who": "SOLDIER_B",
+   "text": "This is not for two men!",
+   "mood": "shouting, tense, steps back",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true
+  },
+  "B_SOLDIER_B_28": {
+   "who": "SOLDIER_B",
+   "text": "Get everybody up! Shoes on!",
+   "mood": "shouting, order, hoarse",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_SOLDIER_B_29": {
+   "who": "SOLDIER_B",
+   "text": "Don't be proud! Call them!",
+   "mood": "shouting, impatient, at a younger man",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_SOLDIER_B_30": {
+   "who": "SOLDIER_B",
+   "text": "Hold him. I know a way.",
+   "mood": "loud, steady, already going",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank",
+   "core": true
+  },
+  "B_SOLDIER_B_31": {
+   "who": "SOLDIER_B",
+   "text": "Nobody's watching his back.",
+   "mood": "low, calm, goes round",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_SOLDIER_B_32": {
+   "who": "SOLDIER_B",
+   "text": "I'll take the long way.",
+   "mood": "loud, tired, without running",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_SOLDIER_B_33": {
+   "who": "SOLDIER_B",
+   "text": "Don't rush him. Hold him.",
+   "mood": "loud, steady, explains it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress",
+   "core": true
+  },
+  "B_SOLDIER_B_34": {
+   "who": "SOLDIER_B",
+   "text": "Take turns! Don't all run dry!",
+   "mood": "shouting, order, hoarse",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_SOLDIER_B_35": {
+   "who": "SOLDIER_B",
+   "text": "Good. Now he can't go anywhere.",
+   "mood": "loud, calm, keeps his aim",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_SOLDIER_B_36": {
+   "who": "SOLDIER_B",
+   "text": "My turn's over. I'm empty.",
+   "mood": "loud, calm, ducks",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_SOLDIER_B_37": {
+   "who": "SOLDIER_B",
+   "text": "It jams. It always jams.",
+   "mood": "low, bitter, pulls the bolt",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_SOLDIER_B_38": {
+   "who": "SOLDIER_B",
+   "text": "Old thing. Give it a second.",
+   "mood": "loud, annoyed, knocks on it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_SOLDIER_B_39": {
+   "who": "SOLDIER_B",
+   "text": "Dry. Somebody keep him there.",
+   "mood": "loud, dry, hands busy",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "near": true
+  },
+  "B_SOLDIER_B_40": {
+   "who": "SOLDIER_B",
+   "text": "He found me. Not badly.",
+   "mood": "loud, calm, keeps standing",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_SOLDIER_B_41": {
+   "who": "SOLDIER_B",
+   "text": "Took one. Stay where you are.",
+   "mood": "loud, steady, waves them off",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "near": true
+  },
+  "B_SOLDIER_B_42": {
+   "who": "SOLDIER_B",
+   "text": "I'm slower now. Watch the left.",
+   "mood": "loud, tired, thinks of the gap",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "near": true
+  },
+  "B_SOLDIER_B_43": {
+   "who": "SOLDIER_B",
+   "text": "Ah, no. Not that one.",
+   "mood": "low, sad, hoarse",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_SOLDIER_B_44": {
+   "who": "SOLDIER_B",
+   "text": "I got him this job.",
+   "mood": "low, sad, slow",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "once": true
+  },
+  "B_SOLDIER_B_45": {
+   "who": "SOLDIER_B",
+   "text": "Later. Be sad later.",
+   "mood": "firm, hoarse, to a younger man",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true
+  },
+  "B_SOLDIER_B_46": {
+   "who": "SOLDIER_B",
+   "text": "That's Simon. Don't go to him.",
+   "mood": "loud, firm, keeps a man back",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true,
+   "once": true
+  },
+  "B_SOLDIER_B_47": {
+   "who": "SOLDIER_B",
+   "text": "Somebody was careful with him.",
+   "mood": "low, slow, suspicious",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "core": true
+  },
+  "B_SOLDIER_B_48": {
+   "who": "SOLDIER_B",
+   "text": "Don't stand around him. Look out.",
+   "mood": "firm, sharp, pushes them apart",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "near": true
+  },
+  "B_SOLDIER_B_49": {
+   "who": "SOLDIER_B",
+   "text": "Not a sound. Who does that?",
+   "mood": "low, uneasy, looks into the dark",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_SOLDIER_B_50": {
+   "who": "SOLDIER_B",
+   "text": "He takes his time, this one.",
+   "mood": "low, surprised, almost respect",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_SOLDIER_B_51": {
+   "who": "SOLDIER_B",
+   "text": "Wait. He's being quiet.",
+   "mood": "low, tense, hand up",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_SOLDIER_B_52": {
+   "who": "SOLDIER_B",
+   "text": "Don't guess. Look.",
+   "mood": "loud, firm, dry",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "near": true
+  },
+  "B_SOLDIER_B_53": {
+   "who": "SOLDIER_B",
+   "text": "He'll come up somewhere else.",
+   "mood": "loud, steady, looks along the row",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_SOLDIER_B_54": {
+   "who": "SOLDIER_B",
+   "text": "Where would I sit? There.",
+   "mood": "low, calm, thinks like him",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_SOLDIER_B_55": {
+   "who": "SOLDIER_B",
+   "text": "No hurry. The doors are shut.",
+   "mood": "low, calm, slow steps",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true,
+   "not": [
+    "M3"
+   ]
+  },
+  "B_SOLDIER_B_56": {
+   "who": "SOLDIER_B",
+   "text": "Check high. Everybody checks low.",
+   "mood": "low, firm, looks up",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "near": true
+  },
+  "B_SOLDIER_B_57": {
+   "who": "SOLDIER_B",
+   "text": "He's tired too. Remember that.",
+   "mood": "low, steady, to a younger man",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "near": true
+  },
+  "B_SOLDIER_B_58": {
+   "who": "SOLDIER_B",
+   "text": "We tell him it was quiet.",
+   "mood": "low, weary, to himself too",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_SOLDIER_B_59": {
+   "who": "SOLDIER_B",
+   "text": "I saw nothing. You saw nothing.",
+   "mood": "low, firm, means it",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "near": true,
+   "core": true
+  },
+  "B_SOLDIER_B_60": {
+   "who": "SOLDIER_B",
+   "text": "Be glad you didn't find him.",
+   "mood": "low, tired, walks back",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_SOLDIER_B_61": {
+   "who": "SOLDIER_B",
+   "text": "Last one. It would be me.",
+   "mood": "low, tired, leans on the wall",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone",
+   "core": true
+  },
+  "B_SOLDIER_B_62": {
+   "who": "SOLDIER_B",
+   "text": "Answer, one of you.",
+   "mood": "loud, hoarse, worried",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone"
+  },
+  "B_SOLDIER_B_63": {
+   "who": "SOLDIER_B",
+   "text": "Let Vargo do it himself.",
+   "mood": "loud, tired, already leaving",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flee",
+   "core": true
+  },
+  "B_SOLDIER_B_64": {
+   "who": "SOLDIER_B",
+   "text": "That's enough years for me.",
+   "mood": "low, bitter, puts the rifle down",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flee"
+  },
+  "B_SOLDIER_B_65": {
+   "who": "SOLDIER_B",
+   "text": "He looks like his brother.",
+   "mood": "quiet, surprised, bends down",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_SOLDIER_B_66": {
+   "who": "SOLDIER_B",
+   "text": "He never said a word.",
+   "mood": "low, uneasy, to the others",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win"
+  },
+  "B_SOLDIER_B_67": {
+   "who": "SOLDIER_B",
+   "text": "Enough now. Guns down.",
+   "mood": "low, firm, to the others",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_SOLDIER_B_68": {
+   "who": "SOLDIER_B",
+   "text": "The fog's got him.",
+   "mood": "loud, hoarse, uneasy",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "only": "M2",
+   "when": "SALTYARD and QUAY",
+   "core": true
+  },
+  "B_SOLDIER_B_69": {
+   "who": "SOLDIER_B",
+   "text": "Brother. I know you're listening.",
+   "mood": "low, calm, into the dark",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "only": [
+    "M4",
+    "M5",
+    "M6"
+   ],
+   "when": "M4 to M6",
+   "core": true
+  },
+  "B_SOLDIER_B_70": {
+   "who": "SOLDIER_B",
+   "text": "He's got the key for it.",
+   "mood": "loud, hoarse, has understood it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "car",
+   "only": "M4",
+   "core": true
+  },
+  "B_SOLDIER_B_71": {
+   "who": "SOLDIER_B",
+   "text": "Only the clock's still going.",
+   "mood": "low, uneasy, listens",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "only": "M6",
+   "when": "HALLM, M6_7, first minute of the dark",
+   "core": true
+  },
+  "B_SOLDIER_B_72": {
+   "who": "SOLDIER_B",
+   "text": "From where?",
+   "mood": "flat, tired, not interested",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_B_73": {
+   "who": "SOLDIER_B",
+   "text": "That man did my brakes.",
+   "mood": "low, slow, heavy",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_B_74": {
+   "who": "SOLDIER_B",
+   "text": "The man never finished.",
+   "mood": "low, tired, does not look",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_B_75": {
+   "who": "SOLDIER_B",
+   "text": "Old wires.",
+   "mood": "low, dry, everybody knows it",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_B_76": {
+   "who": "SOLDIER_B",
+   "text": "I don't know. He buttons his shirt for it.",
+   "mood": "whispered, slow, uneasy",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_B_77": {
+   "who": "SOLDIER_B",
+   "text": "And tonight he shook my hand.",
+   "mood": "whispered, tired, sad",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_C_01": {
+   "who": "SOLDIER_C",
+   "text": "One more week. One. Then north.",
+   "mood": "low, quick, a little hope",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_SOLDIER_C_02": {
+   "who": "SOLDIER_C",
+   "text": "Don't sleep. Don't sleep.",
+   "mood": "quick, low, to himself",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_SOLDIER_C_03": {
+   "who": "SOLDIER_C",
+   "text": "She'll still be up. Maybe.",
+   "mood": "quiet, warm, looks at the time",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_SOLDIER_C_04": {
+   "who": "SOLDIER_C",
+   "text": "What did I forget? Something.",
+   "mood": "muttering, uneasy, pats his pockets",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_SOLDIER_C_05": {
+   "who": "SOLDIER_C",
+   "text": "Hermano? Hermano, that you?",
+   "mood": "friendly, low, unsure",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_SOLDIER_C_06": {
+   "who": "SOLDIER_C",
+   "text": "Who's that, who's that?",
+   "mood": "quick, nervous, takes a step",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_SOLDIER_C_07": {
+   "who": "SOLDIER_C",
+   "text": "Luis, stop playing. Luis?",
+   "mood": "low, uneasy, tries to sound easy",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_SOLDIER_C_08": {
+   "who": "SOLDIER_C",
+   "text": "No, no. Something's there.",
+   "mood": "low, tense, to himself",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_SOLDIER_C_09": {
+   "who": "SOLDIER_C",
+   "text": "Nobody, nobody. Good.",
+   "mood": "quick, low, lets the air out",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_SOLDIER_C_10": {
+   "who": "SOLDIER_C",
+   "text": "Calm down. Calm down.",
+   "mood": "low, shaky, to himself",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_SOLDIER_C_11": {
+   "who": "SOLDIER_C",
+   "text": "Nada, nada. Keep walking.",
+   "say": "Nahda, nahda. Keep walking.",
+   "mood": "low, quick, goes on",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing"
+  },
+  "B_SOLDIER_C_12": {
+   "who": "SOLDIER_C",
+   "text": "Who dropped that? Who?",
+   "mood": "sharp, nervous, into the dark",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_SOLDIER_C_13": {
+   "who": "SOLDIER_C",
+   "text": "I look, I look. Quick.",
+   "mood": "hurried, low, talks himself into it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_SOLDIER_C_14": {
+   "who": "SOLDIER_C",
+   "text": "There, there. You heard it?",
+   "mood": "quick, tense, points",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "near": true
+  },
+  "B_SOLDIER_C_15": {
+   "who": "SOLDIER_C",
+   "text": "Again? Again the light?",
+   "mood": "annoyed, quick, hands up",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "core": true
+  },
+  "B_SOLDIER_C_16": {
+   "who": "SOLDIER_C",
+   "text": "Light, light! Who has one?",
+   "mood": "loud, nervous, stops walking",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "near": true
+  },
+  "B_SOLDIER_C_17": {
+   "who": "SOLDIER_C",
+   "text": "I hate this. I hate this.",
+   "mood": "low, scared, to himself",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_SOLDIER_C_18": {
+   "who": "SOLDIER_C",
+   "text": "Look, look, that's not Ortiz.",
+   "mood": "quick, low, leans in",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "core": true
+  },
+  "B_SOLDIER_C_19": {
+   "who": "SOLDIER_C",
+   "text": "The screen! Look at the screen!",
+   "mood": "loud, urgent, taps on it",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "near": true
+  },
+  "B_SOLDIER_C_20": {
+   "who": "SOLDIER_C",
+   "text": "He's on it! Right there!",
+   "mood": "loud, surprised, points",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera"
+  },
+  "B_SOLDIER_C_21": {
+   "who": "SOLDIER_C",
+   "text": "You hear? You hear that?",
+   "mood": "quick, tense, stands still",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "core": true
+  },
+  "B_SOLDIER_C_22": {
+   "who": "SOLDIER_C",
+   "text": "Out there? In here? Where?",
+   "mood": "loud, hurried, turns about",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots"
+  },
+  "B_SOLDIER_C_23": {
+   "who": "SOLDIER_C",
+   "text": "Here, here! He's here!",
+   "mood": "shouting, urgent, voice goes up",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_SOLDIER_C_24": {
+   "who": "SOLDIER_C",
+   "text": "¡Mira, mira! That one!",
+   "say": "Meera, meera! That one!",
+   "mood": "shouting, alarmed, points",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_SOLDIER_C_25": {
+   "who": "SOLDIER_C",
+   "text": "He's in, he's in!",
+   "mood": "shouting, shocked, backing away",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_SOLDIER_C_26": {
+   "who": "SOLDIER_C",
+   "text": "Who let him in? Who?",
+   "mood": "shouting, angry, scared under it",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_SOLDIER_C_27": {
+   "who": "SOLDIER_C",
+   "text": "Come, come, come! Everybody!",
+   "mood": "shouting, urgent, waves them in",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true
+  },
+  "B_SOLDIER_C_28": {
+   "who": "SOLDIER_C",
+   "text": "¡Vengan! He's over here!",
+   "say": "Vengahn! He's over here!",
+   "mood": "shouting, urgent, to the far end",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_SOLDIER_C_29": {
+   "who": "SOLDIER_C",
+   "text": "Get Ortiz! Get them all!",
+   "mood": "shouting, hurried, to a running man",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_SOLDIER_C_30": {
+   "who": "SOLDIER_C",
+   "text": "Around, around! I go around!",
+   "mood": "shouting, breathless, already running",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flank",
+   "core": true
+  },
+  "B_SOLDIER_C_31": {
+   "who": "SOLDIER_C",
+   "text": "I'm nearly behind him! Wait!",
+   "mood": "loud, breathless, from the side",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_SOLDIER_C_32": {
+   "who": "SOLDIER_C",
+   "text": "The side, the side! Quick!",
+   "mood": "shouting, urgent, points round",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_SOLDIER_C_33": {
+   "who": "SOLDIER_C",
+   "text": "Down, down, stay down!",
+   "mood": "shouting, tense, over the noise",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress",
+   "core": true
+  },
+  "B_SOLDIER_C_34": {
+   "who": "SOLDIER_C",
+   "text": "Every time he looks! Every time!",
+   "mood": "shouting, angry, keeps at it",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_SOLDIER_C_35": {
+   "who": "SOLDIER_C",
+   "text": "He can't move! He can't!",
+   "mood": "shouting, tense, voice goes up",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_SOLDIER_C_36": {
+   "who": "SOLDIER_C",
+   "text": "Wait, wait, it's empty!",
+   "mood": "shouting, hurried, ducks",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_SOLDIER_C_37": {
+   "who": "SOLDIER_C",
+   "text": "It's stuck! It's stuck again!",
+   "mood": "shouting, angry, pulls the bolt",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_SOLDIER_C_38": {
+   "who": "SOLDIER_C",
+   "text": "New one, new one... okay!",
+   "mood": "loud, hurried, finds it at last",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_SOLDIER_C_39": {
+   "who": "SOLDIER_C",
+   "text": "One second! One second!",
+   "mood": "shouting, breathless, fingers slip",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_SOLDIER_C_40": {
+   "who": "SOLDIER_C",
+   "text": "It's okay, it's okay. Go.",
+   "mood": "quick, loud, calms himself",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_SOLDIER_C_41": {
+   "who": "SOLDIER_C",
+   "text": "He saw me first.",
+   "mood": "low, flat, surprised",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_SOLDIER_C_42": {
+   "who": "SOLDIER_C",
+   "text": "Me, me! He means me!",
+   "mood": "loud, shocked, ducks",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_SOLDIER_C_43": {
+   "who": "SOLDIER_C",
+   "text": "He fell, he fell!",
+   "mood": "shouting, alarmed, points down",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_SOLDIER_C_44": {
+   "who": "SOLDIER_C",
+   "text": "Beni! Beni, no, no!",
+   "mood": "shouting, shocked, wants to go there",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "friend_down",
+   "once": true
+  },
+  "B_SOLDIER_C_45": {
+   "who": "SOLDIER_C",
+   "text": "Pull him back! Pull him!",
+   "mood": "shouting, urgent, to the nearest man",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true
+  },
+  "B_SOLDIER_C_46": {
+   "who": "SOLDIER_C",
+   "text": "Here, here. He doesn't move.",
+   "mood": "low, scared, waves somebody over",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "core": true
+  },
+  "B_SOLDIER_C_47": {
+   "who": "SOLDIER_C",
+   "text": "We talked. Ten minutes ago.",
+   "mood": "quiet, shocked, stands over him",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_SOLDIER_C_48": {
+   "who": "SOLDIER_C",
+   "text": "Get up, get up. ...He can't.",
+   "mood": "low, hurried, then very quiet",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_SOLDIER_C_49": {
+   "who": "SOLDIER_C",
+   "text": "I had him! I had him!",
+   "mood": "loud, angry, hits the wall",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_SOLDIER_C_50": {
+   "who": "SOLDIER_C",
+   "text": "Nobody's that fast. Nobody.",
+   "mood": "low, uneasy, stares at the gap",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_SOLDIER_C_51": {
+   "who": "SOLDIER_C",
+   "text": "¿Dónde? Where'd he go?",
+   "say": "Dohn-deh? Where'd he go?",
+   "mood": "loud, quick, looks around",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_SOLDIER_C_52": {
+   "who": "SOLDIER_C",
+   "text": "Where, where? He's gone!",
+   "mood": "loud, hurried, turns about",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_SOLDIER_C_53": {
+   "who": "SOLDIER_C",
+   "text": "Come out, hermano. It's finished.",
+   "mood": "low, friendly, hides his fear",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_SOLDIER_C_54": {
+   "who": "SOLDIER_C",
+   "text": "Listen. ...No. ...Listen.",
+   "mood": "whispering, tense, stops walking",
+   "fx": "whisper",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_SOLDIER_C_55": {
+   "who": "SOLDIER_C",
+   "text": "Slow, slow. Look at the floor.",
+   "mood": "low, tense, bends down",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search"
+  },
+  "B_SOLDIER_C_56": {
+   "who": "SOLDIER_C",
+   "text": "You take there. I take here.",
+   "mood": "quick, low, shows it with his hand",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "near": true
+  },
+  "B_SOLDIER_C_57": {
+   "who": "SOLDIER_C",
+   "text": "Okay, okay. Nobody came in.",
+   "mood": "low, quick, agrees with himself",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_SOLDIER_C_58": {
+   "who": "SOLDIER_C",
+   "text": "I'm not calling him. You call.",
+   "mood": "quick, uneasy, shakes his head",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "near": true,
+   "core": true
+  },
+  "B_SOLDIER_C_59": {
+   "who": "SOLDIER_C",
+   "text": "Not my problem. Not mine.",
+   "mood": "low, quick, walks off",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_SOLDIER_C_60": {
+   "who": "SOLDIER_C",
+   "text": "Gone, gone. What do we say?",
+   "mood": "low, worried, to the other man",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "near": true
+  },
+  "B_SOLDIER_C_61": {
+   "who": "SOLDIER_C",
+   "text": "Somebody talk! Talk!",
+   "mood": "shouting, scared, no answer comes",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "alone",
+   "core": true
+  },
+  "B_SOLDIER_C_62": {
+   "who": "SOLDIER_C",
+   "text": "No, no, no. Not alone.",
+   "mood": "low, scared, backs away",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone"
+  },
+  "B_SOLDIER_C_63": {
+   "who": "SOLDIER_C",
+   "text": "Enough, enough! I'm going!",
+   "mood": "shouting, breathless, hands up",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flee",
+   "core": true
+  },
+  "B_SOLDIER_C_64": {
+   "who": "SOLDIER_C",
+   "text": "The door, the door! Move!",
+   "mood": "shouting, panicked, running",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "flee",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_SOLDIER_C_65": {
+   "who": "SOLDIER_C",
+   "text": "It's over? It's over.",
+   "mood": "quiet, breathless, sits down",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_SOLDIER_C_66": {
+   "who": "SOLDIER_C",
+   "text": "Look at him. One man.",
+   "mood": "low, sad, bends down",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win"
+  },
+  "B_SOLDIER_C_67": {
+   "who": "SOLDIER_C",
+   "text": "He'll pay us now. Right?",
+   "mood": "low, unsure, to the others",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_SOLDIER_C_68": {
+   "who": "SOLDIER_C",
+   "text": "Rust, rust! It's all rust!",
+   "mood": "shouting, angry, pulls the bolt",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "reload",
+   "only": "M2",
+   "when": "QUAY",
+   "core": true
+  },
+  "B_SOLDIER_C_69": {
+   "who": "SOLDIER_C",
+   "text": "The brother, the brother! Here!",
+   "mood": "shouting, alarmed, points",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "spot",
+   "only": [
+    "M4",
+    "M5",
+    "M6"
+   ],
+   "when": "M4 to M6",
+   "core": true
+  },
+  "B_SOLDIER_C_70": {
+   "who": "SOLDIER_C",
+   "text": "The lamps! I can't see!",
+   "mood": "shouting, panicked, turns away",
+   "fx": "shout",
+   "gap": 0.4,
+   "group": "car",
+   "only": "M4",
+   "core": true
+  },
+  "B_SOLDIER_C_71": {
+   "who": "SOLDIER_C",
+   "text": "Half of them went home. Half.",
+   "mood": "low, quick, uneasy",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M6",
+   "when": "HALLM, M6_8, two or three bags taken in M5",
+   "core": true
+  },
+  "B_SOLDIER_C_72": {
+   "who": "SOLDIER_C",
+   "text": "Señor? ...Señor Vargo?",
+   "say": "Senyor? ...Senyor Vargo?",
+   "mood": "polite, scared, stands up straight",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "only": "M6",
+   "when": "in the dark house he takes you for him",
+   "core": true
+  },
+  "B_SOLDIER_C_73": {
+   "who": "SOLDIER_C",
+   "text": "I got a drill today. Forty.",
+   "mood": "quick, low, a little proud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_C_74": {
+   "who": "SOLDIER_C",
+   "text": "That garage. The burnt one.",
+   "mood": "quick, neutral, thinks nothing of it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_C_75": {
+   "who": "SOLDIER_C",
+   "text": "...It's a good drill.",
+   "mood": "quiet, ashamed, half a question",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_C_76": {
+   "who": "SOLDIER_C",
+   "text": "Who calls him on Fridays? Who?",
+   "mood": "whispered, quick, nervous",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_C_77": {
+   "who": "SOLDIER_C",
+   "text": "For a phone? A phone?",
+   "mood": "whispered, surprised, quick",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_SOLDIER_C_78": {
+   "who": "SOLDIER_C",
+   "text": "...Vargo?",
+   "mood": "whispered, shocked, almost no voice",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_HEAVY_01": {
+   "who": "HEAVY",
+   "text": "Nobody stands next to me.",
+   "mood": "deep, quiet, a little sad",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_HEAVY_02": {
+   "who": "HEAVY",
+   "text": "Small chairs. Small doors.",
+   "mood": "deep, slow, to himself",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_HEAVY_03": {
+   "who": "HEAVY",
+   "text": "He said wait.",
+   "mood": "deep, flat, does not move",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_HEAVY_04": {
+   "who": "HEAVY",
+   "text": "I heard you.",
+   "mood": "deep, low, turns slowly",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_HEAVY_05": {
+   "who": "HEAVY",
+   "text": "Stand up straight.",
+   "mood": "deep, cold, at a low shape",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_HEAVY_06": {
+   "who": "HEAVY",
+   "text": "Come closer.",
+   "mood": "deep, slow, in no hurry",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_HEAVY_07": {
+   "who": "HEAVY",
+   "text": "Nobody there.",
+   "mood": "deep, flat, turns back",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_HEAVY_08": {
+   "who": "HEAVY",
+   "text": "Fine. Go on.",
+   "mood": "deep, tired, to himself",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_HEAVY_09": {
+   "who": "HEAVY",
+   "text": "Pick that up.",
+   "mood": "deep, flat, to a man he can't see",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_HEAVY_10": {
+   "who": "HEAVY",
+   "text": "Somebody's clumsy.",
+   "mood": "deep, dry, starts to walk",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_HEAVY_11": {
+   "who": "HEAVY",
+   "text": "That was close.",
+   "mood": "deep, low, lifts his head",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_HEAVY_12": {
+   "who": "HEAVY",
+   "text": "Who did that.",
+   "mood": "deep, flat, not a question",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "core": true
+  },
+  "B_HEAVY_13": {
+   "who": "HEAVY",
+   "text": "I see enough.",
+   "mood": "deep, calm, walks anyway",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_HEAVY_14": {
+   "who": "HEAVY",
+   "text": "Find the switch.",
+   "mood": "deep, firm, to somebody",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "near": true
+  },
+  "B_HEAVY_15": {
+   "who": "HEAVY",
+   "text": "On the screen. Him.",
+   "mood": "deep, slow, one finger on it",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "core": true
+  },
+  "B_HEAVY_16": {
+   "who": "HEAVY",
+   "text": "He looks small.",
+   "mood": "deep, dry, bends to the screen",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera"
+  },
+  "B_HEAVY_17": {
+   "who": "HEAVY",
+   "text": "That man. Get him.",
+   "mood": "deep, cold, sends somebody",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "near": true
+  },
+  "B_HEAVY_18": {
+   "who": "HEAVY",
+   "text": "That's for us.",
+   "mood": "deep, calm, gets up",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "core": true
+  },
+  "B_HEAVY_19": {
+   "who": "HEAVY",
+   "text": "Now it starts.",
+   "mood": "deep, low, takes the shotgun",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots"
+  },
+  "B_HEAVY_20": {
+   "who": "HEAVY",
+   "text": "You're him.",
+   "mood": "deep, loud, slow",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_HEAVY_21": {
+   "who": "HEAVY",
+   "text": "Come here, then.",
+   "mood": "deep, loud, almost friendly",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_HEAVY_22": {
+   "who": "HEAVY",
+   "text": "Stay there.",
+   "mood": "deep, loud, starts to walk",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_HEAVY_23": {
+   "who": "HEAVY",
+   "text": "Shut the doors.",
+   "mood": "deep, loud, to the men behind",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true
+  },
+  "B_HEAVY_24": {
+   "who": "HEAVY",
+   "text": "Down here. All.",
+   "mood": "deep, loud, one word at a time",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_HEAVY_25": {
+   "who": "HEAVY",
+   "text": "Bring the others.",
+   "mood": "deep, loud, does not turn",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_HEAVY_26": {
+   "who": "HEAVY",
+   "text": "Push him to me.",
+   "mood": "deep, loud, to his men",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank",
+   "core": true
+  },
+  "B_HEAVY_27": {
+   "who": "HEAVY",
+   "text": "Other way around.",
+   "mood": "deep, loud, changes his path",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_HEAVY_28": {
+   "who": "HEAVY",
+   "text": "I take this side.",
+   "mood": "deep, firm, already walking",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_HEAVY_29": {
+   "who": "HEAVY",
+   "text": "That won't hold.",
+   "mood": "deep, loud, looks at the cover",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress",
+   "core": true
+  },
+  "B_HEAVY_30": {
+   "who": "HEAVY",
+   "text": "Head down. Good.",
+   "mood": "deep, loud, walks closer",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_HEAVY_31": {
+   "who": "HEAVY",
+   "text": "Stay behind that.",
+   "mood": "deep, cold, loud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_HEAVY_32": {
+   "who": "HEAVY",
+   "text": "I'm coming now.",
+   "mood": "deep, loud, slow steps",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "push",
+   "core": true
+  },
+  "B_HEAVY_33": {
+   "who": "HEAVY",
+   "text": "Behind me. All.",
+   "mood": "deep, loud, walks first",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "push"
+  },
+  "B_HEAVY_34": {
+   "who": "HEAVY",
+   "text": "Don't get up.",
+   "mood": "deep, cold, loud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "push"
+  },
+  "B_HEAVY_35": {
+   "who": "HEAVY",
+   "text": "Loading. Don't move.",
+   "mood": "deep, loud, eyes stay on him",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_HEAVY_36": {
+   "who": "HEAVY",
+   "text": "Two more.",
+   "mood": "deep, flat, pushes them in",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_HEAVY_37": {
+   "who": "HEAVY",
+   "text": "Wait there.",
+   "mood": "deep, loud, loads without haste",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_HEAVY_38": {
+   "who": "HEAVY",
+   "text": "Felt that.",
+   "mood": "deep, flat, keeps walking",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_HEAVY_39": {
+   "who": "HEAVY",
+   "text": "That's one.",
+   "mood": "deep, calm, counts it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_HEAVY_40": {
+   "who": "HEAVY",
+   "text": "Doesn't matter.",
+   "mood": "deep, flat, does not look",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_HEAVY_41": {
+   "who": "HEAVY",
+   "text": "Another one.",
+   "mood": "deep, low, tired",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_HEAVY_42": {
+   "who": "HEAVY",
+   "text": "Step over him.",
+   "mood": "deep, loud, cold",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true
+  },
+  "B_HEAVY_43": {
+   "who": "HEAVY",
+   "text": "He was slow.",
+   "mood": "deep, flat, walks past",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down"
+  },
+  "B_HEAVY_44": {
+   "who": "HEAVY",
+   "text": "Who left him here.",
+   "mood": "deep, low, held back",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "core": true
+  },
+  "B_HEAVY_45": {
+   "who": "HEAVY",
+   "text": "Not sleeping.",
+   "mood": "deep, low, bends down",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_HEAVY_46": {
+   "who": "HEAVY",
+   "text": "Carry him out.",
+   "mood": "deep, quiet, to the others",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "near": true
+  },
+  "B_HEAVY_47": {
+   "who": "HEAVY",
+   "text": "Come back here.",
+   "mood": "deep, loud, stands still",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_HEAVY_48": {
+   "who": "HEAVY",
+   "text": "Quiet now?",
+   "mood": "deep, low, listens",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_HEAVY_49": {
+   "who": "HEAVY",
+   "text": "Not there now.",
+   "mood": "deep, flat, looks round slowly",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_HEAVY_50": {
+   "who": "HEAVY",
+   "text": "Smells like oil.",
+   "mood": "deep, low, lifts his head",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_HEAVY_51": {
+   "who": "HEAVY",
+   "text": "Come out standing.",
+   "mood": "deep, cold, into the dark",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_HEAVY_52": {
+   "who": "HEAVY",
+   "text": "Slow is fine.",
+   "mood": "deep, calm, one step at a time",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search"
+  },
+  "B_HEAVY_53": {
+   "who": "HEAVY",
+   "text": "Not in here.",
+   "mood": "deep, flat, goes on",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search"
+  },
+  "B_HEAVY_54": {
+   "who": "HEAVY",
+   "text": "Not tonight.",
+   "mood": "deep, flat, lets his arms hang",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_HEAVY_55": {
+   "who": "HEAVY",
+   "text": "You tell him.",
+   "mood": "deep, low, to a smaller man",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "near": true,
+   "core": true
+  },
+  "B_HEAVY_56": {
+   "who": "HEAVY",
+   "text": "Lock it up.",
+   "mood": "deep, tired, turns away",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_HEAVY_57": {
+   "who": "HEAVY",
+   "text": "All gone?",
+   "mood": "deep, loud, looks round once",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone",
+   "core": true
+  },
+  "B_HEAVY_58": {
+   "who": "HEAVY",
+   "text": "Only me. Fine.",
+   "mood": "deep, flat, walks on",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone"
+  },
+  "B_HEAVY_59": {
+   "who": "HEAVY",
+   "text": "That was him?",
+   "mood": "deep, surprised, looks down",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_HEAVY_60": {
+   "who": "HEAVY",
+   "text": "Who's missing?",
+   "mood": "deep, loud, to his men",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_HEAVY_61": {
+   "who": "HEAVY",
+   "text": "Leave him there.",
+   "mood": "deep, tired, turns away",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win"
+  },
+  "B_BODYGUARD_01": {
+   "who": "BODYGUARD",
+   "text": "I am paid until six.",
+   "mood": "cold, precise, to himself",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_BODYGUARD_02": {
+   "who": "BODYGUARD",
+   "text": "These men talk too much.",
+   "mood": "cold, dry, listens to them",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_BODYGUARD_03": {
+   "who": "BODYGUARD",
+   "text": "These locks are for show.",
+   "mood": "cold, dry, tries the handle",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_BODYGUARD_04": {
+   "who": "BODYGUARD",
+   "text": "You are not on my list.",
+   "mood": "cold, polite, exact",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_BODYGUARD_05": {
+   "who": "BODYGUARD",
+   "text": "Do not come closer. Speak.",
+   "mood": "cold, sharp, does not move",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_BODYGUARD_06": {
+   "who": "BODYGUARD",
+   "text": "Whose step was that?",
+   "mood": "cold, low, listens",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_BODYGUARD_07": {
+   "who": "BODYGUARD",
+   "text": "It is nothing. For now.",
+   "mood": "cold, quiet, keeps listening",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_BODYGUARD_08": {
+   "who": "BODYGUARD",
+   "text": "I was mistaken.",
+   "mood": "cold, flat, goes on",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "nothing",
+   "core": true
+  },
+  "B_BODYGUARD_09": {
+   "who": "BODYGUARD",
+   "text": "That was deliberate.",
+   "mood": "cold, sharp, turns to it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_BODYGUARD_10": {
+   "who": "BODYGUARD",
+   "text": "Something was moved. Look.",
+   "mood": "cold, exact, to the next man",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "near": true
+  },
+  "B_BODYGUARD_11": {
+   "who": "BODYGUARD",
+   "text": "I do not like that sound.",
+   "mood": "cold, low, suspicious",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_BODYGUARD_12": {
+   "who": "BODYGUARD",
+   "text": "Somebody is at the switch.",
+   "mood": "cold, sharp, sure of it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "core": true
+  },
+  "B_BODYGUARD_13": {
+   "who": "BODYGUARD",
+   "text": "Stay where you are. Listen.",
+   "mood": "cold, low, order",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out"
+  },
+  "B_BODYGUARD_14": {
+   "who": "BODYGUARD",
+   "text": "Do not use your phones.",
+   "mood": "cold, firm, to all of them",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "lights_out",
+   "near": true
+  },
+  "B_BODYGUARD_15": {
+   "who": "BODYGUARD",
+   "text": "He does not belong there.",
+   "mood": "cold, sharp, leans to the screen",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "core": true
+  },
+  "B_BODYGUARD_16": {
+   "who": "BODYGUARD",
+   "text": "Look at the second picture.",
+   "mood": "cold, exact, points",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera",
+   "near": true
+  },
+  "B_BODYGUARD_17": {
+   "who": "BODYGUARD",
+   "text": "He knows where it looks.",
+   "mood": "cold, low, suspicious",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "camera"
+  },
+  "B_BODYGUARD_18": {
+   "who": "BODYGUARD",
+   "text": "Note the time.",
+   "mood": "cold, low, stands up",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "core": true
+  },
+  "B_BODYGUARD_19": {
+   "who": "BODYGUARD",
+   "text": "Nobody runs. Tell me where.",
+   "mood": "cold, firm, loud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "near": true
+  },
+  "B_BODYGUARD_20": {
+   "who": "BODYGUARD",
+   "text": "That was not one of you.",
+   "mood": "cold, sharp, to the men",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "shots",
+   "near": true
+  },
+  "B_BODYGUARD_21": {
+   "who": "BODYGUARD",
+   "text": "There. The man in the hood.",
+   "mood": "cold, loud, exact",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_BODYGUARD_22": {
+   "who": "BODYGUARD",
+   "text": "He is here. Be careful.",
+   "mood": "cold, loud, steady",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_BODYGUARD_23": {
+   "who": "BODYGUARD",
+   "text": "That is the man.",
+   "mood": "cold, loud, points once",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_BODYGUARD_24": {
+   "who": "BODYGUARD",
+   "text": "Close the house.",
+   "mood": "cold, loud, one clear order",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true,
+   "not": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+   ]
+  },
+  "B_BODYGUARD_25": {
+   "who": "BODYGUARD",
+   "text": "I need everyone awake.",
+   "mood": "cold, loud, sharp",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help"
+  },
+  "B_BODYGUARD_26": {
+   "who": "BODYGUARD",
+   "text": "All of you. This floor.",
+   "mood": "cold, loud, clipped",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help",
+   "not": [
+    "M3"
+   ]
+  },
+  "B_BODYGUARD_27": {
+   "who": "BODYGUARD",
+   "text": "I will take the far side.",
+   "mood": "cold, loud, already moving",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank",
+   "core": true
+  },
+  "B_BODYGUARD_28": {
+   "who": "BODYGUARD",
+   "text": "Keep him looking at you.",
+   "mood": "cold, loud, to one man",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_BODYGUARD_29": {
+   "who": "BODYGUARD",
+   "text": "Hold him. I will go round.",
+   "mood": "cold, loud, clipped",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flank"
+  },
+  "B_BODYGUARD_30": {
+   "who": "BODYGUARD",
+   "text": "Do not let him stand up.",
+   "mood": "cold, loud, steady",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress",
+   "core": true
+  },
+  "B_BODYGUARD_31": {
+   "who": "BODYGUARD",
+   "text": "Patience. He will look.",
+   "mood": "cold, calm, waits",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_BODYGUARD_32": {
+   "who": "BODYGUARD",
+   "text": "Keep him exactly there.",
+   "mood": "cold, loud, precise",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress"
+  },
+  "B_BODYGUARD_33": {
+   "who": "BODYGUARD",
+   "text": "I will go. Stay here.",
+   "mood": "cold, firm, walks forward",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "push",
+   "core": true
+  },
+  "B_BODYGUARD_34": {
+   "who": "BODYGUARD",
+   "text": "Step aside, please.",
+   "mood": "cold, polite, to his own man",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "push"
+  },
+  "B_BODYGUARD_35": {
+   "who": "BODYGUARD",
+   "text": "Loading. Four seconds.",
+   "mood": "cold, exact, loud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_BODYGUARD_36": {
+   "who": "BODYGUARD",
+   "text": "That was thirty.",
+   "mood": "cold, precise, loud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_BODYGUARD_37": {
+   "who": "BODYGUARD",
+   "text": "I am empty. Carry on.",
+   "mood": "cold, loud, clipped",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "near": true
+  },
+  "B_BODYGUARD_38": {
+   "who": "BODYGUARD",
+   "text": "I am loading. Do not stop.",
+   "mood": "cold, loud, calm hands",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "near": true
+  },
+  "B_BODYGUARD_39": {
+   "who": "BODYGUARD",
+   "text": "It is not serious.",
+   "mood": "cold, clipped, stays standing",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_BODYGUARD_40": {
+   "who": "BODYGUARD",
+   "text": "I can continue.",
+   "mood": "cold, flat, loud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_BODYGUARD_41": {
+   "who": "BODYGUARD",
+   "text": "He is accurate.",
+   "mood": "cold, dry, notes it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_BODYGUARD_42": {
+   "who": "BODYGUARD",
+   "text": "That man was careless.",
+   "mood": "cold, flat, low",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_BODYGUARD_43": {
+   "who": "BODYGUARD",
+   "text": "Leave him where he is.",
+   "mood": "cold, loud, does not look",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true
+  },
+  "B_BODYGUARD_44": {
+   "who": "BODYGUARD",
+   "text": "One fewer. Move together.",
+   "mood": "cold, loud, exact",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "near": true
+  },
+  "B_BODYGUARD_45": {
+   "who": "BODYGUARD",
+   "text": "This was done quietly.",
+   "mood": "cold, low, looks at him closely",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "core": true
+  },
+  "B_BODYGUARD_46": {
+   "who": "BODYGUARD",
+   "text": "He never turned round.",
+   "mood": "cold, quiet, reads it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body"
+  },
+  "B_BODYGUARD_47": {
+   "who": "BODYGUARD",
+   "text": "Look at the door. Not him.",
+   "mood": "cold, sharp, order",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "body",
+   "near": true
+  },
+  "B_BODYGUARD_48": {
+   "who": "BODYGUARD",
+   "text": "I have lost him. Stop.",
+   "mood": "cold, loud, hand up",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_BODYGUARD_49": {
+   "who": "BODYGUARD",
+   "text": "He is not far. Listen.",
+   "mood": "cold, low, sharp",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_BODYGUARD_50": {
+   "who": "BODYGUARD",
+   "text": "He waits. So do we.",
+   "mood": "cold, calm, low",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_BODYGUARD_51": {
+   "who": "BODYGUARD",
+   "text": "You may as well come out.",
+   "mood": "cold, polite, into the dark",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_BODYGUARD_52": {
+   "who": "BODYGUARD",
+   "text": "He is not here either.",
+   "mood": "cold, flat, goes on",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "core": true
+  },
+  "B_BODYGUARD_53": {
+   "who": "BODYGUARD",
+   "text": "Open every door. Leave them open.",
+   "mood": "cold, firm, starts with one",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "near": true,
+   "not": [
+    "M3"
+   ]
+  },
+  "B_BODYGUARD_54": {
+   "who": "BODYGUARD",
+   "text": "Someone stays by the stairs.",
+   "mood": "cold, firm, points",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "search",
+   "near": true,
+   "not": [
+    "M3"
+   ]
+  },
+  "B_BODYGUARD_55": {
+   "who": "BODYGUARD",
+   "text": "I will say he got away.",
+   "mood": "cold, calm, looks at them",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_BODYGUARD_56": {
+   "who": "BODYGUARD",
+   "text": "He is no longer here.",
+   "mood": "cold, flat, sure of it",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_BODYGUARD_57": {
+   "who": "BODYGUARD",
+   "text": "We are wasting time.",
+   "mood": "cold, dry, turns away",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_BODYGUARD_58": {
+   "who": "BODYGUARD",
+   "text": "I see. I am the last.",
+   "mood": "cold, quiet, takes it in",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone",
+   "core": true
+  },
+  "B_BODYGUARD_59": {
+   "who": "BODYGUARD",
+   "text": "No one answers. Very well.",
+   "mood": "cold, polite, loud",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "alone"
+  },
+  "B_BODYGUARD_60": {
+   "who": "BODYGUARD",
+   "text": "My contract ends here.",
+   "mood": "cold, flat, steps back",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flee",
+   "core": true
+  },
+  "B_BODYGUARD_61": {
+   "who": "BODYGUARD",
+   "text": "This is not my house.",
+   "mood": "cold, loud, leaves",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "flee"
+  },
+  "B_BODYGUARD_62": {
+   "who": "BODYGUARD",
+   "text": "He came alone.",
+   "mood": "cold, surprised, quiet",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_BODYGUARD_63": {
+   "who": "BODYGUARD",
+   "text": "Do not move him.",
+   "mood": "cold, firm, low",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_BODYGUARD_64": {
+   "who": "BODYGUARD",
+   "text": "Tell Vargo it is over.",
+   "mood": "cold, clipped, already turning",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "near": true
+  },
+  "B_BODYGUARD_65": {
+   "who": "BODYGUARD",
+   "text": "He has not eaten today.",
+   "mood": "cold, low, looks at the ceiling",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M6",
+   "when": "M6_16",
+   "core": true
+  },
+  "B_BODYGUARD_66": {
+   "who": "BODYGUARD",
+   "text": "Is it you who collects from the diner?",
+   "mood": "cold, polite, passes the time",
+   "fx": "dry",
+   "gap": 0.5,
+   "group": "chat",
+   "core": true
+  },
+  "B_BODYGUARD_67": {
+   "who": "BODYGUARD",
+   "text": "And the shoe man?",
+   "mood": "cold, exact, next question",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "chat",
+   "core": true
+  },
+  "B_VARGO_01": {
+   "who": "VARGO",
+   "text": "You can hear the whole house.",
+   "mood": "low, calm, listens to it",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_VARGO_02": {
+   "who": "VARGO",
+   "text": "Sit down, if you like.",
+   "mood": "quiet, polite, from the dark",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_VARGO_03": {
+   "who": "VARGO",
+   "text": "I don't sleep much now.",
+   "mood": "quiet, tired, honest",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_VARGO_04": {
+   "who": "VARGO",
+   "text": "I can hear your shoes.",
+   "mood": "quiet, polite, sure of it",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_VARGO_05": {
+   "who": "VARGO",
+   "text": "That board always talks.",
+   "mood": "low, calm, head to one side",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_VARGO_06": {
+   "who": "VARGO",
+   "text": "You breathe like him.",
+   "mood": "very quiet, slow, surprised",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_VARGO_07": {
+   "who": "VARGO",
+   "text": "I know your back.",
+   "mood": "calm, low, almost friendly",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_VARGO_08": {
+   "who": "VARGO",
+   "text": "Stand still. You know how.",
+   "mood": "calm, low, polite",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "core": true
+  },
+  "B_VARGO_09": {
+   "who": "VARGO",
+   "text": "Ah. There.",
+   "mood": "quiet, slow, unfinished",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot"
+  },
+  "B_VARGO_10": {
+   "who": "VARGO",
+   "text": "It's only rain.",
+   "mood": "calm, tired, walks into it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "push",
+   "core": true
+  },
+  "B_VARGO_11": {
+   "who": "VARGO",
+   "text": "Let me see your face.",
+   "mood": "low, polite, comes closer",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "push",
+   "core": true
+  },
+  "B_VARGO_12": {
+   "who": "VARGO",
+   "text": "I'm too old to hurry.",
+   "mood": "tired, calm, slow steps",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "push"
+  },
+  "B_VARGO_13": {
+   "who": "VARGO",
+   "text": "It only holds seven.",
+   "mood": "quiet, slow, a small complaint",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_VARGO_14": {
+   "who": "VARGO",
+   "text": "Twenty years. It was always full.",
+   "mood": "low, tired, looks at the pistol",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_VARGO_15": {
+   "who": "VARGO",
+   "text": "One moment, please.",
+   "mood": "calm, polite, hands busy",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_VARGO_16": {
+   "who": "VARGO",
+   "text": "Yes. ...All right.",
+   "mood": "quiet, flat, takes it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_VARGO_17": {
+   "who": "VARGO",
+   "text": "You've done this all week.",
+   "mood": "low, tired, a little surprised",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_VARGO_18": {
+   "who": "VARGO",
+   "text": "Not yet.",
+   "mood": "quiet, tired, to himself",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_VARGO_19": {
+   "who": "VARGO",
+   "text": "He only brought the light.",
+   "mood": "quiet, tired, regrets it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_VARGO_20": {
+   "who": "VARGO",
+   "text": "What was his name?",
+   "mood": "low, sad, nobody answers",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_VARGO_21": {
+   "who": "VARGO",
+   "text": "And the other one?",
+   "mood": "low, polite, asks the dark",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down"
+  },
+  "B_VARGO_22": {
+   "who": "VARGO",
+   "text": "Say something. He always did.",
+   "mood": "quiet, tired, waits for it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_VARGO_23": {
+   "who": "VARGO",
+   "text": "Where do you stand now?",
+   "mood": "low, polite, into the dark",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_VARGO_24": {
+   "who": "VARGO",
+   "text": "We can both wait.",
+   "mood": "calm, slow, sits back",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_VARGO_25": {
+   "who": "VARGO",
+   "text": "It's done, then.",
+   "mood": "quiet, tired, no joy in it",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_VARGO_26": {
+   "who": "VARGO",
+   "text": "You can light the lamps.",
+   "mood": "low, weary, lets himself down",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_VARGO_27": {
+   "who": "VARGO",
+   "text": "I'll have to make a call.",
+   "mood": "quiet, uneasy, buttons his shirt",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "win"
+  },
+  "B_CIVILIAN_M_01": {
+   "who": "CIVILIAN_M",
+   "text": "The docks. The whole roof, gone.",
+   "mood": "low, surprised, to a neighbour",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_CIVILIAN_M_02": {
+   "who": "CIVILIAN_M",
+   "text": "Not this week. Friday's coming.",
+   "mood": "tired, polite, puts it back",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_CIVILIAN_M_03": {
+   "who": "CIVILIAN_M",
+   "text": "Red caps. He gives them away.",
+   "mood": "neutral, a little suspicious",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_CIVILIAN_M_04": {
+   "who": "CIVILIAN_M",
+   "text": "That's a good wrench. Cheap.",
+   "mood": "neutral, turns it over",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_CIVILIAN_M_05": {
+   "who": "CIVILIAN_M",
+   "text": "There's no bus on Sundays.",
+   "mood": "tired, to nobody",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_CIVILIAN_M_06": {
+   "who": "CIVILIAN_M",
+   "text": "There's somebody on the laundry roof.",
+   "mood": "low, worried, does not point",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_CIVILIAN_M_07": {
+   "who": "CIVILIAN_M",
+   "text": "Don't point. Don't point.",
+   "mood": "low, quick, takes an arm down",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_CIVILIAN_M_08": {
+   "who": "CIVILIAN_M",
+   "text": "He wasn't there at ten.",
+   "mood": "quiet, wary, behind his hand",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_CIVILIAN_M_09": {
+   "who": "CIVILIAN_M",
+   "text": "That wasn't the bell.",
+   "mood": "low, worried, looks up",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_CIVILIAN_M_10": {
+   "who": "CIVILIAN_M",
+   "text": "That came from up there.",
+   "mood": "tense, low, stops talking",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_CIVILIAN_M_11": {
+   "who": "CIVILIAN_M",
+   "text": "Noon. It's only noon.",
+   "mood": "calm, tired, goes on",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_CIVILIAN_M_18": {
+   "who": "CIVILIAN_M",
+   "text": "Don't ask. Buy something.",
+   "mood": "low, dry, to a neighbour",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_CIVILIAN_M_19": {
+   "who": "CIVILIAN_M",
+   "text": "Nobody saw anything. Go on.",
+   "mood": "low, firm, to all of them",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_CIVILIAN_M_20": {
+   "who": "CIVILIAN_M",
+   "text": "Pick that up. We're open.",
+   "mood": "tired, flat, back to work",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_CIVILIAN_F_01": {
+   "who": "CIVILIAN_F",
+   "text": "Salt. All over my laundry.",
+   "mood": "low, dry, shakes her head",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_CIVILIAN_F_02": {
+   "who": "CIVILIAN_F",
+   "text": "Don't buy those. You know whose.",
+   "mood": "low, careful, pulls her away",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm",
+   "core": true
+  },
+  "B_CIVILIAN_F_03": {
+   "who": "CIVILIAN_F",
+   "text": "I'll pay you after Friday.",
+   "mood": "tired, polite, a little ashamed",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_CIVILIAN_F_04": {
+   "who": "CIVILIAN_F",
+   "text": "There's rain in that wind.",
+   "mood": "neutral, quiet, looks up",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_CIVILIAN_F_05": {
+   "who": "CIVILIAN_F",
+   "text": "Half a pound. No. Less.",
+   "mood": "neutral, counts her coins",
+   "fx": "dry",
+   "gap": 1.2,
+   "group": "calm"
+  },
+  "B_CIVILIAN_F_06": {
+   "who": "CIVILIAN_F",
+   "text": "I know him. No, I don't.",
+   "mood": "quiet, quick, turns away",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_CIVILIAN_F_07": {
+   "who": "CIVILIAN_F",
+   "text": "Don't look up. Walk.",
+   "mood": "low, tense, takes an arm",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious",
+   "core": true
+  },
+  "B_CIVILIAN_F_08": {
+   "who": "CIVILIAN_F",
+   "text": "Why's he looking at us?",
+   "mood": "low, uneasy, over her shoulder",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "suspicious"
+  },
+  "B_CIVILIAN_F_09": {
+   "who": "CIVILIAN_F",
+   "text": "Somebody's running on the tin roof.",
+   "mood": "surprised, low, looks up",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_CIVILIAN_F_10": {
+   "who": "CIVILIAN_F",
+   "text": "I heard nothing. You neither.",
+   "mood": "low, firm, does not look up",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_CIVILIAN_F_11": {
+   "who": "CIVILIAN_F",
+   "text": "Was that the church?",
+   "mood": "low, worried, stops",
+   "fx": "dry",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_CIVILIAN_F_18": {
+   "who": "CIVILIAN_F",
+   "text": "Nobody asks us. Good.",
+   "mood": "low, dry, to a neighbour",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_CIVILIAN_F_19": {
+   "who": "CIVILIAN_F",
+   "text": "Go on. What did you want?",
+   "mood": "tired, polite, hands not quite steady",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_CIVILIAN_F_20": {
+   "who": "CIVILIAN_F",
+   "text": "It's over. Don't talk about it.",
+   "mood": "low, firm, shaky under it",
+   "fx": "dry",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_ROSA_01": {
+   "who": "ROSA",
+   "text": "On your side. Close.",
+   "mood": "quick, dry, eyes in the mirror",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_02": {
+   "who": "ROSA",
+   "text": "He's coming up again.",
+   "mood": "dry, alert, eyes in the mirror",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_03": {
+   "who": "ROSA",
+   "text": "Left mirror. Watch him.",
+   "mood": "quick, flat, both hands on the wheel",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "spot",
+   "only": "M4"
+  },
+  "B_ROSA_04": {
+   "who": "ROSA",
+   "text": "Lower. Not the glass.",
+   "mood": "sharp, dry, she has seen where he aims",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_05": {
+   "who": "ROSA",
+   "text": "Keep him off my doors.",
+   "mood": "dry, firm, quick",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_06": {
+   "who": "ROSA",
+   "text": "Not yet. Let him come.",
+   "mood": "dry, calm, looks in the mirror",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "suppress",
+   "only": "M4"
+  },
+  "B_ROSA_07": {
+   "who": "ROSA",
+   "text": "Doors are shut. Load.",
+   "mood": "quick, dry, in the bend",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_08": {
+   "who": "ROSA",
+   "text": "Load. I'll hold it straight.",
+   "mood": "dry, steady, keeps the van straight",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_09": {
+   "who": "ROSA",
+   "text": "Curve. Load now.",
+   "mood": "quick, clipped, turns the wheel",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "reload",
+   "only": "M4"
+  },
+  "B_ROSA_10": {
+   "who": "ROSA",
+   "text": "That was my door.",
+   "mood": "dry, annoyed, does not duck",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_11": {
+   "who": "ROSA",
+   "text": "Did you fall out?",
+   "mood": "quick, dry, worried under it",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_12": {
+   "who": "ROSA",
+   "text": "Stay off the left side.",
+   "mood": "sharp, quick, dry",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "hit",
+   "only": "M4"
+  },
+  "B_ROSA_13": {
+   "who": "ROSA",
+   "text": "That one's walking home.",
+   "mood": "dry, flat, eyes in the mirror",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_14": {
+   "who": "ROSA",
+   "text": "He's out of water. Leave him.",
+   "mood": "dry, quick, already looking on",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "only": "M4",
+   "core": true
+  },
+  "B_ROSA_15": {
+   "who": "ROSA",
+   "text": "One's off. Keep looking back.",
+   "mood": "dry, tense, quick",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "friend_down",
+   "only": "M4"
+  },
+  "B_ROSA_16": {
+   "who": "ROSA",
+   "text": "You're slow tonight.",
+   "mood": "dry, quick, worried under it",
+   "fx": "radio",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M5",
+   "when": "only in beat nail after m5_wall and in beat safe, never while Elena's three dots stand",
+   "core": true
+  },
+  "B_ROSA_17": {
+   "who": "ROSA",
+   "text": "Still here. Engine's on.",
+   "mood": "dry, quiet, bored on purpose",
+   "fx": "radio",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M5",
+   "when": "only in beat nail after m5_wall and in beat safe, never while Elena's three dots stand",
+   "core": true
+  },
+  "B_ROSA_18": {
+   "who": "ROSA",
+   "text": "Street's empty. So far.",
+   "mood": "dry, low, watches it",
+   "fx": "radio",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M5",
+   "when": "only in beat nail after m5_wall and in beat safe, never while Elena's three dots stand"
+  },
+  "B_ROSA_19": {
+   "who": "ROSA",
+   "text": "I hear them. Come on.",
+   "mood": "quick, tense, does not come in",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help",
+   "only": "M5",
+   "when": "bags, on the stairs",
+   "core": true
+  },
+  "B_ROSA_20": {
+   "who": "ROSA",
+   "text": "I'm at the door. Come.",
+   "mood": "quick, dry, low",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help",
+   "only": "M5",
+   "when": "bags, on the stairs",
+   "core": true
+  },
+  "B_ROSA_21": {
+   "who": "ROSA",
+   "text": "Down the stairs. I'm here.",
+   "mood": "loud, quick, dry",
+   "fx": "dry",
+   "gap": 0.4,
+   "group": "call_help",
+   "only": "M5",
+   "when": "bags, he stands in PRESSROOM"
+  },
+  "B_ELENA_01": {
+   "who": "ELENA",
+   "text": "Was that you?",
+   "mood": "low, tense, close to the microphone",
+   "fx": "radio",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_ELENA_02": {
+   "who": "ELENA",
+   "text": "Tap, if that was you.",
+   "mood": "low, careful, waits",
+   "fx": "radio",
+   "gap": 0.6,
+   "group": "noise",
+   "core": true
+  },
+  "B_ELENA_03": {
+   "who": "ELENA",
+   "text": "Something fell. Near you.",
+   "mood": "low, tense, precise",
+   "fx": "radio",
+   "gap": 0.6,
+   "group": "noise"
+  },
+  "B_ELENA_04": {
+   "who": "ELENA",
+   "text": "They're calling the others.",
+   "mood": "tense, low, precise",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true
+  },
+  "B_ELENA_05": {
+   "who": "ELENA",
+   "text": "That alarm is for you.",
+   "mood": "urgent, low, clipped",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "call_help",
+   "core": true,
+   "only": "M5"
+  },
+  "B_ELENA_06": {
+   "who": "ELENA",
+   "text": "Rosa is outside. Go down.",
+   "mood": "urgent, low, firm",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "call_help",
+   "only": "M5"
+  },
+  "B_ELENA_07": {
+   "who": "ELENA",
+   "text": "That clicked. Is it empty?",
+   "mood": "tense, low, quick",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_ELENA_08": {
+   "who": "ELENA",
+   "text": "They stopped too. Load.",
+   "mood": "low, sharp, precise",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "reload",
+   "core": true
+  },
+  "B_ELENA_09": {
+   "who": "ELENA",
+   "text": "Load it. I'll listen.",
+   "mood": "low, calm, steady",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "reload"
+  },
+  "B_ELENA_10": {
+   "who": "ELENA",
+   "text": "That was close to you.",
+   "mood": "worried, low, held back",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_ELENA_11": {
+   "who": "ELENA",
+   "text": "Tell me that missed.",
+   "mood": "scared, low, quick",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "hit",
+   "core": true
+  },
+  "B_ELENA_12": {
+   "who": "ELENA",
+   "text": "Make a noise. Any noise.",
+   "mood": "scared, quiet, asks for it",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "hit"
+  },
+  "B_ELENA_13": {
+   "who": "ELENA",
+   "text": "One of them went quiet.",
+   "mood": "low, precise, listens",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_ELENA_14": {
+   "who": "ELENA",
+   "text": "Somebody fell. Not you.",
+   "mood": "low, shaky, lets her breath go",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "friend_down",
+   "core": true
+  },
+  "B_ELENA_15": {
+   "who": "ELENA",
+   "text": "I heard him go down.",
+   "mood": "low, cold, precise",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "friend_down"
+  },
+  "B_ELENA_16": {
+   "who": "ELENA",
+   "text": "I can't hear you any more.",
+   "mood": "worried, low, stops typing",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true
+  },
+  "B_ELENA_17": {
+   "who": "ELENA",
+   "text": "Which room is that?",
+   "mood": "tense, low, looks for it",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "lost",
+   "core": true,
+   "only": "M6"
+  },
+  "B_ELENA_18": {
+   "who": "ELENA",
+   "text": "Keep walking. I'll hear you.",
+   "mood": "low, steady, gentle",
+   "fx": "radio",
+   "gap": 0.4,
+   "group": "lost"
+  },
+  "B_ELENA_19": {
+   "who": "ELENA",
+   "text": "They went the other way.",
+   "mood": "low, calm, lets her breath go",
+   "fx": "radio",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_ELENA_20": {
+   "who": "ELENA",
+   "text": "It's quiet again. Go on.",
+   "mood": "low, steady, careful",
+   "fx": "radio",
+   "gap": 0.8,
+   "group": "giveup",
+   "core": true
+  },
+  "B_ELENA_21": {
+   "who": "ELENA",
+   "text": "They think you left.",
+   "mood": "low, surprised, almost warm",
+   "fx": "radio",
+   "gap": 0.8,
+   "group": "giveup"
+  },
+  "B_ELENA_22": {
+   "who": "ELENA",
+   "text": "Is it over? It sounds over.",
+   "mood": "low, shaky, hopeful",
+   "fx": "radio",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_ELENA_23": {
+   "who": "ELENA",
+   "text": "Nobody's running any more.",
+   "mood": "quiet, tired, listens",
+   "fx": "radio",
+   "gap": 0.8,
+   "group": "win",
+   "core": true
+  },
+  "B_ELENA_24": {
+   "who": "ELENA",
+   "text": "You can stop now.",
+   "mood": "gentle, quiet, tired",
+   "fx": "radio",
+   "gap": 0.8,
+   "group": "win"
+  },
+  "B_ELENA_25": {
+   "who": "ELENA",
+   "text": "The lamp is still on here.",
+   "mood": "gentle, quiet, sad",
+   "fx": "radio",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M6",
+   "when": "HALLM, right after LIGHTS OFF, nobody near",
+   "once": true,
+   "core": true
+  },
+  "B_ELENA_26": {
+   "who": "ELENA",
+   "text": "I hear the rain on you.",
+   "mood": "quiet, warm, tired",
+   "fx": "radio",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M6",
+   "when": "GARDEN",
+   "once": true,
+   "core": true
+  },
+  "B_ELENA_27": {
+   "who": "ELENA",
+   "text": "I'll stay on anyway.",
+   "mood": "quiet, steady, sad under it",
+   "fx": "radio",
+   "gap": 1.2,
+   "group": "calm",
+   "only": "M6",
+   "when": "in the dark house, nobody near",
+   "once": true,
+   "core": true
+  }
+ },
+ "scenes": [
+  {
+   "id": "chat_notebook",
+   "kind": "ambient",
+   "area": "M2 SALTYARD and RAMP",
+   "cast": [
+    "GUNMAN_C",
+    "GUNMAN_A"
+   ],
+   "men": [
+    "M2_2",
+    "M2_1"
+   ],
+   "when": "once, after scene goyo, when the round of M2_1 brings him to the lamp of M2_2",
+   "purpose": "Vargo has his own men watched, too. Plants the notebook of mission 3 and does not say red cap, so that Conta can say it first.",
+   "camera": "",
+   "order": [
+    {
+     "wait": 1.2,
+     "act": "M2_1 comes round the last heap with his small torch and stops at the edge of the lamplight."
+    },
+    {
+     "line": "B_GUNMAN_C_73",
+     "act": "He stands under his lamp, hands in his pockets, and says it to the ground."
+    },
+    {
+     "line": "B_GUNMAN_A_70",
+     "act": "He knocks the salt off his boot against the ramp."
+    },
+    {
+     "line": "B_GUNMAN_C_74",
+     "act": "He looks the other man in the face for the first time."
+    },
+    {
+     "line": "B_GUNMAN_A_71",
+     "act": "He stands up straight, then he walks back into the fog."
+    },
+    {
+     "wait": 1.5,
+     "act": "M2_2 looks up at his lamp and stays under it."
+    }
+   ]
+  },
+  {
+   "id": "chat_drill",
+   "kind": "ambient",
+   "area": "M2 HALL",
+   "cast": [
+    "SOLDIER_C",
+    "SOLDIER_B"
+   ],
+   "men": [
+    "M2_3",
+    "M2_5"
+   ],
+   "when": "once, after scene rifles, when their rounds meet at the end of lanes 1 and 2",
+   "purpose": "Marco's tools were sold on Saturday, one of the buyers stands in front of you, and the other one knew Marco.",
+   "camera": "",
+   "order": [
+    {
+     "wait": 1.0,
+     "act": "Two torches meet at the end of the racks."
+    },
+    {
+     "line": "B_SOLDIER_C_73",
+     "act": "He shows the length of it between his hands, the rifle under his arm."
+    },
+    {
+     "line": "B_SOLDIER_B_72",
+     "act": "He goes on looking down the lane."
+    },
+    {
+     "line": "B_SOLDIER_C_74",
+     "act": "He lets his hands fall."
+    },
+    {
+     "wait": 1.4,
+     "act": "Somewhere salt runs out of a crate."
+    },
+    {
+     "line": "B_SOLDIER_B_73",
+     "act": "Now he looks at him."
+    },
+    {
+     "wait": 1.2,
+     "act": "The younger one turns his torch on his own boots."
+    },
+    {
+     "line": "B_SOLDIER_C_75",
+     "act": "He says it to the floor; the older one has walked on."
+    }
+   ]
+  },
+  {
+   "id": "chat_round",
+   "kind": "ambient",
+   "area": "M2 HALL, the gate at the truck",
+   "cast": [
+    "BODYGUARD",
+    "SOLDIER_A"
+   ],
+   "men": [
+    "M2_7",
+    "M2_8"
+   ],
+   "when": "once, in beat cage or on the gallery before scene night; put both men at the gate a little earlier",
+   "purpose": "The street's Fridays, told by the one who fetches them. Pays off in H5, when you carry the money back to the same two doors. It is the only time this hard man says me.",
+   "camera": "",
+   "order": [
+    {
+     "wait": 1.0,
+     "act": "Two men with rifles stand in the open gate and look at the water."
+    },
+    {
+     "line": "B_BODYGUARD_66",
+     "act": "He asks it without turning his head."
+    },
+    {
+     "line": "B_SOLDIER_A_73",
+     "act": "He shows with two fingers how small the cup is."
+    },
+    {
+     "line": "B_BODYGUARD_67",
+     "act": "Now he turns to him."
+    },
+    {
+     "wait": 1.4,
+     "act": "Water against the stone."
+    },
+    {
+     "line": "B_SOLDIER_A_74",
+     "act": "He pulls his collar up and looks at the truck."
+    }
+   ]
+  },
+  {
+   "id": "chat_blue",
+   "kind": "ambient",
+   "area": "M5 CORRIDOR",
+   "cast": [
+    "GUNMAN_B",
+    "SOLDIER_B"
+   ],
+   "men": [
+    "M5_4",
+    "M5_3"
+   ],
+   "when": "once, when you enter CORRIDOR, right before scene m5_bigone, the same two men in the same place. The grey box gets its word only when both scenes are over.",
+   "purpose": "Daniel, told by men who never met him, and Elena hears it through your radio. When she says later that he ran out of blue, she answers them.",
+   "camera": "",
+   "order": [
+    {
+     "line": "B_GUNMAN_B_69",
+     "act": "He lays his hand where the colour stops."
+    },
+    {
+     "line": "B_SOLDIER_B_74",
+     "act": "He leans on the other wall and looks at his watch."
+    },
+    {
+     "line": "B_GUNMAN_B_70",
+     "act": "He looks at his fingers, there is no colour on them."
+    },
+    {
+     "line": "B_SOLDIER_B_75",
+     "act": "He pushes himself off the wall."
+    },
+    {
+     "wait": 2.0,
+     "act": "On your radio there is nothing, not even the hiss."
+    }
+   ]
+  },
+  {
+   "id": "chat_nuevo",
+   "kind": "ambient",
+   "area": "M5 CORRIDOR, the front door",
+   "cast": [
+    "GUNMAN_B",
+    "SOLDIER_A"
+   ],
+   "men": [
+    "M5_4",
+    "M5_2"
+   ],
+   "when": "once, in beat shelf, when M5_2 reaches the front door; M5_4 stands there until scene m5_bigone; you hear it through the open corridor door. Never with nuevoDead.",
+   "purpose": "Nuevo is alive, and the kitchen door of mission 6 gets its man. He held a door for Vargo once.",
+   "camera": "",
+   "order": [
+    {
+     "wait": 0.8,
+     "act": "Two men stand at the locked front door, one has his ear at the wood."
+    },
+    {
+     "line": "B_GUNMAN_B_71",
+     "act": "He says it to the other man's back."
+    },
+    {
+     "line": "B_SOLDIER_A_75",
+     "act": "He tries the lock."
+    },
+    {
+     "line": "B_GUNMAN_B_72",
+     "act": "He shows with his chin which house."
+    },
+    {
+     "line": "B_SOLDIER_A_76",
+     "act": "He takes his hand off the lock and goes back to work."
+    }
+   ]
+  },
+  {
+   "id": "chat_button",
+   "kind": "ambient",
+   "area": "M6 HALLM",
+   "cast": [
+    "SOLDIER_C",
+    "SOLDIER_B"
+   ],
+   "men": [
+    "M6_8",
+    "M6_7"
+   ],
+   "when": "once, 15 s after scene m6_marble, if both still walk round the table",
+   "purpose": "Vargo is afraid of a phone, and tonight he has said goodbye. The top button comes back in m6_friday, and so do the Fridays.",
+   "camera": "",
+   "order": [
+    {
+     "wait": 1.0,
+     "act": "Two flashlights stop at the plate that is laid for one."
+    },
+    {
+     "line": "B_SOLDIER_C_76",
+     "act": "He holds his light on the empty chair."
+    },
+    {
+     "line": "B_SOLDIER_B_76",
+     "act": "His own hand goes up to his collar while he says it."
+    },
+    {
+     "line": "B_SOLDIER_C_77",
+     "act": "He turns his light on the older man."
+    },
+    {
+     "wait": 1.4,
+     "act": "The tall clock ticks."
+    },
+    {
+     "line": "B_SOLDIER_B_77",
+     "act": "He looks at the palm of that hand."
+    },
+    {
+     "line": "B_SOLDIER_C_78",
+     "act": "He gets no answer; the older one walks on, his light on the stairs."
+    }
+   ]
+  }
+ ],
+ "texts": {},
+ "objectives": {},
+ "captions": {},
+ "hints": {},
+ "papers": {},
+ "beats": []
+}

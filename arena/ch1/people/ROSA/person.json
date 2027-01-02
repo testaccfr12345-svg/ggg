@@ -1,0 +1,36 @@
+{
+ "who": "ROSA",
+ "about": "45, drives, dry and quick",
+ "woman": true,
+ "skin": [184, 132, 100],
+ "face": {"seed": 4, "eh": 0.08, "tilt": 0.09, "brow": 0.026, "bcol": [24, 20, 19], "bin": 0.04, "bmid": 0.07, "bout": 0.06, "mouth": 0.19, "bend": 0.02, "lips": [112, 48, 46], "mole": [-0.15, -0.15, 0.011]},
+ "hair": {"style": "pixie", "color": [27, 23, 23]},
+ "wear": [
+  {"type": "tee", "color": [52, 50, 54]},
+  {"type": "leather", "color": [104, 66, 42]}
+ ],
+ "bottom": {"type": "jeans", "color": [40, 42, 50], "turnup": 0, "worn": 0.3},
+ "belt": {"color": [38, 28, 24], "buckle": "brass", "size": [0.24, 0.17]},
+ "shoes": {"type": "boots", "color": [58, 42, 32]},
+ "extras": [
+  {"type": "gloves", "color": [58, 40, 30], "knuckles": true}
+ ],
+ "build": {
+  "fbx": "ROSA.fbx",
+  "textures": {"C": "ROSA_C.png", "N": "ROSA_N.png", "R": "ROSA_R.png", "F": "ROSA_F.png"},
+  "triangles": 5147,
+  "pixels_per_stud": 165,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.0659, 1.155], "offset": [0.0, 0.0331, -0.0055], "triangles": 1761},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0257, 1.9998, 1.06], "offset": [-0.0132, 0.0, -0.004], "triangles": 657},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0257, 1.9998, 1.06], "offset": [0.0132, 0.0, -0.004], "triangles": 657},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0408, 2.0304, 1.1039], "offset": [-0.0205, 0.0096, 0.011], "triangles": 824},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0408, 2.0304, 1.1039], "offset": [0.0205, 0.0096, 0.011], "triangles": 824},
+   "Hair": {"block": "Head", "size": [1.2914, 1.0097, 1.2773], "offset": [0.0006, 0.1979, 0.0263], "triangles": 364},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30}
+  },
+  "soft": true
+ }
+}

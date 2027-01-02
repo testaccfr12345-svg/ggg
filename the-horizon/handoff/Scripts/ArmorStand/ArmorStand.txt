@@ -1,0 +1,593 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local existing = playerGui:FindFirstChild("HorizonArmorStandUI")
+if existing then
+	existing:Destroy()
+end
+
+local SHOW_TEST_BUTTONS = true
+
+local CONFIG = {
+	Accent = Color3.fromRGB(233, 185, 73),
+	Text = Color3.fromRGB(237, 232, 220),
+	DarkText = Color3.fromRGB(27, 26, 20),
+	PanelColor = Color3.fromRGB(16, 21, 19),
+	PanelTransparency = 0.32,
+	FontEnum = Enum.Font.PatrickHand,
+	FontScale = 1.354,
+	DoubleTapTime = 0.35,
+	EquipmentIcons = {
+		Helmet = "rbxassetid://122411372685446",
+		Chest = "rbxassetid://82728361755910",
+		Gloves = "rbxassetid://140397145487659",
+		Legs = "rbxassetid://109587618198386",
+		Boots = "rbxassetid://104349095380038",
+	},
+	StandTitle = "Armor Stand",
+	StandOrder = { "Helmet", "Chest", "Legs", "Boots", "Gloves" },
+	SlotLabels = { Chest = "Chestplate", Legs = "Leggings" },
+	Poses = {
+		{ Name = "Stand", Image = "rbxassetid://86094579359802" },
+		{ Name = "TPose", Image = "rbxassetid://78804929230434" },
+		{ Name = "Action", Image = "rbxassetid://139299437235846" },
+	},
+}
+local FONT = Font.fromEnum(CONFIG.FontEnum)
+
+local ARMOR = {
+	hide_helmet = { Name = "Hide Helmet", Image = "rbxassetid://127351259030040", Wear = "Helmet", Armor = 2 },
+	hide_chest = { Name = "Hide Chestplate", Image = "rbxassetid://137106848150031", Wear = "Chest", Armor = 4 },
+	hide_gloves = { Name = "Hide Gloves", Image = "rbxassetid://85899584797851", Wear = "Gloves", Armor = 1 },
+	hide_legs = { Name = "Hide Leggings", Image = "rbxassetid://94252892154991", Wear = "Legs", Armor = 3 },
+	hide_boots = { Name = "Hide Boots", Image = "rbxassetid://94728420315409", Wear = "Boots", Armor = 1 },
+}
+local FADED_SIZE = { Helmet = 47, Chest = 42, Legs = 42, Boots = 40, Gloves = 41 }
+local STAND_TOP = 96
+
+local stand = { Id = nil, Size = #CONFIG.StandOrder, Slots = {}, Pose = 1 }
+stand.Slots[1] = { id = "hide_helmet", n = 1 }
+stand.Slots[2] = { id = "hide_chest", n = 1 }
+local selectedStand = 2
+local pickedStand = nil
+local isOpen = false
+
+local StandHooks = {}
+
+function StandHooks.OpenStand(standId) end
+
+function StandHooks.PutOnStand(slotName, backpackIndex) end
+
+function StandHooks.TakeFromStand(slotName) end
+
+function StandHooks.SetPose(poseIndex) end
+
+local function new(className, props, parent)
+	local object = Instance.new(className)
+	for key, value in pairs(props) do
+		object[key] = value
+	end
+	if parent then
+		object.Parent = parent
+	end
+	return object
+end
+
+local function corner(parent, radius)
+	return new("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
+end
+
+local function text(parent, props)
+	local label = new("TextLabel", {
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		FontFace = FONT,
+		TextColor3 = CONFIG.Text,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Center,
+		Text = "",
+	}, parent)
+	for key, value in pairs(props) do
+		label[key] = value
+	end
+	label.TextSize = math.floor((props.TextSize or 18) * CONFIG.FontScale + 0.5)
+	return label
+end
+
+local function textButton(parent, props)
+	local button = new("TextButton", {
+		AutoButtonColor = false,
+		BorderSizePixel = 0,
+		FontFace = FONT,
+		TextColor3 = CONFIG.Text,
+		Text = "",
+	}, parent)
+	for key, value in pairs(props) do
+		button[key] = value
+	end
+	button.TextSize = math.floor((props.TextSize or 18) * CONFIG.FontScale + 0.5)
+	return button
+end
+
+local function itemIcon(parent, size, position)
+	local image = new("ImageLabel", {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(size, size),
+		Position = position,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		ScaleType = Enum.ScaleType.Fit,
+		Image = "",
+	}, parent)
+	local fallback = text(image, {
+		Size = UDim2.fromScale(1, 1),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextWrapped = true,
+		TextSize = math.max(12, math.floor(size / 3.6)),
+		Visible = false,
+	})
+	return {
+		Image = image,
+		Set = function(itemId)
+			local item = itemId and (ARMOR[itemId] or { Name = itemId, Image = "" })
+			local hasImage = item and item.Image ~= "" or false
+			image.Image = hasImage and item.Image or ""
+			fallback.Text = item and item.Name or ""
+			fallback.Visible = item ~= nil and not hasImage
+			image.Visible = item ~= nil
+		end,
+	}
+end
+
+local gui = new("ScreenGui", {
+	Name = "HorizonArmorStandUI",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 11,
+}, playerGui)
+
+local host = playerGui:WaitForChild("HorizonInventoryUI"):WaitForChild("Station")
+local changed = new("BindableEvent", { Name = "Changed" }, gui)
+
+local panel = new("Frame", {
+	Name = "StandPanel",
+	Size = UDim2.fromOffset(463, 563),
+	BackgroundColor3 = CONFIG.PanelColor,
+	BackgroundTransparency = CONFIG.PanelTransparency,
+	BorderSizePixel = 0,
+	Active = true,
+	Visible = false,
+}, gui)
+corner(panel, 14)
+
+local standTitle = text(panel, { Position = UDim2.fromOffset(20, 11), Size = UDim2.fromOffset(300, 32), Text = CONFIG.StandTitle, TextSize = 42 / CONFIG.FontScale })
+standTitle.Name = "StandTitle"
+text(panel, { Name = "ArmorLabel", Position = UDim2.fromOffset(20, 63), Size = UDim2.fromOffset(150, 24), Text = "Armor", TextSize = 30 / CONFIG.FontScale, TextTransparency = 0.3 })
+local count = text(panel, {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -21, 0, 63),
+	Size = UDim2.fromOffset(120, 24),
+	TextSize = 32 / CONFIG.FontScale,
+	TextTransparency = 0.3,
+	TextXAlignment = Enum.TextXAlignment.Right,
+})
+
+local closeButton = textButton(panel, {
+	Name = "Close",
+	Position = UDim2.new(1, -54, 0, 12),
+	Size = UDim2.fromOffset(41, 41),
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	BackgroundTransparency = 0.93,
+})
+corner(closeButton, 18)
+for _, rotation in ipairs({ 45, -45 }) do
+	local line = new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(3, 16),
+		Rotation = rotation,
+		BackgroundColor3 = CONFIG.Text,
+		BorderSizePixel = 0,
+	}, closeButton)
+	corner(line, 2)
+end
+
+local standSlots = {}
+local slotFrames = {}
+for index, slotName in ipairs(CONFIG.StandOrder) do
+	local frame = new("Frame", {
+		Name = "Stand" .. slotName,
+		Position = UDim2.fromOffset(20, STAND_TOP + (index - 1) * 72),
+		Size = UDim2.fromOffset(64, 64),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.93,
+		BorderSizePixel = 0,
+	}, panel)
+	corner(frame, 8)
+	local fill = new("Frame", {
+		Name = "Selected",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = CONFIG.Text,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+	}, frame)
+	corner(fill, 8)
+	new("UIGradient", {
+		Rotation = -90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.79),
+			NumberSequenceKeypoint.new(0.75, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, fill)
+	local faded = new("ImageLabel", {
+		Name = "Faded",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(FADED_SIZE[slotName], FADED_SIZE[slotName]),
+		BackgroundTransparency = 1,
+		Image = CONFIG.EquipmentIcons[slotName] or "",
+		ImageTransparency = 0.45,
+	}, frame)
+	standSlots[index] = { Frame = frame, Fill = fill, Faded = faded }
+	slotFrames[index] = frame
+end
+
+local previewFrame = new("Frame", {
+	Name = "Preview",
+	Position = UDim2.fromOffset(98, STAND_TOP),
+	Size = UDim2.new(1, -118, 0, 264),
+	BackgroundColor3 = Color3.new(1, 1, 1),
+	BackgroundTransparency = 0.97,
+	BorderSizePixel = 0,
+}, panel)
+corner(previewFrame, 12)
+local previewContent = new("Frame", {
+	Name = "Content",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.new(1, 0, 0, 264),
+	BackgroundTransparency = 1,
+}, previewFrame)
+local preview = {
+	Faded = new("ImageLabel", {
+		Name = "Faded",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0, 49),
+		Size = UDim2.fromOffset(120, 120),
+		BackgroundTransparency = 1,
+		ImageTransparency = 0.55,
+		ScaleType = Enum.ScaleType.Fit,
+		Visible = false,
+	}, previewContent),
+	Icon = itemIcon(previewContent, 120, UDim2.new(0.5, 0, 0, 49)),
+	Name = text(previewContent, {
+		Name = "ItemName",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0, 150),
+		Size = UDim2.new(1, -24, 0, 36),
+		TextSize = 44 / CONFIG.FontScale,
+		TextXAlignment = Enum.TextXAlignment.Center,
+	}),
+	Info = text(previewContent, {
+		Name = "ItemInfo",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0, 186),
+		Size = UDim2.new(1, -24, 0, 26),
+		TextSize = 31 / CONFIG.FontScale,
+		TextTransparency = 0.3,
+		TextXAlignment = Enum.TextXAlignment.Center,
+	}),
+	Take = textButton(previewContent, {
+		Name = "Take",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 230),
+		Size = UDim2.fromOffset(106, 52),
+		BackgroundColor3 = CONFIG.Accent,
+		TextColor3 = CONFIG.DarkText,
+		TextSize = 40 / CONFIG.FontScale,
+		Text = "Take",
+	}),
+}
+corner(preview.Take, 10)
+
+local poseLabel = text(panel, {
+	Name = "PoseLabel",
+	Position = UDim2.fromOffset(98, 372),
+	Size = UDim2.fromOffset(150, 24),
+	Text = "Pose",
+	TextSize = 28 / CONFIG.FontScale,
+	TextTransparency = 0.3,
+})
+local poseBar = new("Frame", {
+	Name = "Poses",
+	Position = UDim2.fromOffset(98, 396),
+	Size = UDim2.new(1, -118, 0, 52),
+	BackgroundColor3 = Color3.new(0, 0, 0),
+	BackgroundTransparency = 0.68,
+	BorderSizePixel = 0,
+}, panel)
+corner(poseBar, 12)
+local posePill = new("Frame", {
+	Name = "Pill",
+	Position = UDim2.new(0, 3, 0, 3),
+	Size = UDim2.new(1 / #CONFIG.Poses, -6, 1, -6),
+	BackgroundColor3 = CONFIG.Accent,
+	BorderSizePixel = 0,
+}, poseBar)
+corner(posePill, 10)
+local poseButtons = {}
+for index, pose in ipairs(CONFIG.Poses) do
+	local button = textButton(poseBar, {
+		Name = pose.Name,
+		Position = UDim2.fromScale((index - 1) / #CONFIG.Poses, 0),
+		Size = UDim2.fromScale(1 / #CONFIG.Poses, 1),
+		BackgroundTransparency = 1,
+		ZIndex = 2,
+	})
+	local poseIcon = new("ImageLabel", {
+		Name = "Icon",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 1),
+		Size = UDim2.fromOffset(37, 37),
+		BackgroundTransparency = 1,
+		Image = pose.Image,
+		ImageColor3 = CONFIG.Text,
+		ScaleType = Enum.ScaleType.Fit,
+		ZIndex = 3,
+	}, button)
+	poseButtons[index] = { Button = button, Icon = poseIcon }
+end
+
+local function layoutStand()
+	local width = panel.Size.X.Offset
+	local side = width / 6 - 40 / 3
+	for index, slot in ipairs(standSlots) do
+		slot.Frame.Position = UDim2.fromOffset(20, STAND_TOP + (index - 1) * (side + 8))
+		slot.Frame.Size = UDim2.fromOffset(side, side)
+	end
+	local left = 20 + side + 14
+	local bottom = STAND_TOP + #standSlots * (side + 8) - 8
+	poseBar.Position = UDim2.fromOffset(left, bottom - 51)
+	poseBar.Size = UDim2.new(1, -(left + 20), 0, 51)
+	poseLabel.Position = UDim2.fromOffset(left, bottom - 51 - 24)
+	previewFrame.Position = UDim2.fromOffset(left, STAND_TOP)
+	previewFrame.Size = UDim2.new(1, -(left + 20), 0, bottom - 51 - 24 - 12 - STAND_TOP)
+	if panel.Size.Y.Offset ~= bottom + 20 or panel.Size.Y.Scale ~= 0 or panel.Size.X.Scale ~= 0 then
+		panel.Size = UDim2.fromOffset(width, bottom + 20)
+	end
+end
+panel:GetPropertyChangedSignal("Size"):Connect(layoutStand)
+layoutStand()
+
+local testButtons = nil
+if SHOW_TEST_BUTTONS then
+	testButtons = playerGui:WaitForChild("HorizonTestMenu"):WaitForChild("TestList")
+end
+
+local function canPlace(index, id)
+	local item = ARMOR[id]
+	return item ~= nil and item.Wear ~= nil and item.Wear == CONFIG.StandOrder[index]
+end
+
+local function encode()
+	local out = {}
+	for index = 1, stand.Size do
+		local entry = stand.Slots[index]
+		if entry then
+			table.insert(out, { i = index, id = entry.id, n = entry.n, d = entry.d })
+		end
+	end
+	return out
+end
+
+local function paintSelect(instant)
+	for index, slot in ipairs(standSlots) do
+		local on = index == selectedStand and pickedStand == nil
+		if slot.On ~= on or instant then
+			slot.On = on
+			if slot.Tween then
+				slot.Tween:Cancel()
+				slot.Tween = nil
+			end
+			if instant then
+				slot.Fill.BackgroundTransparency = on and 0 or 1
+			else
+				slot.Tween = TweenService:Create(slot.Fill, TweenInfo.new(0.12, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), { BackgroundTransparency = on and 0 or 1 })
+				slot.Tween:Play()
+			end
+		end
+	end
+end
+
+local function refreshPreview()
+	local slotName = CONFIG.StandOrder[selectedStand]
+	local entry = stand.Slots[selectedStand]
+	if entry then
+		local item = ARMOR[entry.id] or { Name = entry.id }
+		preview.Icon.Set(entry.id)
+		preview.Faded.Visible = false
+		preview.Name.Text = item.Name
+		preview.Name.TextTransparency = 0
+		preview.Info.Text = (CONFIG.SlotLabels[slotName] or slotName) .. " · Armor " .. tostring(item.Armor or 0)
+		preview.Take.Visible = true
+	else
+		preview.Icon.Set(nil)
+		preview.Faded.Image = CONFIG.EquipmentIcons[slotName] or ""
+		preview.Faded.Visible = true
+		preview.Name.Text = "Empty"
+		preview.Name.TextTransparency = 0.45
+		preview.Info.Text = (CONFIG.SlotLabels[slotName] or slotName) .. " slot"
+		preview.Take.Visible = false
+	end
+end
+
+local function refresh(instant)
+	local used = 0
+	for index, slot in ipairs(standSlots) do
+		local entry = stand.Slots[index]
+		if entry then
+			used += 1
+		end
+		slot.Faded.Visible = entry == nil
+	end
+	count.Text = used .. " / " .. stand.Size
+	refreshPreview()
+	paintSelect(instant or not isOpen)
+end
+
+local POSE_MOVE = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local function paintPose(animate)
+	local goal = UDim2.new((stand.Pose - 1) / #CONFIG.Poses, 3, 0, 3)
+	if animate then
+		TweenService:Create(posePill, POSE_MOVE, { Position = goal }):Play()
+	else
+		posePill.Position = goal
+	end
+	for index, pose in ipairs(poseButtons) do
+		local on = index == stand.Pose
+		local look = { ImageColor3 = on and CONFIG.DarkText or CONFIG.Text, ImageTransparency = on and 0 or 0.4 }
+		if animate then
+			TweenService:Create(pose.Icon, POSE_MOVE, look):Play()
+		else
+			pose.Icon.ImageColor3 = look.ImageColor3
+			pose.Icon.ImageTransparency = look.ImageTransparency
+		end
+	end
+end
+
+local function open(kind)
+	stand.Id = kind
+	StandHooks.OpenStand(kind)
+	pickedStand = nil
+	paintPose(false)
+	refresh(true)
+	isOpen = true
+	host:Fire("open", {
+		Panel = panel,
+		Home = gui,
+		Size = stand.Size,
+		Items = encode(),
+		Changed = changed,
+		Buttons = slotFrames,
+		Wear = CONFIG.StandOrder,
+		Hint = "armor to put it on the stand",
+		Full = "Stand is full",
+		DoubleTap = CONFIG.DoubleTapTime,
+		Picks = true,
+		ItemDefs = ARMOR,
+	})
+end
+
+changed.Event:Connect(function(kind, a, b, toArea, toIndex)
+	if kind == "items" then
+		table.clear(stand.Slots)
+		for _, entry in ipairs(a) do
+			stand.Slots[entry.i] = { id = entry.id, n = entry.n, d = entry.d }
+		end
+		refresh()
+	elseif kind == "moved" then
+		if toArea == "st" then
+			selectedStand = toIndex
+			StandHooks.PutOnStand(CONFIG.StandOrder[toIndex], b)
+		elseif a == "st" then
+			StandHooks.TakeFromStand(CONFIG.StandOrder[b])
+		end
+		refresh()
+	elseif kind == "picked" then
+		pickedStand = a
+		if a or b then
+			selectedStand = a or b
+		end
+		refresh()
+	elseif kind == "closed" then
+		isOpen = false
+		pickedStand = nil
+		refresh(true)
+	end
+end)
+
+closeButton.Activated:Connect(function()
+	host:Fire("close")
+end)
+
+preview.Take.Activated:Connect(function()
+	if isOpen and stand.Slots[selectedStand] then
+		host:Fire("take", selectedStand)
+	end
+end)
+
+for index, pose in ipairs(poseButtons) do
+	pose.Button.Activated:Connect(function()
+		if not isOpen or stand.Pose == index then
+			return
+		end
+		stand.Pose = index
+		paintPose(true)
+		StandHooks.SetPose(index)
+	end)
+end
+
+if testButtons then
+	local button = textButton(testButtons, {
+		Name = "ArmorStand",
+		LayoutOrder = 11,
+		Size = UDim2.fromOffset(90, 36),
+		BackgroundColor3 = CONFIG.PanelColor,
+		BackgroundTransparency = 0.4,
+		TextSize = 22 / CONFIG.FontScale,
+		Text = "Armor Stand",
+	})
+	corner(button, 8)
+	button.Activated:Connect(function()
+		if not isOpen then
+			open("TestStand")
+		end
+	end)
+end
+
+local openEvent = new("BindableEvent", { Name = "OpenArmorStand" }, gui)
+local closeEvent = new("BindableEvent", { Name = "CloseArmorStand" }, gui)
+local stateEvent = new("BindableEvent", { Name = "SetArmorStandState" }, gui)
+
+local function applyState(state)
+	if type(state) ~= "table" then
+		return
+	end
+	if type(state.Armor) == "table" then
+		table.clear(stand.Slots)
+		for index, slotName in ipairs(CONFIG.StandOrder) do
+			local id = state.Armor[slotName]
+			if id and canPlace(index, id) then
+				stand.Slots[index] = { id = id, n = 1 }
+			end
+		end
+		if isOpen then
+			host:Fire("set", encode(), stand.Size)
+		end
+	end
+	if type(state.Pose) == "number" and CONFIG.Poses[state.Pose] then
+		stand.Pose = state.Pose
+		paintPose(isOpen)
+	end
+	refresh()
+end
+
+openEvent.Event:Connect(function(standId, state)
+	if not isOpen then
+		applyState(state)
+		open(standId)
+	end
+end)
+closeEvent.Event:Connect(function()
+	if isOpen then
+		host:Fire("close")
+	end
+end)
+stateEvent.Event:Connect(applyState)
+
+paintPose(false)
+refresh(true)

@@ -1,0 +1,32 @@
+--- a/arena/guns/GunServer.server.lua
++++ b/arena/guns/GunServer.server.lua
+@@ -37,9 +37,9 @@
+ 	remote.Name = "GunRemote"
+ 	remote.Parent = ReplicatedStorage
+ end
+-local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, ["USP Compact SD"] = Guns.USP_Compact, AKM = Guns.AKM, ["Mini Uzi"] = Guns.MiniUzi, ["Remington 870"] = Guns.R870, ["Desert Eagle"] = Guns.DesertEagle, ["Gold Desert Eagle"] = Guns.DesertEagle }
++local BY_TOOL = { ["USP Compact"] = Guns.USP_Compact, ["USP Compact SD"] = Guns.USP_Compact, AKM = Guns.AKM, ["Mini Uzi"] = Guns.MiniUzi, ["Remington 870"] = Guns.R870, ["Desert Eagle"] = Guns.DesertEagle, ["Gold Desert Eagle"] = Guns.DesertEagle, Knife = Guns.Knife }
+ local last = {}
+-remote.OnServerEvent:Connect(function(player, kind, model, zones, from)
++remote.OnServerEvent:Connect(function(player, kind, model, zones, from, how)
+ 	if kind == "shot" then
+ 		local c = player.Character
+ 		local tl = c and c:FindFirstChildOfClass("Tool")
+@@ -62,13 +62,16 @@
+ 	if not G then
+ 		return
+ 	end
++	if G == Guns.Knife and how == "KnifeStab" then
++		G = Guns.KnifeStab
++	end
+ 	local now = os.clock()
+ 	local seen = last[player]
+ 	if not seen then
+ 		seen = setmetatable({}, { __mode = "k" })
+ 		last[player] = seen
+ 	end
+-	local key = G.Pellets and model or "shot"
++	local key = (G.Pellets or G.Blade) and model or "shot" -- one slash can reach two men
+ 	if seen[key] and now - seen[key] < G.FireGap * 0.5 then
+ 		return
+ 	end

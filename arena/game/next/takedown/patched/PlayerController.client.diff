@@ -1,0 +1,37 @@
+--- a/arena/player/PlayerController.client.lua
++++ b/arena/player/PlayerController.client.lua
+@@ -6,6 +6,7 @@
+ local player = Players.LocalPlayer
+ local camera = workspace.CurrentCamera
+ local stance = RS:WaitForChild("PlayerStance")
++local Control = require(RS:WaitForChild("Control")) -- who has the camera and the legs right now
+ 
+ local WALK, RUN, CROUCH = 12, 20, 6
+ local JUMP = 4.5
+@@ -106,13 +107,14 @@
+ 	else
+ 		S.moved, S.still = false, 0
+ 	end
+-	local want = alive and forward and (S.sprintKey or sprintOn)
++	local may = Control.free("move")
++	local want = alive and may and forward and (S.sprintKey or sprintOn)
+ 	if want and crouching() then setCrouch(false) end
+ 	S.sprint = want
+ 	local cr = crouching()
+ 	local speed = cr and CROUCH or (S.sprint and RUN or WALK)
+ 	if hum.WalkSpeed ~= speed then hum.WalkSpeed = speed end
+-	local jh = cr and 0 or JUMP
++	local jh = (cr or not may) and 0 or JUMP
+ 	if hum.JumpHeight ~= jh then hum.JumpHeight = jh end
+ 	local key = (cr and "1" or "0") .. (S.sprint and "1" or "0")
+ 	if key ~= S.sent then
+@@ -133,6 +135,9 @@
+ 	S.dipV += (-S.dip * 160 - S.dipV * 18) * dt
+ 	S.dip += S.dipV * dt
+ 
++	if not Control.free("camera") then -- a takedown shows its own picture
++		return
++	end
+ 	local target = (S.sprint and moving) and RUN_FOV or FOV
+ 	S.fov += (target - S.fov) * math.min(1, dt * 6)
+ 	camera.FieldOfView = S.fov

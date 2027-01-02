@@ -1,0 +1,353 @@
+PLAYER LIST
+Each FIND text is in the player list once. Replace it with the REPLACE text, in this order.
+If a FIND text looks a little different in your version, change the same place.
+
+WORLD CODE: the new letter tiles replace the old "World code" row. Remove the old row and give its code to state.setCode(code).
+
+--- EDIT 1: Max 5 players ---
+<<FIND
+	MaxPlayers = 10,
+	KickCardScale = 0.7,
+FIND>>
+<<REPLACE
+	MaxPlayers = 10,
+	MaxRows = 5,
+	KickCardScale = 0.7,
+REPLACE>>
+
+--- EDIT 2: List lies over all buttons ---
+<<FIND
+	DisplayOrder = 25,
+FIND>>
+<<REPLACE
+	DisplayOrder = 38,
+REPLACE>>
+
+--- EDIT 3: No scroll bar ---
+<<FIND
+local rowsHolder = new("ScrollingFrame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = CONFIG.Cream, ScrollBarImageTransparency = 0.6, BackgroundTransparency = 1, BorderSizePixel = 0, ElasticBehavior = Enum.ElasticBehavior.Never }, drop)
+FIND>>
+<<REPLACE
+local rowsHolder = new("ScrollingFrame", { Name = "Rows", LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 0, ScrollBarImageColor3 = CONFIG.Cream, ScrollBarImageTransparency = 0.6, BackgroundTransparency = 1, BorderSizePixel = 0, ElasticBehavior = Enum.ElasticBehavior.Never }, drop)
+REPLACE>>
+
+--- EDIT 4: Max 5 players, soft fade when scrolling ---
+<<FIND
+local state = { Open = false, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
+function state.fitRows()
+	local full = rowsLayout.AbsoluteContentSize.Y
+	local room = gui.AbsoluteSize.Y - (state.DropY or 62) - 59
+	rowsHolder.Size = UDim2.new(1, 0, 0, math.max(40, math.min(full, room)))
+end
+rowsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(state.fitRows)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(state.fitRows)
+FIND>>
+<<REPLACE
+local state = { Open = false, Fades = {}, Leaving = {}, Gone = {}, Count = 1, Rows = {}, Fakes = {}, Headshots = {}, Token = 0 }
+function state.fitRows(time)
+	local room = gui.AbsoluteSize.Y - (state.DropY or 62) - 59 - (state.CodeHeight or 0)
+	local full = state.Count > CONFIG.MaxRows and CONFIG.MaxRows * 40 - 17 or state.Count * 40
+	local goal = UDim2.new(1, 0, 0, math.max(40, math.min(full, room)))
+	if time and time > 0 then
+		tween(rowsHolder, time, { Size = goal }, Enum.EasingStyle.Quint)
+	else
+		rowsHolder.Size = goal
+	end
+	task.defer(state.paintFade)
+end
+function state.paintFade()
+	local top, view = rowsHolder.AbsolutePosition.Y, rowsHolder.AbsoluteWindowSize.Y
+	if view < 1 then
+		return
+	end
+	local y = rowsHolder.CanvasPosition.Y
+	local rest = rowsLayout.AbsoluteContentSize.Y - view
+	local above = rest > 1 and math.clamp(y / 24, 0, 1) or 0
+	local below = rest > 1 and math.clamp((rest - y) / 24, 0, 1) or 0
+	local band = 28
+	for _, item in ipairs(state.Fades) do
+		local object = item.Object
+		local y0, h = object.AbsolutePosition.Y - top, math.max(1, object.AbsoluteSize.Y)
+		local near = (above > 0 and y0 < band) or (below > 0 and y0 + h > view - band)
+		if near then
+			local points = {}
+			for i = 0, 4 do
+				local at = y0 + h * i / 4
+				local a = math.max(above * math.clamp(1 - at / band, 0, 1), below * math.clamp(1 - (view - at) / band, 0, 1))
+				points[i + 1] = NumberSequenceKeypoint.new(i / 4, a)
+			end
+			item.Gradient.Transparency = NumberSequence.new(points)
+			item.On = true
+		elseif item.On then
+			item.Gradient.Transparency = NumberSequence.new(0)
+			item.On = false
+		end
+	end
+end
+rowsHolder:GetPropertyChangedSignal("CanvasPosition"):Connect(state.paintFade)
+rowsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(state.paintFade)
+rowsHolder:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(state.paintFade)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	state.fitRows()
+end)
+REPLACE>>
+
+--- EDIT 5: World code tiles ---
+<<FIND
+
+local function headshot(userId, image)
+FIND>>
+<<REPLACE
+
+function state.setCode(code)
+	code = type(code) == "string" and string.sub(string.upper(string.gsub(code, "%s", "")), 1, 8) or ""
+	if state.Code == code then
+		return
+	end
+	state.Code = code
+	if state.CodeRow then
+		state.CodeRow:Destroy()
+		state.CodeRow = nil
+	end
+	state.CodeHeight = code ~= "" and 74 or 0
+	state.fitRows()
+	if code == "" then
+		return
+	end
+	local holder = new("Frame", { Name = "WorldCode", LayoutOrder = 4, Size = UDim2.new(1, 0, 0, 74), BackgroundTransparency = 1 }, drop)
+	local line = new("Frame", { Name = "Line", Position = UDim2.fromOffset(2, 6), Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = CONFIG.Cream, BackgroundTransparency = 1, BorderSizePixel = 0 }, holder)
+	remember(line, { BackgroundTransparency = 0.9 })
+	state.CodeRow = holder
+	local title = label(holder, { Name = "Title", Position = UDim2.fromOffset(4, 15), Size = UDim2.new(1, -8, 0, 18), Text = "World code", TextSize = 14, TextTransparency = 1 })
+	remember(title, { TextTransparency = 0.45 })
+	local count, gap, room = #code, 5, 202
+	local width = math.floor((room - gap * (count - 1)) / count)
+	local extra = room - gap * (count - 1) - width * count
+	local x = 4
+	for i = 1, count do
+		local w = width + (i <= extra and 1 or 0)
+		local tile = new("Frame", { Name = "Tile" .. i, Position = UDim2.fromOffset(x, 37), Size = UDim2.fromOffset(w, 32), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0 }, holder)
+		round(tile, UDim.new(0, 7))
+		remember(tile, { BackgroundTransparency = 0.64 })
+		local letter = label(tile, { Name = "Letter", Size = UDim2.fromScale(1, 1), Text = string.sub(code, i, i), TextSize = 21, TextColor3 = CONFIG.Accent, TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Center })
+		remember(letter, { TextTransparency = 0 })
+		x += w + gap
+	end
+	fadeTree(holder, state.Open, 0)
+end
+
+local function headshot(userId, image)
+REPLACE>>
+
+--- EDIT 6: Kicked player leaves at once ---
+<<FIND
+		table.insert(list, { UserId = p.UserId, Name = p.Name, DisplayName = p.DisplayName, Player = p })
+FIND>>
+<<REPLACE
+		if not state.Gone[p.UserId] then
+			table.insert(list, { UserId = p.UserId, Name = p.Name, DisplayName = p.DisplayName, Player = p })
+		end
+REPLACE>>
+
+--- EDIT 7: Kick button only for shown players ---
+<<FIND
+			if state.Open then
+FIND>>
+<<REPLACE
+			if state.Open and not state.Leaving[row] then
+REPLACE>>
+
+--- EDIT 8: Only the kicked player changes, no flicker ---
+<<FIND
+local function rebuild(time)
+	for _, row in pairs(state.Rows) do
+		row:Destroy()
+	end
+	table.clear(state.Rows)
+FIND>>
+<<REPLACE
+local function dropRow(frame)
+	state.Leaving[frame] = nil
+	for i = #state.Fades, 1, -1 do
+		if state.Fades[i].Row == frame then
+			table.remove(state.Fades, i)
+		end
+	end
+	frame:Destroy()
+end
+
+local function rebuild(time)
+	time = state.Open and time or 0
+	if time == 0 then
+		local old = {}
+		for frame in pairs(state.Leaving) do
+			table.insert(old, frame)
+		end
+		for _, frame in ipairs(old) do
+			dropRow(frame)
+		end
+	end
+REPLACE>>
+
+--- EDIT 9: Only the kicked player changes, no flicker ---
+<<FIND
+	for index, entry in ipairs(list) do
+		state.Rows[entry] = makeRow(entry, index, ownerId, iAmOwner)
+	end
+	pillCount.Text = tostring(#list)
+	sizePill()
+	headerCount.Text = #list .. " / " .. CONFIG.MaxPlayers
+	if state.Open then
+		fadeTree(rowsHolder, true, time or 0)
+	end
+FIND>>
+<<REPLACE
+	local keep = {}
+	for index, entry in ipairs(list) do
+		local look = table.concat({ entry.DisplayName, entry.Name, tostring(entry.UserId == ownerId), tostring(iAmOwner) }, "|")
+		local row = state.Rows[entry.UserId]
+		if row and row.Look ~= look then
+			dropRow(row.Frame)
+			row = nil
+		end
+		if row then
+			row.Frame.LayoutOrder = index * 2
+		else
+			local frame = makeRow(entry, index * 2, ownerId, iAmOwner)
+			state.Rows[entry.UserId] = { Frame = frame, Look = look }
+			for _, part in ipairs(frame:GetDescendants()) do
+				local stroke = part:IsA("UIStroke")
+				if stroke or part:IsA("ImageLabel") or part:IsA("TextLabel") or part:IsA("TextButton") then
+					table.insert(state.Fades, { Row = frame, Object = stroke and part.Parent or part, Gradient = new("UIGradient", { Name = "EdgeFade", Rotation = 90 }, part), On = false })
+				end
+			end
+			if state.Open then
+				fadeTree(frame, true, time)
+			end
+		end
+		keep[entry.UserId] = true
+	end
+	for userId, row in pairs(state.Rows) do
+		if not keep[userId] then
+			local frame = row.Frame
+			state.Rows[userId] = nil
+			if time > 0 then
+				state.Leaving[frame] = true
+				frame.LayoutOrder -= 1
+				frame.ClipsDescendants = true
+				fadeTree(frame, false, time * 0.55)
+				tween(frame, time, { Size = UDim2.new(1, 0, 0, 0) }, Enum.EasingStyle.Quint)
+				task.delay(time + 0.02, function()
+					if state.Leaving[frame] then
+						dropRow(frame)
+					end
+				end)
+			else
+				dropRow(frame)
+			end
+		end
+	end
+	state.Count = #list
+	state.fitRows(time)
+	pillCount.Text = tostring(#list)
+	sizePill()
+	headerCount.Text = #list .. " / " .. CONFIG.MaxPlayers
+REPLACE>>
+
+--- EDIT 10: Small gap to the Chat button ---
+<<FIND
+				x = math.floor(inset.Min.X - gui.AbsolutePosition.X + 0.5) + 52
+FIND>>
+<<REPLACE
+				x = math.floor(inset.Min.X - gui.AbsolutePosition.X + 0.5) + 60
+REPLACE>>
+
+--- EDIT 11: List opens at the top ---
+<<FIND
+		player:SetAttribute("OpenUI", "PlayerList")
+		rebuild(0)
+FIND>>
+<<REPLACE
+		player:SetAttribute("OpenUI", "PlayerList")
+		rowsHolder.CanvasPosition = Vector2.new(0, 0)
+		rebuild(0)
+REPLACE>>
+
+--- EDIT 12: Kick message lies over all buttons ---
+<<FIND
+		DisplayOrder = 50,
+FIND>>
+<<REPLACE
+		DisplayOrder = 58,
+REPLACE>>
+
+--- EDIT 13: Kick message position ---
+<<FIND
+		local top = 0
+FIND>>
+<<REPLACE
+		local top = math.max(0, math.min(GuiService:GetGuiInset().Y + 6 - 84 * sc, vp.Y - 690 * sc))
+REPLACE>>
+
+--- EDIT 14: Kick message position ---
+<<FIND
+	local REST = UDim2.new(0.5, 0, 0, 8)
+	local function at(dy)
+		return UDim2.new(0.5, 0, 0, 8 + dy)
+FIND>>
+<<REPLACE
+	local REST = UDim2.new(0.5, 0, 0, 18)
+	local function at(dy)
+		return UDim2.new(0.5, 0, 0, 18 + dy)
+REPLACE>>
+
+--- EDIT 15: Smooth kick ---
+<<FIND
+		notify("Successfully kicked " .. target.DisplayName)
+		rebuild(0.15)
+	end
+FIND>>
+<<REPLACE
+		notify("Successfully kicked " .. target.DisplayName)
+		if target.Player then
+			state.Gone[target.UserId] = true
+			task.delay(6, function()
+				state.Gone[target.UserId] = nil
+				rebuild(0.22)
+			end)
+		end
+		task.delay(0.1, function()
+			rebuild(0.22)
+		end)
+	end
+REPLACE>>
+
+--- EDIT 16: Smooth join and leave, world code ---
+<<FIND
+Players.PlayerAdded:Connect(function()
+	rebuild(0.15)
+end)
+Players.PlayerRemoving:Connect(function()
+	task.defer(function()
+		rebuild(0.15)
+	end)
+end)
+FIND>>
+<<REPLACE
+Players.PlayerAdded:Connect(function(joined)
+	state.Gone[joined.UserId] = nil
+	rebuild(0.22)
+end)
+Players.PlayerRemoving:Connect(function()
+	task.defer(function()
+		rebuild(0.22)
+	end)
+end)
+
+local function readCode()
+	state.setCode(workspace:GetAttribute("WorldCode") or (SHOW_TEST_PLAYERS and "KB42XT" or ""))
+end
+workspace:GetAttributeChangedSignal("WorldCode"):Connect(readCode)
+readCode()
+REPLACE>>
+

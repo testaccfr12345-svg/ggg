@@ -1,0 +1,86 @@
+diff --git a/servers/ggml/src/server/generate.cpp b/servers/ggml/src/server/generate.cpp
+index b16c070..9c52371 100644
+--- a/servers/ggml/src/server/generate.cpp
++++ b/servers/ggml/src/server/generate.cpp
+@@ -491,6 +491,8 @@ void generate(ServerState & s, const json & body, const std::optional<std::strin
+     if (stream && wav) fail(400, "format=wav needs stream=false");
+     GeneratePlan r = plan_generate(s, body, session);
+     r.gr.wav = wav;
++    static const bool return_codes = getenv("ZONOS3_RETURN_CODES") != nullptr;
++    r.gr.return_codes = return_codes && wav;
+     const std::string span_follow = r.span_follow;
+     auto job = make_job(s, std::move(r));
+     const int sr = job->gr.decoder->zac.sample_rate;
+@@ -539,6 +541,22 @@ void generate(ServerState & s, const json & body, const std::optional<std::strin
+         for (auto & b : job->pcm) audio.insert(audio.end(), b.begin(), b.end());
+     }
+     if (failed) fail(500, "generation failed");
++    if (job->gr.return_codes) {   // little-endian int16 [frames, n_codebooks], without the silence prefill
++        const int K = (int) s.model.hp.n_codebooks, H = (int) job->codes.size() / K, first = job->prompt.prefill_frames;
++        int last = H - K + 1;
++        if (job->eos_frame >= 0) last = std::min(last, job->eos_frame);
++        std::string raw;
++        for (int f = first; f < last; ++f)
++            for (int c = 0; c < K; ++c) {
++                const int v = job->codes[(size_t) (f + c) * K + c];
++                raw.push_back((char) (v & 255));
++                raw.push_back((char) ((v >> 8) & 255));
++            }
++        if (raw.empty()) fail(500, "generation failed: no frames");
++        if (!job->laci_record.empty()) res.set_header("X-Laci", job->laci_record.size() < 4000 ? job->laci_record : std::string("long"));
++        res.set_content(raw.data(), raw.size(), "application/octet-stream");
++        return;
++    }
+     if (wav) {
+         const std::vector<uint8_t> bytes = wav_pcm16_bytes(audio, sr);
+         res.set_content((const char *) bytes.data(), bytes.size(), "audio/wav");
+diff --git a/servers/ggml/src/server/scheduler.cpp b/servers/ggml/src/server/scheduler.cpp
+index a1aee19..ed1115b 100644
+--- a/servers/ggml/src/server/scheduler.cpp
++++ b/servers/ggml/src/server/scheduler.cpp
+@@ -570,7 +570,7 @@ static void worker_loop(ServerState & s) {
+                 fprintf(stderr, "LACI: end=%s attempts=%d rows=%d (generated %d)\n", rec.end.c_str(), rec.attempts,
+                         rec.final_rows, rec.generated_total);
+             }
+-            if (job->gr.codes_only) job_finish(*job, /*failed=*/dropped);   // the handler reads job->codes
++            if (job->gr.codes_only || job->gr.return_codes) job_finish(*job, /*failed=*/dropped);   // the handler reads job->codes
+             else submit_finalize(s, job, dropped);
+             const int twin_index = job->twin_index;
+             slot_job[i].reset();
+diff --git a/servers/ggml/src/server/scheduler.h b/servers/ggml/src/server/scheduler.h
+index ac6bbe5..f143346 100644
+--- a/servers/ggml/src/server/scheduler.h
++++ b/servers/ggml/src/server/scheduler.h
+@@ -63,6 +63,9 @@ struct GenReq {
+     int stop_id = -1;
+     int min_frames = 0;
+     bool codes_only = false;
++    // Local change for this project (ZONOS3_RETURN_CODES=1): a finished job (LACI and short text included) answers with its
++    // codes and the caller decodes them.
++    bool return_codes = false;
+     // LACI (laci=true; zonos3-laci.h): the language's alignment heads (null = off) and, for a duration-target take, its
+     // duration target and extended speaking-rate scale (nullopt: the checkpoint's speaking-rate row) with the take's
+     // bucket on it and its hidden steering delta in every bucket of the scale (rates.first..rates.last, steering
+diff --git a/servers/ggml/src/zonos3.cpp b/servers/ggml/src/zonos3.cpp
+index 21a6d77..f0eab9f 100644
+--- a/servers/ggml/src/zonos3.cpp
++++ b/servers/ggml/src/zonos3.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include "compat.h"
+ #include "backend-device.h"
++#include "ggml-cpu.h"
+ #include "gguf.h"
+ 
+ #include <cmath>
+@@ -218,6 +219,10 @@ bool zonos3_model_load(zonos3_model & m, const char * path, bool use_gpu) {
+     // M3 with ggml v0.27 decode-bench: 1/2/4 -> 78/97/90 frames/s at 1 slot, 487/499/616 at 8.
+     if (use_gpu) setenv("GGML_METAL_NCB", "4", 0);
+     m.backend = ggml_backend_dev_init(dev, nullptr);
++    // Local change for this project: ZONOS3_THREADS limits the CPU threads of the backbone (as ZAC_THREADS does for the decoder).
++    if (m.backend && ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_CPU) {
++        if (const char * th = getenv("ZONOS3_THREADS")) ggml_backend_cpu_set_n_threads(m.backend, std::max(1, atoi(th)));
++    }
+     m.buft = ggml_backend_dev_buffer_type(dev);
+     m.is_gpu = zonos3_backend_is_gpu(dev);
+     m.ctx_w = meta;

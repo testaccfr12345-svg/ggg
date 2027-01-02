@@ -1,0 +1,39 @@
+{
+ "who": "ELENA",
+ "about": "late 30s, she is UNKNOWN",
+ "woman": true,
+ "skin": [206, 160, 130],
+ "face": {"seed": 31, "tilt": 0.055, "bcol": [40, 29, 25], "bag": 1, "drop": -0.02},
+ "hair": {"style": "tied", "color": [44, 33, 28], "tie": "tail", "loose": 4},
+ "wear": [
+  {"type": "turtle", "color": [32, 32, 35]},
+  {"type": "coat", "color": [76, 77, 82], "dirt": 0.2}
+ ],
+ "bottom": {"type": "jeans", "color": [44, 50, 66], "worn": 0.35, "thread": [104, 84, 60], "turnup": 0},
+ "belt": {"color": [40, 30, 26], "buckle": "steel", "size": [0.24, 0.17]},
+ "shoes": {"type": "chelsea", "color": [50, 42, 38], "worn": 0.4},
+ "extras": [
+  {"type": "chain", "metal": "steel", "on": "inner", "low": 0.42, "wide": 0.2, "r": 0.0095, "hangs": "ring"},
+  {"type": "scarf", "color": [58, 92, 70]}
+ ],
+ "hidden": ["Extra_Scarf"],
+ "build": {
+  "fbx": "ELENA.fbx",
+  "textures": {"C": "ELENA_C.png", "N": "ELENA_N.png", "R": "ELENA_R.png", "F": "ELENA_F.png"},
+  "triangles": 5097,
+  "pixels_per_stud": 150,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [1.9988, 2.1389, 1.248], "offset": [0.0, 0.0696, 0.0], "triangles": 2100},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0289, 1.9998, 1.084], "offset": [-0.015, 0.0, 0.0], "triangles": 781},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0289, 1.9998, 1.084], "offset": [0.015, 0.0, 0.0], "triangles": 780},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.036, 1.7489, 1.0722], "offset": [-0.0181, 0.1544, 0.0], "triangles": 230},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.036, 1.7489, 1.0722], "offset": [0.0181, 0.1544, 0.0], "triangles": 230},
+   "Hair": {"block": "Head", "size": [1.2927, 1.2724, 1.5087], "offset": [-0.0021, 0.0648, 0.1523], "triangles": 688},
+   "Extra_Scarf": {"block": "Torso", "size": [1.286, 0.824, 1.28], "offset": [0.0, 0.712, 0.0], "triangles": 228},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30}
+  },
+  "soft": true
+ }
+}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root { --cream: #EDE8DC; --dark: rgba(16, 21, 19, 0.5); }
+  body { margin: 0; background: #0c0f0e; font-family: 'Patrick Hand', cursive; color: var(--cream); }
+  .wrap { display: flex; flex-direction: column; gap: 18px; padding: 18px; }
+  .row { display: flex; align-items: center; gap: 18px; }
+  .tag { width: 170px; font-size: 26px; line-height: 1.1; }
+  .tag small { display: block; font-size: 17px; opacity: 0.7; margin-top: 6px; }
+  .hud { position: relative; width: 896px; height: 414px; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(180deg, #6f8f8a 0%, #8fa79b 38%, #55704d 39%, #3e5537 100%); }
+  .hud::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.35) 100%); }
+  .hotbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 5px; z-index: 2; }
+  .hotbar div { width: 46px; height: 46px; border-radius: 8px; background: rgba(0,0,0,0.41); }
+  .btn { position: absolute; border-radius: 50%; background: var(--dark); box-shadow: inset 0 0 0 1px rgba(237,232,220,0.25);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; transform: translate(-50%, -50%); z-index: 3; }
+  .btn .lab { font-size: 15px; line-height: 11px; margin-top: 3px; }
+  .btn svg { display: block; }
+  .on { box-shadow: inset 0 0 0 1px rgba(237,232,220,1); }
+  .cd { position: absolute; inset: 0; border-radius: 50%; }
+  .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; z-index: 2; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+  .dim svg, .dim .lab { opacity: 0.35; }
+  .dim .sec { opacity: 1; font-size: 17px; }
+  .pill { position: absolute; z-index: 3; height: 34px; border-radius: 17px; background: var(--dark); box-shadow: inset 0 0 0 1px rgba(237,232,220,0.25);
+    display: flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; font-size: 18px; overflow: hidden; }
+  .pill .bar { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(0,0,0,0.55); }
+  .pill .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; }
+  .note { position: absolute; left: 14px; top: 12px; z-index: 4; font-size: 17px; opacity: 0.85; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="breath" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+      <circle cx="9" cy="15" r="5"/><circle cx="18" cy="8" r="3.4"/><circle cx="19" cy="18" r="2.2"/>
+    </g>
+    <g id="cry" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+      <path d="M4 9 L10 9 L15 5 L15 21 L10 17 L4 17 Z"/><path d="M19 9 Q22 13 19 17"/><path d="M22 6 Q27 13 22 20"/>
+    </g>
+    <g id="jump" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 L12.5 7.5 L20 15"/></g>
+    <g id="sprint" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7 L11 12.5 L5 18"/><path d="M12 7 L18 12.5 L12 18"/></g>
+    <g id="crouch" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8 L12.5 14 L19 8"/><path d="M6 18 L19 18"/></g>
+  </defs>
+</svg>
+
+<div class="wrap" id="wrap"></div>
+
+<script>
+const BASE = [
+  { name: "Jump", icon: "jump", right: 48, bottom: 46, d: 70, ic: 25 },
+  { name: "Sprint", icon: "sprint", right: 67, bottom: 133, d: 58, ic: 16 },
+  { name: "Crouch", icon: "crouch", right: 124, bottom: 28, d: 54, ic: 16 },
+];
+const SPOT = { cry: { right: 192, bottom: 118 }, breath: { right: 164, bottom: 192 } };
+const GOLD = "#E9B949", GREY = "#CFC5B4";
+
+function svg(id, size) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 25 25"><use href="#${id}"/></svg>`;
+}
+function baseButtons() {
+  return BASE.map(b => `<div class="btn" style="left:${896 - b.right}px;top:${414 - b.bottom}px;width:${b.d}px;height:${b.d}px">${svg(b.icon, b.ic)}<div class="lab"${b.d === 70 ? ' style="font-size:20px;line-height:15px"' : ""}>${b.name}</div></div>`).join("");
+}
+function hud(inner, note) {
+  return `<div class="hud"><div class="note">${note}</div><div class="hotbar">${"<div></div>".repeat(6)}</div>${baseButtons()}${inner}</div>`;
+}
+function at(s) { return `left:${896 - s.right}px;top:${414 - s.bottom}px`; }
+
+function optionA() {
+  const ready = `<div class="btn on" style="${at(SPOT.cry)};width:54px;height:54px;box-shadow: inset 0 0 0 2px ${GOLD}">${svg("cry", 16)}<div class="lab">Cry</div></div>`;
+  const cd = `<div class="btn dim" style="${at(SPOT.breath)};width:54px;height:54px">
+    <div class="cd" style="background: conic-gradient(rgba(0,0,0,0) 0 70%, rgba(0,0,0,0.55) 70% 100%)"></div>
+    ${svg("breath", 16)}<div class="lab sec">12s</div></div>`;
+  return hud(ready + cd, "Your 2 genetic traits (here Primal Cry + Deep Breath) · Cry ready: gold rim = its rarity colour · Breath cooling down: 12s left");
+}
+function optionB() {
+  const ring = (s, pct, col, id, name, num) => `<div class="btn${num ? " dim" : ""}" style="${at(s)};width:54px;height:54px;box-shadow:none;background:transparent">
+      <div class="cd" style="background: conic-gradient(${col} 0 ${pct}%, rgba(237,232,220,0.18) ${pct}% 100%); -webkit-mask: radial-gradient(circle, transparent 24px, #000 25px); mask: radial-gradient(circle, transparent 24px, #000 25px)"></div>
+      <div class="cd" style="inset:3px;background:var(--dark)"></div>
+      <div style="position:relative;display:flex;flex-direction:column;align-items:center">${svg(id, 16)}<div class="lab${num ? " sec" : ""}">${num ? num + "s" : name}</div></div></div>`;
+  return hud(ring(SPOT.cry, 100, GOLD, "cry", "Cry", "") + ring(SPOT.breath, 70, GREY, "breath", "Breath", "12"),
+    "The rim is a ring that fills back up while cooling down · full ring = ready");
+}
+function optionC() {
+  const pill = (top, right, id, name, pct, col, txt) => `<div class="pill" style="right:${right}px;top:${top}px">
+      ${svg(id, 22)}<span>${name}</span><span style="opacity:0.7;margin-left:4px">${txt}</span>
+      <div class="bar"><i style="width:${pct}%;background:${col}"></i></div></div>`;
+  return hud(pill(150, 150, "cry", "Primal Cry", 100, GOLD, "ready") + pill(110, 150, "breath", "Deep Breath", 70, GREY, "12s"),
+    "Small pills stacked above Sprint · name + time, thin bar fills while cooling down");
+}
+const W = document.getElementById("wrap");
+[["A", "Same circle as Sprint / Crouch", "rarity colour rim when ready, dark sweep + seconds while cooling", optionA()],
+ ["B", "Cooldown ring", "rim fills back up while cooling, number in the middle", optionB()],
+ ["C", "Pills", "name + time, thin bar underneath", optionC()]]
+  .forEach(([k, t, s, h]) => { W.insertAdjacentHTML("beforeend", `<div class="row"><div class="tag">${k}. ${t}<small>${s}</small></div>${h}</div>`); });
+</script>
+</body>
+</html>

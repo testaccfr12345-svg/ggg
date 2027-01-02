@@ -1,0 +1,157 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: PH; src: url(PatrickHand-Regular.ttf); }
+:root { --cream:#EDE8DC; --yellow:#E9B949; --panel:rgba(16,21,19,.70); --dark:#1B1A14; --red:#E07A6E; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#111; font-family:PH; color:var(--cream); }
+.frame { width:896px; height:414px; position:relative; overflow:hidden; margin:0 0 20px 0; }
+.bg { position:absolute; inset:0; background:linear-gradient(#86b9cf 0%,#a9cfd8 38%,#d9c79f 40%,#cdb68a 100%) !important; }
+.dim { position:absolute; inset:0; background:rgba(12,11,6,.16); }
+.panel { position:absolute; background:var(--panel); border-radius:14px; }
+.t { position:absolute; white-space:nowrap; }
+svg { display:block; }
+.ico { stroke:currentColor; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; }
+.btn { position:absolute; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:7px; font-size:20px; }
+.grey { background:rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(237,232,220,.14); }
+.yel { background:var(--yellow); color:var(--dark); }
+.row { position:absolute; left:14px; right:14px; height:46px; border-radius:10px; display:flex; align-items:center; }
+.sel { background:linear-gradient(to top, rgba(237,232,220,.21), rgba(237,232,220,0) 75%); }
+.badge { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 10px 0 8px; flex:none; }
+.name { font-size:20px; line-height:20px; }
+.sub { font-size:14px; opacity:.5; line-height:16px; }
+.sep { position:absolute; left:14px; right:14px; height:1px; background:rgba(237,232,220,.1); }
+.lbl { font-size:15px; opacity:.45; letter-spacing:.5px; }
+.cap { position:absolute; font-size:13px; letter-spacing:2px; opacity:.4; }
+</style></head>
+<body>
+<script>
+const P={
+ flag:'<path d="M5 21V4"/><path d="M5 4c3-1.5 6 1.5 9 0s4-1 5-.5v9c-1-.5-2-1-5 .5s-6-1.5-9 0"/>',
+ home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',
+ chest:'<rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M4 9c0-3 2-5 8-5s8 2 8 5"/><path d="M10.5 12.5h3v2.5h-3z"/>',
+ skull:'<path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.6 1.2 4.3 2.5 5.3V19h10v-3.2c1.3-1 2.5-2.7 2.5-5.3A7.5 7.5 0 0 0 12 3z"/><circle cx="9.2" cy="11" r="1.6"/><circle cx="14.8" cy="11" r="1.6"/><path d="M10.5 19v2M13.5 19v2"/>',
+ pick:'<path d="M4.5 20.5 13 12"/><path d="M8 6.5c4-3 9-2.5 12.5 1-3.5-1-7.5-.5-10.5 2.5"/><path d="m10.5 8.5 4 4"/>',
+ tree:'<path d="M12 3 7 10h3l-4 6h12l-4-6h3z"/><path d="M12 16v5"/>',
+ fish:'<path d="M3 12c3-4.5 6.5-6 10-6 3.5 0 6 2.5 7.5 6-1.5 3.5-4 6-7.5 6-3.5 0-7-1.5-10-6z"/><path d="M3 12 1 8.5M3 12l-2 3.5"/><circle cx="16" cy="11" r=".9" fill="currentColor"/>',
+ cave:'<path d="M2.5 20 9 7l3 4 2.5-3 7 12z"/><path d="M10 20c0-2.5 1-4 2.3-4s2.2 1.5 2.2 4"/>',
+ star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+ pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+ eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+ eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.6A10 10 0 0 1 12 5.5C18.5 5.5 22 12 22 12a17 17 0 0 1-3 3.7M6.5 6.6C3.6 8.4 2 12 2 12s3.5 6.5 10 6.5c1.7 0 3.2-.4 4.4-1"/>',
+ trash:'<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/>',
+ x:'<path d="M17 7 7 17M7 7l10 10"/>',
+ arrow:'<path d="M12 3.5 18 20l-6-3.6L6 20z" fill="currentColor"/>',
+ bed:'<path d="M3 5v15M3 16h18v4M3 11h7v5H3zM10 11h8a3 3 0 0 1 3 3v2"/>',
+ eyeSm:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+ look:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
+ feet:'<circle cx="12" cy="4.5" r="2.2"/><path d="M12 8v7M8 11h8M12 15l-3 6M12 15l3 6"/>',
+ pencil:'<path d="M4 20l1-4.5L16 4.5 19.5 8 8.5 19z"/><path d="M14 7l3 3"/>',
+};
+function ico(n,s,c,w){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" class="ico" style="color:${c||'currentColor'};stroke-width:${w||2.1}">${P[n]}</svg>`}
+const C={yellow:'#E9B949',blue:'#6EC8F5',green:'#8FD07A',red:'#E07A6E',purple:'#B79BE8',cream:'#EDE8DC'};
+function badge(n,col,size){size=size||32;return `<div class="badge" style="width:${size}px;height:${size}px;background:${col}26;box-shadow:inset 0 0 0 1.5px ${col}">${ico(n,Math.round(size*.56),col)}</div>`}
+const places=[
+ {n:'home',c:C.yellow,name:'Home',sub:'Your bed',d:'84',dir:-30,auto:true},
+ {n:'skull',c:C.red,name:'Last death',sub:'Your loot bag is here',d:'312',dir:140,auto:true},
+ {n:'home',c:C.cream,name:'Main base',d:'84',dir:-28,track:true},
+ {n:'pick',c:C.blue,name:'Copper rocks',d:'230',dir:65,track:true},
+ {n:'fish',c:C.green,name:'Fishing spot',d:'57',dir:-110},
+ {n:'cave',c:C.purple,name:'Big cave',d:'1.2k',dir:170},
+];
+</script>
+
+
+
+<script>
+const Y='#E9B949', CR='#EDE8DC';
+function drop(col,s){s=s||1;return `<svg width="${11*s}" height="${14*s}" viewBox="0 0 11 14" style="filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))"><path d="M5.5 13.2S.8 8.6.8 5.3a4.7 4.7 0 0 1 9.4 0c0 3.3-4.7 7.9-4.7 7.9z" fill="${col}"/><circle cx="5.5" cy="5.2" r="1.7" fill="rgba(0,0,0,.28)"/></svg>`}
+const PINS=[['Home',Y,20],['Copper','#7EC8EE',80],['Farm','#9AD488',46],['Big cave','#C2A8EE',190],['Last death','#E8857A',-60]];
+function bar(cx,top,W,span,HD,pins){let h='';
+ h+=`<div class="t" style="left:${cx-W/2-30}px;top:${top-26}px;width:${W+60}px;height:66px;background:radial-gradient(closest-side,rgba(0,0,0,.16),rgba(0,0,0,.09) 60%,rgba(0,0,0,0))"></div>`;
+ for(let a=180;a<540;a+=15){const rel=((a-HD+540)%360)-180;if(Math.abs(rel)>span/2||Math.abs(rel)<9)continue;
+  const x=cx+rel/span*W, f=Math.max(0,1-Math.pow(Math.abs(rel)/(span/2),4)), n=((a%360)+360)%360, L={0:'N',90:'E',180:'S',270:'W'}[n];
+  if(L) h+=`<div class="t" style="left:${x}px;top:${top+1}px;transform:translateX(-50%);font-size:21px;line-height:21px;opacity:${f};text-shadow:0 1px 3px rgba(0,0,0,.35)">${L}</div>`;
+  else if(n%45==0) h+=`<div class="t" style="left:${x-0.75}px;top:${top+6}px;width:1.5px;height:10px;border-radius:1px;background:${CR};opacity:${f*.7}"></div>`;
+  else h+=`<div class="t" style="left:${x}px;top:${top+5}px;transform:translateX(-50%);font-size:14px;line-height:14px;opacity:${f*.85};text-shadow:0 1px 3px rgba(0,0,0,.35)">${n}</div>`;}
+ h+=`<div class="t" style="left:${cx-4.5}px;top:${top-2}px;width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:6px solid ${Y}"></div>`;
+ h+=`<div class="t" style="left:${cx}px;top:${top+5}px;transform:translateX(-50%);font-size:19px;line-height:19px;color:${Y};text-shadow:0 1px 3px rgba(0,0,0,.35)">${HD}</div>`;
+ (pins||PINS).forEach(p=>{let rel=((p[2]-HD+540)%360)-180;const off=Math.abs(rel)>span/2;rel=Math.max(-span/2,Math.min(span/2,rel));const x=cx+rel/span*W*(off?1.04:1);
+  h+=`<div class="t" style="left:${x}px;top:${top+26}px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;opacity:${off?.5:1}">${drop(p[1])}<span style="font-size:12px;line-height:12px;text-shadow:0 1px 3px rgba(0,0,0,.4)">${off&&rel<0?'‹':''}${p[0]}${off&&rel>0?'›':''}</span></div>`});
+ return h}
+function hudBits(sel){let h='';
+ h+=`<div class="t" style="left:752px;top:252px;width:58px;height:58px;border-radius:50%;background:rgba(16,21,19,.5);box-shadow:inset 0 0 0 1px rgba(237,232,220,.25);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:14px">Sprint</div>`;
+ h+=`<div class="t" style="left:697px;top:359px;width:54px;height:54px;border-radius:50%;background:rgba(16,21,19,.5);box-shadow:inset 0 0 0 1px rgba(237,232,220,.25);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:14px">Crouch</div>`;
+ h+=`<div class="t" style="left:765px;top:333px;width:70px;height:70px;border-radius:50%;background:rgba(16,21,19,.5);box-shadow:inset 0 0 0 1px rgba(237,232,220,.25);display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;font-size:16px">Jump</div>`;
+ for(let i=0;i<6;i++)h+=`<div class="t" style="left:${306+i*48}px;top:356px;width:44px;height:44px;border-radius:6px;background:rgba(16,21,19,${i==0?.62:.42})"></div>`;
+ h+=`<div class="t" style="left:316px;top:366px">${ico('compass',24,'#EDE8DC')}</div>`;
+ h+=`<div class="t" style="left:14px;top:12px;width:96px;height:38px;border-radius:19px;background:rgba(17,18,22,.92)"></div>`;
+ return h}
+const LIST0=[['Home',Y,'Your bed · 84 studs',true,'auto',-30],['Copper','#7EC8EE','230 studs',true,'',25],['Farm','#9AD488','57 studs',true,'',-9],['Big cave','#C2A8EE','1.2k studs',false,'',135]];
+function header(title,count){let h=`<div class="t" style="left:18px;top:12px;display:flex;align-items:center;gap:8px">${ico('compass',24,'#EDE8DC')}<span style="font-size:30px">${title}</span></div>`;
+ if(count)h+=`<div class="t" style="right:58px;top:21px;font-size:17px;opacity:.45">${count}</div>`;
+ h+=`<div class="t" style="right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center">${ico('x',18,'#EDE8DC')}</div>`;return h}
+</script>
+
+<script>
+const COLS=['#E9B949','#7EC8EE','#9AD488','#E8857A','#C2A8EE','#EDE8DC'];
+function sw(on){return `<div style="width:38px;height:22px;border-radius:11px;background:${on?Y:'rgba(0,0,0,.35)'};position:relative;flex:none"><div style="position:absolute;top:3px;left:${on?19:3}px;width:16px;height:16px;border-radius:50%;background:${on?'#1B1A14':'rgba(237,232,220,.55)'}"></div></div>`}
+function xbtn(){return `<div class="t" style="right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center">${ico('x',16,'#EDE8DC')}</div>`}
+</script>
+
+
+<script>
+P.trash='<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/>';
+P.plus='<path d="M12 5v14M5 12h14"/>';
+P.move='<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5"/>';
+function iconBtn(n,col,bg){return `<div style="width:24px;height:24px;border-radius:7px;background:${bg||'rgba(255,255,255,.07)'};display:flex;align-items:center;justify-content:center">${ico(n,15,col||'#EDE8DC',2.2)}</div>`}
+</script>
+<script>const LIST=[['Home',Y,'Your bed · 84 studs',true,'auto'],['Copper','#7EC8EE','230 studs',true,''],['Farm','#9AD488','57 studs',true,''],['Big cave','#C2A8EE','1.2k studs',false,'']];</script><!-- tiles v4 -->
+<script>
+const ALL=[['Home',Y,'84 studs',true],['Copper','#7EC8EE','230 studs',true],['Farm','#9AD488','57 studs',true],['Big cave','#C2A8EE','1.2k studs',false],['Iron','#EDE8DC','410 studs',true],['Dock','#7EC8EE','96 studs',true],['Berries','#E8857A','150 studs',false],['Camp 2','#E9B949','2.1k studs',true],['Clay','#9AD488','320 studs',true],['Sand','#C2A8EE','75 studs',false]];
+function pinsWin(n,id,cap,scroll){scroll=scroll||0;const G=10,TW=100,TH=72,GAP=6,COLS=3,ROWS=3;
+ const items=ALL.slice(0,n).concat([['+','','','','new']]);
+ const rows=Math.ceil(items.length/COLS), more=rows>2;
+ const gridH=2*TH+GAP;
+ const W=G*2+COLS*TW+(COLS-1)*GAP, H=46+gridH+G, L=(896-W)/2, T=(414-H)/2;
+ let h=`<div class="frame" id="${id}"><div class="bg"></div><div class="dim"></div><div class="panel" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px;border-radius:15px">`;
+ h+=`<div class="t" style="left:14px;top:4px;font-size:28px;line-height:38px">Pins</div>`;
+ h+=`<div class="t" style="left:68px;top:15px;padding:1px 8px;border-radius:9px;background:rgba(255,255,255,.07);font-size:15px;line-height:18px;opacity:.75">${n} / 10</div>`;
+ h+=`<div class="t" style="right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center">${ico('x',16,'#EDE8DC')}</div>`;
+ const off=scroll*(TH+GAP), below=rows*(TH+GAP)-GAP-off>gridH+1, above=off>0;
+ const mk=above&&below?'linear-gradient(to bottom,rgba(0,0,0,.08),#000 38%,#000 62%,rgba(0,0,0,.08))':above?'linear-gradient(to bottom,rgba(0,0,0,.08),#000 38%)':below?'linear-gradient(to bottom,#000 62%,rgba(0,0,0,.08))':'';
+ h+=`<div class="t" style="left:${G}px;top:46px;width:${W-2*G}px;height:${gridH}px;overflow:hidden;${mk?'-webkit-mask-image:'+mk+';':''}"><div class="t" style="left:0;top:${-off}px;width:100%;height:1000px">`;
+ items.forEach((p,i)=>{const x=(i%COLS)*(TW+GAP), y=Math.floor(i/COLS)*(TH+GAP);
+  if(p[4]=='new'){h+=`<div class="t" style="left:${x}px;top:${y}px;width:${TW}px;height:${TH}px;border-radius:12px;border:1.5px dashed rgba(237,232,220,.35);display:flex;flex-direction:column;align-items:center;justify-content:center">${ico('plus',20,'#EDE8DC',2.3)}<div style="font-size:16px;margin-top:1px;opacity:.85">New pin</div></div>`;return}
+  h+=`<div class="t" style="left:${x}px;top:${y}px;width:${TW}px;height:${TH}px;border-radius:12px;background:rgba(255,255,255,.06)">
+   <div class="t" style="left:9px;top:9px">${drop(p[1],1.3)}</div>
+   <div class="t" style="right:6px;top:6px;display:flex;gap:3px"><div style="opacity:${p[3]?1:.4}">${iconBtn(p[3]?'eye':'eyeoff')}</div>${iconBtn('pencil')}</div>
+   <div class="t" style="left:9px;top:34px;width:84px;overflow:hidden;text-overflow:ellipsis;font-size:18px;line-height:20px">${p[0]}</div><div class="t" style="left:9px;top:54px;font-size:13px;opacity:.45">${p[2]}</div></div>`});
+ h+=`</div></div></div><div class="cap" style="left:14px;bottom:12px">${cap}</div></div>`;return h}
+document.write(pinsWin(4,'x1','4 PINS'));
+document.write(pinsWin(7,'x2','7 PINS · SAME SIZE, BOTTOM FADES, SCROLL DOWN'));
+document.write(pinsWin(10,'x3','10 PINS · SAME SIZE, BOTTOM FADES, SCROLL DOWN'));
+document.write(pinsWin(10,'x4','SCROLLED DOWN · TOP FADES',2));
+document.write(pinsWin(10,'x5','SCROLLED HALF WAY · BOTH FADE',1));
+</script>
+<!-- edit -->
+<div class="frame" id="w2"><div class="bg"></div><div class="dim"></div>
+<script>{let h='';const W=320,H=240,L=(896-W)/2,T=(414-H)/2+4;
+h+=`<div class="panel" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px">`;
+h+=`<div class="t" style="left:14px;top:12px;display:flex;align-items:center;gap:8px">${drop('#7EC8EE',1.6)}<span style="font-size:26px;line-height:26px">Edit pin</span></div><div class="t" style="right:48px;top:18px;font-size:14px;opacity:.4">230 studs</div>`+xbtn();
+h+=`<div class="t" style="left:12px;right:12px;top:52px;height:40px;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(237,232,220,.16)"><div class="t" style="left:12px;top:8px;font-size:20px">Copper<span style="display:inline-block;width:1.5px;height:19px;background:${Y};margin-left:2px;vertical-align:-3px"></span></div><div class="t" style="right:10px;top:12px;font-size:14px;opacity:.4">6/20</div></div>`;
+COLS.forEach((c,i)=>{const s=i==1;h+=`<div class="t" style="left:${16+i*49}px;top:106px;width:30px;height:30px;border-radius:50%;background:${c};${s?'box-shadow:0 0 0 2px #1d241f,0 0 0 4px rgba(237,232,220,.85)':''}"></div>`});
+h+=`<div class="btn grey" style="left:12px;right:12px;top:150px;height:34px;font-size:17px">${ico('move',16,'#EDE8DC')}Move it to where I look</div>`;
+h+=`<div class="btn" style="left:12px;bottom:12px;width:42px;height:38px;background:rgba(232,133,122,.14);box-shadow:inset 0 0 0 1px rgba(232,133,122,.35)">${ico('trash',18,'#E8857A')}</div>`;
+h+=`<div class="btn grey" style="left:60px;bottom:12px;width:84px;height:38px;font-size:18px">Cancel</div><div class="btn yel" style="right:12px;bottom:12px;width:162px;height:38px;font-size:18px">Save</div>`;
+h+=`</div><div class="cap" style="left:14px;bottom:12px">EDIT PIN · NAME, COLOUR, MOVE IT, RED BIN = DELETE</div>`;document.write(h)}</script></div>
+<div class="frame" id="w3"><div class="bg"></div><div class="dim"></div>
+<script>{let h='';const W=320,H=196,L=(896-W)/2,T=(414-H)/2+4;
+h+=`<div class="panel" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px">`;
+h+=`<div class="t" style="left:14px;top:12px;display:flex;align-items:center;gap:8px">${drop('#7EC8EE',1.6)}<span style="font-size:26px;line-height:26px">New pin</span></div><div class="t" style="right:48px;top:18px;font-size:14px;opacity:.4">12 studs</div>`+xbtn();
+h+=`<div class="t" style="left:12px;right:12px;top:52px;height:40px;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(237,232,220,.16)"><div class="t" style="left:12px;top:8px;font-size:20px">Copper<span style="display:inline-block;width:1.5px;height:19px;background:${Y};margin-left:2px;vertical-align:-3px"></span></div><div class="t" style="right:10px;top:12px;font-size:14px;opacity:.4">6/20</div></div>`;
+COLS.forEach((c,i)=>{const s=i==1;h+=`<div class="t" style="left:${16+i*49}px;top:106px;width:30px;height:30px;border-radius:50%;background:${c};${s?'box-shadow:0 0 0 2px #1d241f,0 0 0 4px rgba(237,232,220,.85)':''}"></div>`});
+h+=`<div class="btn grey" style="left:12px;bottom:12px;width:96px;height:38px;font-size:18px">Cancel</div><div class="btn yel" style="right:12px;bottom:12px;width:190px;height:38px;font-size:18px">Save pin</div>`;
+h+=`</div><div class="cap" style="left:14px;bottom:12px">NEW PIN · NAME + COLOUR</div>`;document.write(h)}</script></div>
+</body></html>

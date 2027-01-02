@@ -1,0 +1,95 @@
+{
+ "what": "Knife: one mesh, one texture set. All places in studs in KNIFE SPACE: 0 = middle of the handle, +Y to the tip, -Z edge, +Z spine, X thickness.",
+ "file": "M_KnifeTac.fbx",
+ "scale_after_upload": 0.01,
+ "triangles": 9100,
+ "mm_to_stud": 0.003446,
+ "size": [
+  0.08547,
+  1.16289,
+  0.18852
+ ],
+ "length": 1.1629,
+ "part_offset": [
+  0,
+  0.35695,
+  -0.00638
+ ],
+ "part_offset_note": "Roblox puts the origin of a MeshPart in the middle of its box: part.CFrame = knifeCFrame * CFrame.new(part_offset * scale), or once: part.PivotOffset = CFrame.new(-part_offset * scale)",
+ "points": {
+  "tip": [
+   0,
+   0.94,
+   0.0065
+  ],
+  "heel_of_the_edge": [
+   0,
+   0.3022,
+   -0.0624
+  ],
+  "middle_of_the_edge": [
+   0,
+   0.6203,
+   -0.062
+  ],
+  "guard_front": [
+   0,
+   0.2426,
+   0.0
+  ],
+  "guard_back": [
+   0,
+   0.2226,
+   0.0
+  ],
+  "handle_end": [
+   0,
+   -0.2247,
+   0.0
+  ]
+ },
+ "scale": {
+  "in_my_hand": 1,
+  "in_the_world": 1.5,
+  "note": "while the arms are S times bigger (takedown): S * (1 - 0.225 * (S - 1)), 1.476 at S = 1.8"
+ },
+ "grip": {
+  "rule": "knife middle = arm CFrame * (0, -armLength/2 + 0.13 * S, 0), arm length 2.157 * S",
+  "from_the_end_of_the_hand": 0.13
+ },
+ "hold_eye_space": {
+  "note": "camera:ToWorldSpace(this) = knife CFrame in the resting hold, checked in the picture: tip at 59 % of the width, 48 % of the height at 1400 x 648",
+  "CFrame": [
+   0.6792,
+   -0.7808,
+   -1.366,
+   0.5483,
+   -0.2201,
+   0.8068,
+   -0.2446,
+   0.8804,
+   0.4064,
+   -0.7997,
+   -0.4202,
+   0.4288
+  ]
+ },
+ "surface": {
+  "ColorMap": "Knife_C.png",
+  "NormalMap": "Knife_N.png",
+  "RoughnessMap": "Knife_R.png",
+  "MetalnessMap": "Knife_M.png"
+ },
+ "part": {
+  "CastShadow_in_my_hand": false,
+  "CanCollide": false,
+  "CanQuery": false,
+  "CanTouch": false,
+  "Color": [
+   255,
+   255,
+   255
+  ],
+  "Material": "SmoothPlastic"
+ }
+}

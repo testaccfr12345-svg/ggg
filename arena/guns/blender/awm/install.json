@@ -1,0 +1,111 @@
+{
+ "gun": "AWM",
+ "note": "origin = bore axis at the trigger, front = -Z, up = +Y, right = +X (Roblox); pos = middle of each part, sizes in studs; textures AWM_C/N/R/M, one set for all parts",
+ "parts": [
+  {
+   "part": "Bolt",
+   "size": [
+    0.22453,
+    0.14068,
+    0.60424
+   ],
+   "pos": [
+    0.07065,
+    -0.03934,
+    -0.19669
+   ],
+   "triangles": 972,
+   "uv": 1
+  },
+  {
+   "part": "Lens",
+   "size": [
+    0.15305,
+    0.15305,
+    1.16087
+   ],
+   "pos": [
+    -0.0,
+    0.15363,
+    -0.42042
+   ],
+   "triangles": 436,
+   "uv": 1
+  },
+  {
+   "part": "Magazine",
+   "size": [
+    0.0838,
+    0.21937,
+    0.28001
+   ],
+   "pos": [
+    -0.0,
+    -0.21738,
+    -0.27944
+   ],
+   "triangles": 784,
+   "uv": 1
+  },
+  {
+   "part": "Metal",
+   "size": [
+    0.16416,
+    0.59343,
+    3.70739
+   ],
+   "pos": [
+    -0.0,
+    -0.12041,
+    -0.78318
+   ],
+   "triangles": 7990,
+   "uv": 1
+  },
+  {
+   "part": "Scope",
+   "size": [
+    0.21353,
+    0.25867,
+    1.21887
+   ],
+   "pos": [
+    -0.0,
+    0.17009,
+    -0.44018
+   ],
+   "triangles": 4602,
+   "uv": 1
+  },
+  {
+   "part": "Stock",
+   "size": [
+    0.1609,
+    0.42236,
+    2.1106
+   ],
+   "pos": [
+    -0.0,
+    -0.22365,
+    -0.17445
+   ],
+   "triangles": 5642,
+   "uv": 1
+  },
+  {
+   "part": "Trigger",
+   "size": [
+    0.02066,
+    0.0886,
+    0.02891
+   ],
+   "pos": [
+    -0.0,
+    -0.20641,
+    0.00028
+   ],
+   "triangles": 258,
+   "uv": 1
+  }
+ ]
+}

@@ -1,0 +1,276 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local SHOW_TEST = false
+
+local CONFIG = {
+	LevelAttribute = "Level",
+	XPAttribute = "XP",
+	NeedAttribute = "XPNeeded",
+	StartNeed = 100,
+	LineHeight = 5.2,
+	LineGap = 1.6,
+	TextGap = 12,
+	LabelY = 11,
+	NumberY = 39,
+	LabelSize = 19,
+	NumberSize = 47,
+	Yellow = Color3.fromRGB(233, 185, 73),
+	Cream = Color3.fromRGB(237, 232, 220),
+	TrackTransparency = 0.76,
+	LabelTransparency = 0.15,
+	Font = Enum.Font.PatrickHand,
+	SlotSize = 62,
+	HotbarWidth = 402,
+	FillTime = 0.35,
+	FadeTime = 0.3,
+	LevelHold = 1.4,
+}
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("HorizonLevelUI")
+if old then
+	old:Destroy()
+end
+
+local function new(className, props, parent)
+	local object = Instance.new(className)
+	for key, value in pairs(props) do
+		object[key] = value
+	end
+	object.Parent = parent
+	return object
+end
+
+local function tween(object, time, props)
+	local t = TweenService:Create(object, TweenInfo.new(time, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), props)
+	t:Play()
+	return t
+end
+
+local gui = new("ScreenGui", {
+	Name = "HorizonLevelUI",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	ScreenInsets = Enum.ScreenInsets.None,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	DisplayOrder = 9,
+}, playerGui)
+local setLevelEvent = new("BindableEvent", { Name = "SetLevel" }, gui)
+local addXPEvent = new("BindableEvent", { Name = "AddXP" }, gui)
+local levelUpEvent = new("BindableEvent", { Name = "LevelUp" }, gui)
+
+local root = new("Frame", {
+	Name = "Level",
+	Size = UDim2.fromOffset(CONFIG.HotbarWidth, CONFIG.SlotSize),
+	BackgroundTransparency = 1,
+	Visible = false,
+}, gui)
+local rootScale = new("UIScale", {}, root)
+
+local track = new("Frame", {
+	Name = "XPLine",
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 0, 0, -CONFIG.LineGap),
+	Size = UDim2.new(1, 0, 0, CONFIG.LineHeight),
+	BackgroundColor3 = CONFIG.Cream,
+	BackgroundTransparency = CONFIG.TrackTransparency,
+	BorderSizePixel = 0,
+}, root)
+local fill = new("Frame", {
+	Name = "Fill",
+	Size = UDim2.fromScale(0, 1),
+	BackgroundColor3 = CONFIG.Yellow,
+	BorderSizePixel = 0,
+	ZIndex = 2,
+}, track)
+
+local function label(name, y, size, text, transparency)
+	return new("TextLabel", {
+		Name = name,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.fromOffset(-CONFIG.TextGap, y),
+		Size = UDim2.fromOffset(120, size),
+		BackgroundTransparency = 1,
+		Font = CONFIG.Font,
+		Text = text,
+		TextSize = size,
+		TextColor3 = CONFIG.Cream,
+		TextTransparency = transparency,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextYAlignment = Enum.TextYAlignment.Center,
+	}, root)
+end
+label("Label", CONFIG.LabelY, CONFIG.LabelSize, "LEVEL", CONFIG.LabelTransparency)
+local number = label("Number", CONFIG.NumberY, CONFIG.NumberSize, "1", 0)
+
+local S = { level = 1, xp = 0, need = CONFIG.StartNeed, token = 0, fill = nil, fade = nil, busy = false, ready = false }
+
+local function ratio()
+	return math.clamp(S.xp / math.max(S.need, 1), 0, 1)
+end
+
+local function moveFill(value, time)
+	if S.fill then
+		S.fill:Cancel()
+	end
+	S.fill = tween(fill, time, { Size = UDim2.fromScale(value, 1) })
+end
+
+local function playLevelUp()
+	S.token += 1
+	local token = S.token
+	S.busy = true
+	if S.fade then
+		S.fade:Cancel()
+	end
+	fill.BackgroundTransparency = 0
+	moveFill(1, CONFIG.FillTime)
+	task.delay(CONFIG.FillTime, function()
+		if S.token ~= token then
+			return
+		end
+		S.text = tween(number, CONFIG.FadeTime, { TextTransparency = 1 })
+		S.fade = tween(fill, CONFIG.FadeTime, { BackgroundTransparency = 1 })
+		task.wait(CONFIG.FadeTime)
+		if S.token ~= token then
+			return
+		end
+		S.fill:Cancel()
+		S.fade:Cancel()
+		S.text:Cancel()
+		fill.Size = UDim2.fromScale(0, 1)
+		fill.BackgroundTransparency = 0
+		if S.color then
+			S.color:Cancel()
+		end
+		number.Text = tostring(S.level)
+		number.TextColor3 = CONFIG.Yellow
+		S.text = tween(number, CONFIG.FadeTime, { TextTransparency = 0 })
+		S.busy = false
+		moveFill(ratio(), CONFIG.FillTime)
+		task.wait(CONFIG.LevelHold)
+		if S.token == token then
+			S.color = tween(number, 0.6, { TextColor3 = CONFIG.Cream })
+		end
+	end)
+end
+
+local function set(level, xp, need, instant)
+	instant = instant or not S.ready
+	S.ready = true
+	level = math.max(1, math.floor(tonumber(level) or S.level))
+	local up = level > S.level
+	local changed = level ~= S.level
+	S.level = level
+	S.need = math.max(1, tonumber(need) or S.need)
+	S.xp = math.max(0, tonumber(xp) or S.xp)
+	if up and not instant then
+		playLevelUp()
+		levelUpEvent:Fire(level)
+	elseif changed or instant then
+		S.token += 1
+		S.busy = false
+		for _, key in ipairs({ "fade", "text", "color" }) do
+			if S[key] then
+				S[key]:Cancel()
+			end
+		end
+		number.Text = tostring(level)
+		number.TextTransparency = 0
+		number.TextColor3 = CONFIG.Cream
+		fill.BackgroundTransparency = 0
+		moveFill(ratio(), instant and 0.01 or CONFIG.FillTime)
+	elseif not S.busy then
+		moveFill(ratio(), CONFIG.FillTime)
+	end
+end
+
+setLevelEvent.Event:Connect(function(level, xp, need)
+	set(level, xp, need, false)
+end)
+addXPEvent.Event:Connect(function(amount)
+	set(S.level, S.xp + (tonumber(amount) or 0), S.need, false)
+end)
+
+local pending = false
+local function fromAttributes(instant)
+	local level = player:GetAttribute(CONFIG.LevelAttribute)
+	local xp = player:GetAttribute(CONFIG.XPAttribute)
+	local need = player:GetAttribute(CONFIG.NeedAttribute)
+	if level == nil and xp == nil and need == nil then
+		return
+	end
+	set(level, xp, need, instant)
+end
+for _, name in ipairs({ CONFIG.LevelAttribute, CONFIG.XPAttribute, CONFIG.NeedAttribute }) do
+	player:GetAttributeChangedSignal(name):Connect(function()
+		if pending then
+			return
+		end
+		pending = true
+		task.defer(function()
+			pending = false
+			fromAttributes(false)
+		end)
+	end)
+end
+
+local watched = {}
+local function place()
+	local inventory = playerGui:FindFirstChild("HorizonInventoryUI")
+	local group = inventory and inventory:FindFirstChild("HotbarGroup")
+	if not group or group.AbsoluteSize.Y <= 0 then
+		root.Visible = false
+		return
+	end
+	local scale = group.AbsoluteSize.Y / CONFIG.SlotSize
+	local corner = group.AbsolutePosition - gui.AbsolutePosition
+	rootScale.Scale = scale
+	root.Size = UDim2.fromOffset(group.AbsoluteSize.X / scale, CONFIG.SlotSize)
+	root.Position = UDim2.fromOffset(math.floor(corner.X + 0.5), math.floor(corner.Y + 0.5))
+	root.Visible = inventory.Enabled and group.Visible
+end
+local function watchHotbar()
+	for _, connection in ipairs(watched) do
+		connection:Disconnect()
+	end
+	table.clear(watched)
+	local inventory = playerGui:FindFirstChild("HorizonInventoryUI")
+	local group = inventory and inventory:FindFirstChild("HotbarGroup")
+	if group then
+		for _, property in ipairs({ "AbsolutePosition", "AbsoluteSize", "Visible" }) do
+			table.insert(watched, group:GetPropertyChangedSignal(property):Connect(place))
+		end
+		table.insert(watched, inventory:GetPropertyChangedSignal("Enabled"):Connect(place))
+	end
+	place()
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+playerGui.ChildAdded:Connect(function(child)
+	if child.Name == "HorizonInventoryUI" then
+		task.delay(0.5, watchHotbar)
+	end
+end)
+
+fromAttributes(true)
+watchHotbar()
+task.delay(2, watchHotbar)
+
+if SHOW_TEST then
+	task.spawn(function()
+		set(6, 40, 100, true)
+		while gui.Parent do
+			task.wait(1.6)
+			local xp = S.xp + 15
+			if xp >= S.need then
+				set(S.level + 1, xp - S.need, S.need, false)
+				task.wait(2)
+			else
+				set(S.level, xp, S.need, false)
+			end
+		end
+	end)
+end

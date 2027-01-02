@@ -1,0 +1,1807 @@
+{
+ "mission": "M3",
+ "title": "HIS EYES",
+ "clock": "11:45",
+ "names": {
+  "M3_1": "MAN",
+  "M3_2": "MAN",
+  "M3_3": "MAN",
+  "M3_4": "MAN",
+  "M3_5": "MAN",
+  "SPY": "RED CAP",
+  "MARCO": ""
+ },
+ "lines": {
+  "M3_2_01": {
+   "who": "M3_2",
+   "text": "Laundry. You there?",
+   "mood": "friendly, low, trying again",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_2_02": {
+   "who": "M3_2",
+   "text": "Rulo. Come on.",
+   "say": "Roolo. Come on.",
+   "mood": "quiet, worried, to a friend",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M3_3_01": {
+   "who": "M3_3",
+   "text": "No names, Store. He's Laundry.",
+   "mood": "precise, flat, low",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M3_2_03": {
+   "who": "M3_2",
+   "text": "Bank, I called him. Twice.",
+   "mood": "worried, low, a little fast",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M3_1_01": {
+   "who": "M3_1",
+   "text": "He had the docks last night.",
+   "mood": "tired, quiet, careful",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M3_2_04": {
+   "who": "M3_2",
+   "text": "I know where he was.",
+   "mood": "tense, quiet, wants to hear more",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_1_02": {
+   "who": "M3_1",
+   "text": "Then let him sleep.",
+   "mood": "gentle, slow, knows better",
+   "fx": "radio",
+   "gap": 0.8
+  },
+  "M3_2_05": {
+   "who": "M3_2",
+   "text": "Wait. I see boots. Behind the sheets.",
+   "mood": "surprised, alert, almost glad",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M3_2_06": {
+   "who": "M3_2",
+   "text": "Hey. Lift a hand, so I know.",
+   "mood": "friendly, worried underneath, hoping",
+   "fx": "radio",
+   "gap": 0.4
+  },
+  "M3_2_07": {
+   "who": "M3_2",
+   "text": "He never waves. It's him.",
+   "mood": "relieved, warm, sure of it",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_2_08": {
+   "who": "M3_2",
+   "text": "There. He waved.",
+   "mood": "relieved, smiling, low",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_1_03": {
+   "who": "M3_1",
+   "text": "Told you. He overslept.",
+   "mood": "dry, relieved, tired",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M3_2_09": {
+   "who": "M3_2",
+   "text": "Bank. You got all the shade again.",
+   "mood": "tired, friendly, complaining a little",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M3_1_04": {
+   "who": "M3_1",
+   "text": "I'm old. I get the shade.",
+   "mood": "dry, slow, friendly",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_2_10": {
+   "who": "M3_2",
+   "text": "Depot, sit down. You make me dizzy.",
+   "mood": "friendly, tired, half-smile",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M3_3_02": {
+   "who": "M3_3",
+   "text": "He said walk. So I walk.",
+   "mood": "flat, afraid of him, walking",
+   "fx": "radio",
+   "gap": 0.6
+  },
+  "M3_1_05": {
+   "who": "M3_1",
+   "text": "Depot. Is the cap there?",
+   "mood": "calm, routine, low",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M3_3_03": {
+   "who": "M3_3",
+   "text": "Under the awning. Nobody looks at him.",
+   "mood": "precise, low, tense",
+   "fx": "radio",
+   "gap": 0.5
+  },
+  "M3_2_11": {
+   "who": "M3_2",
+   "text": "I'm not looking.",
+   "mood": "dry, quick, caught",
+   "fx": "radio",
+   "gap": 0.9
+  },
+  "M3_1_06": {
+   "who": "M3_1",
+   "text": "Who pays him today?",
+   "mood": "calm, tired, half to himself",
+   "fx": "radio",
+   "gap": 0.7
+  },
+  "M3_3_04": {
+   "who": "M3_3",
+   "text": "Nobody. Not today.",
+   "mood": "flat, low, careful",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_2_12": {
+   "who": "M3_2",
+   "text": "Laundry. We eat after this, okay?",
+   "mood": "warm, friendly, a little unsure",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_1_07": {
+   "who": "M3_1",
+   "text": "Bell's coming. Cover your ears.",
+   "mood": "calm, tired, matter-of-fact",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_2_13": {
+   "who": "M3_2",
+   "text": "That's not Rulo. That's not him!",
+   "say": "That's not Roolo. That's *not* him!",
+   "mood": "shocked, shouting, afraid",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_1_08": {
+   "who": "M3_1",
+   "text": "That was Laundry!",
+   "mood": "alarmed, shouting, hoarse",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_3_05": {
+   "who": "M3_3",
+   "text": "Laundry! He's at Laundry!",
+   "mood": "shouting, panicked, sharp",
+   "fx": "radio",
+   "gap": 0.3
+  },
+  "M3_MARCO_01": {
+   "who": "MARCO",
+   "text": "Hold it still.",
+   "mood": "quiet, patient, warm, a memory",
+   "fx": "dry",
+   "gap": 0.6,
+   "take": "M1_MARCO_02"
+  },
+  "M3_YOU_01": {
+   "who": "YOU",
+   "text": "There's five of them.",
+   "mood": "quiet, dry, to himself",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M3_YOU_02": {
+   "who": "YOU",
+   "text": "That's us.",
+   "mood": "quiet, surprised, almost no voice",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "M3_YOU_03": {
+   "who": "YOU",
+   "text": "He never washed his hands first.",
+   "mood": "soft, warm, a little sad",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M3_YOU_04": {
+   "who": "YOU",
+   "text": "That's his.",
+   "mood": "low, cold, sure",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M3_SPY_01": {
+   "who": "SPY",
+   "text": "Pick up. Pick up.",
+   "mood": "out of breath, hurried, into a phone",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "M3_5_01": {
+   "who": "M3_5",
+   "text": "Hey, Cap. Who is it?",
+   "mood": "surprised, alert, calling over",
+   "fx": "shout",
+   "gap": 0.3
+  },
+  "M3_SPY_02": {
+   "who": "SPY",
+   "text": "Behind me! The brother!",
+   "mood": "shouting, panting, afraid",
+   "fx": "shout",
+   "gap": 0.3
+  },
+  "M3_4_01": {
+   "who": "M3_4",
+   "text": "¡Ahí está!",
+   "say": "Ahí está!",
+   "mood": "shouting, sharp, urgent",
+   "fx": "shout",
+   "gap": 0.3
+  },
+  "M3_SPY_03": {
+   "who": "SPY",
+   "text": "It's me. He found me.",
+   "mood": "breathless, low, hurried report",
+   "fx": "dry",
+   "gap": 0.9
+  },
+  "M3_SPY_04": {
+   "who": "SPY",
+   "text": "Yes. He saw my face.",
+   "mood": "breathless, quiet, ashamed",
+   "fx": "dry",
+   "gap": 1.0
+  },
+  "M3_SPY_05": {
+   "who": "SPY",
+   "text": "The new house. Fourth floor. Okay.",
+   "mood": "breathless, precise, says it back",
+   "fx": "dry",
+   "gap": 0.7
+  },
+  "M3_SPY_06": {
+   "who": "SPY",
+   "text": "Who's up there?",
+   "mood": "wary, quiet, out of breath",
+   "fx": "dry",
+   "gap": 1.2
+  },
+  "M3_SPY_07": {
+   "who": "SPY",
+   "text": "...Hello?",
+   "say": "Hello?",
+   "mood": "afraid, quiet, into nothing",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "M3_SPY_08": {
+   "who": "SPY",
+   "text": "I'm here!",
+   "mood": "shouting, hopeful, out of breath",
+   "fx": "shout",
+   "gap": 0.4
+  },
+  "M3_SPY_09": {
+   "who": "SPY",
+   "text": "Don't let go.",
+   "mood": "afraid, low, very precise",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M3_YOU_05": {
+   "who": "YOU",
+   "text": "I've got you.",
+   "mood": "tense, low, through-teeth",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M3_SPY_10": {
+   "who": "SPY",
+   "text": "The door.",
+   "mood": "urgent, low, afraid",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M3_SPY_11": {
+   "who": "SPY",
+   "text": "He's not here for you.",
+   "mood": "quiet, flat, certain",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M3_SPY_12": {
+   "who": "SPY",
+   "text": "Three weeks. I never once saw you run.",
+   "mood": "out of breath, dry, almost friendly",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M3_YOU_06": {
+   "who": "YOU",
+   "text": "That cap.",
+   "mood": "breathless, cold, short",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M3_SPY_13": {
+   "who": "SPY",
+   "text": "It was with the tools. Nobody wanted it.",
+   "mood": "quiet, dry, looks away",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M3_SPY_14": {
+   "who": "SPY",
+   "text": "He came over once. Your brother. With a coffee.",
+   "mood": "quiet, slow, remembering",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M3_YOU_07": {
+   "who": "YOU",
+   "text": "What?",
+   "mood": "quiet, surprised, head comes up",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "M3_SPY_15": {
+   "who": "SPY",
+   "text": "He thought I was waiting for the bus.",
+   "mood": "soft, tired, to his knees",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M3_SPY_16": {
+   "who": "SPY",
+   "text": "Next day he brought another one. He remembered the sugar.",
+   "mood": "gentle, precise, sad",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M3_YOU_08": {
+   "who": "YOU",
+   "text": "And you still sent the pictures.",
+   "mood": "cold, slow, held back",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M3_SPY_17": {
+   "who": "SPY",
+   "text": "...Yeah.",
+   "say": "Yeah.",
+   "mood": "quiet, worn, sad",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "M3_YOU_09": {
+   "who": "YOU",
+   "text": "You read that.",
+   "mood": "flat, low, looks up",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "M3_SPY_18": {
+   "who": "SPY",
+   "text": "That's all I do.",
+   "mood": "dry, plain, tired",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "M3_SPY_32": {
+   "who": "SPY",
+   "text": "He knows you're coming. Somebody told him.",
+   "mood": "out of breath, honest, a warning",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "M3_SPY_33": {
+   "who": "SPY",
+   "text": "I only heard a car behind the voice.",
+   "mood": "thinking back, unsure",
+   "fx": "dry",
+   "gap": 1.6
+  },
+  "M3_YOU_11": {
+   "who": "YOU",
+   "text": "Who?",
+   "mood": "sharp, quick",
+   "fx": "dry",
+   "gap": 0.5
+  }
+ },
+ "scenes": [
+  {
+   "id": "m3_post",
+   "kind": "radio",
+   "area": "LAUNDRY",
+   "cast": [
+    "M3_2",
+    "M3_3",
+    "M3_1",
+    "YOU"
+   ],
+   "purpose": "Their fourth man, Rulo from the iron stairs in Mission 2, is missing since last night. The oldest knows why and does not say it. The voice leads you through the sheets to the missing man's chair, and tells which roof is whose: MAN on the screen, STORE from M3_3_01 on, BANK from M3_2_03 on, DEPOT from M3_2_10 or M3_1_05 on.",
+   "order": [
+    {
+     "wait": 1.5,
+     "act": "Somewhere behind the sheets a radio hisses."
+    },
+    {
+     "line": "M3_2_01",
+     "act": "Far away on the store roof a man holds his radio to his mouth and looks over at your sheets."
+    },
+    {
+     "wait": 1.6,
+     "act": "Only hiss, and a sheet that snaps in the wind."
+    },
+    {
+     "line": "M3_2_02",
+     "act": "He turns his back to the other two, as if they could not hear him that way."
+    },
+    {
+     "line": "M3_3_01",
+     "act": "The man on the depot answers in the middle of a step and walks on."
+    },
+    {
+     "line": "M3_2_03",
+     "act": "He looks at his phone while he says it."
+    },
+    {
+     "line": "M3_1_01",
+     "act": "The old one on the bank does not get up out of the shade."
+    },
+    {
+     "line": "M3_2_04",
+     "act": "The phone goes back into his pocket."
+    },
+    {
+     "wait": 1.6,
+     "act": "Only hiss, nobody says it."
+    },
+    {
+     "line": "M3_1_02",
+     "act": "He says it to the radio on his knee, not to the other roof."
+    }
+   ],
+   "camera": "No film. Your own eyes, nothing is taken from you."
+  },
+  {
+   "id": "m3_wave",
+   "kind": "radio",
+   "area": "LAUNDRY",
+   "cast": [
+    "M3_2",
+    "M3_1",
+    "YOU"
+   ],
+   "purpose": "Begins when the glass stays on the store, at the latest 20 s into the beat, then the glass is led there softly. He wants you to be Rulo so badly that whatever you do is proof. On the back of photo 2 stands HE WAVED.",
+   "order": [
+    {
+     "line": "M3_2_05",
+     "act": "He gets up behind the big letters and shades his eyes with one hand."
+    },
+    {
+     "line": "M3_2_06",
+     "act": "He lifts his own hand first, high and open, and with it his two words appear: `He waves.`"
+    },
+    {
+     "choice": "wave",
+     "options": [
+      {
+       "text": "STAY STILL",
+       "goto": [
+        "M3_2_07"
+       ]
+      },
+      {
+       "text": "LIFT YOUR HAND",
+       "goto": [
+        "M3_2_08"
+       ]
+      }
+     ],
+     "act": "Your left hand waits beside the glass; no answer for 12 s = STAY STILL."
+    },
+    {
+     "wait": 0.9,
+     "act": "His hand comes down, he sits again and turns his back to you."
+    },
+    {
+     "line": "M3_1_03",
+     "act": "Under the water tank only his boots move."
+    }
+   ],
+   "camera": "No film. What the glass sees."
+  },
+  {
+   "id": "m3_shade",
+   "kind": "radio",
+   "area": "LAUNDRY",
+   "cast": [
+    "M3_2",
+    "M3_1",
+    "M3_3"
+   ],
+   "purpose": "Only if one of the three is still not found 15 s after m3_wave. Small talk that shows where they are: the tank, the letters, the one who walks.",
+   "order": [
+    {
+     "line": "M3_2_09",
+     "act": "He pulls his collar off his neck and looks over at the tank."
+    },
+    {
+     "line": "M3_1_04",
+     "act": "He moves his crate half a step deeper into it."
+    },
+    {
+     "wait": 1.2,
+     "act": "On the depot the third man turns at the end of his roof and comes back."
+    },
+    {
+     "line": "M3_2_10",
+     "act": "His head follows the walking man to and fro."
+    },
+    {
+     "line": "M3_3_02",
+     "act": "He does not slow down for it."
+    }
+   ],
+   "camera": "No film. What the glass sees."
+  },
+  {
+   "id": "m3_noon",
+   "kind": "radio",
+   "area": "LAUNDRY",
+   "cast": [
+    "M3_1",
+    "M3_3",
+    "M3_2",
+    "YOU"
+   ],
+   "purpose": "All three are found, the rifle still lies in the case. Their last words. Nobody pays the red cap today, all three know what that means and nobody says it. Then one of them asks you to eat with them.",
+   "order": [
+    {
+     "line": "M3_1_05",
+     "act": "He looks at his watch."
+    },
+    {
+     "line": "M3_3_03",
+     "act": "He says it with his face to the sky."
+    },
+    {
+     "line": "M3_2_11",
+     "act": "He is looking, and looks away."
+    },
+    {
+     "line": "M3_1_06",
+     "act": "He rubs his knee."
+    },
+    {
+     "line": "M3_3_04",
+     "act": "He takes two more steps before he says it."
+    },
+    {
+     "wait": 1.6,
+     "act": "Only hiss, nobody asks why."
+    },
+    {
+     "line": "M3_2_12",
+     "act": "He turns to your roof, the radio at his mouth, and waits."
+    },
+    {
+     "wait": 2.2,
+     "act": "Nobody answers, only the sheets move."
+    },
+    {
+     "line": "M3_1_07",
+     "act": "He puts one finger in his ear already."
+    },
+    {
+     "wait": 2.6,
+     "text": "M3_U05",
+     "act": "The radio is quiet, your phone buzzes."
+    },
+    {
+     "wait": 3.0,
+     "act": "The glass is led to the church tower: two hands on a rope, a green scarf. The rope creaks, the first stroke falls, and a thin ring closes in the glass with it."
+    }
+   ],
+   "camera": "No film. What the glass sees."
+  },
+  {
+   "id": "m3_still",
+   "kind": "ambient",
+   "area": "LAUNDRY",
+   "cast": [
+    "MARCO",
+    "YOU"
+   ],
+   "purpose": "What Marco said to the hand with the torch, he now says to the hand on the rifle. One time only, when you hold your breath for the first time.",
+   "order": [
+    {
+     "wait": 0.5,
+     "act": "HOLD: your breath stops, the picture in the scope calms down."
+    },
+    {
+     "line": "M3_MARCO_01",
+     "act": "In your head, in grey, the same take as in the film, and the wind is gone while he speaks."
+    }
+   ],
+   "camera": "No film. Through the scope."
+  },
+  {
+   "id": "m3_heard",
+   "kind": "radio",
+   "area": "LAUNDRY",
+   "cast": [
+    "M3_2",
+    "M3_1",
+    "M3_3"
+   ],
+   "purpose": "Only after a shot that is heard, and only one line in all: the first of the three who still stands says his.",
+   "order": [
+    {
+     "line": "M3_2_13",
+     "when": "the store still stands",
+     "act": "He stares at your roof a second too long before he drops behind the letters."
+    },
+    {
+     "line": "M3_1_08",
+     "when": "the store is down, the bank still stands",
+     "act": "He is behind the tank before he has said it."
+    },
+    {
+     "line": "M3_3_05",
+     "when": "only the depot still stands",
+     "act": "For the first time today he stops walking."
+    }
+   ],
+   "camera": "No film. Through the scope."
+  },
+  {
+   "id": "m3_five",
+   "kind": "ambient",
+   "area": "SQUARE",
+   "cast": [
+    "YOU"
+   ],
+   "purpose": "The glass goes over the square for the first time. UNKNOWN wrote about one man. He counts the caps.",
+   "order": [
+    {
+     "wait": 1.4,
+     "act": "The rifle sinks by itself, the glass comes up, on the chair the radio hisses and nobody talks."
+    },
+    {
+     "line": "M3_YOU_01",
+     "act": "The glass stops on a red cap, goes on, and comes back."
+    }
+   ],
+   "camera": "No film. What the glass sees."
+  },
+  {
+   "id": "m3_frame",
+   "kind": "ambient",
+   "area": "SQUARE",
+   "cast": [
+    "YOU"
+   ],
+   "purpose": "When the glass stays on the frame on the tool stall for 1 s. He finds his brother between second-hand drills. It is the day of photo 1, Marco wears the cap, and the thumb on it is what you look for.",
+   "order": [
+    {
+     "line": "M3_YOU_02",
+     "act": "The glass stands still: two men on a roof with a sign, one has the other by the wrist."
+    },
+    {
+     "wait": 1.4,
+     "act": "The glass moves nearer by itself, to Marco's red cap and the black thumb on its peak."
+    },
+    {
+     "line": "M3_YOU_03",
+     "act": "He breathes out and the picture shakes a little."
+    }
+   ],
+   "camera": "No film. What the glass sees."
+  },
+  {
+   "id": "m3_thumb",
+   "kind": "ambient",
+   "area": "SQUARE",
+   "cast": [
+    "YOU",
+    "SPY"
+   ],
+   "purpose": "When the glass stays on the right cap. You have found him. Now he looks for his four guards, one roof after the other, and finds you. With bellMiss he looks at you at once: then only the line and the last look.",
+   "order": [
+    {
+     "line": "M3_YOU_04",
+     "act": "Under the awning a man turns a page, and the peak of his cap comes into the sun: one black thumbprint."
+    },
+    {
+     "wait": 0.9,
+     "act": "He shuts the book and looks up at the bank."
+    },
+    {
+     "wait": 0.7,
+     "act": "At the store."
+    },
+    {
+     "wait": 0.7,
+     "act": "At the depot."
+    },
+    {
+     "wait": 1.2,
+     "act": "At you."
+    }
+   ],
+   "camera": "No film. What the glass sees."
+  },
+  {
+   "id": "m3_picture",
+   "kind": "ambient",
+   "area": "LAUNDRY",
+   "cast": [
+    "SPY",
+    "YOU"
+   ],
+   "purpose": "For three weeks he has looked at you. This is the first time you look at each other. No voice.",
+   "order": [
+    {
+     "wait": 0.6,
+     "act": "He lifts his phone, the sun flashes in it."
+    },
+    {
+     "wait": 1.4,
+     "text": "M3_R01",
+     "act": "Tito's phone buzzes in your pocket, NUMBER TWENTY-ONE, and the market has no sound any more."
+    },
+    {
+     "wait": 1.0,
+     "act": "When you look up from it, he is already running in under the awning."
+    }
+   ],
+   "camera": "No film. What the glass sees."
+  },
+  {
+   "id": "m3_loft",
+   "kind": "ambient",
+   "area": "RUN",
+   "cast": [
+    "SPY",
+    "M3_5",
+    "M3_4"
+   ],
+   "purpose": "He wants to get to the two men at the pigeon loft. In one breath they learn who is behind him.",
+   "order": [
+    {
+     "wait": 4.0,
+     "act": "You hear his steps in the stairs of the next house, coming up."
+    },
+    {
+     "line": "M3_SPY_01",
+     "act": "The stair door of the next roof flies open, he comes out with the phone at his ear, sees you and runs."
+    },
+    {
+     "line": "M3_5_01",
+     "act": "He gets up from a crate at the loft, one hand still full of grain."
+    },
+    {
+     "line": "M3_SPY_02",
+     "act": "He runs between the two of them and points over his shoulder without looking."
+    },
+    {
+     "line": "M3_4_01",
+     "act": "The grain falls, both draw, all the pigeons go up."
+    }
+   ],
+   "camera": "No film. Your own eyes, nothing is taken from you."
+  },
+  {
+   "id": "m3_call",
+   "kind": "ambient",
+   "area": "RUN",
+   "cast": [
+    "SPY"
+   ],
+   "purpose": "He reports, as he has done for three weeks, and is told where to run. Then nobody is on the line. He goes there all the same. The other end is never heard. He stops for it only when you are far behind, else he says it running.",
+   "order": [
+    {
+     "line": "M3_SPY_03",
+     "act": "Where the tin roof ends he stops, a finger in the other ear against the wind."
+    },
+    {
+     "line": "M3_SPY_04",
+     "act": "He looks back at you while he says it."
+    },
+    {
+     "line": "M3_SPY_05",
+     "act": "He nods to the phone and looks over at the grey house without walls."
+    },
+    {
+     "line": "M3_SPY_06",
+     "act": "He asks it more quietly."
+    },
+    {
+     "line": "M3_SPY_07",
+     "act": "He looks at the phone, then at you, and takes the cable."
+    }
+   ],
+   "camera": "No film. Your own eyes, nothing is taken from you."
+  },
+  {
+   "id": "m3_here",
+   "kind": "ambient",
+   "area": "RUN",
+   "cast": [
+    "SPY"
+   ],
+   "purpose": "He tells the man who waits for him where he is.",
+   "order": [
+    {
+     "line": "M3_SPY_08",
+     "act": "On the last roof he lifts one hand to the open fourth floor."
+    },
+    {
+     "wait": 0.8,
+     "act": "Nothing moves over there, and he takes his run."
+    }
+   ],
+   "camera": "No film. Your own eyes, nothing is taken from you."
+  },
+  {
+   "id": "m3_redcap",
+   "kind": "talk",
+   "area": "SHELL",
+   "cast": [
+    "SPY",
+    "YOU",
+    "UZI"
+   ],
+   "purpose": "He wants to live and hides what he will sell for it. You want him to be nobody, and he is the only one who really looked at you and at Marco. It turns when your phone buzzes.",
+   "order": [
+    {
+     "choice": "grab",
+     "hand": true,
+     "options": [
+      {
+       "text": "GRAB",
+       "goto": []
+      }
+     ],
+     "act": "He hangs by one hand over the yard; your left hand closes round his wrist, and your foot slides in the dust."
+    },
+    {
+     "choice": "hold",
+     "hand": true,
+     "options": [
+      {
+       "text": "HOLD",
+       "goto": []
+      }
+     ],
+     "act": "The stick under your left thumb has become this one word, and it stays there until you can pull."
+    },
+    {
+     "line": "M3_SPY_09",
+     "act": "He does not look at you, he looks at your hand."
+    },
+    {
+     "line": "M3_YOU_05",
+     "act": "It is out before you know who you say it to."
+    },
+    {
+     "wait": 2.4,
+     "act": "The red cap comes off his head and sails down to the sandbags, you both look after it."
+    },
+    {
+     "line": "M3_SPY_10",
+     "act": "His eyes go past your shoulder and stop."
+    },
+    {
+     "wait": 4.0,
+     "act": "UZI comes in and walks past you as if you were not there, to the edge, to see who hangs below; right thumb: shoot, he goes down."
+    },
+    {
+     "line": "M3_SPY_11",
+     "act": "He says it to the floor beside your hand."
+    },
+    {
+     "choice": "pull",
+     "hand": true,
+     "options": [
+      {
+       "text": "PULL",
+       "goto": []
+      }
+     ],
+     "act": "Your foot finds a pipe, hold 1.2 s: he comes over the edge on his stomach, and both of you lie on the floor."
+    },
+    {
+     "wait": 1.6,
+     "act": "Only breath."
+    },
+    {
+     "line": "M3_SPY_12",
+     "act": "He lies on his back and gets his breath."
+    },
+    {
+     "line": "M3_YOU_06",
+     "act": "You look down: a red spot on the sandbags."
+    },
+    {
+     "line": "M3_SPY_13",
+     "act": "His hand goes to his head, there is only hair."
+    },
+    {
+     "wait": 2.0,
+     "act": "He sits up, his back against a pillar, and turns his wrist where your hand was."
+    },
+    {
+     "line": "M3_SPY_14",
+     "act": "He holds his fingers round a cup that is not there."
+    },
+    {
+     "line": "M3_YOU_07",
+     "act": "Your head comes round."
+    },
+    {
+     "line": "M3_SPY_15",
+     "act": "He says it to his knees."
+    },
+    {
+     "line": "M3_SPY_16",
+     "act": "He opens his fingers and lets the cup go."
+    },
+    {
+     "wait": 1.8,
+     "act": "Wind goes through the open floor."
+    },
+    {
+     "line": "M3_YOU_08",
+     "act": "You have not moved."
+    },
+    {
+     "line": "M3_SPY_17",
+     "act": "He nods first."
+    },
+    {
+     "wait": 3.0,
+     "text": "M3_U10",
+     "act": "Your phone buzzes, and he reads it upside down, longer than you do."
+    },
+    {
+     "line": "M3_YOU_09",
+     "act": "You turn the phone against your chest."
+    },
+    {
+     "line": "M3_SPY_18",
+     "act": "He shows you his empty hands."
+    },
+    {
+     "line": "M3_SPY_32",
+     "act": "He looks up at you, both your hands on his jacket."
+    },
+    {
+     "line": "M3_YOU_11"
+    },
+    {
+     "line": "M3_SPY_33"
+    },
+    {
+     "wait": 1.2,
+     "act": "He goes backwards to the stairs; at the first step he stops, and if the gun is away he says the last line without turning round."
+    },
+    {
+     "choice": "gun",
+     "options": [
+      {
+       "text": "KEEP IT",
+       "goto": [
+        "M3_SPY_32"
+       ]
+      },
+      {
+       "text": "PUT AWAY",
+       "goto": [
+        "M3_SPY_32",
+        "M3_SPY_33"
+       ]
+      }
+     ],
+     "act": "Your right hand; no answer for 12 s = KEEP IT, and PUT AWAY sets letGo."
+    },
+    {
+     "wait": 2.0,
+     "act": "His steps on the stairs, four floors, quicker and quicker."
+    }
+   ],
+   "camera": "No film. Your own eyes. While you HOLD, your left arm stays at his wrist and your head turns 100 degrees to each side. After the PULL you stand where you like."
+  },
+  {
+   "id": "m3_nothing",
+   "kind": "ambient",
+   "area": "SHELL",
+   "cast": [
+    "YOU"
+   ],
+   "purpose": "UNKNOWN asks you something for the first time, and gets your first lie. You do what the red cap did on Tuesday: you leave it out.",
+   "order": [
+    {
+     "choice": "uzi",
+     "hand": true,
+     "options": [
+      {
+       "text": "TAKE",
+       "goto": []
+      }
+     ],
+     "act": "The Uzi lies beside the stairs."
+    },
+    {
+     "choice": "book",
+     "hand": true,
+     "options": [
+      {
+       "text": "READ",
+       "goto": []
+      }
+     ],
+     "act": "The notebook lies at the edge, it slid out of his jacket when you pulled."
+    },
+    {
+     "wait": 2.4,
+     "text": "M3_U11",
+     "act": "When it is shut, or after 25 s, your phone buzzes."
+    },
+    {
+     "choice": "answer",
+     "hand": true,
+     "options": [
+      {
+       "text": "nothing",
+       "goto": []
+      }
+     ],
+     "act": "Small letters on your phone, one answer (M3_Y01), and it waits until you press it."
+    },
+    {
+     "wait": 1.8,
+     "text": "M3_U12",
+     "act": "The answer comes at once."
+    },
+    {
+     "wait": 2.5,
+     "act": "Your look is led down into the yard once more: sandbags, a shovel, no red cap."
+    }
+   ],
+   "camera": "No film. Your own eyes, nothing is taken from you."
+  }
+ ],
+ "texts": {
+  "M3_U01": {
+   "from": "UNKNOWN",
+   "text": "The man for this roof did not come.",
+   "when": "1 s after the start, at the stair door. The radio begins when it is gone."
+  },
+  "M3_U02": {
+   "from": "UNKNOWN",
+   "text": "Open the case.",
+   "when": "Help: the case is still shut after 25 s."
+  },
+  "M3_U03": {
+   "from": "UNKNOWN",
+   "text": "Three men guard him. Find them first.",
+   "when": "The case is open, the binoculars are in your hand; if the radio is talking, in its next pause."
+  },
+  "M3_U04": {
+   "from": "UNKNOWN",
+   "text": "The bank. The store. The depot.",
+   "when": "Help: 25 s after m3_shade and one of the three is still not found."
+  },
+  "M3_U05": {
+   "from": "UNKNOWN",
+   "text": "I ring. You shoot.",
+   "when": "All three are found, the end of m3_noon."
+  },
+  "M3_U06": {
+   "from": "UNKNOWN",
+   "text": "That was twelve. One more.",
+   "when": "Somebody still stands after the twelfth stroke. The thirteenth comes 3 s later."
+  },
+  "M3_U07": {
+   "from": "UNKNOWN",
+   "text": "Everybody heard that. Watch who looks up.",
+   "when": "After a shot that was heard, when the rifle goes down."
+  },
+  "M3_U08": {
+   "from": "UNKNOWN",
+   "text": "Look under the yellow awning.",
+   "when": "Help: the cap is still not found after 40 s."
+  },
+  "M3_U09": {
+   "from": "UNKNOWN",
+   "text": "Not her. The cap.",
+   "when": "The glass stays on the woman with the green scarf for 1 s. Her thumb moves on her phone at the same time."
+  },
+  "M3_R01": {
+   "from": "RED CAP",
+   "text": "12:02. he sees me",
+   "when": "m3_picture, on Tito's phone, under the picture; the same sender as number twenty in H2",
+   "picture": "twentyone",
+   "to": "VARGO, TITO"
+  },
+  "M3_U10": {
+   "from": "UNKNOWN",
+   "text": "Garage. Level two. Midnight.",
+   "when": "m3_redcap, after `...Yeah.`"
+  },
+  "M3_U11": {
+   "from": "UNKNOWN",
+   "text": "What did he say?",
+   "when": "m3_nothing: the notebook is shut, or 25 s after he has gone."
+  },
+  "M3_Y01": {
+   "from": "YOU",
+   "text": "nothing",
+   "when": "The only answer. You press it yourself."
+  },
+  "M3_U12": {
+   "from": "UNKNOWN",
+   "text": "Good.",
+   "when": "Right after the answer."
+  }
+ },
+ "objectives": {
+  "1": "THE RIFLE|Open the case.|AWM",
+  "2": "HIS EYES|Find three men on the roofs.|BINOCULARS",
+  "3": "MARCO'S CAP|Look for it on the square.|SPY",
+  "4": "THE RED CAP|Do not lose him.|SPY",
+  "5": "HIS EYES|Shoot when the bell rings.|AWM",
+  "6": "HIS NOTEBOOK|Read it.|Notebook"
+ },
+ "captions": {
+  "card": {
+   "title": "HIS EYES",
+   "line": "Sundays at noon. One red cap."
+  },
+  "radio": {
+   "title": "RULO'S RADIO",
+   "line": "Put out for him this morning. He did not come."
+  },
+  "glass": {
+   "title": "BINOCULARS",
+   "line": "The strap is set for somebody smaller."
+  },
+  "rifle": {
+   "title": "THE RIFLE",
+   "line": "No salt in the bolt. Not one of Vargo's."
+  },
+  "strap": {
+   "title": "MARCO'S TOW STRAP",
+   "line": "The loader wanted 6 for it."
+  },
+  "uzi": {
+   "title": "HIS SMALL GUN",
+   "line": "Thirty-two rounds, for a man with a notebook."
+  },
+  "M3_1": {
+   "title": "",
+   "line": "Has shade."
+  },
+  "M3_2": {
+   "title": "",
+   "line": "He waves."
+  },
+  "M3_3": {
+   "title": "",
+   "line": "Never sits."
+  },
+  "PIGEONS": {
+   "title": "",
+   "line": "Feeds pigeons."
+  },
+  "CAP_PHONE": {
+   "title": "",
+   "line": "Says sorry."
+  },
+  "CAP_WAIT": {
+   "title": "",
+   "line": "She's late."
+  },
+  "CAP_LIST": {
+   "title": "",
+   "line": "Forgot something."
+  },
+  "CAP_BOX": {
+   "title": "",
+   "line": "Works Sundays."
+  },
+  "STALL": {
+   "title": "",
+   "line": "Sells everything."
+  },
+  "BUYER": {
+   "title": "",
+   "line": "Buys two."
+  },
+  "SWEEPER": {
+   "title": "",
+   "line": "Looks down."
+  },
+  "STOP": {
+   "title": "",
+   "line": "Waits anyway."
+  },
+  "BENCH": {
+   "title": "",
+   "line": "Old friends."
+  },
+  "WALKER": {
+   "title": "",
+   "line": "Walks circles."
+  },
+  "TABLE": {
+   "title": "",
+   "line": "Cold coffee."
+  },
+  "SPY": {
+   "title": "",
+   "line": "Writes something."
+  }
+ },
+ "hints": {
+  "case": [
+   "Put the case on the low wall, beside the chair."
+  ],
+  "three": [
+   "Keep the glass on a man until two words appear.",
+   "Bank, store, depot: one man on each roof."
+  ],
+  "bell": [
+   "Shoot when the ring closes on the bell.",
+   "The rope creaks before every stroke."
+  ],
+  "caps": [
+   "Marco's cap has a black thumbprint on the brim."
+  ],
+  "run": [
+   "He jumps first. Jump where he jumped.",
+   "Hold on to the strap until you stand."
+  ],
+  "hold": [
+   "Keep HOLD pressed. Shoot the man at the door."
+  ],
+  "book": [
+   "His notebook lies at the edge."
+  ]
+ },
+ "papers": {
+  "posts": {
+   "title": "THE POSTS",
+   "kind": "list",
+   "lines": [
+    "sunday",
+    "bank   by the tank",
+    "store   behind the letters",
+    "depot   walks",
+    "laundry   sheets. nobody sees him there",
+    "no names on the radio",
+    "nobody looks at the cap"
+   ],
+   "where": "LAUNDRY, clipped to the back of the chair",
+   "look": "a page from a small pad, a small tired pencil, no full stop at the end of a line: Vargo writes like that"
+  },
+  "twentyone": {
+   "title": "NUMBER TWENTY-ONE",
+   "kind": "photo",
+   "lines": [
+    "12:02. he sees me"
+   ],
+   "where": "Tito's phone, beat seen",
+   "look": "steep up from the square: white sheets, the low wall, you behind it with the glass at your eyes; the edge of the yellow awning in the upper corner Head of the thread: to VARGO, TITO (he has always written to both)."
+  },
+  "book": {
+   "title": "THE NOTEBOOK",
+   "kind": "book",
+   "lines": [
+    "FOR FRIDAY",
+    "food for two. opens one",
+    "white steps to the shop. sleeps there",
+    "Mon 10:40 to 11:20",
+    "Tue",
+    ""
+   ],
+   "below": "One dot after Tue, where the pen stopped.",
+   "where": "SHELL, at the broken edge",
+   "look": "small and black with an elastic band; on the cover the block letters of HE WAVED, inside quick small notes in pencil, under Tue an empty line"
+  }
+ },
+ "beats": [
+  {
+   "id": "case",
+   "area": "LAUNDRY",
+   "start": "Sunday 11:45. You come out of the stair door with the long case. White sheets, wind, hard light, and a voice.",
+   "play": "Follow the voice between the sheets to the low wall. There stand a folding chair and a radio that is on. OPEN the case on the wall (hold 0.8 s): binoculars, under them the rifle in a cloth. TAKE the binoculars. A list is clipped to the chair: READ, if you like (paper posts). About 50 s.",
+   "men": [],
+   "scenes": [
+    "m3_post"
+   ],
+   "texts": [
+    "M3_U01",
+    "M3_U02",
+    "M3_U03"
+   ],
+   "objective": "1",
+   "checkpoint": "CASE",
+   "music": "PLACE: the market far below, wind in the sheets, the radio hisses",
+   "ends": "The glass is at your eyes. m3_post goes on into the next beat.",
+   "flags": [],
+   "fail": "None. From the other roofs a man between the sheets has no face."
+  },
+  {
+   "id": "three",
+   "area": "LAUNDRY",
+   "start": "The glass goes up.",
+   "play": "Bank left, store straight over, depot right: keep each man in the middle for 1.5 s, then two words stay beside him. The voices on the radio say which roof is whose. Stay on the store and he looks back at you: LIFT YOUR HAND or STAY STILL. The rifle stays in the case until she writes. The square is there already, but nobody down there gets words yet. About 90 s.",
+   "men": [
+    {
+     "who": "M3_1",
+     "kind": "Soldier",
+     "at": "FAR1, the bank: by the water tank, 160 studs, left",
+     "does": "Sits on a crate in the shade, rifle over his knees, radio on one knee."
+    },
+    {
+     "who": "M3_2",
+     "kind": "Soldier",
+     "at": "FAR2, the store: behind the big letters, 185 studs, straight over the square",
+     "does": "Stands, sits, looks over at your roof again and again, lifts a hand to you."
+    },
+    {
+     "who": "M3_3",
+     "kind": "Soldier",
+     "at": "FAR3, the depot: the long roof, 210 studs, right",
+     "does": "Walks from end to end, 9 s each way, 2 s at the turn. The third target, the one who moves."
+    }
+   ],
+   "scenes": [
+    "m3_wave",
+    "m3_shade",
+    "m3_noon"
+   ],
+   "texts": [
+    "M3_U04",
+    "M3_U05"
+   ],
+   "objective": "2",
+   "checkpoint": null,
+   "music": "PLACE: market, wind, the radio",
+   "ends": "All three are found and the radio is quiet.",
+   "flags": [],
+   "fail": "None. Who is slow gets m3_shade, then M3_U04, then the red mark on the roof that is missing."
+  },
+  {
+   "id": "bell",
+   "area": "LAUNDRY",
+   "start": "12:00. In the church tower a rope creaks.",
+   "play": "TAKE the rifle and kneel at the wall. Twelve strokes, uneven, 3 to 5 s apart, the rope creaks 0.8 s before each. A thin ring in the scope closes with the stroke; a shot within 0.35 s of it is not heard. HOLD = breath for 3.5 s. The first stroke comes too early to shoot, it shows the ring. Bank sits, store leans on a letter, depot walks. The scope stops at the edges of the roofs; up in the tower it finds two hands on a rope and a green scarf. About 55 s.",
+   "men": [
+    {
+     "who": "M3_1",
+     "kind": "Soldier",
+     "at": "FAR1, the bank: by the water tank, 160 studs, left",
+     "does": "Sits on a crate in the shade, rifle over his knees, radio on one knee."
+    },
+    {
+     "who": "M3_2",
+     "kind": "Soldier",
+     "at": "FAR2, the store: behind the big letters, 185 studs, straight over the square",
+     "does": "Stands, sits, looks over at your roof again and again, lifts a hand to you."
+    },
+    {
+     "who": "M3_3",
+     "kind": "Soldier",
+     "at": "FAR3, the depot: the long roof, 210 studs, right",
+     "does": "Walks from end to end, 9 s each way, 2 s at the turn. The third target, the one who moves."
+    }
+   ],
+   "scenes": [
+    "m3_still",
+    "m3_heard"
+   ],
+   "texts": [
+    "M3_U06",
+    "M3_U07"
+   ],
+   "objective": "2",
+   "checkpoint": "BELL",
+   "music": "SILENCE: only the bell and the rope",
+   "ends": "Three are down, or 12 s after the first shot that was heard.",
+   "flags": [
+    "bellMiss"
+   ],
+   "fail": "A shot beside the stroke is heard: flag bellMiss, who still stands shoots at the laundry, and from now on you may shoot without the bell. Somebody still stands after the twelfth: she rings on until the three are down, and the red cap can count: the same flag. If you fall: back to BELL."
+  },
+  {
+   "id": "caps",
+   "area": "SQUARE",
+   "start": "The last stroke dies away.",
+   "play": "The rifle goes down by itself, the glass comes up. Fourteen people, and him. Five red caps, four are gifts from the tool stall. Stay on somebody for 1 s: two words. On the stall stands Marco's frame. The woman with the green scarf gets no words, your phone buzzes instead. Marco's cap has a black thumbprint on the peak; it is in the shade until he turns a page. With bellMiss there is no search. After a shot the talking stops, everybody goes home with his eyes on the ground, and one red cap stands still and looks up at you. After a thirteenth stroke everybody looks up at the tower, and one red cap looks up at you. About 75 s, with bellMiss 5 s.",
+   "men": [
+    {
+     "who": "SPY",
+     "kind": "Actor",
+     "at": "SQUARE: in the shade of the yellow awning, his side to you",
+     "does": "Writes in a small book, moves less than all the others, looks at the church clock: it is past twelve and nobody brings his money. Cannot be hurt."
+    },
+    {
+     "who": "ELENA",
+     "kind": "Actor",
+     "at": "SQUARE: from the church door to the tool stall",
+     "does": "Green scarf. Comes out of the church 15 s after the last stroke, goes to the stall and stays before the frame, phone in her hand. No two words for her. Not here with bellMiss."
+    },
+    {
+     "who": "CAP_PHONE",
+     "kind": "Crowd",
+     "at": "SQUARE: on the church steps",
+     "does": "On the phone, one open hand goes up and down."
+    },
+    {
+     "who": "CAP_WAIT",
+     "kind": "Crowd",
+     "at": "SQUARE: at the lamp on the corner",
+     "does": "Alone, looks at his phone, down the street, at his phone."
+    },
+    {
+     "who": "CAP_LIST",
+     "kind": "Crowd",
+     "at": "SQUARE: between two stalls",
+     "does": "Reads a scrap of paper, turns round, goes two steps back."
+    },
+    {
+     "who": "CAP_BOX",
+     "kind": "Crowd",
+     "at": "SQUARE: from the tool stall to a hand cart",
+     "does": "Carries one box after the other."
+    },
+    {
+     "who": "STALL",
+     "kind": "Crowd",
+     "at": "SQUARE: behind the tool stall",
+     "does": "Gives a red cap to everybody who buys a tool. On the table Marco's frame."
+    },
+    {
+     "who": "PIGEONS",
+     "kind": "Crowd",
+     "at": "SQUARE: at the fountain",
+     "does": "Throws crumbs."
+    },
+    {
+     "who": "BUYER",
+     "kind": "Crowd",
+     "at": "SQUARE: at the bread stand",
+     "does": "Two paper bags."
+    },
+    {
+     "who": "SWEEPER",
+     "kind": "Crowd",
+     "at": "SQUARE: door under the yellow awning, two steps from the SPY",
+     "does": "Sweeps the same place and never lifts her head."
+    },
+    {
+     "who": "STOP",
+     "kind": "Crowd",
+     "at": "SQUARE: at the bus stop",
+     "does": "Sits, a bag on his knees. No bus comes on a Sunday."
+    },
+    {
+     "who": "BENCH",
+     "kind": "Crowd",
+     "at": "SQUARE: on the bench by the tree, two people",
+     "does": "Shoulder to shoulder, they do not talk."
+    },
+    {
+     "who": "WALKER",
+     "kind": "Crowd",
+     "at": "SQUARE: round the whole square",
+     "does": "Slow, hands behind her back."
+    },
+    {
+     "who": "TABLE",
+     "kind": "Crowd",
+     "at": "SQUARE: at a table by the wall",
+     "does": "A cup in front of him that he does not touch."
+    }
+   ],
+   "scenes": [
+    "m3_five",
+    "m3_frame",
+    "m3_thumb"
+   ],
+   "texts": [
+    "M3_U08",
+    "M3_U09"
+   ],
+   "objective": "3",
+   "checkpoint": null,
+   "music": "PLACE, dull: the market as if behind a wall, your ears still ring",
+   "ends": "He looks at you.",
+   "flags": [
+    "bellMiss"
+   ],
+   "fail": "None. A wrong cap costs only time, after 90 s he looks up by himself. The rifle cannot be lifted here."
+  },
+  {
+   "id": "seen",
+   "area": "LAUNDRY",
+   "start": "He looks at you.",
+   "play": "3 s, nothing to press. He lifts his phone. The phone in your pocket buzzes: you, on this roof, a second old, the edge of the yellow awning in the corner. Then he runs.",
+   "men": [
+    {
+     "who": "SPY",
+     "kind": "Actor",
+     "at": "SQUARE: under the yellow awning",
+     "does": "Takes the picture, turns, is gone through the door beside the sweeper."
+    }
+   ],
+   "scenes": [
+    "m3_picture"
+   ],
+   "texts": [
+    "M3_R01"
+   ],
+   "objective": "3",
+   "checkpoint": "RUN",
+   "music": "SILENCE",
+   "ends": "3 s are over, the glass falls on its strap.",
+   "flags": [],
+   "fail": "None."
+  },
+  {
+   "id": "run",
+   "area": "RUN",
+   "start": "You can move again. On the next roof a stair door flies open. The rifle hangs on your back, the open case stays on the wall.",
+   "play": "Chase, 70 s, eight gaps, away from the square: next roof, pigeon loft, long tin roof, the cable, the plank, last roof. He jumps first and shows the way. The two at the loft: shoot them, or run through between them. At the cable: MARCO'S TOW STRAP, hold. Under every gap a ledge or a line full of washing brings you back up, that costs 3 s.",
+   "men": [
+    {
+     "who": "SPY",
+     "kind": "Actor",
+     "at": "RUN: out of the stair door of the next roof, 40 studs ahead",
+     "does": "order escape Run1. Jumps first, stays 15 to 60 studs ahead, waits where he telephones. Cannot be hurt, your gun sinks when it points at him."
+    },
+    {
+     "who": "M3_4",
+     "kind": "Gunman",
+     "at": "RUN: at the pigeon loft",
+     "does": "Leans on the loft, draws, shoots badly after you."
+    },
+    {
+     "who": "M3_5",
+     "kind": "Gunman",
+     "at": "RUN: at the pigeon loft",
+     "does": "Feeds the birds, then goes behind the loft."
+    },
+    {
+     "who": "M3_6",
+     "kind": "Gunman",
+     "at": "RUN: at the end of the tin roof",
+     "does": "Only with bellMiss."
+    },
+    {
+     "who": "M3_7",
+     "kind": "Gunman",
+     "at": "RUN: behind the chimney after the cable",
+     "does": "Only with bellMiss."
+    }
+   ],
+   "scenes": [
+    "m3_loft",
+    "m3_call",
+    "m3_here"
+   ],
+   "texts": [],
+   "objective": "4",
+   "checkpoint": "CABLE",
+   "music": "PULSE fast: your own steps, on tin from the loft on",
+   "ends": "You land in the SHELL. He jumped the same gap before you, too short.",
+   "flags": [
+    "bellMiss"
+   ],
+   "fail": "More than 70 studs behind for 6 s: black, back to RUN, after the cable back to CABLE."
+  },
+  {
+   "id": "hold",
+   "area": "SHELL",
+   "start": "The edge broke under him. He hangs by one hand, you stand over it.",
+   "play": "GRAB. The stick under your left thumb becomes HOLD, your right thumb turns the head and shoots. At most 20 s. Then PULL (hold 1.2 s). From there on you can walk about. PUT AWAY the gun (flag letGo) or KEEP IT.",
+   "men": [
+    {
+     "who": "SPY",
+     "kind": "Actor",
+     "at": "SHELL: at the broken edge, then at the pillar",
+     "does": "Hangs, lies, sits, stands, goes down the stairs. Cannot be hurt."
+    },
+    {
+     "who": "UZI",
+     "kind": "Gunman",
+     "at": "SHELL: out of the stair door behind you",
+     "does": "Takes you for one of theirs and does not look at you. Walks to the edge to see who hangs there, 8 s. Only when you miss him he turns to you."
+    }
+   ],
+   "scenes": [
+    "m3_redcap"
+   ],
+   "texts": [
+    "M3_U10"
+   ],
+   "objective": "4",
+   "checkpoint": "SHELL",
+   "music": "SILENCE: wind through an open floor",
+   "ends": "His steps are gone.",
+   "flags": [
+    "letGo"
+   ],
+   "fail": "Let go and your hand slides down his arm; the third time black. The man with the Uzi reaches the edge: black. Both: back to the last roof. A fall is never shown."
+  },
+  {
+   "id": "book",
+   "area": "SHELL",
+   "start": "He is gone.",
+   "play": "TAKE the Uzi. READ his notebook. Your phone asks, there is one answer, you press it. Look down once more: the sandbags are empty, somebody has picked up the cap (it lies on a car seat in Mission 4). About 60 s.",
+   "men": [],
+   "scenes": [
+    "m3_nothing"
+   ],
+   "texts": [
+    "M3_U11",
+    "M3_Y01",
+    "M3_U12"
+   ],
+   "objective": null,
+   "checkpoint": "END",
+   "music": "PLACE: wind, far away the market",
+   "ends": "The answer is sent and you have looked down, at the latest 8 s after it. You walk home.",
+   "flags": [],
+   "fail": "None."
+  }
+ ],
+ "cast": {
+  "M3_1": {
+   "kind": "Soldier",
+   "body": "SOLDIER",
+   "gun": "AKM",
+   "voice": "V5",
+   "radio": "BANK"
+  },
+  "M3_2": {
+   "kind": "Soldier",
+   "body": "SOLDIER",
+   "gun": "AKM",
+   "voice": "V2",
+   "radio": "STORE"
+  },
+  "M3_3": {
+   "kind": "Soldier",
+   "body": "SOLDIER",
+   "gun": "AKM",
+   "voice": "V4",
+   "radio": "DEPOT"
+  },
+  "M3_4": {
+   "kind": "Gunman",
+   "body": "GUARD_A",
+   "gun": "USP",
+   "voice": "V6"
+  },
+  "M3_5": {
+   "kind": "Gunman",
+   "body": "GUARD_B",
+   "gun": "USP",
+   "voice": "V3"
+  },
+  "M3_6": {
+   "kind": "Gunman",
+   "body": "GUARD_C",
+   "gun": "USP",
+   "voice": "V1"
+  },
+  "M3_7": {
+   "kind": "Gunman",
+   "body": "GUARD_A",
+   "gun": "USP",
+   "voice": "V8"
+  },
+  "UZI": {
+   "kind": "Gunman",
+   "body": "UZI",
+   "gun": "UZI"
+  },
+  "SPY": {
+   "kind": "Actor",
+   "body": "SPY",
+   "voice": "SPY",
+   "cap": "print"
+  },
+  "ELENA": {
+   "kind": "Actor",
+   "body": "ELENA"
+  },
+  "CAP_PHONE": {
+   "kind": "Crowd",
+   "body": "CIV_M1",
+   "cap": "red"
+  },
+  "CAP_WAIT": {
+   "kind": "Crowd",
+   "body": "CIV_M2",
+   "cap": "red"
+  },
+  "CAP_LIST": {
+   "kind": "Crowd",
+   "body": "CIV_M3",
+   "cap": "red"
+  },
+  "CAP_BOX": {
+   "kind": "Crowd",
+   "body": "CIV_M4",
+   "cap": "red"
+  },
+  "STALL": {
+   "kind": "Crowd",
+   "body": "CIV_M1",
+   "look": 2
+  },
+  "PIGEONS": {
+   "kind": "Crowd",
+   "body": "CIV_M2",
+   "look": 2
+  },
+  "BUYER": {
+   "kind": "Crowd",
+   "body": "CIV_F1"
+  },
+  "SWEEPER": {
+   "kind": "Crowd",
+   "body": "CIV_F2"
+  },
+  "STOP": {
+   "kind": "Crowd",
+   "body": "CIV_M3",
+   "look": 2
+  },
+  "BENCH": {
+   "kind": "Crowd",
+   "body": "CIV_F3 CIV_F4"
+  },
+  "WALKER": {
+   "kind": "Crowd",
+   "body": "CIV_F1",
+   "look": 2
+  },
+  "TABLE": {
+   "kind": "Crowd",
+   "body": "CIV_M4",
+   "look": 2
+  }
+ }
+}

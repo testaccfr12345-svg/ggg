@@ -1,0 +1,1923 @@
+{
+ "AltarCandle": {
+  "meshes": {
+   "Stick": {
+    "set": "MN_ChurchSmall",
+    "mat": "Metal"
+   },
+   "Flame": {
+    "mat": "Neon",
+    "col": [
+     255,
+     178,
+     92
+    ]
+   }
+  },
+  "attr": {
+   "Kind": "candle"
+  }
+ },
+ "AltarCross": {
+  "meshes": {
+   "Cross": {
+    "set": "MN_ChurchSmall",
+    "mat": "Metal"
+   }
+  }
+ },
+ "BellGable": {
+  "meshes": {
+   "Gable": {
+    "set": "MN_ChurchStone",
+    "mat": "Slate"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -2.85,
+     4.0,
+     0.0
+    ],
+    "size": [
+     1.9,
+     8.0,
+     1.7
+    ]
+   },
+   {
+    "at": [
+     2.85,
+     4.0,
+     0.0
+    ],
+    "size": [
+     1.9,
+     8.0,
+     1.7
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.75,
+     0.0
+    ],
+    "size": [
+     3.8,
+     1.5,
+     1.7
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     7.2,
+     0.0
+    ],
+    "size": [
+     5.4,
+     2.2,
+     1.7
+    ]
+   }
+  ],
+  "solidMat": "Slate",
+  "attr": {
+   "Kind": "stone"
+  },
+  "shadow": true
+ },
+ "CandleRow": {
+  "meshes": {
+   "Candles": {
+    "set": "MN_ChurchSmall",
+    "mat": "Metal"
+   },
+   "FlameA": {
+    "mat": "Neon",
+    "col": [
+     255,
+     178,
+     92
+    ]
+   },
+   "FlameB": {
+    "mat": "Neon",
+    "col": [
+     255,
+     178,
+     92
+    ]
+   }
+  },
+  "attr": {
+   "Kind": "candle"
+  }
+ },
+ "ChurchAltar": {
+  "meshes": {
+   "Table": {
+    "set": "MN_ChurchWood",
+    "mat": "Wood"
+   },
+   "Cloth": {
+    "set": "MN_ChurchSmall",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.7,
+     0.0
+    ],
+    "size": [
+     7.1,
+     3.4,
+     2.9
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "ChurchArch": {
+  "meshes": {
+   "Arch": {
+    "set": "MN_ChurchStone",
+    "mat": "Slate"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -4.9,
+     1.6,
+     0.0
+    ],
+    "size": [
+     1.3,
+     3.2,
+     1.9
+    ]
+   },
+   {
+    "at": [
+     4.9,
+     1.6,
+     0.0
+    ],
+    "size": [
+     1.3,
+     3.2,
+     1.9
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     4.95,
+     0.0
+    ],
+    "size": [
+     11.0,
+     1.4,
+     1.9
+    ]
+   }
+  ],
+  "solidMat": "Slate",
+  "attr": {
+   "Kind": "stone"
+  },
+  "shadow": true
+ },
+ "ChurchBell": {
+  "meshes": {
+   "Yoke": {
+    "set": "MN_ChurchWood",
+    "mat": "Wood"
+   },
+   "Bell": {
+    "set": "MN_ChurchSmall",
+    "mat": "Metal"
+   },
+   "Clapper": {
+    "set": "MN_ChurchSmall",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     -1.4,
+     0.0
+    ],
+    "size": [
+     2.6,
+     2.7,
+     2.6
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "bell"
+  },
+  "shadow": true
+ },
+ "ChurchColumn": {
+  "meshes": {
+   "Column": {
+    "set": "MN_ChurchStone",
+    "mat": "Slate"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.5,
+     0.0
+    ],
+    "size": [
+     2.7,
+     1.0,
+     2.7
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     5.6,
+     0.0
+    ],
+    "size": [
+     2.0,
+     9.2,
+     2.0
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     11.0,
+     0.0
+    ],
+    "size": [
+     2.9,
+     0.9,
+     2.9
+    ]
+   }
+  ],
+  "solidMat": "Slate",
+  "attr": {
+   "Kind": "stone"
+  },
+  "shadow": true
+ },
+ "ChurchCross": {
+  "meshes": {
+   "Cross": {
+    "set": "MN_ChurchWood",
+    "mat": "Wood"
+   }
+  },
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "ChurchDoor": {
+  "meshes": {
+   "Frame": {
+    "set": "MN_ChurchDoor",
+    "mat": "Wood"
+   },
+   "LeafL": {
+    "set": "MN_ChurchDoor",
+    "mat": "Wood"
+   },
+   "LeafR": {
+    "set": "MN_ChurchDoor",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -4.0,
+     5.2,
+     0.0
+    ],
+    "size": [
+     0.5,
+     10.4,
+     1.0
+    ]
+   },
+   {
+    "at": [
+     4.0,
+     5.2,
+     0.0
+    ],
+    "size": [
+     0.5,
+     10.4,
+     1.0
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     10.6,
+     0.0
+    ],
+    "size": [
+     8.5,
+     0.6,
+     1.0
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "door"
+  },
+  "shadow": true
+ },
+ "ChurchPew": {
+  "meshes": {
+   "Pew": {
+    "set": "MN_ChurchWood",
+    "mat": "Wood"
+   },
+   "Kneeler": {
+    "set": "MN_ChurchWood",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.75,
+     -0.8
+    ],
+    "size": [
+     10.0,
+     3.5,
+     0.55
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.75,
+     0.12
+    ],
+    "size": [
+     10.0,
+     1.5,
+     1.5
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "ChurchWindowA": {
+  "meshes": {
+   "Frame": {
+    "set": "MN_ChurchStone",
+    "mat": "Slate"
+   },
+   "Glass": {
+    "set": "MN_ChurchGlass",
+    "mat": "Glass"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     5.5,
+     0.0
+    ],
+    "size": [
+     3.6,
+     11.4,
+     0.3
+    ]
+   }
+  ],
+  "solidMat": "Glass",
+  "attr": {
+   "Kind": "glass"
+  },
+  "shadow": true
+ },
+ "ChurchWindowB": {
+  "meshes": {
+   "Frame": {
+    "set": "MN_ChurchStone",
+    "mat": "Slate"
+   },
+   "Glass": {
+    "set": "MN_ChurchGlass",
+    "mat": "Glass"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     5.5,
+     0.0
+    ],
+    "size": [
+     3.6,
+     11.4,
+     0.3
+    ]
+   }
+  ],
+  "solidMat": "Glass",
+  "attr": {
+   "Kind": "glass"
+  },
+  "shadow": true
+ },
+ "ChurchWindowC": {
+  "meshes": {
+   "Frame": {
+    "set": "MN_ChurchStone",
+    "mat": "Slate"
+   },
+   "Glass": {
+    "set": "MN_ChurchGlass",
+    "mat": "Glass"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     5.5,
+     0.0
+    ],
+    "size": [
+     3.6,
+     11.4,
+     0.3
+    ]
+   }
+  ],
+  "solidMat": "Glass",
+  "attr": {
+   "Kind": "glass"
+  },
+  "shadow": true
+ },
+ "ConfessionBox": {
+  "meshes": {
+   "Box": {
+    "set": "MN_ChurchDoor",
+    "mat": "Wood"
+   },
+   "Door": {
+    "set": "MN_ChurchDoor",
+    "mat": "Wood"
+   },
+   "CurtainL": {
+    "set": "MN_ChurchSmall",
+    "mat": "Wood"
+   },
+   "CurtainR": {
+    "set": "MN_ChurchSmall",
+    "mat": "Wood"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -5.3,
+     4.2,
+     0.0
+    ],
+    "size": [
+     0.2,
+     8.4,
+     3.4
+    ]
+   },
+   {
+    "at": [
+     5.3,
+     4.2,
+     0.0
+    ],
+    "size": [
+     0.2,
+     8.4,
+     3.4
+    ]
+   },
+   {
+    "at": [
+     -1.75,
+     4.2,
+     0.0
+    ],
+    "size": [
+     0.2,
+     8.4,
+     3.3
+    ]
+   },
+   {
+    "at": [
+     1.75,
+     4.2,
+     0.0
+    ],
+    "size": [
+     0.2,
+     8.4,
+     3.3
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     4.2,
+     -1.7
+    ],
+    "size": [
+     10.8,
+     8.4,
+     0.2
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     8.6,
+     0.0
+    ],
+    "size": [
+     10.8,
+     0.8,
+     3.6
+    ]
+   }
+  ],
+  "solidMat": "Wood",
+  "attr": {
+   "Kind": "wood"
+  },
+  "shadow": true
+ },
+ "FloorCandle": {
+  "meshes": {
+   "Stick": {
+    "set": "MN_ChurchSmall",
+    "mat": "Metal"
+   },
+   "Flame": {
+    "mat": "Neon",
+    "col": [
+     255,
+     178,
+     92
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.2,
+     0.0
+    ],
+    "size": [
+     0.6,
+     4.4,
+     0.6
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "candle",
+   "Slam": "trip"
+  },
+  "shadow": true
+ },
+ "VotiveStand": {
+  "meshes": {
+   "Stand": {
+    "set": "MN_ChurchSmall",
+    "mat": "Metal"
+   },
+   "FlameA": {
+    "mat": "Neon",
+    "col": [
+     255,
+     178,
+     92
+    ]
+   },
+   "FlameB": {
+    "mat": "Neon",
+    "col": [
+     255,
+     178,
+     92
+    ]
+   },
+   "FlameC": {
+    "mat": "Neon",
+    "col": [
+     255,
+     178,
+     92
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.9,
+     0.0
+    ],
+    "size": [
+     4.3,
+     3.8,
+     1.6
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "candle"
+  },
+  "shadow": true
+ },
+ "BarrierArm": {
+  "meshes": {
+   "Post": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   },
+   "ArmA": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   },
+   "ArmB": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   },
+   "Light": {
+    "mat": "Neon",
+    "col": [
+     255,
+     150,
+     40
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.75,
+     0.0
+    ],
+    "size": [
+     1.27,
+     3.5,
+     1.1
+    ]
+   },
+   {
+    "at": [
+     5.6,
+     2.95,
+     0.7
+    ],
+    "size": [
+     11.0,
+     0.4,
+     0.2
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "barrier"
+  },
+  "shadow": true
+ },
+ "CeilPipes": {
+  "meshes": {
+   "Pipes": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   }
+  }
+ },
+ "ExitSign": {
+  "meshes": {
+   "Box": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   },
+   "FaceA": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   },
+   "FaceB": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   }
+  },
+  "attr": {
+   "Kind": "lamp"
+  }
+ },
+ "GaragePillar": {
+  "meshes": {
+   "Pillar": {
+    "set": "MN_Concrete",
+    "mat": "Concrete"
+   },
+   "Number": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     5.0,
+     0.0
+    ],
+    "size": [
+     2.2,
+     10.0,
+     2.2
+    ]
+   }
+  ],
+  "solidMat": "Concrete",
+  "attr": {
+   "Kind": "concrete"
+  },
+  "shadow": true
+ },
+ "GarageRamp": {
+  "meshes": {
+   "Ramp": {
+    "set": "MN_Concrete",
+    "mat": "Concrete"
+   }
+  },
+  "attr": {
+   "Kind": "concrete",
+   "Wedge": "14 x 5 x 20"
+  },
+  "shadow": true
+ },
+ "GarageWall": {
+  "meshes": {
+   "Wall": {
+    "set": "MN_Concrete",
+    "mat": "Concrete"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.8,
+     0.0
+    ],
+    "size": [
+     10.0,
+     3.6,
+     0.7
+    ]
+   }
+  ],
+  "solidMat": "Concrete",
+  "attr": {
+   "Kind": "concrete"
+  },
+  "shadow": true
+ },
+ "GarageWallShort": {
+  "meshes": {
+   "Wall": {
+    "set": "MN_Concrete",
+    "mat": "Concrete"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.8,
+     0.0
+    ],
+    "size": [
+     5.0,
+     3.6,
+     0.7
+    ]
+   }
+  ],
+  "solidMat": "Concrete",
+  "attr": {
+   "Kind": "concrete"
+  },
+  "shadow": true
+ },
+ "OilDrops": {
+  "meshes": {
+   "Paint": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "tag": "Q2"
+ },
+ "OilStain": {
+  "meshes": {
+   "Paint": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "tag": "Q2"
+ },
+ "PaintArrow": {
+  "meshes": {
+   "Paint": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "tag": "Q2"
+ },
+ "PaintDigits": {
+  "meshes": {
+   "D0": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "D1": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "D2": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "D3": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "D4": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "D5": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "D6": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "D7": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "D8": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "D9": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   },
+   "DB": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "tag": "Q2"
+ },
+ "PaintHatch": {
+  "meshes": {
+   "Paint": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "tag": "Q2"
+ },
+ "PaintLine": {
+  "meshes": {
+   "Paint": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "tag": "Q2"
+ },
+ "PaintLineY": {
+  "meshes": {
+   "Paint": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "tag": "Q2"
+ },
+ "PaintTurn": {
+  "meshes": {
+   "Paint": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "tag": "Q2"
+ },
+ "PipeDrop": {
+  "meshes": {
+   "Pipe": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   }
+  }
+ },
+ "SkidMarks": {
+  "meshes": {
+   "Paint": {
+    "set": "MN_Marks",
+    "mat": "Concrete",
+    "alpha": true,
+    "tr": 0.02
+   }
+  },
+  "tag": "Q2"
+ },
+ "StairDoor": {
+  "meshes": {
+   "Frame": {
+    "set": "MN_Doors",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "MN_Doors",
+    "mat": "Metal"
+   },
+   "Lever": {
+    "set": "MN_Doors",
+    "mat": "Metal"
+   },
+   "PushBar": {
+    "set": "MN_Doors",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     168,
+     190,
+     180
+    ],
+    "tr": 0.6
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -0.12,
+     3.9,
+     0.0
+    ],
+    "size": [
+     0.3,
+     7.8,
+     0.9
+    ]
+   },
+   {
+    "at": [
+     4.62,
+     3.9,
+     0.0
+    ],
+    "size": [
+     0.3,
+     7.8,
+     0.9
+    ]
+   },
+   {
+    "at": [
+     2.25,
+     7.7,
+     0.0
+    ],
+    "size": [
+     5.1,
+     0.45,
+     0.9
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "door"
+  },
+  "shadow": true
+ },
+ "TicketMachine": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   },
+   "Button": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   },
+   "Screen": {
+    "mat": "Neon",
+    "col": [
+     90,
+     190,
+     160
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.4,
+     0.0
+    ],
+    "size": [
+     1.4,
+     4.75,
+     1.1
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "machine"
+  },
+  "shadow": true
+ },
+ "TubeLampGarage": {
+  "meshes": {
+   "House": {
+    "set": "MN_Garage",
+    "mat": "Metal"
+   },
+   "Tube": {
+    "mat": "Neon",
+    "col": [
+     226,
+     255,
+     238
+    ]
+   },
+   "Cover": {
+    "mat": "Glass",
+    "col": [
+     214,
+     224,
+     220
+    ],
+    "tr": 0.72
+   }
+  },
+  "attr": {
+   "Kind": "lamp"
+  }
+ },
+ "WheelStop": {
+  "meshes": {
+   "Stop": {
+    "set": "MN_Concrete",
+    "mat": "Concrete"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.23,
+     0.0
+    ],
+    "size": [
+     5.4,
+     0.46,
+     0.64
+    ]
+   }
+  ],
+  "solidMat": "Concrete",
+  "attr": {
+   "Kind": "concrete"
+  }
+ },
+ "DryerStack": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "DoorLow": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "DoorTop": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "GlassLow": {
+    "mat": "Glass",
+    "col": [
+     150,
+     170,
+     172
+    ],
+    "tr": 0.55
+   },
+   "GlassTop": {
+    "mat": "Glass",
+    "col": [
+     150,
+     170,
+     172
+    ],
+    "tr": 0.55
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     3.5,
+     0.0
+    ],
+    "size": [
+     3.2,
+     7.0,
+     3.4
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "machine"
+  },
+  "shadow": true
+ },
+ "IroningPress": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "Head": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     1.4,
+     -0.1
+    ],
+    "size": [
+     4.1,
+     2.8,
+     2.5
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "machine"
+  },
+  "shadow": true
+ },
+ "Washer": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     150,
+     170,
+     172
+    ],
+    "tr": 0.55
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.12,
+     0.0
+    ],
+    "size": [
+     2.9,
+     4.24,
+     2.9
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "machine"
+  },
+  "shadow": true
+ },
+ "WasherRow": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Laundry",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     150,
+     170,
+     172
+    ],
+    "tr": 0.55
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.12,
+     0.0
+    ],
+    "size": [
+     8.82,
+     4.24,
+     2.9
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "machine"
+  },
+  "shadow": true
+ },
+ "CashBlock": {
+  "meshes": {
+   "Cash": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cash"
+  },
+  "shadow": true
+ },
+ "CashBundle": {
+  "meshes": {
+   "Bundle": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "shadow": true
+ },
+ "CashHeap": {
+  "meshes": {
+   "Cash": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cash"
+  },
+  "shadow": true
+ },
+ "CashLoose": {
+  "meshes": {
+   "Notes": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "shadow": true
+ },
+ "CashSafe": {
+  "meshes": {
+   "Shelf1": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   },
+   "Shelf2": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   },
+   "Shelf3": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cash"
+  }
+ },
+ "CashStack": {
+  "meshes": {
+   "Cash": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "shadow": true
+ },
+ "CashTable": {
+  "meshes": {
+   "Cash": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "cash"
+  },
+  "shadow": true
+ },
+ "CrtMonitor": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Screen": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Led": {
+    "mat": "Neon",
+    "col": [
+     120,
+     255,
+     120
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.75,
+     -0.05
+    ],
+    "size": [
+     1.52,
+     1.5,
+     1.5
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "screen"
+  },
+  "shadow": true
+ },
+ "FridayEnvelope": {
+  "meshes": {
+   "Envelope": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "shadow": true
+ },
+ "Keyboard": {
+  "meshes": {
+   "Keys": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   }
+  }
+ },
+ "Keypad": {
+  "meshes": {
+   "Box": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Digits": {
+    "mat": "Neon",
+    "col": [
+     255,
+     70,
+     40
+    ]
+   },
+   "LedRed": {
+    "mat": "Neon",
+    "col": [
+     255,
+     40,
+     30
+    ]
+   },
+   "LedGreen": {
+    "mat": "Neon",
+    "col": [
+     60,
+     90,
+     60
+    ]
+   }
+  },
+  "attr": {
+   "Kind": "keypad"
+  }
+ },
+ "Laptop": {
+  "meshes": {
+   "Base": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Lid": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Screen": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.04,
+     0.0
+    ],
+    "size": [
+     1.2,
+     0.08,
+     0.82
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "laptop"
+  }
+ },
+ "Ledger": {
+  "meshes": {
+   "Book": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   },
+   "Pen": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "attr": {
+   "Kind": "paper"
+  },
+  "shadow": true
+ },
+ "MoneyBag": {
+  "meshes": {
+   "Bag": {
+    "set": "MN_Bag",
+    "mat": "Fabric"
+   },
+   "Straps": {
+    "set": "MN_Bag",
+    "mat": "Fabric"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.55,
+     0.0
+    ],
+    "size": [
+     2.5,
+     1.1,
+     1.2
+    ]
+   }
+  ],
+  "solidMat": "Fabric",
+  "attr": {
+   "Kind": "bag"
+  },
+  "shadow": true
+ },
+ "MoneyBagOpen": {
+  "meshes": {
+   "Bag": {
+    "set": "MN_Bag",
+    "mat": "Fabric"
+   },
+   "Straps": {
+    "set": "MN_Bag",
+    "mat": "Fabric"
+   },
+   "Cash": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.45,
+     0.0
+    ],
+    "size": [
+     2.5,
+     0.9,
+     1.4
+    ]
+   }
+  ],
+  "solidMat": "Fabric",
+  "attr": {
+   "Kind": "bag"
+  },
+  "shadow": true
+ },
+ "MoneyCounter": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Wheels": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Notes": {
+    "set": "MN_Cash",
+    "mat": "Fabric"
+   },
+   "Digits": {
+    "mat": "Neon",
+    "col": [
+     255,
+     74,
+     40
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     0.65,
+     0.0
+    ],
+    "size": [
+     1.5,
+     1.3,
+     1.36
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "counter"
+  },
+  "shadow": true
+ },
+ "MoneyDoor": {
+  "meshes": {
+   "Frame": {
+    "set": "MN_Doors",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "MN_Doors",
+    "mat": "Metal"
+   },
+   "Lever": {
+    "set": "MN_Doors",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     -0.12,
+     3.9,
+     0.0
+    ],
+    "size": [
+     0.3,
+     7.8,
+     0.9
+    ]
+   },
+   {
+    "at": [
+     4.62,
+     3.9,
+     0.0
+    ],
+    "size": [
+     0.3,
+     7.8,
+     0.9
+    ]
+   },
+   {
+    "at": [
+     2.25,
+     7.7,
+     0.0
+    ],
+    "size": [
+     5.1,
+     0.45,
+     0.9
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "door"
+  },
+  "shadow": true
+ },
+ "MonitorWall": {
+  "meshes": {
+   "Shelf": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Cables": {
+    "mat": "SmoothPlastic",
+    "col": [
+     20,
+     20,
+     22
+    ]
+   },
+   "Screen1": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen2": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen3": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen4": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen5": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen6": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen7": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen8": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   },
+   "Screen9": {
+    "set": "MN_Screens",
+    "mat": "Glass"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.8,
+     0.0
+    ],
+    "size": [
+     6.1,
+     5.7,
+     1.5
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "screens"
+  },
+  "shadow": true
+ },
+ "Mouse": {
+  "meshes": {
+   "Mouse": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   }
+  }
+ },
+ "SafeBig": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Safe",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "MN_Safe",
+    "mat": "Metal"
+   },
+   "Handle": {
+    "set": "MN_Safe",
+    "mat": "Metal"
+   },
+   "Bolts": {
+    "set": "MN_Safe",
+    "mat": "Metal"
+   },
+   "Dial": {
+    "set": "MN_SafeDial",
+    "mat": "Metal"
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     2.5,
+     -0.05
+    ],
+    "size": [
+     3.8,
+     5.0,
+     3.3
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "safe"
+  },
+  "shadow": true
+ },
+ "ServerRack": {
+  "meshes": {
+   "Body": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Door": {
+    "set": "MN_Tech",
+    "mat": "Metal"
+   },
+   "Glass": {
+    "mat": "Glass",
+    "col": [
+     30,
+     36,
+     42
+    ],
+    "tr": 0.62
+   },
+   "LedsA": {
+    "mat": "Neon",
+    "col": [
+     90,
+     255,
+     130
+    ]
+   },
+   "LedsB": {
+    "mat": "Neon",
+    "col": [
+     255,
+     170,
+     50
+    ]
+   }
+  },
+  "solid": [
+   {
+    "at": [
+     0.0,
+     3.35,
+     0.0
+    ],
+    "size": [
+     2.05,
+     6.7,
+     2.8
+    ]
+   }
+  ],
+  "solidMat": "Metal",
+  "attr": {
+   "Kind": "server"
+  },
+  "shadow": true
+ }
+}

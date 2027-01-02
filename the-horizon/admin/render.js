@@ -1,0 +1,13 @@
+const fs=require('fs');const D='/home/user/ggg/the-horizon/design/admin/',S='/tmp/claude-0/s/616169558719/scratchpad/adm/';const {b,shot,SP}=require(D+'lib.js');
+const SH=b(D+'AdminIcons.png','image/png'),BL=b(SP+'pins/blur.jpg','image/jpeg'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const u=(v,i)=>`calc(${v[i]*100}% + ${v[i+1]}px)`;
+const hd=id=>{for(const p of[SP+'gift/h/'+id+'.png',SP+'adm/h/'+id+'.png'])if(fs.existsSync(p)&&fs.statSync(p).size>3000)return b(p,'image/png');return ''};
+const n=o=>{const p=o.p||[0,0,0,0],s=o.s||[1,0,1,0];let c=`position:absolute;left:${u(p,0)};top:${u(p,2)};width:${u(s,0)};height:${u(s,2)};transform:translate(${-o.a[0]*100}%,${-o.a[1]*100}%);z-index:${o.z};`;
+if(o.r)c+=`border-radius:${o.r[0]?'50%':o.r[1]+'px'};`;if(o.st!==null)c+=`outline:1px solid rgba(237,232,220,${1-o.st});`;
+if(o.g=='sel')c+=`background:linear-gradient(0deg,rgba(237,232,220,.35),rgba(237,232,220,0) 75%);opacity:${1-o.b};`;else if(o.g=='time')c+='background:linear-gradient(90deg,#3a4668,#d99a63 4.5%,#a9cbd8 13%,#a9cbd8 46%,#d99a63 56%,#3a4668 64%,#262e4a);';else if(o.bc)c+=`background-color:rgba(${o.bc},${1-o.b});`;
+if(o.c=='ScrollingFrame')c+='overflow:hidden;';let i='';
+if(o.c.startsWith('Image')){const w=s[1];const m=o.img.match(/id=(\d+)/);if(m)c+=`background:#38423e url(${hd(m[1])}) center/cover;`;else if(o.n=='Icon'){i=`<div style="position:absolute;inset:0;background:rgb(${o.ic});opacity:${1-o.it};-webkit-mask:url(${'VAR'}) -${o.ro[0]*w/128}px -${o.ro[1]*w/128}px/${8*w}px ${8*w}px"></div>`.replace('url(VAR)','var(--s)')}}
+if(o.c.startsWith('Text')){const ph=!o.t&&o.ph;const al=o.xa.includes('Center')?'center':o.xa.includes('Right')?'flex-end':(o.c=='TextLabel'||o.c=='TextBox')&&o.xa?'flex-start':'center';const tx=(o.t||o.ph);if(tx)i+=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:${al};text-align:${al=='center'?'center':'left'};font-size:${o.ts/1.354}px;line-height:${o.ts}px;white-space:${o.wr?'normal':'pre'};color:rgba(${ph?'130,127,119':o.tc},${1-o.tt});${o.wr?'overflow:hidden':''}"><div>${o.t.includes('<font')?o.t.replace(/font color="(.*?)"/g,'span style="color:$1"').replace(/\/font/g,'/span'):esc(tx)}</div></div>`}
+return `<div style="${c}">${i}${o.k.map(n).join('')}</div>`};
+const L=JSON.parse(fs.readFileSync(S+'dump.json'));const pg=l=>`<style>:root{--s:url(${SH})}</style>`+l.map(([t,o])=>`<div class="cap">${t}</div><div class="v"><div class="s"><div class="a" style="inset:0;background:url(${BL}) center/cover"></div><div class="a" style="inset:0;background:rgba(6,9,8,.25)"></div>${n(o)}</div></div>`).join('');
+(async()=>{for(let i=0;i<L.length;i+=4)await shot(pg(L.slice(i,i+4)),S+`r${i/4}.png`)})();

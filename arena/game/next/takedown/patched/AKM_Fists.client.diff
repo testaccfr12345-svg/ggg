@@ -1,0 +1,103 @@
+--- a/arena/player/AKM_Fists.client.lua
++++ b/arena/player/AKM_Fists.client.lua
+@@ -1,6 +1,8 @@
+ local Players = game:GetService("Players")
+ local RunService = game:GetService("RunService")
+ local Motion = require(game:GetService("ReplicatedStorage"):WaitForChild("GunMotion"))
++local Control = require(game:GetService("ReplicatedStorage"):WaitForChild("Control"))
++local Arms = require(game:GetService("ReplicatedStorage"):WaitForChild("Arms")) -- Arms.rest: where my hands are, a takedown starts and ends exactly there
+ 
+ local player = Players.LocalPlayer
+ local camera = workspace.CurrentCamera
+@@ -24,6 +26,7 @@
+ 	local m = Instance.new("SpecialMesh")
+ 	m.MeshType = Enum.MeshType.FileMesh
+ 	m.MeshId = "rbxasset://fonts/leftarm.mesh"
++	m.Name = "Mesh"
+ 	m.Scale = V3(SIZE.X, SIZE.Y / 2, SIZE.Z)
+ 	m.Parent = p
+ 	return p
+@@ -40,7 +43,7 @@
+ 	local right = (Vector3.xAxis - dir * dir.X).Unit
+ 	local rest = CFrame.fromMatrix(fist + dir * HALF, right, dir) * CFrame.Angles(0, math.rad(roll), 0)
+ 	return {
+-		part = part, fist = fist, rest = rest, elbow = fist + dir * (HALF * 2.4), first = first,
++		part = part, shown = 1, fist = fist, rest = rest, elbow = fist + dir * (HALF * 2.4), first = first,
+ 		life = Motion.life({ seed = seed, breathY = 0.011, breathRot = ZERO, driftRot = ZERO, drift = V3(0.006, 0.006, 0.006), lag = 0.13, lagMax = 0.05, lagPos = 0.9, strafeRoll = 0, carryRot = ZERO }),
+ 		draw = Motion.draw(V3(fist.X > 0 and 0.05 or -0.05, -1.05, 0.16), ZERO, { y = { 0, 2.0, 0.68 }, x = { 0.03, 1.8, 0.8 }, z = { 0.05, 1.7, 0.66 } }),
+ 	}
+@@ -49,7 +52,9 @@
+ local L = makeHand("AKM_LeftArm", V3(-0.56, -0.56, -1.62), V3(-0.45, -0.95, 1.1), 18, 23, 0.045)
+ folder.Parent = camera
+ 
+-local S = { bob = 0, bobA = 0, crouch = 0, hideAt = nil }
++local S = { bob = 0, bobA = 0, crouch = 0, hideAt = nil, ready = Motion.num(), near = 1, mine = true }
++R.lift, L.lift = V3(0.06, 0.12, -0.14), V3(-0.04, 0.14, -0.16) -- somebody can be grabbed: the hands come up a little, without a word
++R.roll, L.roll = -18, 18
+ local LOWER_T, LAG = 0.19, 0.035
+ 
+ local function raise(now)
+@@ -62,6 +67,10 @@
+ 	L.draw:up(now + L.first)
+ end
+ local function lower(now)
++	if not folder.Parent then -- out of the picture already: nothing to put down
++		S.hideAt = now - 1
++		return
++	end
+ 	S.hideAt = now
+ 	R.draw:down(now, LOWER_T)
+ 	L.draw:down(now + LAG, LOWER_T)
+@@ -79,8 +88,17 @@
+ player:GetAttributeChangedSignal("Holding"):Connect(function()
+ 	if player:GetAttribute("Holding") then
+ 		lower(os.clock())
+-	else
++	elseif Control.free("arms") then
+ 		raise(os.clock())
++	end
++end)
++Control.onChange(function(thing, who) -- a takedown is over. With bare hands they are simply there again, a gun that was put away comes back first
++	if thing == "arms" and who == "play" and S.hideAt then
++		task.delay(0.12, function()
++			if Control.free("arms") and not player:GetAttribute("Holding") then
++				raise(os.clock())
++			end
++		end)
+ 	end
+ end)
+ 
+@@ -103,8 +121,16 @@
+ 		folder.Parent = nil
+ 		return
+ 	end
+-	folder.Parent = camera
++	local mine = Control.free("arms")
++	if mine and not S.mine then
++		Arms.pose("play", nil, nil) -- the arms of the takedown go in the same frame in which these come
++	end
++	S.mine = mine
++	folder.Parent = mine and camera or nil
+ 	local cam = camera.CFrame
++	local ready = Motion.spring(S.ready, mine and Arms.ready or 0, 2.4, 0.8, dt)
++	local near = mine and Arms.near or 1
++	S.near = math.min(near, S.near + (near - S.near) * (1 - math.exp(-dt * 16))) -- right behind his back: smaller and nearer, on the screen it is the same. Nearer at once, back slowly
+ 	local vel = root.AssemblyLinearVelocity
+ 	local planar = V3(vel.X, 0, vel.Z).Magnitude
+ 	local moving = hum.FloorMaterial ~= Enum.Material.Air and planar > 1
+@@ -116,7 +142,13 @@
+ 		local step = V3(math.sin(ph) * 0.0025, (math.cos(2 * ph) - 1) * 0.5 * 0.013, 0) * S.bobA
+ 		local p = h.life:step(dt, cam, root, hum, 1)
+ 		local d = h.draw:step(now, dt)
+-		local fist = h.fist + p + step + d + V3(0, -0.06 * S.crouch, 0)
+-		h.part.CFrame = cam * Motion.arm(h.rest, -HALF, h.elbow, V3(d.X, d.Y * 0.35, d.Z) + p * 0.3, fist)
++		local fist = h.fist + p + step + d + V3(0, -0.06 * S.crouch, 0) + h.lift * ready
++		local arm = Motion.arm(h.rest, -HALF, h.elbow, V3(d.X, d.Y * 0.35, d.Z) + p * 0.3 + h.lift * (0.5 * ready), fist)
++		h.part.CFrame = cam * (arm.Rotation + arm.Position * S.near)
++		if math.abs(h.shown - S.near) > 0.002 then
++			h.shown = S.near
++			h.part.Mesh.Scale = V3(SIZE.X, SIZE.Y / 2, SIZE.Z) * S.near
++		end
++		Arms.rest[i == 1 and "R" or "L"] = { arm * V3(0, -HALF, 0), arm * V3(0, HALF, 0), h.roll }
+ 	end
+ end)

@@ -1,0 +1,863 @@
+local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
+local TextService = game:GetService("TextService")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+local UserService = game:GetService("UserService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local CFG = {
+	Featured = { key = "creative", name = "Creative World", desc = "Build anything with every creative tool.", tag = "NEW", kind = "pass", id = 0, price = 749, cat = "Worlds", icon = "" },
+	Items = {
+		{ key = "beacon", name = "Death Beacon", desc = "Light where you died", kind = "pass", id = 0, price = 99, cat = "Items", icon = "" },
+		{ key = "infinite", name = "Infinite Worlds", desc = "No world limit", kind = "pass", id = 0, price = 399, cat = "Worlds", icon = "" },
+		{ key = "slot", name = "+1 World Slot", desc = "One more world", kind = "product", id = 0, price = 49, cat = "Worlds", icon = "" },
+		{ key = "dual", name = "2 Genetics", desc = "Second trait slot", kind = "pass", id = 0, price = 249, cat = "Genetics", icon = "" },
+		{ key = "auto", name = "Auto spin", desc = "with 2x spin speed", kind = "pass", id = 0, price = 79, cat = "Genetics", icon = "" },
+		{ key = "luck", name = "2x Luck", desc = "Rare+ twice as likely", kind = "pass", id = 0, price = 129, cat = "Genetics", icon = "" },
+		{ key = "book", name = "Genetics Book", desc = "See every trait", kind = "pass", id = 0, price = 149, cat = "Genetics", icon = "" },
+		{ key = "kit", name = "Starter Kit", desc = "Tools + food, new world", kind = "product", id = 0, price = 49, cat = "Items", icon = "" },
+	},
+	Tabs = { "All", "Genetics", "Worlds", "Items" },
+	TabIcons = { "shop", "dna", "worlds", "shop" },
+}
+
+return function(K, env)
+	local C, new, frame, text, round = K.C, K.new, K.frame, K.text, K.round
+	local V2, MID = K.V2, K.MID
+	local onClick, onAction, notify, demo = env.onClick, env.onAction, env.notify, env.demo
+	local player = Players.LocalPlayer
+	local WHITE = Color3.new(1, 1, 1)
+	local GREEN = Color3.fromRGB(156, 203, 142)
+	local function textW(str, size)
+		return TextService:GetTextSize(str, size, K.FONT, Vector2.new(4000, 4000)).X
+	end
+	local owned = {}
+	CFG.Featured.id = env.creativeId or CFG.Featured.id
+	local prev = K.getBuilding()
+	K.setBuilding(env.subG)
+	local tabsFrame = frame(env.nav, { Name = "ShopTabs", Position = UDim2.fromOffset(20, 118.5), Size = UDim2.new(1, -40, 0, 248), Visible = false })
+	K.listLayout(tabsFrame, K.V, 8)
+	local tabs = {}
+	for i, name in ipairs(CFG.Tabs) do
+		tabs[name] = env.navTab(tabsFrame, i, CFG.TabIcons[i], name)
+	end
+	local g, page = env.tabGroup(env.subLateG, env.content, nil, nil, "Shop")
+	local title, right = env.header(page, "All items")
+	right.Text = "Every pass can be gifted"
+	local scroll = new("ScrollingFrame", { Parent = page, Name = "Items", Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 12, 0, 478), BackgroundTransparency = 1, ScrollBarThickness = 4, ScrollBarImageColor3 = C.text, ScrollBarImageTransparency = 0.75, CanvasSize = UDim2.new(), AutomaticCanvasSize = K.AUTO_Y, ScrollingDirection = Enum.ScrollingDirection.Y })
+	K.listLayout(scroll, K.V, 12)
+	local function buyButton(parent, props, size)
+		props.Parent = parent
+		props.Text = ""
+		props.AutoButtonColor = false
+		props.BackgroundColor3 = C.accent
+		props.BackgroundTransparency = 0
+		local b = new("TextButton", props)
+		round(b, 10)
+		local l = text(b, "", size, { Name = "Label", Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+		return b, l
+	end
+	local function giftButton(parent, props, size)
+		props.Parent = parent
+		props.Text = ""
+		props.AutoButtonColor = false
+		props.BackgroundColor3 = C.text
+		props.BackgroundTransparency = 0.88
+		local b = new("TextButton", props)
+		round(b, 10)
+		text(b, "Gift", size, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID })
+		return b
+	end
+	local entries = {}
+	local openGift, dropGift
+	local f = CFG.Featured
+	local ban = frame(scroll, { Name = "Featured", LayoutOrder = 1, Size = UDim2.fromOffset(772, 164), BackgroundTransparency = 0.96, BackgroundColor3 = WHITE, ClipsDescendants = true })
+	round(ban, 14)
+	local glow = frame(ban, { Name = "Glow", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.75, BackgroundColor3 = C.accent })
+	round(glow, 14)
+	local gg = Instance.new("UIGradient")
+	gg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 1), NumberSequenceKeypoint.new(1, 0) })
+	gg.Parent = glow
+	local tag = frame(ban, { Name = "Tag", Position = UDim2.fromOffset(22, 16), Size = UDim2.fromOffset(math.ceil(textW(f.tag, 17)) + 20, 22), BackgroundTransparency = 0, BackgroundColor3 = C.accent })
+	round(tag, 6)
+	text(tag, f.tag, 17, { Size = UDim2.fromScale(1, 1), TextXAlignment = MID, TextColor3 = C.dark })
+	text(ban, f.name, 48, { Name = "Name", Position = UDim2.fromOffset(22, 36), Size = UDim2.fromOffset(480, 52) })
+	text(ban, f.desc, 21, { Name = "Description", Position = UDim2.fromOffset(24, 90), Size = UDim2.fromOffset(480, 24), TextTransparency = 0.25 })
+	new("ImageLabel", { Parent = ban, Name = "Icon", Image = f.icon, AnchorPoint = V2(1, 0), Position = UDim2.new(1, -22, 0, 4), Size = UDim2.fromOffset(96, 96), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
+	local fb, fl = buyButton(ban, { Name = "Buy", Position = UDim2.fromOffset(518, 104), Size = UDim2.fromOffset(160, 44) }, 28)
+	local fg = giftButton(ban, { Name = "Gift", Position = UDim2.fromOffset(688, 104), Size = UDim2.fromOffset(64, 44) }, 22)
+	table.insert(entries, { item = f, buy = fb, label = fl, gift = fg })
+	local grid = frame(scroll, { Name = "Grid", LayoutOrder = 2, Size = UDim2.fromOffset(772, 0), AutomaticSize = K.AUTO_Y })
+	local gl = Instance.new("UIGridLayout")
+	gl.CellSize = UDim2.fromOffset(185.5, 240)
+	gl.CellPadding = UDim2.fromOffset(10, 10)
+	gl.SortOrder = Enum.SortOrder.LayoutOrder
+	gl.Parent = grid
+	for i, it in ipairs(CFG.Items) do
+		local card = frame(grid, { Name = it.key, LayoutOrder = i, BackgroundTransparency = 0.95, BackgroundColor3 = WHITE })
+		round(card, 12)
+		new("ImageLabel", { Parent = card, Name = "Icon", Image = it.icon, AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(124, 124), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit })
+		text(card, it.name, 28, { Name = "Name", Position = UDim2.fromOffset(14, 116), Size = UDim2.new(1, -20, 0, 32), TextTruncate = Enum.TextTruncate.AtEnd })
+		text(card, it.desc, 18, { Name = "Description", Position = UDim2.fromOffset(14, 150), Size = UDim2.new(1, -18, 0, 22), TextTransparency = 0.4, TextTruncate = Enum.TextTruncate.AtEnd })
+		local b, l = buyButton(card, { Name = "Buy", Position = UDim2.fromOffset(12, 188), Size = UDim2.new(1, -86, 0, 40) }, 24)
+		local gb = giftButton(card, { Name = "Gift", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -12, 0, 188), Size = UDim2.fromOffset(56, 40) }, 20)
+		table.insert(entries, { item = it, buy = b, label = l, gift = gb, card = card })
+	end
+	K.setBuilding(prev)
+	do
+		local GIFT = {
+			Fade = 64,
+			RowH = 72,
+			NameW = 236,
+			Rows = 10,
+			Pitch = 80,
+			ViewW = 712,
+			ViewH = 280,
+			Reload = 90,
+		}
+		local FACES = { Color3.fromRGB(142, 201, 234), Color3.fromRGB(156, 203, 142), Color3.fromRGB(224, 122, 110), Color3.fromRGB(217, 201, 163) }
+		local FACE_BACK = Color3.fromRGB(58, 67, 63)
+		local Gift = { open = false, moving = false, sending = false, query = "", seq = 0, list = {}, names = {}, owners = {}, rows = {}, loadedAt = -1000 }
+		local firstPage, latePage = env.nav.Parent, env.content.Parent
+		local canvas = env.subG.root.Parent
+
+		local function remote(name)
+			local folder = ReplicatedStorage:FindFirstChild("LobbyRemotes")
+			local rf = folder and folder:FindFirstChild(name)
+			return rf and rf:IsA("RemoteFunction") and rf or nil
+		end
+		local function invoke(name, ...)
+			local rf = remote(name)
+			if not rf then
+				return false
+			end
+			local results = table.pack(pcall(rf.InvokeServer, rf, ...))
+			if not results[1] then
+				return true, false, "Couldn't reach the server. Try again."
+			end
+			return true, table.unpack(results, 2, results.n)
+		end
+		local function tween(inst, time, style, dir, goal)
+			local tw = TweenService:Create(inst, TweenInfo.new(time, style, dir), goal)
+			tw:Play()
+			return tw
+		end
+
+		local giftG = K.newGroup(nil)
+		K.setBuilding(giftG)
+		local HOME = UDim2.new(0.5, 0, 0, 372)
+		local panel = frame(canvas, { Name = "Gift", AnchorPoint = V2(0.5, 0.5), Position = HOME, Size = UDim2.fromOffset(760, 576), BackgroundTransparency = K.PANEL_T, BackgroundColor3 = C.panel, Active = true, Visible = false })
+		giftG.root = panel
+		round(panel, 14)
+		local headIcon = new("ImageLabel", { Parent = panel, Name = "Icon", Image = "", Position = UDim2.fromOffset(24, 20), Size = UDim2.fromOffset(64, 64), BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Visible = false })
+		local headName = text(panel, "", 45, { Name = "Title", Position = UDim2.fromOffset(104, 17), Size = UDim2.new(1, -128, 0, 44), TextTruncate = Enum.TextTruncate.AtEnd })
+		local headSub = text(panel, "Pick who gets it", 27, { Name = "Sub", Position = UDim2.fromOffset(104, 58), Size = UDim2.new(1, -128, 0, 28), TextTransparency = 0.4 })
+
+		local search = K.input(panel, { pos = UDim2.fromOffset(24, 100), size = UDim2.fromOffset(GIFT.ViewW, 54), textSize = 32, placeholder = "" })
+		search.box:FindFirstChildOfClass("UIPadding").PaddingLeft = UDim.new(0, 52)
+		K.floatBox(search)
+		local lens = frame(search.field, { Name = "Lens", Position = UDim2.fromOffset(17, 15), Size = UDim2.fromOffset(24, 24), ZIndex = 3 })
+		local glass = frame(lens, { Name = "Glass", Position = UDim2.fromOffset(3, 3), Size = UDim2.fromOffset(14, 14) })
+		round(glass, UDim.new(0.5, 0))
+		K.addStroke(glass, C.text, 0.3, 2)
+		local handle = frame(lens, { Name = "Handle", AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(18, 18), Size = UDim2.fromOffset(8, 3), Rotation = 45, BackgroundColor3 = C.text, BackgroundTransparency = 0.3 })
+		round(handle, 1)
+		local hint = text(search.field, "Search any username", 32, { Name = "Hint", Position = UDim2.fromOffset(52, 0), Size = UDim2.new(1, -68, 1, 0), TextTransparency = 0.5, ZIndex = 3 })
+		search.box:GetPropertyChangedSignal("Text"):Connect(function()
+			hint.Visible = search.box.Text == ""
+		end)
+
+		local caption = text(panel, "Your friends", 27, { Name = "Caption", Position = UDim2.fromOffset(24, 164), Size = UDim2.fromOffset(400, 28), TextTransparency = 0.3 })
+		local total = text(panel, "", 27, { Name = "Total", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -24, 0, 164), Size = UDim2.fromOffset(120, 28), TextXAlignment = K.RIGHT, TextTransparency = 0.5 })
+		local view = new("ScrollingFrame", { Parent = panel, Name = "Friends", Position = UDim2.fromOffset(24, 200), Size = UDim2.fromOffset(GIFT.ViewW, GIFT.ViewH), BackgroundTransparency = 1, ScrollBarThickness = 0, ScrollBarImageTransparency = 1, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y, ElasticBehavior = Enum.ElasticBehavior.Never, ClipsDescendants = true })
+		local message = text(panel, "", 32, { Name = "Message", Position = UDim2.fromOffset(84, 200), Size = UDim2.fromOffset(592, GIFT.ViewH), TextXAlignment = MID, TextWrapped = true, TextTransparency = 0.4, Visible = false })
+		frame(panel, { Name = "Line", Position = UDim2.fromOffset(24, 480), Size = UDim2.fromOffset(GIFT.ViewW, 2), BackgroundColor3 = C.text, BackgroundTransparency = 0.88 })
+
+		local backButton = K.button(panel, { name = "BackButton", pos = UDim2.fromOffset(24, 500), size = UDim2.fromOffset(140, 56), bgT = 0.93, strokeT = 0.86 })
+		K.icon(backButton, "back", 26, C.text, { AnchorPoint = V2(0.5, 0.5), Position = UDim2.fromOffset(29, 28) })
+		text(backButton, "Back", 32, { AnchorPoint = V2(0, 0.5), Position = UDim2.new(0, 50, 0.5, 0), Size = UDim2.new(1, -54, 0, 32) })
+		local send = K.primaryButton(panel, { size = UDim2.fromOffset(216, 56), anchor = V2(1, 0), pos = UDim2.new(1, -24, 0, 500) }, "Gift", 38)
+		send.btn.Name = "Send"
+		local toFace = K.circle(panel, 56, FACES[1], 0, { Name = "ToFace", Position = UDim2.fromOffset(188, 500) })
+		local toLetter = text(panel, "", 38, { Name = "ToLetter", Position = UDim2.fromOffset(188, 500), Size = UDim2.fromOffset(56, 56), TextXAlignment = MID, TextColor3 = C.dark, ZIndex = 2 })
+		local toPic = new("ImageLabel", { Parent = panel, Name = "ToPicture", Position = UDim2.fromOffset(188, 500), Size = UDim2.fromOffset(56, 56), BackgroundTransparency = 1, Image = "", ZIndex = 2 })
+		round(toPic, UDim.new(0.5, 0))
+		local toWord = text(panel, "Gift to", 25, { Name = "ToWord", Position = UDim2.fromOffset(256, 499), Size = UDim2.fromOffset(GIFT.NameW, 25), TextTransparency = 0.4 })
+		local toName = text(panel, "", 40, { Name = "ToName", Position = UDim2.fromOffset(256, 520), Size = UDim2.fromOffset(GIFT.NameW, 38), TextTruncate = Enum.TextTruncate.AtEnd })
+		local toHint = text(panel, "Pick a friend", 32, { Name = "ToHint", Position = UDim2.fromOffset(188, 500), Size = UDim2.fromOffset(300, 56), TextTransparency = 0.5 })
+		local function isLoaded(pic)
+			local ok, loaded = pcall(function()
+				return pic.IsLoaded
+			end)
+			return ok and loaded and pic.Image ~= ""
+		end
+		local function paintToFace()
+			local p = Gift.pick
+			local done = isLoaded(toPic)
+			toLetter.Visible = p ~= nil and not done
+			K.setLook(toFace, { BackgroundColor3 = done and FACE_BACK or p and FACES[p.id % #FACES + 1] or FACE_BACK })
+		end
+		pcall(function()
+			toPic:GetPropertyChangedSignal("IsLoaded"):Connect(paintToFace)
+		end)
+
+		local function clickSound()
+			local s = SoundService:FindFirstChild("Horizon_click")
+			if s then
+				SoundService:PlayLocalSound(s)
+			end
+		end
+		local function blockedText(p)
+			if not p then
+				return nil
+			end
+			if p.id == player.UserId then
+				return "That's you"
+			end
+			local map = Gift.item and Gift.owners[Gift.item.key]
+			if map and map[p.id] then
+				return Gift.item.kind == "pass" and "Has it already" or nil
+			end
+			return nil
+		end
+		local function paintSend(time)
+			local p = Gift.pick
+			K.paintPrimary(send, p ~= nil and not Gift.sending, time)
+			toFace.Visible = p ~= nil
+			toPic.Visible = p ~= nil
+			toWord.Visible = p ~= nil
+			toName.Visible = p ~= nil
+			toHint.Visible = p == nil
+			if p then
+				toName.Text = p.name
+				toLetter.Text = string.upper(string.sub(p.name, 1, 1))
+				toPic.Image = "rbxthumb://type=AvatarHeadShot&id=" .. p.id .. "&w=150&h=150"
+			end
+			paintToFace()
+		end
+
+		local PLAIN = NumberSequence.new(0)
+		local function flat()
+			return 0
+		end
+		local function selectBase(y, height)
+			local p = y / height
+			return p <= 0.25 and 1 or 1 - (p - 0.25) / 0.75 * 0.35
+		end
+		local function makeRow(width)
+			local rg = K.newGroup(giftG)
+			local before = K.getBuilding()
+			K.setBuilding(rg)
+			local btn = new("TextButton", { Parent = view, Name = "Row", Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(width, GIFT.RowH), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, Visible = false })
+			round(btn, 10)
+			rg.root = btn
+			local mark = frame(btn, { Name = "SelectFade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.text, BackgroundTransparency = 1, ZIndex = 0 })
+			round(mark, 10)
+			local face = K.circle(btn, 52, FACES[1], 0, { Name = "Face", Position = UDim2.fromOffset(12, 10) })
+			local letter = text(btn, "", 35, { Name = "Letter", Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(52, 52), TextXAlignment = MID, TextColor3 = C.dark, ZIndex = 2 })
+			local pic = new("ImageLabel", { Parent = btn, Name = "Picture", Position = UDim2.fromOffset(12, 10), Size = UDim2.fromOffset(52, 52), BackgroundTransparency = 1, Image = "", ZIndex = 2 })
+			round(pic, UDim.new(0.5, 0))
+			local ring = K.circle(btn, 20, C.ring, 0, { Name = "OnlineRing", Position = UDim2.fromOffset(47, 45), ZIndex = 3 })
+			local dot = K.circle(btn, 14, C.accent, 0, { Name = "Online", Position = UDim2.fromOffset(50, 48), ZIndex = 4 })
+			local name = text(btn, "", 34, { Name = "DisplayName", Position = UDim2.fromOffset(78, 8), Size = UDim2.fromOffset(width - 92, 34), TextTruncate = Enum.TextTruncate.AtEnd })
+			local user = text(btn, "", 25, { Name = "Username", Position = UDim2.fromOffset(78, 38), Size = UDim2.fromOffset(width - 92, 26), TextTransparency = 0.42, TextTruncate = Enum.TextTruncate.AtEnd })
+			local tag = text(btn, "", 25, { Name = "Tag", AnchorPoint = V2(1, 0), Position = UDim2.new(1, -16, 0, 23), Size = UDim2.fromOffset(260, 26), TextXAlignment = K.RIGHT, TextTransparency = 0.25 })
+			K.setBuilding(before)
+			local row = { root = btn, group = rg, mark = mark, face = face, letter = letter, pic = pic, ring = ring, dot = dot, name = name, user = user, tag = tag, width = width, parts = {}, plain = false }
+			for _, part in ipairs({ { btn, 0, 72 }, { mark, 0, 72, selectBase }, { face, 10, 52 }, { letter, 10, 52 }, { pic, 10, 52 }, { ring, 45, 20 }, { dot, 48, 14 }, { name, 8, 34 }, { user, 38, 26 }, { tag, 23, 26 } }) do
+				local gradient = Instance.new("UIGradient")
+				gradient.Rotation = 90
+				gradient.Parent = part[1]
+				table.insert(row.parts, { gradient = gradient, y = part[2], h = part[3], base = part[4] or flat })
+			end
+			local function paintFace()
+				local done = isLoaded(pic)
+				row.done = done
+				letter.Visible = not done
+				K.setLook(face, { BackgroundColor3 = done and FACE_BACK or row.color or FACES[1] })
+			end
+			row.checkFace = function()
+				if row.person and isLoaded(pic) ~= row.done then
+					paintFace()
+				end
+			end
+			pcall(function()
+				pic:GetPropertyChangedSignal("IsLoaded"):Connect(paintFace)
+			end)
+			btn.Activated:Connect(function()
+				local p = row.person
+				if not Gift.open or Gift.moving or Gift.sending or not p or blockedText(p) or (Gift.pick and Gift.pick.id == p.id) then
+					return
+				end
+				clickSound()
+				Gift.pick = p
+				for _, r in ipairs(Gift.rows) do
+					r.paintMark(K.T.select)
+				end
+				Gift.found.paintMark(K.T.select)
+				paintSend(K.T.select)
+			end)
+			function row.paintMark(time)
+				local on = row.person ~= nil and Gift.pick ~= nil and Gift.pick.id == row.person.id
+				if on ~= row.marked then
+					row.marked = on
+					K.setLook(mark, { BackgroundTransparency = on and 0 or 1 }, time)
+				end
+			end
+			function row.paintTag()
+				local p = row.person
+				local block = blockedText(p)
+				local str = block or (p and row == Gift.found and "Not on your friends list") or ""
+				local room = str ~= "" and math.ceil(textW(str, 25)) + 14 or 0
+				tag.Text = str
+				name.Size = UDim2.fromOffset(width - 92 - room, 34)
+				user.Size = UDim2.fromOffset(width - 92 - room, 26)
+				rg.value.Value = block and 0.42 or 1
+			end
+			function row.bind(p)
+				row.person = p
+				if not p then
+					btn.Visible = false
+					return
+				end
+				row.color = FACES[p.id % #FACES + 1]
+				letter.Text = string.upper(string.sub(p.name, 1, 1))
+				pic.Image = "rbxthumb://type=AvatarHeadShot&id=" .. p.id .. "&w=150&h=150"
+				name.Text = p.name
+				user.Text = "@" .. p.user
+				ring.Visible = p.online == true
+				dot.Visible = p.online == true
+				paintFace()
+				row.paintTag()
+				row.paintMark(0)
+				btn.Visible = true
+			end
+			rg.value.Value = 1
+			return row
+		end
+		for i = 1, GIFT.Rows do
+			Gift.rows[i] = makeRow((GIFT.ViewW - 10) / 2)
+		end
+		Gift.found = makeRow(GIFT.ViewW)
+		Gift.found.root.Name = "Found"
+		K.setBuilding(prev)
+
+		local function unit()
+			local h = view.AbsoluteWindowSize.Y
+			return h > 1 and h / GIFT.ViewH or 1
+		end
+		local function paintEdges(row, y, topK, lowK)
+			local H, F = GIFT.ViewH, GIFT.Fade
+			local soft = (topK > 0 and y < F) or (lowK > 0 and y + GIFT.RowH > H - F)
+			if not soft and row.plain then
+				return
+			end
+			row.plain = not soft
+			for _, part in ipairs(row.parts) do
+				if not soft and part.base == flat then
+					part.gradient.Transparency = PLAIN
+				else
+					local keys = {}
+					for i = 0, 8 do
+						local at = i / 8 * part.h
+						local py = y + part.y + at
+						local a = 1 - topK * (1 - math.clamp(py / F, 0, 1))
+						a = a * (1 - lowK * (1 - math.clamp((H - py) / F, 0, 1)))
+						keys[i + 1] = NumberSequenceKeypoint.new(i / 8, math.clamp(1 - (1 - part.base(at, part.h)) * a, 0, 1))
+					end
+					part.gradient.Transparency = NumberSequence.new(keys)
+				end
+			end
+		end
+		local function place(fresh)
+			local lines = math.ceil(#Gift.list / 2)
+			local y = view.CanvasPosition.Y / unit()
+			local rest = (lines + (Gift.found.person and 1 or 0)) * GIFT.Pitch - GIFT.ViewH
+			local topK = math.clamp(y / 40, 0, 1)
+			local lowK = rest > 4 and math.clamp((rest - y) / 40, 0, 1) or 0
+			local first = math.max(0, math.floor(y / GIFT.Pitch)) * 2 + 1
+			for i = first, first + GIFT.Rows - 1 do
+				local row = Gift.rows[(i - 1) % GIFT.Rows + 1]
+				local p = Gift.list[i]
+				if fresh or row.index ~= i then
+					row.index = i
+					row.root.Position = UDim2.fromOffset(((i - 1) % 2) * (row.width + 10), math.floor((i - 1) / 2) * GIFT.Pitch)
+					row.bind(p)
+				end
+				if p then
+					paintEdges(row, math.floor((i - 1) / 2) * GIFT.Pitch - y, topK, lowK)
+				end
+			end
+			if Gift.found.person then
+				paintEdges(Gift.found, lines * GIFT.Pitch - y, topK, lowK)
+			end
+		end
+		view:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+			place(false)
+		end)
+		view:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(function()
+			place(false)
+		end)
+
+		local function askOwners(people)
+			local it = Gift.item
+			if not it or it.kind ~= "pass" or #people == 0 or not remote("GiftOwners") then
+				return
+			end
+			task.spawn(function()
+				for start = 1, #people, 100 do
+					local ids = {}
+					for i = start, math.min(start + 99, #people) do
+						table.insert(ids, people[i].id)
+					end
+					local _, owners = invoke("GiftOwners", it.key, ids)
+					if type(owners) == "table" then
+						local map = Gift.owners[it.key] or {}
+						for _, id in ipairs(owners) do
+							map[id] = true
+						end
+						Gift.owners[it.key] = map
+					end
+				end
+				if Gift.item ~= it then
+					return
+				end
+				for _, r in ipairs(Gift.rows) do
+					r.paintTag()
+				end
+				Gift.found.paintTag()
+				if Gift.pick and blockedText(Gift.pick) then
+					Gift.pick = nil
+					for _, r in ipairs(Gift.rows) do
+						r.paintMark(K.T.select)
+					end
+					Gift.found.paintMark(K.T.select)
+					paintSend(K.T.select)
+				end
+			end)
+		end
+		local function show(keep)
+			local q = string.lower(Gift.query)
+			local list = {}
+			for _, p in ipairs(Gift.friends or {}) do
+				if q == "" or string.find(p.find, q, 1, true) then
+					table.insert(list, p)
+				end
+			end
+			Gift.list = list
+			local found = Gift.lookup == "found" and Gift.person or nil
+			if found then
+				for _, p in ipairs(list) do
+					if p.id == found.id then
+						found = nil
+						break
+					end
+				end
+			end
+			local lines = math.ceil(#list / 2)
+			Gift.found.bind(found)
+			Gift.found.root.Position = UDim2.fromOffset(0, lines * GIFT.Pitch)
+			view.CanvasSize = UDim2.fromOffset(0, math.max(0, (lines + (found and 1 or 0)) * GIFT.Pitch))
+			if not keep then
+				view.CanvasPosition = Vector2.zero
+			end
+			local empty = #list == 0 and not found
+			local note = ""
+			if q == "" then
+				caption.Text = "Your friends"
+				total.Text = #list > 0 and tostring(#list) or ""
+				if empty then
+					note = Gift.loading and "Loading your friends..." or Gift.failed and "Couldn't load your friends.\nYou can still search a username." or "No friends yet.\nYou can still search a username."
+				end
+			else
+				caption.Text = (#list > 0 and "Results") or (found and "Player found") or ""
+				total.Text = #list > 0 and tostring(#list + (found and 1 or 0)) or ""
+				if empty then
+					note = Gift.lookup == "none" and "No player with that username." or Gift.lookup == "error" and "Couldn't search right now. Try again." or Gift.lookup == "short" and "Type the full username." or "Searching..."
+				end
+			end
+			message.Text = note
+			message.Visible = empty
+			place(true)
+		end
+
+		local DEMO = {
+			{ 156, "builderman", "builderman", true }, { 261, "Shedletsky", "Shedletsky", true }, { 1, "Roblox", "Roblox", false }, { 3, "Jane Doe", "Jane_Doe", false },
+			{ 9000001, "Milo", "milo_builds", true }, { 9000002, "Nova", "novaaa22", false }, { 9000003, "DragonSlayerXx", "xX_DragonSlayer_Xx", false }, { 9000004, "Sam", "sam_thebuilder", false },
+			{ 9000005, "Kai", "kai_builds", false }, { 9000006, "Mira", "mira_exe", true }, { 9000007, "Toby", "tobyplays", false }, { 9000008, "Averyveryverylongname", "Averyveryverylong_1", false },
+		}
+		local function person(id, name, user, online)
+			name = type(name) == "string" and name ~= "" and name or user
+			return { id = id, name = name, user = user, online = online, find = string.lower(name .. "\n" .. user) }
+		end
+		local function loadFriends()
+			if Gift.loading or os.clock() - Gift.loadedAt < GIFT.Reload then
+				return
+			end
+			Gift.loading = true
+			Gift.failed = false
+			task.spawn(function()
+				local out = {}
+				local ok = pcall(function()
+					local pages = Players:GetFriendsAsync(player.UserId)
+					for _ = 1, 20 do
+						for _, f in ipairs(pages:GetCurrentPage()) do
+							if f.Id and type(f.Username) == "string" and f.Username ~= "" then
+								table.insert(out, person(f.Id, f.DisplayName, f.Username, false))
+							end
+						end
+						if pages.IsFinished then
+							break
+						end
+						pages:AdvanceToNextPageAsync()
+					end
+				end)
+				if #out > 0 then
+					local on, online = pcall(function()
+						return player:GetFriendsOnlineAsync(200)
+					end)
+					if not on then
+						on, online = pcall(function()
+							return player:GetFriendsOnline(200)
+						end)
+					end
+					if on and type(online) == "table" then
+						local map = {}
+						for _, f in ipairs(online) do
+							map[f.VisitorId] = true
+						end
+						for _, p in ipairs(out) do
+							p.online = map[p.id] == true
+						end
+					end
+				elseif demo then
+					ok = true
+					for _, d in ipairs(DEMO) do
+						table.insert(out, person(d[1], d[2], d[3], d[4]))
+					end
+					Gift.owners.creative = Gift.owners.creative or { [9000002] = true }
+				end
+				table.sort(out, function(a, b)
+					if a.online ~= b.online then
+						return a.online
+					end
+					local x, y = string.lower(a.name), string.lower(b.name)
+					if x ~= y then
+						return x < y
+					end
+					return a.id < b.id
+				end)
+				Gift.loading = false
+				Gift.failed = not ok and #out == 0
+				if #out > 0 or ok then
+					Gift.friends = out
+					Gift.loadedAt = Gift.failed and -1000 or os.clock()
+				end
+				if Gift.open then
+					show(true)
+					askOwners(out)
+				end
+			end)
+		end
+		local function lookUp(name)
+			local key = string.lower(name)
+			local known = Gift.names[key]
+			if known ~= nil then
+				return known
+			end
+			if key == string.lower(player.Name) then
+				return person(player.UserId, player.DisplayName, player.Name, false)
+			end
+			local ok, id = pcall(Players.GetUserIdFromNameAsync, Players, name)
+			if not ok then
+				if string.find(string.lower(tostring(id)), "unknown user", 1, true) then
+					Gift.names[key] = false
+					return false
+				end
+				return nil
+			end
+			if type(id) ~= "number" then
+				return nil
+			end
+			local shown, user = name, name
+			local fine, infos = pcall(function()
+				return UserService:GetUserInfosByUserIdsAsync({ id })
+			end)
+			if fine and type(infos) == "table" and infos[1] then
+				shown, user = infos[1].DisplayName, infos[1].Username
+			end
+			local p = person(id, shown, user, false)
+			Gift.names[key] = p
+			return p
+		end
+		local function onQuery(raw)
+			local q = string.gsub(string.gsub(raw, "^[%s@]+", ""), "%s+$", "")
+			if q == Gift.query then
+				return
+			end
+			Gift.query = q
+			Gift.seq = Gift.seq + 1
+			local my = Gift.seq
+			Gift.person = nil
+			Gift.lookup = "wait"
+			if #q < 3 or #q > 20 or string.find(q, "[^%w_]") then
+				Gift.lookup = q ~= "" and "short" or nil
+				show(false)
+				return
+			end
+			for _, p in ipairs(Gift.friends or {}) do
+				if string.lower(p.user) == string.lower(q) then
+					Gift.lookup = "friend"
+				end
+			end
+			show(false)
+			if Gift.lookup == "friend" then
+				return
+			end
+			task.delay(0.45, function()
+				if my ~= Gift.seq or not Gift.open then
+					return
+				end
+				local p = lookUp(q)
+				if my ~= Gift.seq or not Gift.open then
+					return
+				end
+				Gift.person = p or nil
+				Gift.lookup = p and "found" or p == false and "none" or "error"
+				show(true)
+				if p then
+					askOwners({ p })
+				end
+			end)
+		end
+		K.limitBox(search.box, 40, function(t)
+			return (string.gsub(t, "[\r\n\t]", ""))
+		end, onQuery)
+
+		local function resetGift()
+			Gift.pick = nil
+			Gift.person = nil
+			Gift.lookup = nil
+			Gift.query = ""
+			Gift.seq = Gift.seq + 1
+			search.box.Text = ""
+		end
+		openGift = function(it)
+			if Gift.open or Gift.moving then
+				return
+			end
+			if not demo and not remote("SendGift") then
+				notify("Gifting coming soon", false)
+				return
+			end
+			Gift.moving = true
+			Gift.open = true
+			Gift.item = it
+			resetGift()
+			local icon = it.icon ~= ""
+			local x = icon and 104 or 24
+			headIcon.Visible = icon
+			headIcon.Image = it.icon
+			headName.Text = "Gift " .. it.name
+			headName.Position = UDim2.fromOffset(x, 17)
+			headName.Size = UDim2.new(1, -x - 24, 0, 44)
+			headSub.Position = UDim2.fromOffset(x, 58)
+			headSub.Size = UDim2.new(1, -x - 24, 0, 28)
+			send.label.Text = "Gift R$ " .. it.price
+			loadFriends()
+			show(false)
+			paintSend(0)
+			askOwners(Gift.friends or {})
+			K.fade(env.subG, 0, 0.16, K.QUAD, K.IN)
+			K.fade(env.subLateG, 0, 0.16, K.QUAD, K.IN)
+			K.campfire.show(2, 0.35)
+			task.wait(0.16)
+			panel.Position = HOME + UDim2.fromOffset(0, -12)
+			K.showNow(giftG, false)
+			K.fade(giftG, 1, 0.3, K.QUINT, K.OUT)
+			tween(panel, 0.3, K.QUINT, K.OUT, { Position = HOME })
+			task.spawn(function()
+				while Gift.open and Gift.item == it do
+					for _, r in ipairs(Gift.rows) do
+						r.checkFace()
+					end
+					Gift.found.checkFace()
+					if Gift.pick and isLoaded(toPic) == toLetter.Visible then
+						paintToFace()
+					end
+					task.wait(0.2)
+				end
+			end)
+			Gift.moving = false
+		end
+		local function closeGift()
+			if not Gift.open or Gift.moving or Gift.sending then
+				return
+			end
+			clickSound()
+			Gift.moving = true
+			Gift.seq = Gift.seq + 1
+			K.fade(giftG, 0, 0.16, K.QUAD, K.IN)
+			tween(panel, 0.16, K.QUAD, K.IN, { Position = HOME + UDim2.fromOffset(0, -8) })
+			K.campfire.hide(0.3)
+			task.wait(0.16)
+			firstPage.Position = UDim2.fromOffset(0, -12)
+			latePage.Position = UDim2.fromOffset(0, -12)
+			K.fade(env.subG, 1, 0.3, K.QUAD, K.OUT)
+			K.fade(env.subLateG, 1, 0.3, K.QUAD, K.OUT)
+			tween(firstPage, 0.3, K.QUINT, K.OUT, { Position = UDim2.new() })
+			tween(latePage, 0.3, K.QUINT, K.OUT, { Position = UDim2.new() })
+			Gift.open = false
+			Gift.moving = false
+		end
+		backButton.Activated:Connect(closeGift)
+		onAction(send.btn, function()
+			local p, it = Gift.pick, Gift.item
+			if not Gift.open or Gift.moving or Gift.sending or not p then
+				return
+			end
+			Gift.sending = true
+			paintSend(K.T.select)
+			local connected, ok, msg = invoke("SendGift", it.key, p.id)
+			if not connected then
+				task.wait(0.3)
+				ok = demo
+			end
+			Gift.sending = false
+			if ok == true then
+				if it.kind == "pass" then
+					local map = Gift.owners[it.key] or {}
+					map[p.id] = true
+					Gift.owners[it.key] = map
+					Gift.pick = nil
+				end
+				notify("Purchase was successful", true)
+			elseif type(msg) == "string" then
+				notify(msg, false)
+			end
+			for _, r in ipairs(Gift.rows) do
+				r.paintTag()
+				r.paintMark(K.T.select)
+			end
+			Gift.found.paintTag()
+			Gift.found.paintMark(K.T.select)
+			paintSend(K.T.select)
+		end)
+		K.showNow(giftG, false)
+		dropGift = function()
+			if Gift.open then
+				K.campfire.hide(0)
+			end
+			Gift.open = false
+			Gift.moving = false
+			K.showNow(giftG, false)
+		end
+	end
+	local function paint(e)
+		local own = owned[e.item.key] and e.item.kind == "pass"
+		e.label.Text = own and "Owned" or ("R$ " .. e.item.price)
+		e.label.TextColor3 = own and GREEN or C.dark
+		e.buy.BackgroundColor3 = own and GREEN or C.accent
+		K.setLook(e.buy, { BackgroundTransparency = own and 0.84 or 0 })
+	end
+	local cur = "All"
+	local function setTab(name)
+		cur = name
+		for n, t in pairs(tabs) do
+			env.paintNavTab(t, n == name, 0)
+		end
+		title.Text = name == "All" and "All items" or name
+		ban.Visible = name == "All" or name == f.cat
+		for _, e in ipairs(entries) do
+			if e.card then
+				e.card.Visible = name == "All" or e.item.cat == name
+			end
+		end
+		scroll.CanvasPosition = Vector2.zero
+	end
+	for n, t in pairs(tabs) do
+		onClick(t.btn, function()
+			if n ~= cur then
+				setTab(n)
+			end
+		end)
+	end
+	local function unlock(it)
+		owned[it.key] = true
+		if env.onUnlock then
+			env.onUnlock(it.key)
+		end
+		for _, e in ipairs(entries) do
+			if e.item == it then
+				paint(e)
+			end
+		end
+	end
+	local byId = {}
+	for _, e in ipairs(entries) do
+		local it = e.item
+		paint(e)
+		if it.id ~= 0 then
+			byId[it.id] = it
+			if it.kind == "pass" then
+				task.spawn(function()
+					local ok, own = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, it.id)
+					if ok and own then
+						unlock(it)
+					end
+				end)
+			end
+		end
+		onAction(e.buy, function()
+			if owned[it.key] and it.kind == "pass" then
+				return
+			end
+			if it.id == 0 then
+				if demo then
+					if it.kind == "pass" then
+						unlock(it)
+					end
+					notify("Purchase was successful", true)
+				else
+					notify("Coming soon", false)
+				end
+				return
+			end
+			if it.kind == "pass" then
+				MarketplaceService:PromptGamePassPurchase(player, it.id)
+			else
+				MarketplaceService:PromptProductPurchase(player, it.id)
+			end
+		end)
+		onClick(e.gift, function()
+			openGift(e.item)
+		end)
+	end
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(pl, pid, bought)
+		local it = byId[pid]
+		if pl == player and bought and it then
+			unlock(it)
+			notify("Purchase was successful", true)
+		end
+	end)
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(uid, pid, bought)
+		local it = byId[pid]
+		if uid == player.UserId and bought and it then
+			notify("Purchase was successful", true)
+		end
+	end)
+	K.showNow(g, false)
+	return {
+		group = g,
+		setup = function(screen)
+			dropGift()
+			tabsFrame.Visible = screen == "shop"
+			env.showTab(g, screen == "shop")
+			if screen == "shop" then
+				setTab("All")
+				K.campfire.warm()
+			end
+		end,
+	}
+end

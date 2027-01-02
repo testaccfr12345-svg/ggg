@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PH;src:url(../PatrickHand-Regular.ttf)}
+body{margin:0;background:#101513;font-family:PH;color:#EDE8DC}
+.t{position:absolute}
+</style></head><body>
+<div id="f" style="position:relative;width:440px;height:200px;background:#101513">
+<script>
+// tile 100x72 (game size), radius 12, line 1.5, dash 6 gap 4.  Corners = quarter arcs (clipped stroke), straight parts = evenly spaced dashes
+function tile(X,Y,W,H){let h='';const r=12,t=1.5,c='rgba(237,232,220,.35)',D=6,G=4;
+ // corners: a full rounded square with stroke, clipped to each corner (r x r)
+ [[0,0],[1,0],[0,1],[1,1]].forEach(([cx,cy])=>{
+  const k=r*0.55;h+=`<div class="t" style="left:${X+cx*(W-k)}px;top:${Y+cy*(H-k)}px;width:${k}px;height:${k}px;overflow:hidden"><div class="t" style="left:${cx?k-2*r:0}px;top:${cy?k-2*r:0}px;width:${2*r}px;height:${2*r}px;border-radius:${r}px;box-shadow:inset 0 0 0 ${t}px ${c}"></div></div>`;});
+ // straight sides: length minus corners, N dashes evenly spread (start and end flush)
+ function side(len,horiz,x,y){const n=Math.max(1,Math.round((len+G)/(D+G)));const d=(len-(n-1)*G)/n;
+  for(let i=0;i<n;i++){const p=i*(d+G);h+=horiz?`<div class="t" style="left:${x+p}px;top:${y}px;width:${d}px;height:${t}px;border-radius:1px;background:${c}"></div>`:`<div class="t" style="left:${x}px;top:${y+p}px;width:${t}px;height:${d}px;border-radius:1px;background:${c}"></div>`}}
+ const k2=r*0.55+G; // corner dash + gap
+ side(W-2*k2,true,X+k2,Y); side(W-2*k2,true,X+k2,Y+H-t);
+ side(H-2*k2,false,X,Y+k2); side(H-2*k2,false,X+W-t,Y+k2);
+ h+=`<div class="t" style="left:${X}px;top:${Y+H/2-14}px;width:${W}px;text-align:center;font-size:20px;line-height:20px">+</div><div class="t" style="left:${X}px;top:${Y+H/2+4}px;width:${W}px;text-align:center;font-size:16px;opacity:.85">New pin</div>`;
+ return h}
+document.write(tile(20,40,100,72)+tile(150,40,140,72)+tile(320,20,100,110));
+document.write('<div class="t" style="left:20px;top:160px;font-size:15px;opacity:.5">game size 100x72 · wider · taller — dashes stay even, built in code</div>');
+</script></div></body></html>

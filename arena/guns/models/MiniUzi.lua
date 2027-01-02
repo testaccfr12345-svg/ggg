@@ -1,0 +1,14 @@
+return {
+	source = "MINI UZI, COLLAPSED STOCK", name = "MiniUzi", size = { 0.325, 1.09994, 1.525 },
+	parts = {
+		{ sm = { offset = { 0, 0, 0 }, type = "FileMesh", id = "rbxassetid://5095316879", tex = "", scale = { 0.0165, 0.0165, 0.0165 }, vc = { 1, 1, 1 } }, c = "424143", class = "Part", cf = { -0.0125, 0.48747, -0.16, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, rf = 0, m = "Plastic", s = { 0.15, 0.075, 0.345 }, t = 0, n = "P1" },
+		{ sm = { offset = { 0, 0, 0 }, type = "FileMesh", id = "rbxassetid://4951531299", tex = "", scale = { 3.5, 3.5, 3.5 }, vc = { 1, 1, 1 } }, c = "454447", class = "Part", cf = { -0.0125, 0.11248, 0.31249, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, rf = 0, m = "Plastic", s = { 0.3, 0.125, 0.1 }, t = 0, n = "P2" },
+		{ sm = { offset = { 0, 0, 0 }, type = "FileMesh", id = "rbxassetid://5095309205", tex = "", scale = { 0.015, 0.015, 0.015 }, vc = { 1, 1, 1 } }, c = "555457", class = "Part", cf = { 0, 0.39747, 0.075, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, rf = 0, m = "Plastic", s = { 0.18, 0.15, 0.45 }, t = 0, n = "P3" },
+		{ sm = { offset = { 0, 0, 0 }, type = "FileMesh", id = "rbxassetid://4951514570", tex = "", scale = { 3.5, 3.5, 3.5 }, vc = { 1, 1, 1 } }, c = "4a494b", class = "Part", cf = { 0.0125, -0.13747, 0.21252, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, rf = 0, m = "Plastic", s = { 0.1, 0.825, 0.15 }, t = 0, n = "P4" },
+		{ sm = { offset = { 0, 0, 0 }, type = "FileMesh", id = "rbxassetid://4951522273", tex = "", scale = { 3.5, 3.5, 3.5 }, vc = { 1, 1, 1 } }, c = "454447", class = "Part", cf = { -0.0125, 0.16249, 0.0375, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, rf = 0, m = "Plastic", s = { 0.3, 0.125, 0.1 }, t = 0, n = "P5" },
+		{ sm = { offset = { 0, 0, 0 }, type = "FileMesh", id = "rbxassetid://5095271850", tex = "", scale = { 0.03, 0.03, 0.03 }, vc = { 1, 1, 1 } }, c = "3c3c3d", class = "Part", cf = { -0.0125, 0.17497, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, rf = 0, m = "Plastic", s = { 0.1, 0.75, 1.525 }, t = 0, n = "P6" },
+		{ sm = { offset = { 0, 0, 0 }, type = "FileMesh", id = "rbxassetid://5095292878", tex = "", scale = { 0.0225, 0.0225, 0.0225 }, vc = { 1, 1, 1 } }, c = "3c3c3d", class = "Part", cf = { 0.05, 0.27497, 0.18749, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, rf = 0, m = "Plastic", s = { 0.125, 0.3, 1.15 }, t = 0, n = "P7" },
+		{ sm = { offset = { 0, 0, 0 }, type = "FileMesh", id = "rbxassetid://5095284863", tex = "", scale = { 0.0165, 0.0165, 0.0165 }, vc = { 1, 1, 1 } }, c = "2f2f30", class = "Part", cf = { -0.0125, 0.28748, -0.31, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, rf = 0, m = "Plastic", s = { 0.15, 0.125, 0.345 }, t = 0, n = "P8" },
+		{ sm = { offset = { 0, 0, 0 }, type = "FileMesh", id = "rbxassetid://5095296898", tex = "", scale = { 0.015, 0.015, 0.015 }, vc = { 1, 1, 1 } }, c = "2f2f30", class = "Part", cf = { 0.125, -3e-05, -0.3875, 1, 0, 0, 0, 1, 0, 0, 0, 1 }, rf = 0, m = "Plastic", s = { 0.075, 0.4, 0.1 }, t = 0, n = "P9" },
+	},
+}

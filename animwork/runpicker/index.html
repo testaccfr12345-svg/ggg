@@ -1,0 +1,116 @@
+<title>Low ready run picker</title>
+<meta name="claude:search" content="A first-person 3D preview of an AKM viewmodel running in low ready. Pick one of six run-motion presets, toggle running on and off, and fine-tune pose and bob sliders; the exact numbers show under the view. Looks like a game viewport with a control panel below.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool
+   IDEA a game dev's animation preview window
+   PICTURE the live first-person viewport, 16:9
+   COLOUR night #16191c, steel panels, white ink, alarm red accent
+   TYPE Inter Tight + Inter
+   LAYOUT viewport across the top, presets then sliders below; phone stacks the same */
+:root{color-scheme:dark;--bg:#16191c;--panel:#1f2328;--edge:#2e343b;--ink:#eef1f3;--dim:#9aa3ab;--acc:#e8251a}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding-block:16px 32px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font:600 clamp(22px,3vw,32px)/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+.view{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--edge)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:10px;top:8px;font:600 13px "Inter Tight",sans-serif;background:#000a;padding:4px 8px;border-radius:6px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{font:600 14px "Inter Tight",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#4a525b}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#runb{margin-left:auto}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 20px;margin-top:14px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px}
+.sl label{display:grid;grid-template-columns:7.5em 1fr 4.2em;gap:8px;align-items:center;font-size:13px;color:var(--dim)}
+.sl output{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.code{margin-top:12px;background:#0e1013;border:1px solid var(--edge);border-radius:8px;padding:10px 12px;font:13px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:#cfd6dc}
+.note{color:var(--dim);font-size:13px;margin-top:8px}
+</style>
+<div class="wrap">
+<h1>Low ready run: pick one</h1>
+<div class="view" id="view"><div id="load">Loading gun...</div><div class="hud" id="hud"></div></div>
+<div class="row" id="presets"></div>
+<div class="row"><button id="runb" class="on">Running</button></div>
+<div class="sl" id="sliders"></div>
+<div class="code" id="code"></div>
+<p class="note">Exact rig and hold from the game, FOV 80. Tap Running to see it ease in and out. Tell me the preset number, or send a screenshot of the numbers if you tweak.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const LOW=[-14,8,-6,-0.02,-0.035,0.03],DEEP=[-22,12,-8,-0.02,-0.06,0.04];
+const PRE=[
+ ['1 Subtle',LOW,2.8,.012,.008,.6,.6,.8],
+ ['2 Weighty',LOW,2.6,.02,.012,1.2,1.0,1.5],
+ ['3 Rotation only',LOW,2.8,.005,0,1.5,1.5,2.0],
+ ['4 Deep low ready',DEEP,2.8,.012,.008,.6,.6,.8],
+ ['5 Barely',LOW,2.8,.006,.004,.3,.3,.4],
+ ['6 Shoulder sway',LOW,2.7,.01,.02,.6,1.5,1.0]];
+const SL=[['pitch','Pose pitch',-35,5,1],['yaw','Pose yaw',-10,25,1],['roll','Pose roll',-20,10,1],['dy','Pose drop',-0.12,0.02,0.005],
+ ['cad','Steps / sec',1.8,3.6,0.05],['vy','Up-down',0,0.05,0.001],['vx','Side-side',0,0.05,0.001],
+ ['pb','Nose bob (deg)',0,3,0.05],['yb','Nose sway (deg)',0,3,0.05],['rb','Roll sway (deg)',0,4,0.05]];
+const P={};let cur=0,running=true;
+function setPreset(i){const p=PRE[i];cur=i;P.pitch=p[1][0];P.yaw=p[1][1];P.roll=p[1][2];P.dx=p[1][3];P.dy=p[1][4];P.dz=p[1][5];
+ [P.cad,P.vy,P.vx,P.pb,P.yb,P.rb]=p.slice(2);syncUI();}
+const pr=document.getElementById('presets'),sl=document.getElementById('sliders');
+PRE.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>setPreset(i);pr.appendChild(b)});
+SL.forEach(([k,l,a,b,s])=>{const L=document.createElement('label');L.innerHTML=`<span>${l}</span><input type=range id="s_${k}" min=${a} max=${b} step=${s}><output id="o_${k}"></output>`;sl.appendChild(L);
+ L.querySelector('input').oninput=e=>{P[k]=+e.target.value;cur=-1;syncUI(true)}});
+const fmt=(k,v)=>Math.abs(v)<1&&k!=='pitch'&&k!=='yaw'&&k!=='roll'?v.toFixed(3):(+v).toFixed(2).replace(/\.?0+$/,'');
+function syncUI(fromSlider){[...pr.children].forEach((b,i)=>b.classList.toggle('on',i===cur));
+ SL.forEach(([k])=>{if(!fromSlider)document.getElementById('s_'+k).value=P[k];document.getElementById('o_'+k).textContent=fmt(k,P[k])});
+ document.getElementById('hud').textContent=cur>=0?PRE[cur][0]:'Custom';
+ document.getElementById('code').textContent=`${cur>=0?PRE[cur][0]:'Custom'}: pose ${P.pitch},${P.yaw},${P.roll} drop ${P.dy} | steps ${P.cad} | updown ${P.vy} side ${P.vx} | nose ${P.pb} sway ${P.yb} roll ${P.rb}`;}
+const rb=document.getElementById('runb');rb.onclick=()=>{running=!running;rb.classList.toggle('on',running);rb.textContent=running?'Running':'Standing'};
+setPreset(0);
+
+const view=document.getElementById('view');
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.autoClear=false;view.prepend(R.domElement);
+R.outputEncoding=THREE.sRGBEncoding;
+const world=new THREE.Scene();world.background=new THREE.Color(0x9fc4e8);world.fog=new THREE.Fog(0xb8cde0,40,160);
+const wcam=new THREE.PerspectiveCamera(80,16/9,0.1,400);
+const vs=new THREE.Scene();const vcam=new THREE.PerspectiveCamera(80,16/9,0.02,20);
+for(const s of [world,vs]){s.add(new THREE.HemisphereLight(0xdfe8f5,0x5a4a3a,1.15));const d=new THREE.DirectionalLight(0xfff1dc,0.9);d.position.set(3,8,2);s.add(d)}
+const tc=document.createElement('canvas');tc.width=tc.height=256;const g=tc.getContext('2d');g.fillStyle='#6b5a45';g.fillRect(0,0,256,256);
+for(let i=0;i<900;i++){g.fillStyle=`rgba(${40+Math.random()*60|0},${35+Math.random()*40|0},25,.25)`;g.fillRect(Math.random()*256,Math.random()*256,3,3)}
+g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=3;g.strokeRect(0,0,256,256);
+const tex=new THREE.CanvasTexture(tc);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(40,200);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(160,800),new THREE.MeshLambertMaterial({map:tex}));floor.rotation.x=-Math.PI/2;world.add(floor);
+const props=[];const pm=new THREE.MeshLambertMaterial({color:0x8a7f72}),cm=new THREE.MeshLambertMaterial({color:0xc07a3a});
+for(let i=0;i<14;i++){for(const sx of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(2,14,2),pm);p.position.set(sx*9,7,-i*12);world.add(p);props.push(p)}
+ const c=new THREE.Mesh(new THREE.BoxGeometry(2.5,2.5,2.5),cm);c.position.set((i%2?-1:1)*(4+(i*7%3)),1.25,-i*12-6);world.add(c);props.push(c)}
+const vm=new THREE.Group();vm.matrixAutoUpdate=false;vs.add(vm);
+const MAT={Metal:[0.45,0.2],Wood:[0.75,0],SmoothPlastic:[0.6,0]};
+fetch('vm.json').then(r=>r.json()).then(d=>{
+ const b2u=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+ const V=new Float32Array(b2u(d.v)),I=new Uint32Array(b2u(d.i));
+ for(const p of d.g){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(V.slice(p.v0*3,(p.v0+p.vn)*3),3));
+  geo.setIndex(new THREE.BufferAttribute(I.slice(p.i0,p.i0+p.in),1));geo.computeVertexNormals();
+  const m=MAT[p.m]||[0.6,0];const c=new THREE.Color().setRGB(...p.c).convertSRGBToLinear();
+  vm.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:m[0],metalness:m[1],side:THREE.DoubleSide})))}
+ document.getElementById('load').remove()});
+
+const PV=new THREE.Vector3(0.29,-0.54,-0.36),D=Math.PI/180;
+function piv(rx,ry,rz,dx=0,dy=0,dz=0){const r=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx*D,ry*D,rz*D,'XYZ'));
+ return new THREE.Matrix4().makeTranslation(PV.x+dx,PV.y+dy,PV.z+dz).multiply(r).multiply(new THREE.Matrix4().makeTranslation(-PV.x,-PV.y,-PV.z))}
+const TILT=piv(-1,-5,0).multiply(piv(0,0,-5)),TI=TILT.clone().invert();
+let run=1,gait=0,z=0,last=performance.now();
+function resize(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);wcam.aspect=vcam.aspect=w/h;wcam.updateProjectionMatrix();vcam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(view);resize();
+function frame(t){const dt=Math.min((t-last)/1000,0.05);last=t;
+ const tg=running?1:0;run+=(tg-run)*Math.min(1,dt*(tg>run?5:9));const lr=run*run*(3-2*run);
+ gait+=dt*P.cad*run;z-=dt*16*run;wcam.position.set(0,4.5,z);
+ for(const p of props){if(p.position.z>z+10)p.position.z-=168}
+ floor.position.z=z-300;
+ const s=gait%1,A=lr,pi=Math.PI;
+ const B=piv(-P.pb*A*Math.cos(2*pi*(s-0.15)),P.yb*A*Math.sin(pi*gait+0.3),P.rb*A*Math.sin(pi*gait),P.vx*A*Math.sin(pi*gait),-P.vy*A*Math.cos(2*pi*(s-0.1)),0);
+ const LO=piv(P.pitch*lr,P.yaw*lr,P.roll*lr,P.dx*lr,P.dy*lr,P.dz*lr);
+ vm.matrix.copy(TILT).multiply(B).multiply(LO).multiply(TI);
+ R.clear();R.render(world,wcam);R.clearDepth();R.render(vs,vcam);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>

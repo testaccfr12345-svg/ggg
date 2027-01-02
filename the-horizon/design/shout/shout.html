@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:PH;src:url(PatrickHand-Regular.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:700px;background:#101513;font-family:PH;color:#EDE8DC;padding:16px 16px 20px}
+h2{font-weight:400;font-size:25px;line-height:30px;margin:0 0 8px 2px}
+.s{width:667px;height:375px;position:relative;overflow:hidden;margin-bottom:18px;border-radius:14px}
+.bg{position:absolute;background-size:cover}
+.b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:rgba(16,21,19,.5);box-shadow:inset 0 0 0 1px rgba(237,232,220,.25);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.b svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.b.on{box-shadow:inset 0 0 0 1px #EDE8DC;background:rgba(16,21,19,.54)}
+.t{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 9px rgba(0,0,0,.38)}
+.th{position:absolute;width:46px;height:46px;border-radius:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}
+</style><body><script>
+const I={Jump:'<path d="M12 21V3M5 10l7-7 7 7"/>',
+Sprint:'<circle cx="15.5" cy="4" r="2.1"/><path d="M4.5 9.5l4-2.3 5 1.3-2.8 5.2 4 2.6-.8 5M10.7 13.7l-2 3.6H4M13.5 8.5l2.3 3.2 3.7-.6"/>',
+Crouch:'<circle cx="15" cy="4.6" r="2.3"/><path d="M12.8 8.2L7 13.4l7 .3-1.3 6.6M7 13.4l-1 6.9H3.4M12.8 8.2l1.6 3 3.6.3"/>',
+Shout:'<ellipse cx="12" cy="12" rx="7" ry="9.300"/><path d="M6.300 8h11.400M7.400 17c1.500-2.600 7.700-2.600 9.200 0"/>'};
+const el=(p,c,s,h)=>{const e=document.createElement('div');e.className=c;Object.assign(e.style,s);if(h!=null)e.innerHTML=h;p.append(e);return e};
+const btn=(p,n,x,y,d,on)=>{const k=d/(n=='Jump'?70:48),i=(n=='Jump'?25:17)*k,f=(n=='Jump'?20:15)*k*.98;return el(p,'b'+(on?' on':''),{left:x+'px',top:y+'px',width:d+'px',height:d+'px'},`<svg width=${i} height=${i} viewBox="0 0 24 24">${I[n]}</svg><span style="font-size:${f}px;line-height:${f*.95}px;margin-top:${1.5*k}px">${n}</span>`)};
+const SX=537,SY=283;
+const hud=(p,on)=>{btn(p,'Jump',619,329,70);btn(p,'Sprint',600,242,58);btn(p,'Crouch',543,347,54);btn(p,'Shout',SX,SY,54,on)};
+const txt=(p,s,x,y,z,o,a)=>el(p,'t',{left:x+'px',top:y+'px',fontSize:z+'px',lineHeight:z+'px',opacity:o??1,...(a||{})},s);
+const c=document.createElement('canvas').getContext('2d');
+function pull(p,w,x0,y0,x1,y1,z0,z1,sag){ // letters from (x0,y0) to (x1,y1), size z0 to z1
+ const n=w.length,L=Math.hypot(x1-x0,y1-y0),ws=[];let sum=0;
+ for(let i=0;i<n;i++){const z=z0+(z1-z0)*(i/(n-1));c.font=z+'px PH';const a=c.measureText(w[i]).width;ws.push([z,a]);sum+=a}
+ const gap=(L-sum)/(n-1);let d=0;
+ ws.forEach(([z,a],i)=>{const k=(d+a/2)/L;d+=a+gap;txt(p,w[i],x0+(x1-x0)*k,y0+(y1-y0)*k-Math.sin(k*Math.PI)*sag,z)})}
+const scene=(title,img,st)=>{el(document.body,'',{},`<h2>${title}</h2>`);const s=el(document.body,'s',{});el(s,'bg',{backgroundImage:`url(${img})`,...st});return s};
+document.fonts.load('20px PH').then(()=>{
+ const A={left:'-74px',top:'-34px',width:'760px',height:'427.5px'};
+ let p=scene('1. Hold Shout','a.png',A);hud(p,1);
+ [['Run',190],['Come',160],['Help',130],['Food',97]].forEach(([w,a])=>{const r=a*Math.PI/180;txt(p,w,SX+Math.cos(r)*112,SY-Math.sin(r)*100,30)});
+ el(p,'th',{left:SX+'px',top:SY+'px'});txt(p,'Milo',MX,MY,17);
+ p=scene('2. Pull a word. The longer you pull, the further it goes','a.png',A);hud(p,1);
+ pull(p,'Ruuuuuun',390,206,506,262,62,21,4);
+ el(p,'th',{left:'372px',top:'196px'});txt(p,'Milo hears you',MX,MY,17);
+ p=scene('3. Milo\u2019s screen. It comes from the side you are on','b.png',{left:0,top:0,width:'667px',height:'375px'});hud(p,0);
+ pull(p,'Ruuuuuun',472,144,640,112,22,66,4);
+ txt(p,'Raj, 21 studs',640,158,19,1,{transform:'translate(-100%,-50%)'});
+ document.title='ok'});
+const MX=286,MY=117;
+</script>

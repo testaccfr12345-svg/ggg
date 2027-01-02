@@ -1,0 +1,38 @@
+-- THE HIT: words and faces of the film LIGHT (ReplicatedStorage.Subs), made by film/lab/write.py. Do not type in here
+-- words: from, until (at the latest), line in M1_Words (a caption: LIGHT_Data), who speaks (his mouth moves), where: "head" = only in your memory, "caption" = the big words
+return {
+	words = {
+		{ 1, 1.95, "M1_MARCO_01", nil, nil },
+		{ 6, 8.2, "M1_MARCO_02", "marco", nil },
+		{ 17.8, 20.2, "M1_MARCO_03", "marco", nil },
+		{ 29.3, 31.7, "M1_VARGO_01", "vargo", nil },
+		{ 32.4, 35, "M1_MARCO_04", "marco", nil },
+		{ 38.1, 39.7, "M1_MARCO_05", "marco", nil },
+		{ 42.4, 43.8, "M1_VARGO_02", "vargo", nil },
+		{ 44.2, 45.7, "M1_VARGO_03", "vargo", nil },
+		{ 64.55, 66.35, "M1_MARCO_06", "marco", nil },
+		{ 67.25, 68.85, "M1_MARCO_07", "marco", nil },
+		{ 99.05, 100.65, "M1_MARCO_08", nil, "head" },
+		{ 106.55, 109.25, "L_C1", nil, "caption" },
+	},
+	faces = { -- film second, who, eyes, mouth. it stays until his next line. shut = a blink, he opens again with the line after it
+		{ 0, "driver", "open", "rest" },
+		{ 0, "heavy", "narrow", "rest" },
+		{ 0, "marco", "open", "rest" },
+		{ 0, "vargo", "open", "hard" },
+		{ 0, "you", "open", "rest" },
+		{ 5.4, "marco", "narrow", "rest" },
+		{ 6.05, "marco", "shut", "rest" },
+		{ 6.17, "marco", "open", "rest" },
+		{ 12.05, "marco", "shut", "rest" },
+		{ 12.18, "marco", "worry", "hard" },
+		{ 18.5, "marco", "shut", "rest" },
+		{ 18.62, "marco", "worry", "hard" },
+		{ 34.1, "marco", "shut", "rest" },
+		{ 34.22, "marco", "worry", "hard" },
+		{ 66.3, "marco", "shut", "rest" },
+		{ 66.42, "marco", "worry", "rest" },
+		{ 66.95, "marco", "shut", "rest" },
+		{ 67.07, "marco", "open", "rest" },
+	},
+}

@@ -1,0 +1,30 @@
+{
+ "who": "GUARD_C_3",
+ "about": "guard, hood down: shaved head, ring in the brow line, goatee",
+ "skin": [128, 88, 62],
+ "face": {"seed": 252, "ew": 0.086, "eh": 0.086, "tilt": 0.08, "lid": 0.024, "brow": 0.024, "bcol": [24, 20, 19], "bin": 0.044, "bmid": 0.06, "bout": 0.054, "beard": "goatee", "beardcol": [26, 22, 21], "mouth": 0.215, "bend": 0.02},
+ "hair": {"style": "shaved", "color": [24, 21, 20]},
+ "wear": [
+  {"type": "hoodie", "color": [46, 52, 66]}
+ ],
+ "bottom": {"type": "work", "color": [56, 56, 54]},
+ "shoes": {"type": "boots", "color": [40, 36, 34], "sole": [24, 22, 21], "worn": 0.5},
+ "build": {
+  "fbx": "GUARD_C_3.fbx",
+  "textures": {"C": "GUARD_C_3_C.png", "N": "GUARD_C_3_N.png", "R": "GUARD_C_3_R.png", "F": "GUARD_C_3_F.png"},
+  "triangles": 4060,
+  "pixels_per_stud": 168,
+  "hide": ["Torso", "Left Leg", "Right Leg"],
+  "pieces": {
+   "Clothes_Torso": {"block": "Torso", "size": [1.999, 2.0999, 1.197], "offset": [0.0, 0.0501, 0.0205], "triangles": 944},
+   "Clothes_LeftLeg": {"block": "Left Leg", "size": [1.0518, 1.9998, 1.104], "offset": [-0.0261, 0.0, 0.0], "triangles": 1106},
+   "Clothes_RightLeg": {"block": "Right Leg", "size": [1.0518, 1.9998, 1.104], "offset": [0.0261, 0.0, 0.0], "triangles": 1106},
+   "Clothes_LeftArm": {"block": "Left Arm", "size": [1.0291, 1.7434, 1.0585], "offset": [-0.0147, 0.1517, 0.0], "triangles": 230},
+   "Clothes_RightArm": {"block": "Right Arm", "size": [1.0291, 1.7434, 1.0585], "offset": [0.0147, 0.1517, 0.0], "triangles": 230},
+   "Hair": {"block": "Head", "size": [1.2077, 0.8766, 1.1836], "offset": [0.0, 0.1687, 0.012], "triangles": 384},
+   "Skin_LeftArm": {"block": "Left Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30},
+   "Skin_RightArm": {"block": "Right Arm", "skin": true, "size": [0.995, 0.336, 0.995], "offset": [0.0, -0.828, 0.0], "triangles": 30}
+  },
+  "soft": true
+ }
+}

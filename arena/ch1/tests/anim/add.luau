@@ -1,0 +1,1 @@
+local fs,roblox,args=require("@lune/fs"),require("@lune/roblox"),require("@lune/process").args local g=roblox.deserializePlace(fs.readFile(args[1])) local s=roblox.Instance.new("LocalScript") s.Name="Rec" s.Source=fs.readFile(args[2]) s.Parent=g:FindFirstChild("StarterPlayer"):FindFirstChild("StarterPlayerScripts") fs.writeFile(args[3],roblox.serializePlace(g))

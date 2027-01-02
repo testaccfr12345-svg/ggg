@@ -1,0 +1,122 @@
+<title>HUD Pick and Armor Hover</title>
+<meta name="claude:search" content="Design options for a mobile Roblox survival game: how the picked element looks in the HUD layout editor, and how an equipment slot reacts while armor is dragged over it. Dark game panels, hand-written font, looping previews, lettered options to pick from.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
+<style>
+/* VOICE everyday, game UI review
+   IDEA the game's own HUD and inventory, drawn in its real colours so options read like screenshots
+   PICTURE per option a phone-shaped stage (HUD editor) or the equipment row (armor drag loop)
+   COLOUR game panel #101513, cream #EDE8DC, accent yellow #E9B949
+   TYPE Patrick Hand only (the game font)
+   LAYOUT two sections, cards in a 3-column grid on laptop, 1 column on phone */
+:root{color-scheme:dark;--page:#0d110f;--card:#151a18;--panel:#1d2220;--slot:#2a302d;--ink:#EDE8DC;--soft:rgba(237,232,220,.62);--gold:#E9B949;--hand:'Patrick Hand','Comic Sans MS',cursive}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--page);color:var(--ink);font-family:var(--hand);margin:0;padding-block:20px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-weight:400;font-size:38px;line-height:1.05;margin:0}
+h2{font-weight:400;font-size:28px;margin:22px 0 0}
+p{margin:0;color:var(--soft);font-size:17px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.name{font-size:24px}.sub{font-size:16px;color:var(--soft)}
+.stage{position:relative;aspect-ratio:896/414;border-radius:14px;overflow:hidden;background:linear-gradient(#5b6b70,#3a4648 60%,#6b5a48)}
+.stage .floor{position:absolute;inset:55% 0 0 0;background:linear-gradient(#5d5548,#463f35)}
+.btn{position:absolute;border-radius:50%;background:rgba(20,22,22,.55);box-shadow:inset 0 0 0 1.5px rgba(237,232,220,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(237,232,220,.9);font-size:clamp(8px,1.4vw,14px);transform:translate(-50%,-50%)}
+.btn b{font-weight:400;font-size:1.6em;line-height:.8}
+.dash{position:absolute;border:1.5px dashed rgba(237,232,220,.5);border-radius:50%;transform:translate(-50%,-50%)}
+.dash.sq{border-radius:6px}
+.hb{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);display:flex;gap:.6%;width:42%}
+.hb i{flex:1;aspect-ratio:1;background:rgba(20,22,22,.6);border-radius:4px}
+.health{position:absolute;left:8%;bottom:5%;width:17%;display:flex;flex-direction:column;gap:6%}
+.health i{height:6px;border-radius:3px}
+.chip{position:absolute;transform:translate(-50%,-100%);font-size:clamp(9px,1.3vw,13px);white-space:nowrap;padding:1px 8px;border-radius:999px}
+.corner{position:absolute;width:16%;height:16%;border-color:var(--ink);border-style:solid;border-width:0}
+.panelbar{position:absolute;top:3%;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:rgba(16,21,19,.85);padding:3px;border-radius:9px;font-size:clamp(8px,1.2vw,12px)}
+.panelbar span{padding:1px 8px;border-radius:6px}
+.panelbar .on{background:var(--gold);color:#1b1a14}
+.eqstage{position:relative;border-radius:14px;background:var(--panel);padding:12px 12px 16px;overflow:hidden}
+.lab{font-size:16px;color:var(--soft);margin-bottom:6px}
+.eq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.slot{position:relative;aspect-ratio:1/.75;border-radius:9px;background:var(--slot);box-shadow:inset 0 0 0 1px rgba(237,232,220,.12);overflow:hidden}
+.slot .sil{position:absolute;left:50%;top:12%;width:42%;transform:translateX(-50%);opacity:.32}
+.slot .itm{position:absolute;left:50%;top:6%;width:58%;transform:translateX(-50%);opacity:0}
+.slot .fill{position:absolute;inset:0;background:linear-gradient(to top,rgba(237,232,220,.21),rgba(237,232,220,0) 75%);opacity:0}
+.slot span{position:absolute;bottom:5%;left:0;right:0;text-align:center;font-size:clamp(9px,1.3vw,13px);color:var(--soft)}
+.bp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:10px}
+.bp div{aspect-ratio:1;border-radius:7px;background:var(--slot)}
+.drag{position:absolute;width:15%;pointer-events:none;z-index:5;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.foot{font-size:15px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.drag{display:none}}
+</style>
+<div class="wrap">
+<h1>HUD pick + armor hover</h1>
+<p>Two picks. Send a letter for each. The half-cut Jump ring and the "Left Selected" overlapping the tabs get fixed in every option.</p>
+
+<h2>1. Picked thing in the HUD editor</h2>
+<p>Jump is picked. Others keep the dashed outline so you see what can move.</p>
+<div class="grid" id="hud"></div>
+
+<h2>2. Dragging armor onto its slot</h2>
+<p>No yellow outline, the slot picture never disappears, nothing sits on the "Equipment" text.</p>
+<div class="grid" id="arm"></div>
+<p class="foot">Previews loop: pick up the helmet from the backpack, hover the Helmet slot, drop.</p>
+</div>
+<script>
+{
+const HUD=[
+ {n:'A. Corner brackets',s:'Four cream corners hug the picked button and a small name tag sits above it.'},
+ {n:'B. Soft fill',s:'Picked button gets a solid cream ring and the game\'s white bottom glow, like a picked slot.'},
+ {n:'C. Moving dashes',s:'The dashed ring turns yellow and slowly runs around the picked button. Yellow name tag.'}
+];
+const P={jump:[88.5,78,15.6],sprint:[86.4,51,12.9],crouch:[77.7,86.5,12]};
+function hud(k){
+ const [jx,jy,jd]=P.jump;let s='<div class="floor"></div><div class="panelbar"><span class="on">Buttons</span><span>Raft</span></div>';
+ s+='<div class="health"><i style="background:#c4553f;width:80%"></i><i style="background:#d9a24a;width:100%"></i><i style="background:#5b9bd0;width:100%"></i></div><div class="dash sq" style="left:16.5%;top:83%;width:20%;height:22%"></div>';
+ s+='<div class="hb">'+'<i></i>'.repeat(7)+'</div><div class="dash sq" style="left:50%;top:91%;width:46%;height:16%"></div>';
+ for(const [nm,[x,y,d]] of Object.entries(P)){const lbl=nm[0].toUpperCase()+nm.slice(1);const ic=nm=='jump'?'&#8593;':nm=='sprint'?'&#187;':'&#8964;';
+  s+=`<div class="btn" style="left:${x}%;top:${y}%;width:${d}%;aspect-ratio:1"><b>${ic}</b>${lbl}</div>`;
+  if(nm!='jump')s+=`<div class="dash" style="left:${x}%;top:${y}%;width:${d+3}%;aspect-ratio:1"></div>`;}
+ const W=jd+4;
+ if(k==0){const c=[['left','top'],['right','top'],['left','bottom'],['right','bottom']];
+  s+=`<div style="position:absolute;left:${jx}%;top:${jy}%;width:${W}%;aspect-ratio:1;transform:translate(-50%,-50%)">`+c.map(([h,v])=>`<div class="corner" style="${h}:0;${v}:0;border-${h}-width:2.5px;border-${v}-width:2.5px;border-${v}-${h}-radius:6px"></div>`).join('')+'</div>';
+  s+=`<div class="chip" style="left:${jx}%;top:${jy-W*1.2}%;background:rgba(16,21,19,.85);color:var(--ink)">Jump 100%</div>`}
+ if(k==1){s+=`<div style="position:absolute;left:${jx}%;top:${jy}%;width:${W-1}%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 2px var(--ink);background:linear-gradient(to top,rgba(237,232,220,.28),rgba(237,232,220,0) 75%)"></div>`;
+  s+=`<div class="chip" style="left:${jx}%;top:${jy-W*1.2}%;background:var(--ink);color:#1b1a14">Jump</div>`}
+ if(k==2){s+=`<svg class="run" style="position:absolute;left:${jx}%;top:${jy}%;width:${W}%;aspect-ratio:1;transform:translate(-50%,-50%);overflow:visible" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="#E9B949" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round"><animate attributeName="stroke-dashoffset" from="0" to="-32" dur="1.2s" repeatCount="indefinite"/></circle></svg>`;
+  s+=`<div class="chip" style="left:${jx}%;top:${jy-W*1.2}%;background:var(--gold);color:#1b1a14">Jump</div>`}
+ return s}
+document.getElementById('hud').innerHTML=HUD.map((o,k)=>`<div class="card"><div class="stage">${hud(k)}</div><div class="name">${o.n}</div><div class="sub">${o.s}</div></div>`).join('');
+
+const SIL='<svg viewBox="0 0 24 24" fill="none" stroke="#EDE8DC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16a8 8 0 0 1 16 0v2H4z"/><path d="M9 18v-4h6v4"/></svg>';
+const HELM='<svg viewBox="0 0 64 64"><path d="M10 40 Q10 12 32 12 Q54 12 54 40 L54 48 L42 48 L42 38 L22 38 L22 48 L10 48 Z" fill="#8f969d" stroke="#2b3036" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 13 L32 37" stroke="#5d646c" stroke-width="3"/><path d="M14 30 Q32 22 50 30" stroke="#b9c0c6" stroke-width="2" fill="none"/></svg>';
+const NAMES=['Helmet','Chestplate','Leggings','Boots','Gloves'];
+const ARM=[
+ {n:'A. Swap preview',s:'The slot shows your helmet in full colour with the soft white bottom glow. The grey outline picture comes back if you move away.'},
+ {n:'B. Word changes',s:'A faded helmet sits over the grey picture, and the slot name turns yellow and says "Equip". Nothing else changes.'},
+ {n:'C. Lift',s:'The slot grows a little with the white bottom glow, faded helmet over the grey picture.'}
+];
+const box=document.getElementById('arm');const cards=[];
+ARM.forEach((o,k)=>{const c=document.createElement('div');c.className='card';
+ c.innerHTML=`<div class="eqstage"><div class="lab">Equipment</div><div class="eq">${NAMES.map(n=>`<div class="slot"><div class="fill"></div><div class="sil">${SIL}</div><div class="itm">${HELM}</div><span>${n}</span></div>`).join('')}</div><div class="lab" style="margin-top:10px">Backpack</div><div class="bp">${'<div></div>'.repeat(6)}</div><div class="drag">${HELM}</div></div><div class="name">${o.n}</div><div class="sub">${o.s}</div>`;
+ box.appendChild(c);const st=c.querySelector('.eqstage');cards.push({k,st,drag:c.querySelector('.drag'),slot:c.querySelector('.slot'),home:c.querySelectorAll('.bp div')[2]})});
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const LOOP=4.2,t0=performance.now();
+function rel(el,st){const a=el.getBoundingClientRect(),b=st.getBoundingClientRect();return{x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2,w:a.width}}
+function frame(now){const t=((now-t0)/1000)%LOOP;
+ cards.forEach(c=>{const A=rel(c.home,c.st),B=rel(c.slot,c.st);const w=A.w*.95;c.drag.style.width=w+'px';
+  let p=0;if(t>=.6&&t<1.9)p=ease((t-.6)/1.3);else if(t>=1.9)p=1;
+  const hover=t>=1.75&&t<3.1,done=t>=3.1;
+  const x=A.x+(B.x-A.x)*p,y=A.y+(B.y-A.y)*p-Math.sin(p*Math.PI)*A.w*.6;
+  c.drag.style.left=(x-w/2)+'px';c.drag.style.top=(y-w/2-(t>=.6&&!done?8:0))+'px';c.drag.style.opacity=done||t<.6?0:1;
+  c.home.innerHTML=t<.6?`<div style="padding:12%">${HELM}</div>`:'';
+  const s=c.slot,fill=s.querySelector('.fill'),sil=s.querySelector('.sil'),itm=s.querySelector('.itm'),lab=s.querySelector('span');
+  fill.style.opacity=0;sil.style.opacity=.32;itm.style.opacity=0;lab.textContent='Helmet';lab.style.color='';s.style.transform='';s.style.transition='transform .12s';
+  if(hover){
+   if(c.k==0){fill.style.opacity=1;sil.style.opacity=0;itm.style.opacity=1}
+   if(c.k==1){itm.style.opacity=.4;lab.textContent='Equip';lab.style.color='var(--gold)'}
+   if(c.k==2){fill.style.opacity=1;itm.style.opacity=.4;s.style.transform='scale(1.06)'}}
+  if(done){sil.style.opacity=0;itm.style.opacity=1}
+ });requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>

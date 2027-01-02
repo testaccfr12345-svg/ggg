@@ -1,0 +1,29 @@
+const fs=require('fs'),{chromium}=require('playwright');const S='/tmp/claude-0/s/616169558719/scratchpad/gift/';const b=(f,m)=>`data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
+const F=b('/home/user/ggg/the-horizon/design/objectives/PatrickHand-Regular.ttf','font/ttf'),BG=b('/tmp/claude-0/s/616169558719/scratchpad/gender/bg_photo.jpg','image/jpeg'),IC=b(S+'creative.png','image/png'),H=i=>b(S+'h/'+i+'.png','image/png');
+const Y='#E9B949',C='#EDE8DC',D='#1B1A14';
+const css=`@font-face{font-family:PH;src:url(${F})}*{box-sizing:border-box;margin:0;padding:0}body{background:#14161a;font-family:PH;color:${C};width:1040px;padding:20px}
+.cap{font-size:25px;line-height:30px;margin:0 0 8px 2px}.cap b{font-weight:400;color:${Y};margin-right:9px}
+.v{position:relative;width:1000px;height:562px;overflow:hidden;border-radius:12px;margin-bottom:22px}.s{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transform:scale(.78125);background:#0b0d0c}
+.bg{position:absolute;inset:0;background:url(${BG}) center/cover}.sh{position:absolute;inset:0;background:rgba(6,9,8,.55)}
+.a{position:absolute}.p{position:absolute;background:rgba(16,21,19,.72);border-radius:18px}.t{position:absolute;white-space:nowrap}
+.row{position:absolute;background:rgba(255,255,255,.06);border-radius:12px;width:381px;height:76px;overflow:hidden}
+.row.on:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(237,232,220,.35),rgba(237,232,220,0) 75%)}
+.av{position:absolute;left:14px;top:12px;width:52px;height:52px;border-radius:26px;background:#3a433f center/cover;display:flex;align-items:center;justify-content:center;font-size:27px;color:${D}}
+.dot{position:absolute;left:50px;top:48px;width:20px;height:20px;border-radius:10px;background:${Y};border:3px solid #1a211f}
+.btn{position:absolute;border-radius:12px;display:flex;align-items:center;justify-content:center}`;
+const t=(x,y,s,str,o='')=>`<div class="t" style="left:${x}px;top:${y}px;font-size:${s}px;line-height:${s}px;${o}">${str}</div>`;
+const PEOPLE=[['builderman','builderman',156,1],['Shedletsky','Shedletsky',261,1],['Milo','milo_builds','#E9B949',1],['Nova','novaaa22','#8EC9EA',0],['Roblox','Roblox',1,0],['DragonSlayerXx','xX_DragonSlayer_Xx','#9CCB8E',0],['Jane Doe','Jane Doe',3,0],['Sam','sam_thebuilder','#E07A6E',0]];
+const row=(p,x,y,o={})=>`<div class="row ${o.on?'on':''}" style="left:${x}px;top:${y}px;${o.w?`width:${o.w}px;`:''}${o.dim?'opacity:.45;':''}"><div class="av" style="${typeof p[2]=='number'?`background-image:url(${H(p[2])})`:`background:${p[2]}`}">${typeof p[2]=='number'?'':p[0][0]}</div>${p[3]?'<div class="dot"></div>':''}${t(80,14,24,p[0])}${t(80,43,18,'@'+p[1],'opacity:.6')}${o.r?`<div class="t" style="right:18px;top:29px;font-size:18px;line-height:18px;opacity:.7">${o.r}</div>`:''}</div>`;
+const PW=900,PX=(1280-PW)/2,IW=PW-56,CW=(IW-12)/2;
+const shell=(inner,foot,val)=>`<div class="v"><div class="s"><div class="bg"></div><div class="sh" style="background:rgba(6,9,8,.42)"></div>
+<div class="p" style="left:${PX}px;top:64px;width:${PW}px;height:592px;background:rgba(16,21,19,.66)">
+<img src="${IC}" class="a" style="left:28px;top:22px;width:64px;height:64px">${t(108,26,34,'Gift Creative World')}${t(108,64,21,'R$ 749',`color:${Y}`)}
+<div class="a" style="right:26px;top:28px;width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.08)"><svg class="a" style="left:15px;top:15px" width="16" height="16" viewBox="0 0 16 16" stroke="${C}" stroke-width="2.4" stroke-linecap="round"><path d="M2 2L14 14M14 2L2 14"/></svg></div>
+<div class="a" style="left:28px;top:106px;width:${IW}px;height:54px;border-radius:12px;background:rgba(0,0,0,.34);border:1px solid rgba(237,232,220,${val?.5:.16})"><svg class="a" style="left:16px;top:15px" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${C}" stroke-width="2.2" stroke-linecap="round" opacity=".7"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/></svg>${t(52,14,25,val||'Search any username',val?'':'opacity:.45')}${val?`<div class="a" style="left:${54+val.length*10.7}px;top:13px;width:2px;height:27px;background:${Y}"></div>`:''}</div>
+${inner}${foot}</div></div></div>`;
+const foot=(p,on)=>`<div class="a" style="left:28px;top:502px;width:${IW}px;height:1px;background:rgba(237,232,220,.12)"></div><div class="av" style="left:28px;top:520px;width:48px;height:48px;${typeof p[2]=='number'?`background-image:url(${H(p[2])})`:`background:${p[2]}`}"></div>${t(88,522,18,'Gift for','opacity:.6')}${t(88,542,25,p[0])}<div class="btn" style="right:28px;top:516px;width:250px;height:56px;font-size:28px;background:${Y};color:${D}">Gift for R$ 749</div>`;
+let g='';PEOPLE.forEach((p,i)=>{g+=row(p,(i%2)*(CW+12),Math.floor(i/2)*86,{w:CW,on:i==1,dim:i==3,r:i==3?'Has it already':''})});
+const friends=`${t(28,180,21,'Your friends','opacity:.75')}<div class="t" style="right:28px;top:180px;font-size:21px;line-height:21px;opacity:.5">23</div><div class="a" style="left:28px;top:212px;width:${IW}px;height:290px;overflow:hidden;-webkit-mask:linear-gradient(0deg,transparent 0,#000 26%);mask:linear-gradient(0deg,transparent 0,#000 26%)">${g}</div>`;
+const typed=`${t(28,180,21,'Player found','opacity:.75')}<div class="a" style="left:28px;top:212px;width:${IW}px;height:90px">${row(['Roblox','Roblox',1,0],0,0,{on:1,w:IW,r:'Not on your friends list'})}</div>`;
+const html=`<!doctype html><meta charset=utf-8><style>${css}</style><div class="cap"><b>1</b>Your friends</div>${shell(friends,foot(PEOPLE[1]),'')}<div class="cap"><b>2</b>Or search anyone</div>${shell(typed,foot(['Roblox','Roblox',1]),'Roblox')}`;
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1040,height:600},deviceScaleFactor:2});await p.setContent(html);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:S+'gift_c1.png',fullPage:true});await br.close()})();

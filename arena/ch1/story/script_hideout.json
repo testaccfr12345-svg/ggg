@@ -1,0 +1,921 @@
+{
+ "mission": "H",
+ "title": "MARCO'S SHOP",
+ "names": {
+  "MARCO": ""
+ },
+ "changes": [
+  "Story PAYBACK (2026-12-29): the visits are half a minute each: who comes next and why, then the van. H6 is the end: Rosa."
+ ],
+ "voices": {
+  "MARCO": "H5_MARCO_01 is the take of the film, M1_MARCO_06, dull and far away",
+  "FRIDAY": "H6_FRIDAY_01 is the take of M6_FRIDAY_01, small, out of the laptop behind the steel shutter: play it there (mark ElenaLaptop), not in your ear",
+  "ELENA": "at the laptop she reads other people's messages half aloud: flat, no acting of the men"
+ },
+ "lines": {
+  "H1_ROSA_01": {
+   "who": "ROSA",
+   "text": "You're the brother. Get in.",
+   "mood": "fast, flat, not a greeting",
+   "fx": "dry",
+   "gap": 0.4,
+   "old": "RO1"
+  },
+  "H2_ROSA_01": {
+   "who": "ROSA",
+   "text": "You walk home today.",
+   "mood": "quick, ready for an argument",
+   "fx": "dry",
+   "gap": 1.0
+  },
+  "H2_YOU_02": {
+   "who": "YOU",
+   "text": "They know the van.",
+   "mood": "plain, gives her words back",
+   "fx": "dry",
+   "gap": 0.9
+  },
+  "H2_ROSA_02": {
+   "who": "ROSA",
+   "text": "...I talk too much.",
+   "mood": "caught out, almost friendly",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "H3_ROSA_01": {
+   "who": "ROSA",
+   "text": "What did he say?",
+   "mood": "too casual, looks straight ahead",
+   "fx": "dry",
+   "gap": 0.9
+  },
+  "H3_YOU_02": {
+   "who": "YOU",
+   "text": "Nothing.",
+   "mood": "flat, a door that shuts",
+   "fx": "dry",
+   "gap": 0.3
+  },
+  "H4_ELENA_05": {
+   "who": "ELENA",
+   "text": "On Friday he pays his men.",
+   "mood": "dry, like reading a bill",
+   "fx": "room",
+   "gap": 0.8
+  },
+  "H4_ELENA_06": {
+   "who": "ELENA",
+   "text": "No money, no men. They go home.",
+   "mood": "a simple sum, no triumph",
+   "fx": "room",
+   "gap": 1.3
+  },
+  "H4_ELENA_07": {
+   "who": "ELENA",
+   "text": "The back door has an old lock. Three pins.",
+   "mood": "a little too quick",
+   "fx": "room",
+   "gap": 0.9
+  },
+  "H4_ELENA_08": {
+   "who": "ELENA",
+   "text": "Or the roof. The rain pipe holds.",
+   "mood": "hears herself say too much",
+   "fx": "room",
+   "gap": 0.3
+  },
+  "H1_ROSA_05": {
+   "who": "ROSA",
+   "text": "Docks. Four miles.",
+   "mood": "fast, flat",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "H4_YOU_07": {
+   "who": "YOU",
+   "text": "Then we take his money.",
+   "mood": "low, decided",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "H5_ELENA_12": {
+   "who": "ELENA",
+   "text": "No men. No money. He is alone now.",
+   "mood": "quiet, hardly believes it",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "H5_YOU_06": {
+   "who": "YOU",
+   "text": "He still wears it. The necklace.",
+   "mood": "low, bitter",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "H5_ELENA_13": {
+   "who": "ELENA",
+   "text": "Then go and get it.",
+   "mood": "firm, warm",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "H5_ROSA_02": {
+   "who": "ROSA",
+   "text": "And after Vargo? Who gets the city?",
+   "mood": "too casual, from the door",
+   "fx": "room",
+   "gap": 0.9
+  },
+  "H5_ELENA_14": {
+   "who": "ELENA",
+   "text": "Nobody.",
+   "mood": "quick, sure",
+   "fx": "room",
+   "gap": 1.1
+  },
+  "H5_ROSA_03": {
+   "who": "ROSA",
+   "text": "...I'll start the van.",
+   "mood": "flat again",
+   "fx": "room",
+   "gap": 0.5
+  },
+  "H6_ELENA_10": {
+   "who": "ELENA",
+   "text": "You got it back.",
+   "mood": "sees the necklace, soft",
+   "fx": "dry",
+   "gap": 0.7
+  },
+  "H6_YOU_05": {
+   "who": "YOU",
+   "text": "It's over.",
+   "mood": "tired, at rest",
+   "fx": "dry",
+   "gap": 0.9
+  },
+  "H6_ELENA_11": {
+   "who": "ELENA",
+   "text": "Then let's go.",
+   "mood": "almost a smile",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "H6_ROSA_04": {
+   "who": "ROSA",
+   "text": "Give me the gold gun. I'll get rid of it.",
+   "mood": "helpful, by the way",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "H6_ROSA_05": {
+   "who": "ROSA",
+   "text": "You still have no idea.",
+   "mood": "low, a small smile in it",
+   "fx": "dry",
+   "gap": 1.0
+  },
+  "H6_ROSA_06": {
+   "who": "ROSA",
+   "text": "Who do you think drove him that night?",
+   "mood": "calm, slow",
+   "fx": "dry",
+   "gap": 1.6
+  },
+  "H6_YOU_06": {
+   "who": "YOU",
+   "text": "You.",
+   "mood": "hardly a voice",
+   "fx": "dry",
+   "gap": 0.8
+  },
+  "H6_ROSA_07": {
+   "who": "ROSA",
+   "text": "I told them about the garage, too.",
+   "mood": "plain, no shame",
+   "fx": "dry",
+   "gap": 0.7
+  },
+  "H6_ROSA_08": {
+   "who": "ROSA",
+   "text": "No men. No money. No Vargo. You did that for me.",
+   "mood": "pleased, counts it off",
+   "fx": "dry",
+   "gap": 0.8
+  },
+  "H6_ELENA_12": {
+   "who": "ELENA",
+   "text": "Rosa? Open the door. Rosa!",
+   "mood": "through the wall of the van, frightened",
+   "fx": "dry",
+   "gap": 0.4
+  },
+  "H6_YOU_07": {
+   "who": "YOU",
+   "text": "Let her go.",
+   "mood": "hard, quiet",
+   "fx": "dry",
+   "gap": 0.6
+  },
+  "H6_ROSA_09": {
+   "who": "ROSA",
+   "text": "She reads every phone in this city. She stays with me.",
+   "mood": "businesslike",
+   "fx": "dry",
+   "gap": 0.7
+  },
+  "H6_ROSA_10": {
+   "who": "ROSA",
+   "text": "Go home, little brother.",
+   "mood": "cold, the words of Marco",
+   "fx": "dry",
+   "gap": 0.5
+  },
+  "H6_YOU_08": {
+   "who": "YOU",
+   "text": "Elena!",
+   "mood": "shouts, runs",
+   "fx": "dry",
+   "gap": 0.3
+  }
+ },
+ "scenes": [
+  {
+   "id": "h1_van",
+   "part": "H1",
+   "kind": "talk",
+   "area": "SHOP",
+   "cast": [
+    "ROSA",
+    "YOU"
+   ],
+   "purpose": "First time you see the driver.",
+   "order": [
+    {
+     "wait": 1.0
+    },
+    {
+     "line": "H1_ROSA_01"
+    },
+    {
+     "wait": 0.8,
+     "hand": "GET IN"
+    },
+    {
+     "line": "H1_ROSA_05"
+    },
+    {
+     "wait": 1.2
+    }
+   ]
+  },
+  {
+   "id": "h2_van",
+   "part": "H2",
+   "kind": "talk",
+   "area": "SHOP",
+   "cast": [
+    "ROSA",
+    "YOU"
+   ],
+   "purpose": "She knows more than a driver should.",
+   "order": [
+    {
+     "wait": 1.2,
+     "hand": "GET IN"
+    },
+    {
+     "line": "H2_ROSA_01"
+    },
+    {
+     "line": "H2_YOU_02"
+    },
+    {
+     "line": "H2_ROSA_02"
+    },
+    {
+     "wait": 1.2
+    }
+   ]
+  },
+  {
+   "id": "h3_van",
+   "part": "H3",
+   "kind": "talk",
+   "area": "SHOP",
+   "cast": [
+    "ROSA",
+    "YOU"
+   ],
+   "purpose": "She wants to know what the red cap told you.",
+   "order": [
+    {
+     "wait": 1.2,
+     "hand": "GET IN"
+    },
+    {
+     "line": "H3_ROSA_01"
+    },
+    {
+     "line": "H3_YOU_02"
+    },
+    {
+     "wait": 1.6,
+     "act": "She looks at you a little too long."
+    }
+   ]
+  },
+  {
+   "id": "h4_front",
+   "part": "H4",
+   "kind": "talk",
+   "area": "SHOP",
+   "cast": [
+    "ELENA",
+    "YOU"
+   ],
+   "purpose": "The plan: his money.",
+   "order": [
+    {
+     "wait": 0.8
+    },
+    {
+     "line": "H4_ELENA_05"
+    },
+    {
+     "line": "H4_ELENA_06"
+    },
+    {
+     "line": "H4_YOU_07"
+    },
+    {
+     "line": "H4_ELENA_07"
+    },
+    {
+     "line": "H4_ELENA_08"
+    },
+    {
+     "choice": "h4_way",
+     "options": [
+      {
+       "text": "DOOR",
+       "goto": []
+      },
+      {
+       "text": "ROOF",
+       "goto": [],
+       "flag": "roof"
+      }
+     ],
+     "act": "There is one red pin between your fingers, and you put it where you will go in."
+    }
+   ]
+  },
+  {
+   "id": "h4_van",
+   "part": "H4",
+   "kind": "talk",
+   "area": "SHOP",
+   "cast": [
+    "ROSA"
+   ],
+   "purpose": "Nobody talks.",
+   "order": [
+    {
+     "wait": 1.6,
+     "hand": "GET IN"
+    },
+    {
+     "wait": 1.0
+    }
+   ]
+  },
+  {
+   "id": "h5_plan",
+   "part": "H5",
+   "kind": "talk",
+   "area": "SHOP",
+   "cast": [
+    "ELENA",
+    "ROSA",
+    "YOU"
+   ],
+   "purpose": "Vargo is alone. Rosa asks who gets the city.",
+   "order": [
+    {
+     "wait": 0.8
+    },
+    {
+     "line": "H5_ELENA_12"
+    },
+    {
+     "line": "H5_YOU_06"
+    },
+    {
+     "line": "H5_ELENA_13"
+    },
+    {
+     "line": "H5_ROSA_02"
+    },
+    {
+     "line": "H5_ELENA_14"
+    },
+    {
+     "line": "H5_ROSA_03"
+    },
+    {
+     "wait": 0.6
+    }
+   ]
+  },
+  {
+   "id": "h5_van",
+   "part": "H5",
+   "kind": "talk",
+   "area": "SHOP",
+   "cast": [
+    "ROSA"
+   ],
+   "purpose": "Nobody talks.",
+   "order": [
+    {
+     "wait": 1.6,
+     "hand": "GET IN"
+    },
+    {
+     "wait": 1.0
+    }
+   ]
+  },
+  {
+   "id": "h6_end",
+   "part": "H6",
+   "kind": "talk",
+   "area": "SHOP",
+   "cast": [
+    "ELENA",
+    "ROSA",
+    "YOU"
+   ],
+   "purpose": "Rosa was the driver that night. She used you, now the city is hers, and Elena with it.",
+   "order": [
+    {
+     "wait": 1.2
+    },
+    {
+     "line": "H6_ELENA_10"
+    },
+    {
+     "line": "H6_YOU_05"
+    },
+    {
+     "line": "H6_ELENA_11"
+    },
+    {
+     "wait": 2.4,
+     "act": "She gets into the back."
+    },
+    {
+     "line": "H6_ROSA_04"
+    },
+    {
+     "choice": "give",
+     "hand": true,
+     "options": [
+      {
+       "text": "GIVE HER THE GUN",
+       "goto": []
+      }
+     ]
+    },
+    {
+     "wait": 1.6,
+     "act": "She weighs it. She does not put it away."
+    },
+    {
+     "line": "H6_ROSA_05"
+    },
+    {
+     "line": "H6_ROSA_06"
+    },
+    {
+     "line": "H6_YOU_06"
+    },
+    {
+     "line": "H6_ROSA_07"
+    },
+    {
+     "line": "H6_ROSA_08"
+    },
+    {
+     "line": "H6_ELENA_12"
+    },
+    {
+     "line": "H6_YOU_07"
+    },
+    {
+     "line": "H6_ROSA_09"
+    },
+    {
+     "line": "H6_ROSA_10"
+    },
+    {
+     "wait": 1.8,
+     "act": "She walks round the van."
+    }
+   ]
+  }
+ ],
+ "texts": {
+  "H1_U11": {
+   "from": "UNKNOWN",
+   "text": "He keeps his guns at the docks."
+  },
+  "H1_U12": {
+   "from": "UNKNOWN",
+   "text": "No guns, no war. Rosa drives you."
+  },
+  "H2_U11": {
+   "from": "UNKNOWN",
+   "text": "His men sit on the roofs. They watch your street."
+  },
+  "H2_U12": {
+   "from": "UNKNOWN",
+   "text": "Take his eyes. Go up to the laundry roof."
+  },
+  "H3_U11": {
+   "from": "UNKNOWN",
+   "text": "Vargo parks his car in the garage. Midnight."
+  },
+  "H3_Y11": {
+   "from": "YOU",
+   "text": "who are you"
+  },
+  "H3_U13": {
+   "from": "UNKNOWN",
+   "text": "Come back alive. Then I tell you."
+  }
+ },
+ "objectives": {
+  "1": "YOUR PHONE|A message came.|Phone",
+  "2": "ELENA|Talk to her.|ELENA",
+  "5": "ROSA'S VAN|Get in.|van",
+  "6": "OUTSIDE|Lift the shutter.|x",
+  "7": "ELENA|Get her back.|ELENA"
+ },
+ "captions": {
+  "card_h1": {
+   "title": "MARCO'S SHOP",
+   "line": "There is a clean square in the ash."
+  },
+  "card_h2": {
+   "title": "MARCO'S SHOP",
+   "line": "Salt stays on the boots for days."
+  },
+  "card_h3": {
+   "title": "MARCO'S SHOP",
+   "line": "A small frame stands on the bench."
+  },
+  "card_h4": {
+   "title": "MARCO'S SHOP",
+   "line": "One of the two hooks is still empty."
+  },
+  "card_h5": {
+   "title": "MARCO'S SHOP",
+   "line": "Fourteen names on this street pay on Fridays."
+  },
+  "card_h6": {
+   "title": "MARCO'S SHOP",
+   "line": "One bolt on the sign has no nut."
+  },
+  "day_h1a": {
+   "title": "SATURDAY",
+   "line": "Morning"
+  },
+  "day_h1b": {
+   "title": "SATURDAY",
+   "line": "Midnight"
+  },
+  "day_h2a": {
+   "title": "SUNDAY",
+   "line": "Four in the morning"
+  },
+  "day_h2b": {
+   "title": "SUNDAY",
+   "line": "Half past ten"
+  },
+  "day_h3": {
+   "title": "SUNDAY",
+   "line": "Evening"
+  },
+  "day_h4a": {
+   "title": "MONDAY",
+   "line": "Morning"
+  },
+  "day_h4b": {
+   "title": "TUESDAY",
+   "line": "Noon"
+  },
+  "day_h4c": {
+   "title": "WEDNESDAY",
+   "line": "Evening"
+  },
+  "day_h4d": {
+   "title": "THURSDAY",
+   "line": "Evening"
+  },
+  "day_h5": {
+   "title": "FRIDAY",
+   "line": "Afternoon"
+  },
+  "day_h6": {
+   "title": "SATURDAY",
+   "line": "Before dawn"
+  },
+  "square": {
+   "title": "A CLEAN SQUARE",
+   "line": "The cart stood here."
+  },
+  "hook": {
+   "title": "EMPTY HOOK",
+   "line": "His cap hung here."
+  },
+  "case": {
+   "title": "A LONG CASE",
+   "line": "Two locks. Heavy at one end."
+  },
+  "clock": {
+   "title": "MARCO'S CLOCK",
+   "line": "It always woke you first."
+  },
+  "ladder": {
+   "title": "THE LADDER",
+   "line": "You put it up on Monday. That was all."
+  },
+  "box": {
+   "title": "DANIEL'S BOX",
+   "line": "On the lid: Say it. We print it."
+  },
+  "eight_drawer": {
+   "title": "EIGHT ENVELOPES",
+   "line": "You told her one."
+  },
+  "eight_laptop": {
+   "title": "EIGHT ENVELOPES",
+   "line": "She has not opened them."
+  },
+  "tool_cutters": {
+   "title": "BOLT CUTTERS",
+   "line": "For the locks people lost the key to."
+  },
+  "tool_strap": {
+   "title": "TOW STRAP",
+   "line": "He never wrote a bill for a tow."
+  },
+  "tool_torch": {
+   "title": "THE FLASHLIGHT",
+   "line": "You held it. He did the work."
+  },
+  "tool_stethoscope": {
+   "title": "STETHOSCOPE",
+   "line": "He shut his eyes when he used it."
+  },
+  "tool_pliers": {
+   "title": "PLIERS",
+   "line": "One grip is gone. He never bought new ones."
+  },
+  "gun_knife": {
+   "title": "MARCO'S KNIFE",
+   "line": "The only thing back in its own outline."
+  },
+  "gun_usp": {
+   "title": "THE FIRST PISTOL",
+   "line": "The outline behind it is a wrench."
+  },
+  "gun_uspsd": {
+   "title": "SILENCED PISTOL",
+   "line": "The tag is still on it. FOR FRIDAY."
+  },
+  "gun_akm": {
+   "title": "THE CLEAN ONE",
+   "line": "The one Conta kept clean for Vargo."
+  },
+  "gun_awm": {
+   "title": "THE RIFLE",
+   "line": "It came in through the back door."
+  },
+  "gun_uzi": {
+   "title": "HIS SMALL GUN",
+   "line": "It was meant for the red cap."
+  },
+  "gun_r870": {
+   "title": "HIS SHOTGUN",
+   "line": "From the big one on level two."
+  },
+  "gun_deagle": {
+   "title": "THE BLACK PISTOL",
+   "line": "The case had room for two."
+  },
+  "gun_m4a1": {
+   "title": "THE LAST RIFLE",
+   "line": "The last man at the press had it."
+  },
+  "gun_gold": {
+   "title": "THE GOLD PISTOL",
+   "line": "There is no outline for it."
+  },
+  "wrench": {
+   "title": "HIS WRENCH",
+   "line": "Back in its outline."
+  },
+  "chapter2": {
+   "title": "CHAPTER 2",
+   "line": "GET ELENA BACK"
+  },
+  "day_h5b": {
+   "title": "FRIDAY",
+   "line": "Ten at night"
+  }
+ },
+ "hints": {
+  "H1_phone": [
+   "Your phone is on the cot."
+  ],
+  "H2_phone": [
+   "Your phone is on the cot."
+  ],
+  "H3_phone": [
+   "Your phone is on the cot."
+  ],
+  "H4_plan": [
+   "Go to Elena at the board."
+  ],
+  "H5_plan": [
+   "Go to Elena at the bench."
+  ],
+  "H6_end": [
+   "Go to the van."
+  ]
+ },
+ "papers": {
+  "news_marco": {
+   "title": "GARAGE FIRE",
+   "kind": "note",
+   "lines": [
+    "GARAGE FIRE: OLD WIRING TO BLAME",
+    "The owner did not get out.",
+    "Neighbors watched from across the street."
+   ],
+   "where": "H1 to H5 on the board, H6 on the bench",
+   "look": "torn out of the newspaper of the film; at the edge of the photo of the burnt front stands a black umbrella"
+  },
+  "news_elena": {
+   "title": "PRINT SHOP FIRE",
+   "kind": "note",
+   "lines": [
+    "FIRE IN THE PRESS ROOM",
+    "Old wires, the report says.",
+    "A passer-by lends the widow his umbrella."
+   ],
+   "where": "H4 and H5 on the board beside yours, H6 on the bench",
+   "look": "three years older and yellow; the photo: a woman on a curb, somebody holds a black umbrella over her, only his glove is in the picture"
+  },
+  "calendar": {
+   "title": "THE CALENDAR",
+   "kind": "list",
+   "lines": [
+    "Fri 2   x",
+    "Fri 9   x",
+    "Fri 16   x",
+    "Fri 23   x",
+    "Fri 30",
+    "Fri 7   x",
+    "Fri 14   x",
+    "Fri 21   x"
+   ],
+   "where": "on its own nail beside the board",
+   "look": "one edge burnt, red pen; in H5 and H6 the 28th has no cross either"
+  },
+  "nineteen": {
+   "title": "NINETEEN PICTURES",
+   "kind": "photo",
+   "lines": [
+    "1   Sat 06:10. in the ash",
+    "8   Sun 22:50. rain. stands",
+    "14   Thu 22:55. hand on the door",
+    "19   Fri 22:46. same"
+   ],
+   "font": "PermanentMarker",
+   "where": "H2 to H5 on the board in rows",
+   "look": "small prints, all of them your back; number and time on each in tidy block letters. 19 is the first minute of Mission 1, seen from behind"
+  },
+  "twenty": {
+   "title": "NUMBER TWENTY",
+   "kind": "photo",
+   "lines": [
+    "04:02. he is back"
+   ],
+   "where": "H2, on Tito's phone",
+   "look": "the last picture of M2 from the other side: out of a window across the street, you from behind, both hands under this shutter, white steps to your boots. M3 has number twenty-one Head of the thread: to VARGO, TITO (he has always written to both)."
+  },
+  "tuesday": {
+   "title": "THE NOTEBOOK",
+   "kind": "book",
+   "lines": [
+    "Mon 10:40 to 11:20",
+    "Tue"
+   ],
+   "where": "H3 to H6, open in the middle of the board",
+   "look": "the page of M3: one dot after Tue, where the pen stopped, and an empty line; the cover FOR FRIDAY is folded back"
+  },
+  "photo1": {
+   "title": "THE SIGN",
+   "kind": "photo",
+   "lines": [
+    "Opening day.",
+    "He hung the sign crooked.",
+    "I'm leaving it.",
+    "M."
+   ],
+   "font": "PatrickHand",
+   "where": "nail 1, if found in M1 (paper S5)",
+   "look": "Marco's pencil",
+   "picture": "Marco and you hold up the new sign MARCO'S AUTO, your side hangs lower. Marco wears the red cap. Marco wears the red cap, a black thumbprint on the peak."
+  },
+  "photo2": {
+   "title": "AT HIS DOOR",
+   "kind": "photo",
+   "lines": [
+    "HE WAVED."
+   ],
+   "font": "PermanentMarker",
+   "where": "nail 2, from H2 on",
+   "look": "block letters of the red cap",
+   "picture": "Marco in his door, one hand up, looks into the lens."
+  },
+  "photo3": {
+   "title": "THE ROOF",
+   "kind": "photo",
+   "lines": [
+    "I had him the whole time.",
+    "M."
+   ],
+   "font": "PatrickHand",
+   "where": "H3 on the bench, then nail 3",
+   "look": "Marco's pencil, in the frame from the stall",
+   "picture": "You lean out over the roof with the sign, Marco's fist is closed round your wrist. Marco wears the red cap, the black thumbprint on its peak."
+  },
+  "photo4": {
+   "title": "THE SHUTTER",
+   "kind": "photo",
+   "lines": [
+    "His shop. His last evening."
+   ],
+   "font": "Fondamento",
+   "where": "H5 beside the calendar, H6 on the bench, afterwards nail 4",
+   "look": "Elena's pen, ink",
+   "picture": "From above: Marco pulls down his shutter."
+  },
+  "photo5": {
+   "title": "COFFEE",
+   "kind": "photo",
+   "lines": [
+    "Coffee for the driver.",
+    "She won't come in.",
+    "M."
+   ],
+   "font": "PatrickHand",
+   "where": "nail 5, after the end; Rosa gave it to you in M6",
+   "look": "Marco's pencil, bent by a sun visor",
+   "picture": "A white van at Marco's door, a woman's elbow in the window, he holds up a cup to her."
+  },
+  "photo6": {
+   "title": "AT HIS BENCH",
+   "kind": "photo",
+   "lines": [
+    "Good mechanic. Ask him once more?",
+    "No."
+   ],
+   "where": "nail 6, after the end, if found in M6",
+   "look": "two hands: Vargo's, and under it another one",
+   "picture": "Marco at this bench, he does not know that somebody is there."
+  }
+ },
+ "beats": [],
+ "room": {},
+ "always": {
+  "sign": "The crooked sign knocks in every visit, every 4 to 9 s with the wind, also in SILENCE, not in the diner. In H6 it stops for the first time.",
+  "talks": "You keep your feet in every talk except h6_say. Farther than 14 studs away the next line waits for you. Words can be skipped, then the scene stands at the next `hand`.",
+  "rides": "No road is needed. The van stands at the curb while they talk (H1 honk, H2, H3); for driving it stands in the black end of STREET and street lamps run over the dashboard and her gloves, 8 to 14 s, then black (H1, H4, H5). In H6 there is no picture at all. You sit beside her and can look around; behind the seats two doors with new or old salt in the hinges.",
+  "guns": "TOOLWALL: HANG and TAKE. What he carries when he gets into the van goes with him. Each gun shows its caption the first time it hangs. His hands are empty in SHOP, STREET and DINER: no gun, no FIRE button. A gun comes into the hand only at the line of the LANE and is gone when he leaves it. TAKE at the wall only decides what goes into the van.",
+  "lane": "LANE behind the back door: five empty red soda cans on a plank, 24 studs away. CANS n / 5 while he shoots, then he sets them up again. No score, no words; when Elena is there, her typing stops with the first shot and goes on after the last.",
+  "photos": "PHOTOWALL: six nails. TAKE a photo off its nail: the picture, TURN: the back. A photo he did not find leaves its nail empty.",
+  "board": "Each visit adds one thing, nothing is taken away before H6. Everything on it can be read.",
+  "phone": "Your phone on the bench: all old messages of UNKNOWN, since the church under the name ELENA. Tito's phone beside it: is it empty, tito, who is this (with memoRan: the brother). There is no way to answer it. From H4 on yours stays silent, she talks now.",
+  "sleep": "The cot: SLEEP is there only when the visit is ready for it.",
+  "tapes": "Every strip of price tape he peels off stays on the edge of the bench, in a row.",
+  "cans": "Full red cans on Marco's side of the bench, one more each time until H3: you buy two and open one, as the notebook in M3 says. Nobody mentions them. The two dented ones in H5 end it.",
+  "busstop": "On Sal's curb, left of his window, stands an old bus stop pole, in every visit and in Map_M1. No word, no mark."
+ },
+ "after": ""
+}

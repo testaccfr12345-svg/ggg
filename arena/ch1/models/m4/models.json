@@ -1,0 +1,6128 @@
+{
+ "set": "m4",
+ "about": {
+  "units": "studs, y up. Cars: front = -z, middle on the ground. Things and furniture look to +z, back of wall things at z 0. A man is 5 high",
+  "meshes": "part.CFrame = model.CFrame * CFrame.new(offset). set = pictures <set>_C, _N, _R in the table of assets. color / material / transparency = part without a picture. alpha = picture with holes",
+  "hinges": "kind turn: degrees about axis at the point at; slide: studs along axis; open = [shut, open], 0 = as built; with = meshes that go along; swing, spin (degrees a second), dial (degrees per step)",
+  "flash": "cars: HeadL HeadR to Neon + the two head lights, Blink to Neon (four orange lamps), 0.18 s on, 0.22 s off. Wait for nothing: they are own meshes in every car of this set",
+  "steam": "points.steam = middle of the grille; own Bonnet (driving versions and HerCar) goes up 8 to 14 degrees when the radiator is out",
+  "points": "places in the space of the model: seat, driver, wiper, dash, exhaust, slot ...",
+  "catalog": "catalog.json beside this file = the same models in the form of arena/ch1/build/data/catalog.json"
+ },
+ "sets": {
+  "M4_HerCar": {
+   "C": "tex/M4_HerCar_C.png",
+   "N": "tex/M4_HerCar_N.png",
+   "R": "tex/M4_HerCar_R.png"
+  },
+  "M4_CarMarks": {
+   "C": "tex/M4_CarMarks_C.png",
+   "R": "tex/M4_CarMarks_R.png"
+  },
+  "M4_StationWagon": {
+   "C": "tex/M4_StationWagon_C.png",
+   "N": "tex/M4_StationWagon_N.png",
+   "R": "tex/M4_StationWagon_R.png"
+  },
+  "M4_Booth": {
+   "C": "tex/M4_Booth_C.png",
+   "N": "tex/M4_Booth_N.png",
+   "R": "tex/M4_Booth_R.png"
+  },
+  "M4_DeliveryCar": {
+   "C": "tex/M4_DeliveryCar_C.png",
+   "N": "tex/M4_DeliveryCar_N.png",
+   "R": "tex/M4_DeliveryCar_R.png"
+  },
+  "M4_Room": {
+   "C": "tex/M4_Room_C.png",
+   "N": "tex/M4_Room_N.png",
+   "R": "tex/M4_Room_R.png"
+  },
+  "M4_Steel": {
+   "C": "tex/M4_Steel_C.png",
+   "N": "tex/M4_Steel_N.png",
+   "R": "tex/M4_Steel_R.png"
+  },
+  "M4_Small": {
+   "C": "tex/M4_Small_C.png",
+   "N": "tex/M4_Small_N.png",
+   "R": "tex/M4_Small_R.png"
+  },
+  "M4_Photo4": {
+   "C": "tex/M4_Photo4_C.png"
+  },
+  "M4_PhotoB": {
+   "C": "tex/M4_PhotoB_C.png"
+  },
+  "M4_PhotoC": {
+   "C": "tex/M4_PhotoC_C.png"
+  },
+  "M4_Deck": {
+   "C": "tex/M4_Deck_C.png",
+   "N": "tex/M4_Deck_N.png",
+   "R": "tex/M4_Deck_R.png"
+  },
+  "M4_StationWagonB": {
+   "C": "tex/M4_StationWagonB_C.png",
+   "N": "tex/M4_StationWagonB_N.png",
+   "R": "tex/M4_StationWagonB_R.png"
+  }
+ },
+ "arrangements": {
+  "booth": [
+   [
+    "GarageBooth",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "BoothCounter",
+    0,
+    0.2,
+    2.55,
+    0
+   ],
+   [
+    "BoothStool",
+    -0.9,
+    0.2,
+    0.5,
+    0
+   ],
+   [
+    "BoothHeater",
+    -3.3,
+    0.2,
+    0.4,
+    90
+   ],
+   [
+    "KeyBoard12",
+    -1.4,
+    5.1,
+    -3.72,
+    0
+   ],
+   [
+    "BoothClock",
+    2.9,
+    7.2,
+    -3.72,
+    0
+   ],
+   [
+    "GarageKey2",
+    -2.078,
+    5.76,
+    -3.485,
+    0
+   ],
+   [
+    "GarageKey5",
+    -0.722,
+    5.76,
+    -3.485,
+    0
+   ],
+   [
+    "GarageKey8",
+    -2.078,
+    4.742,
+    -3.485,
+    0
+   ],
+   [
+    "GarageKey11",
+    -0.722,
+    4.742,
+    -3.485,
+    0
+   ]
+  ],
+  "exit": [
+   [
+    "GarageStair",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "GarageLanding",
+    0,
+    6,
+    -7.8,
+    0
+   ],
+   [
+    "GarageStair",
+    0,
+    6,
+    -15.6,
+    0
+   ]
+  ],
+  "coin light": [
+   [
+    "CoinBox",
+    0,
+    3.2,
+    0,
+    0
+   ],
+   [
+    "AltarSpot",
+    0,
+    8.4,
+    0,
+    0
+   ]
+  ]
+ },
+ "models": [
+  {
+   "name": "AltarSpot",
+   "file": "AltarSpot.fbx",
+   "group": "m4",
+   "size": [
+    0.84,
+    1.1703,
+    1.92
+   ],
+   "low": [
+    -0.42,
+    -0.66,
+    0.0
+   ],
+   "high": [
+    0.42,
+    0.5103,
+    1.92
+   ],
+   "foot": -0.66,
+   "triangles": 366,
+   "pivot": "wall at z 0, light at (0, -.1, 1.5)",
+   "meshes": {
+    "Lamp": {
+     "set": "M4_Small",
+     "triangles": 312,
+     "size": [
+      0.84,
+      1.1703,
+      1.92
+     ],
+     "offset": [
+      0.0,
+      -0.0749,
+      0.96
+     ]
+    },
+    "Bulb": {
+     "color": [
+      255,
+      222,
+      164
+     ],
+     "material": "Neon",
+     "triangles": 54,
+     "size": [
+      0.2716,
+      0.27,
+      0.2757
+     ],
+     "offset": [
+      0.0042,
+      -0.005,
+      1.5
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      -0.2,
+      1.5
+     ],
+     "kind": "spot",
+     "color": [
+      255,
+      216,
+      158
+     ],
+     "bright": 3,
+     "range": 26,
+     "angle": 88,
+     "aim": [
+      0,
+      -1,
+      0.12
+     ],
+     "note": "the only lamp of the church, one coin"
+    }
+   ],
+   "tags": [],
+   "kind": "lamp",
+   "attributes": {
+    "Kind": "lamp"
+   },
+   "castShadow": false
+  },
+  {
+   "name": "BoothClock",
+   "file": "BoothClock.fbx",
+   "group": "m4",
+   "size": [
+    1.36,
+    1.36,
+    0.16
+   ],
+   "low": [
+    -0.68,
+    -0.68,
+    0.0
+   ],
+   "high": [
+    0.68,
+    0.68,
+    0.16
+   ],
+   "foot": -0.68,
+   "triangles": 264,
+   "pivot": "middle, back on the wall (z 0), looks to +z",
+   "meshes": {
+    "Clock": {
+     "set": "M4_Room",
+     "triangles": 216,
+     "size": [
+      1.36,
+      1.36,
+      0.16
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.08
+     ]
+    },
+    "HandH": {
+     "set": "M4_Room",
+     "triangles": 13,
+     "size": [
+      0.0876,
+      0.4211,
+      0.012
+     ],
+     "offset": [
+      -0.0076,
+      0.1284,
+      0.091
+     ]
+    },
+    "HandM": {
+     "set": "M4_Room",
+     "triangles": 35,
+     "size": [
+      0.5064,
+      0.3763,
+      0.04
+     ],
+     "offset": [
+      -0.1594,
+      0.1116,
+      0.11
+     ]
+    }
+   },
+   "textures": [
+    "M4_Room"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "HandH",
+     "at": [
+      0.0,
+      0.0,
+      0.09
+     ],
+     "axis": [
+      0,
+      0,
+      -1
+     ],
+     "kind": "dial",
+     "open": [
+      0,
+      360
+     ],
+     "step": 30
+    },
+    {
+     "mesh": "HandM",
+     "at": [
+      0.0,
+      0.0,
+      0.11
+     ],
+     "axis": [
+      0,
+      0,
+      -1
+     ],
+     "kind": "dial",
+     "open": [
+      0,
+      360
+     ],
+     "step": 6
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "clock",
+   "attributes": {
+    "Kind": "clock"
+   },
+   "castShadow": false,
+   "note": "stands at 23:51 (script); 23:30 = turn HandH by -10.5, HandM by -126 degrees"
+  },
+  {
+   "name": "BoothCounter",
+   "file": "BoothCounter.fbx",
+   "group": "m4",
+   "size": [
+    5.4,
+    3.205,
+    2.225
+   ],
+   "low": [
+    -2.7,
+    0.0,
+    -1.125
+   ],
+   "high": [
+    2.7,
+    3.205,
+    1.1
+   ],
+   "foot": 0.0,
+   "triangles": 398,
+   "pivot": "middle of the foot, back to +z",
+   "meshes": {
+    "Counter": {
+     "set": "M4_Room",
+     "triangles": 398,
+     "size": [
+      5.4,
+      3.205,
+      2.225
+     ],
+     "offset": [
+      0.0,
+      1.6025,
+      -0.0125
+     ]
+    }
+   },
+   "textures": [
+    "M4_Room"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.6,
+      0.0
+     ],
+     "size": [
+      5.4,
+      3.2,
+      2.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": true,
+   "note": "5.4 long, 2.2 deep, top at 3.2 (the desk of Map_M4); in GarageBooth at (0, .2, 2.55), drawers to the room"
+  },
+  {
+   "name": "BoothHeater",
+   "file": "BoothHeater.fbx",
+   "group": "m4",
+   "size": [
+    3.0659,
+    1.555,
+    0.9262
+   ],
+   "low": [
+    -2.2159,
+    0.0,
+    -0.6349
+   ],
+   "high": [
+    0.85,
+    1.555,
+    0.2913
+   ],
+   "foot": 0.0,
+   "triangles": 534,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Heater": {
+     "set": "M4_Room",
+     "triangles": 506,
+     "size": [
+      3.0659,
+      1.555,
+      0.9262
+     ],
+     "offset": [
+      -0.683,
+      0.7775,
+      -0.1718
+     ]
+    },
+    "Bars": {
+     "color": [
+      255,
+      92,
+      48
+     ],
+     "material": "Neon",
+     "glow": 2,
+     "triangles": 28,
+     "size": [
+      1.24,
+      0.4789,
+      0.1014
+     ],
+     "offset": [
+      0.0,
+      0.8674,
+      0.13
+     ]
+    }
+   },
+   "textures": [
+    "M4_Room"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      0.9,
+      0.7
+     ],
+     "kind": "heater",
+     "color": [
+      255,
+      120,
+      70
+     ],
+     "bright": 0.7,
+     "range": 6,
+     "angle": 0
+    }
+   ],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": false,
+   "note": "still warm: somebody sat here until just now. Bars = glow, away when the power goes"
+  },
+  {
+   "name": "BoothNote",
+   "file": "BoothNote.fbx",
+   "group": "m4",
+   "size": [
+    1.0505,
+    0.832,
+    0.03
+   ],
+   "low": [
+    -0.5252,
+    -0.3903,
+    0.006
+   ],
+   "high": [
+    0.5252,
+    0.4417,
+    0.036
+   ],
+   "foot": -0.3903,
+   "triangles": 76,
+   "pivot": "middle, back at z 0, looks to +z",
+   "meshes": {
+    "Note": {
+     "set": "M4_Small",
+     "triangles": 76,
+     "size": [
+      1.0505,
+      0.832,
+      0.03
+     ],
+     "offset": [
+      0.0,
+      0.0257,
+      0.021
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "paper",
+   "attributes": {
+    "Kind": "paper"
+   },
+   "castShadow": false,
+   "note": "Phones do not work below the ramp. Shout. For the booth window (inside, reads outside) or the wall"
+  },
+  {
+   "name": "BoothStool",
+   "file": "BoothStool.fbx",
+   "group": "m4",
+   "size": [
+    1.758,
+    2.44,
+    1.8348
+   ],
+   "low": [
+    -0.808,
+    0.0,
+    -0.9174
+   ],
+   "high": [
+    0.95,
+    2.44,
+    0.9174
+   ],
+   "foot": 0.0,
+   "triangles": 689,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Stool": {
+     "set": "M4_Room",
+     "triangles": 689,
+     "size": [
+      1.758,
+      2.44,
+      1.8348
+     ],
+     "offset": [
+      0.071,
+      1.22,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_Room"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.2,
+      0.0
+     ],
+     "size": [
+      1.5,
+      2.4,
+      1.5
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "chair",
+   "attributes": {
+    "Kind": "chair"
+   },
+   "castShadow": true,
+   "note": "seat 2.42 high, taped"
+  },
+  {
+   "name": "BoothWindow6",
+   "file": "BoothWindow6.fbx",
+   "group": "m4",
+   "size": [
+    6.3,
+    4.8938,
+    1.0018
+   ],
+   "low": [
+    -3.15,
+    -2.4938,
+    -0.31
+   ],
+   "high": [
+    3.15,
+    2.4,
+    0.6918
+   ],
+   "foot": -2.4938,
+   "triangles": 272,
+   "pivot": "middle of the hole, middle of the wall (.5 thick), outside = +z",
+   "meshes": {
+    "Frame": {
+     "set": "M4_Steel",
+     "triangles": 248,
+     "size": [
+      6.3,
+      4.8938,
+      1.0018
+     ],
+     "offset": [
+      0.0,
+      -0.0469,
+      0.1909
+     ]
+    },
+    "Glass": {
+     "color": [
+      30,
+      40,
+      40
+     ],
+     "material": "Glass",
+     "transparency": 0.74,
+     "roughness": 0.05,
+     "triangles": 24,
+     "size": [
+      5.7,
+      4.4,
+      0.05
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_Steel"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "glass",
+   "attributes": {
+    "Kind": "glass"
+   },
+   "castShadow": true,
+   "note": "for a hole 6.0 x 4.8"
+  },
+  {
+   "name": "BoothWindow7",
+   "file": "BoothWindow7.fbx",
+   "group": "m4",
+   "size": [
+    7.3,
+    4.8938,
+    1.5
+   ],
+   "low": [
+    -3.65,
+    -2.4938,
+    -0.6
+   ],
+   "high": [
+    3.65,
+    2.4,
+    0.9
+   ],
+   "foot": -2.4938,
+   "triangles": 524,
+   "pivot": "middle of the hole, middle of the wall (.5 thick), outside = +z",
+   "meshes": {
+    "Frame": {
+     "set": "M4_Steel",
+     "triangles": 500,
+     "size": [
+      7.3,
+      4.8938,
+      1.5
+     ],
+     "offset": [
+      0.0,
+      -0.0469,
+      0.15
+     ]
+    },
+    "Glass": {
+     "color": [
+      30,
+      40,
+      40
+     ],
+     "material": "Glass",
+     "transparency": 0.74,
+     "roughness": 0.05,
+     "triangles": 24,
+     "size": [
+      6.7,
+      4.4,
+      0.05
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_Steel"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "glass",
+   "attributes": {
+    "Kind": "glass"
+   },
+   "castShadow": true,
+   "note": "for a hole 7.0 x 4.8, with money tray and speaking hole"
+  },
+  {
+   "name": "CarFob",
+   "file": "CarFob.fbx",
+   "group": "m4",
+   "size": [
+    0.414,
+    1.8505,
+    0.195
+   ],
+   "low": [
+    -0.207,
+    -0.9505,
+    -0.085
+   ],
+   "high": [
+    0.207,
+    0.9,
+    0.11
+   ],
+   "foot": -0.9505,
+   "triangles": 604,
+   "pivot": "middle of the fob; blade up (+y), button to +z",
+   "meshes": {
+    "Fob": {
+     "set": "M4_Small",
+     "triangles": 442,
+     "size": [
+      0.3,
+      1.3488,
+      0.17
+     ],
+     "offset": [
+      0.0,
+      0.2256,
+      0.0
+     ]
+    },
+    "Button": {
+     "set": "M4_Small",
+     "triangles": 80,
+     "size": [
+      0.184,
+      0.184,
+      0.034
+     ],
+     "offset": [
+      0.0,
+      0.075,
+      0.093
+     ]
+    },
+    "Tag": {
+     "set": "M4_Small",
+     "triangles": 60,
+     "size": [
+      0.414,
+      0.5175,
+      0.0368
+     ],
+     "offset": [
+      0.0,
+      -0.6917,
+      0.0
+     ]
+    },
+    "Led": {
+     "color": [
+      255,
+      70,
+      50
+     ],
+     "material": "Neon",
+     "triangles": 22,
+     "size": [
+      0.044,
+      0.044,
+      0.012
+     ],
+     "offset": [
+      0.0,
+      0.215,
+      0.076
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "Button",
+     "at": [
+      0.0,
+      0.075,
+      0.09
+     ],
+     "kind": "slide",
+     "axis": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "open": [
+      0,
+      0.022
+     ]
+    },
+    {
+     "mesh": "Tag",
+     "at": [
+      0.0,
+      -0.44,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "swing",
+     "open": [
+      -14,
+      14
+     ]
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "key",
+   "attributes": {
+    "Kind": "key"
+   },
+   "castShadow": false,
+   "note": "for the hand: thumb on Button. Led on while pressed. Tag 2 hangs down"
+  },
+  {
+   "name": "CoinBox",
+   "file": "CoinBox.fbx",
+   "group": "m4",
+   "size": [
+    1.32,
+    4.9522,
+    0.935
+   ],
+   "low": [
+    -0.67,
+    -0.95,
+    0.0
+   ],
+   "high": [
+    0.65,
+    4.0022,
+    0.935
+   ],
+   "foot": -0.95,
+   "triangles": 696,
+   "pivot": "middle of the box, wall at z 0, looks to +z; pipe goes up to y 4",
+   "meshes": {
+    "Box": {
+     "set": "M4_Small",
+     "triangles": 612,
+     "size": [
+      1.32,
+      4.9522,
+      0.84
+     ],
+     "offset": [
+      -0.01,
+      1.5261,
+      0.42
+     ]
+    },
+    "Lever": {
+     "set": "M4_Small",
+     "triangles": 84,
+     "size": [
+      0.18,
+      0.4656,
+      0.16
+     ],
+     "offset": [
+      -0.12,
+      -0.2128,
+      0.855
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.1,
+      0.36
+     ],
+     "size": [
+      1.3,
+      2.2,
+      0.75
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Lever",
+     "at": [
+      -0.12,
+      -0.36,
+      0.79
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -110
+     ],
+     "note": "coin in: goes to open at once, turns back while the light burns, clack at 0"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": false,
+   "note": "hang it 3.2 high. Belongs to AltarSpot",
+   "points": {
+    "slot": [
+     0.0,
+     0.74,
+     0.74
+    ]
+   }
+  },
+  {
+   "name": "DeliveryCar",
+   "file": "DeliveryCar.fbx",
+   "group": "m4",
+   "size": [
+    6.3852,
+    6.3945,
+    13.974
+   ],
+   "low": [
+    -3.1926,
+    0.0083,
+    -6.924
+   ],
+   "high": [
+    3.1926,
+    6.4028,
+    7.05
+   ],
+   "foot": 0.0083,
+   "triangles": 8569,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "M4_DeliveryCar",
+     "triangles": 5847,
+     "size": [
+      6.3852,
+      5.9203,
+      13.97
+     ],
+     "offset": [
+      0.0,
+      3.4427,
+      0.065
+     ]
+    },
+    "Glass": {
+     "color": [
+      18,
+      23,
+      26
+     ],
+     "material": "Glass",
+     "transparency": 0.42,
+     "roughness": 0.05,
+     "triangles": 344,
+     "size": [
+      4.8258,
+      1.72,
+      3.4547
+     ],
+     "offset": [
+      0.0,
+      3.73,
+      -1.4173
+     ]
+    },
+    "Bonnet": {
+     "set": "M4_DeliveryCar",
+     "triangles": 132,
+     "size": [
+      4.5193,
+      0.5551,
+      3.0298
+     ],
+     "offset": [
+      0.0,
+      2.5654,
+      -4.8205
+     ]
+    },
+    "Grille": {
+     "set": "M4_DeliveryCar",
+     "triangles": 248,
+     "size": [
+      2.28,
+      0.56,
+      0.135
+     ],
+     "offset": [
+      0.0,
+      1.85,
+      -6.7175
+     ]
+    },
+    "HeadL": {
+     "set": "M4_DeliveryCar",
+     "triangles": 80,
+     "size": [
+      0.5843,
+      0.59,
+      0.1665
+     ],
+     "offset": [
+      -1.6628,
+      1.85,
+      -6.752
+     ]
+    },
+    "HeadR": {
+     "set": "M4_DeliveryCar",
+     "triangles": 80,
+     "size": [
+      0.5843,
+      0.59,
+      0.1665
+     ],
+     "offset": [
+      1.6628,
+      1.85,
+      -6.752
+     ]
+    },
+    "TailL": {
+     "set": "M4_DeliveryCar",
+     "triangles": 30,
+     "size": [
+      0.24,
+      0.4,
+      0.06
+     ],
+     "offset": [
+      -2.42,
+      2.52,
+      6.76
+     ]
+    },
+    "TailR": {
+     "set": "M4_DeliveryCar",
+     "triangles": 30,
+     "size": [
+      0.24,
+      0.4,
+      0.06
+     ],
+     "offset": [
+      2.42,
+      2.52,
+      6.76
+     ]
+    },
+    "Blink": {
+     "set": "M4_DeliveryCar",
+     "triangles": 108,
+     "size": [
+      5.08,
+      0.7,
+      13.4586
+     ],
+     "offset": [
+      0.0,
+      1.94,
+      0.0607
+     ]
+    },
+    "WheelFR": {
+     "set": "M4_DeliveryCar",
+     "triangles": 360,
+     "size": [
+      0.6853,
+      1.8836,
+      1.8564
+     ],
+     "offset": [
+      2.2723,
+      0.9501,
+      -4.2001
+     ]
+    },
+    "WheelFL": {
+     "set": "M4_DeliveryCar",
+     "triangles": 360,
+     "size": [
+      0.6853,
+      1.8836,
+      1.8564
+     ],
+     "offset": [
+      -2.2723,
+      0.9501,
+      -4.1999
+     ]
+    },
+    "WheelRR": {
+     "set": "M4_DeliveryCar",
+     "triangles": 360,
+     "size": [
+      0.6853,
+      1.8836,
+      1.8564
+     ],
+     "offset": [
+      2.2723,
+      0.9501,
+      4.0999
+     ]
+    },
+    "WheelRL": {
+     "set": "M4_DeliveryCar",
+     "triangles": 360,
+     "size": [
+      0.6853,
+      1.8836,
+      1.8564
+     ],
+     "offset": [
+      -2.2723,
+      0.9501,
+      4.1001
+     ]
+    },
+    "Marks": {
+     "set": "M4_CarMarks",
+     "alpha": true,
+     "triangles": 230,
+     "size": [
+      5.408,
+      4.3951,
+      13.8179
+     ],
+     "offset": [
+      0.0,
+      3.2526,
+      -0.015
+     ]
+    }
+   },
+   "textures": [
+    "M4_CarMarks",
+    "M4_DeliveryCar"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.62,
+      0.0
+     ],
+     "size": [
+      5.4,
+      2.2,
+      13.4
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      3.7,
+      -0.615
+     ],
+     "size": [
+      4.6,
+      2.2,
+      3.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      4.45,
+      3.65
+     ],
+     "size": [
+      5.3,
+      3.5,
+      6.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Bonnet",
+     "at": [
+      0.0,
+      2.86,
+      -3.43
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      24
+     ],
+     "note": "8 to 14 degrees when the radiator bursts; the room below is dark"
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [
+      -2.27,
+      0.95,
+      -4.2
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [
+      2.27,
+      0.95,
+      -4.2
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [
+      -2.27,
+      0.95,
+      4.1
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [
+      2.27,
+      0.95,
+      4.1
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      -7.1
+     ],
+     "kind": "blink",
+     "color": [
+      255,
+      150,
+      40
+     ],
+     "bright": 2,
+     "range": 14,
+     "angle": 0,
+     "mesh": "Blink",
+     "note": "orange flash, mesh to Neon"
+    },
+    {
+     "at": [
+      -1.66,
+      1.83,
+      -6.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadL",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    },
+    {
+     "at": [
+      1.66,
+      1.83,
+      -6.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadR",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "car",
+   "attributes": {
+    "Kind": "car",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "the ice man: MORALES ICE on both sides, rust where the melted water ran. This one drives: wheels, bonnet and grille are own parts (points.steam)",
+   "points": {
+    "steam": [
+     0.0,
+     1.83,
+     -6.9
+    ],
+    "driver": [
+     -1.08,
+     1.8,
+     -0.63
+    ],
+    "seat": [
+     1.08,
+     1.8,
+     -0.63
+    ],
+    "exhaust": [
+     -0.95,
+     0.58,
+     6.8
+    ],
+    "wiper": [
+     0.95,
+     2.96,
+     -3.14
+    ],
+    "dash": [
+     0.6,
+     2.63,
+     -2.43
+    ]
+   }
+  },
+  {
+   "name": "DeliveryCarParked",
+   "file": "DeliveryCarParked.fbx",
+   "group": "m4",
+   "size": [
+    6.3852,
+    6.3945,
+    13.974
+   ],
+   "low": [
+    -3.1926,
+    0.0083,
+    -6.924
+   ],
+   "high": [
+    3.1926,
+    6.4028,
+    7.05
+   ],
+   "foot": 0.0083,
+   "triangles": 8463,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "M4_DeliveryCar",
+     "triangles": 7561,
+     "size": [
+      6.3852,
+      6.3945,
+      13.97
+     ],
+     "offset": [
+      0.0,
+      3.2055,
+      0.065
+     ]
+    },
+    "Glass": {
+     "color": [
+      18,
+      23,
+      26
+     ],
+     "material": "Glass",
+     "transparency": 0.42,
+     "roughness": 0.05,
+     "triangles": 344,
+     "size": [
+      4.8258,
+      1.72,
+      3.4547
+     ],
+     "offset": [
+      0.0,
+      3.73,
+      -1.4173
+     ]
+    },
+    "HeadL": {
+     "set": "M4_DeliveryCar",
+     "triangles": 80,
+     "size": [
+      0.5843,
+      0.59,
+      0.1665
+     ],
+     "offset": [
+      -1.6628,
+      1.85,
+      -6.752
+     ]
+    },
+    "HeadR": {
+     "set": "M4_DeliveryCar",
+     "triangles": 80,
+     "size": [
+      0.5843,
+      0.59,
+      0.1665
+     ],
+     "offset": [
+      1.6628,
+      1.85,
+      -6.752
+     ]
+    },
+    "Tails": {
+     "set": "M4_DeliveryCar",
+     "triangles": 60,
+     "size": [
+      5.08,
+      0.4,
+      0.06
+     ],
+     "offset": [
+      0.0,
+      2.52,
+      6.76
+     ]
+    },
+    "Blink": {
+     "set": "M4_DeliveryCar",
+     "triangles": 108,
+     "size": [
+      5.08,
+      0.7,
+      13.4586
+     ],
+     "offset": [
+      0.0,
+      1.94,
+      0.0607
+     ]
+    },
+    "Marks": {
+     "set": "M4_CarMarks",
+     "alpha": true,
+     "triangles": 230,
+     "size": [
+      5.408,
+      4.3951,
+      13.8179
+     ],
+     "offset": [
+      0.0,
+      3.2526,
+      -0.015
+     ]
+    }
+   },
+   "textures": [
+    "M4_CarMarks",
+    "M4_DeliveryCar"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.62,
+      0.0
+     ],
+     "size": [
+      5.4,
+      2.2,
+      13.4
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      3.7,
+      -0.615
+     ],
+     "size": [
+      4.6,
+      2.2,
+      3.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      4.45,
+      3.65
+     ],
+     "size": [
+      5.3,
+      3.5,
+      6.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      -7.1
+     ],
+     "kind": "blink",
+     "color": [
+      255,
+      150,
+      40
+     ],
+     "bright": 2,
+     "range": 14,
+     "angle": 0,
+     "mesh": "Blink",
+     "note": "orange flash, mesh to Neon"
+    },
+    {
+     "at": [
+      -1.66,
+      1.83,
+      -6.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadL",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    },
+    {
+     "at": [
+      1.66,
+      1.83,
+      -6.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadR",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "car",
+   "attributes": {
+    "Kind": "car",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "the ice man: MORALES ICE on both sides, rust where the melted water ran. Seven parts only, for the rows; HeadL HeadR and Blink (all four orange lamps) can flash",
+   "points": {
+    "steam": [
+     0.0,
+     1.83,
+     -6.9
+    ],
+    "driver": [
+     -1.08,
+     1.8,
+     -0.63
+    ],
+    "seat": [
+     1.08,
+     1.8,
+     -0.63
+    ],
+    "exhaust": [
+     -0.95,
+     0.58,
+     6.8
+    ],
+    "wiper": [
+     0.95,
+     2.96,
+     -3.14
+    ],
+    "dash": [
+     0.6,
+     2.63,
+     -2.43
+    ]
+   }
+  },
+  {
+   "name": "FuseCabinet",
+   "file": "FuseCabinet.fbx",
+   "group": "m4",
+   "size": [
+    2.6,
+    7.5,
+    0.7
+   ],
+   "low": [
+    -1.3,
+    -1.5,
+    0.0
+   ],
+   "high": [
+    1.3,
+    6.0,
+    0.7
+   ],
+   "foot": -1.5,
+   "triangles": 1366,
+   "pivot": "middle, back on the wall (z 0), looks to +z; pipes go up to y 6",
+   "meshes": {
+    "Box": {
+     "set": "M4_Steel",
+     "triangles": 972,
+     "size": [
+      2.6,
+      7.5,
+      0.54
+     ],
+     "offset": [
+      0.0,
+      2.25,
+      0.27
+     ]
+    },
+    "Door": {
+     "set": "M4_Steel",
+     "triangles": 122,
+     "size": [
+      2.6,
+      3.0,
+      0.155
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.6225
+     ]
+    },
+    "Row1": {
+     "set": "M4_Steel",
+     "triangles": 68,
+     "size": [
+      0.22,
+      0.43,
+      0.2471
+     ],
+     "offset": [
+      -0.81,
+      0.625,
+      0.4153
+     ]
+    },
+    "Row2": {
+     "set": "M4_Steel",
+     "triangles": 68,
+     "size": [
+      0.22,
+      0.43,
+      0.2471
+     ],
+     "offset": [
+      -0.27,
+      0.625,
+      0.4153
+     ]
+    },
+    "Row3": {
+     "set": "M4_Steel",
+     "triangles": 68,
+     "size": [
+      0.22,
+      0.43,
+      0.2471
+     ],
+     "offset": [
+      0.27,
+      0.625,
+      0.4153
+     ]
+    },
+    "Row4": {
+     "set": "M4_Steel",
+     "triangles": 68,
+     "size": [
+      0.22,
+      0.43,
+      0.2471
+     ],
+     "offset": [
+      0.81,
+      0.625,
+      0.4153
+     ]
+    }
+   },
+   "textures": [
+    "M4_Steel"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      0.3
+     ],
+     "size": [
+      2.6,
+      3.0,
+      0.6
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      -1.3,
+      0.0,
+      0.56
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -128
+     ]
+    },
+    {
+     "mesh": "Row1",
+     "at": [
+      -0.81,
+      0.48,
+      0.36
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      110
+     ],
+     "note": "clack, row 1 goes out"
+    },
+    {
+     "mesh": "Row2",
+     "at": [
+      -0.27,
+      0.48,
+      0.36
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      110
+     ],
+     "note": "clack, row 2 goes out"
+    },
+    {
+     "mesh": "Row3",
+     "at": [
+      0.27,
+      0.48,
+      0.36
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      110
+     ],
+     "note": "clack, row 3 goes out"
+    },
+    {
+     "mesh": "Row4",
+     "at": [
+      0.81,
+      0.48,
+      0.36
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      110
+     ],
+     "note": "clack, row 4 goes out"
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "levers ROW 1 to 4 up = light on"
+  },
+  {
+   "name": "GarageBooth",
+   "file": "GarageBooth.fbx",
+   "group": "m4",
+   "size": [
+    10.5,
+    8.73,
+    9.2
+   ],
+   "low": [
+    -5.1,
+    0.0,
+    -4.6
+   ],
+   "high": [
+    5.4,
+    8.73,
+    4.6
+   ],
+   "foot": 0.0,
+   "triangles": 1992,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Shell": {
+     "set": "M4_Booth",
+     "triangles": 1522,
+     "size": [
+      10.5,
+      8.73,
+      9.2
+     ],
+     "offset": [
+      0.15,
+      4.365,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      30,
+      40,
+      40
+     ],
+     "material": "Glass",
+     "transparency": 0.7,
+     "roughness": 0.05,
+     "triangles": 48,
+     "size": [
+      8.81,
+      4.1,
+      7.605
+     ],
+     "offset": [
+      0.0,
+      5.42,
+      0.1025
+     ]
+    },
+    "Door": {
+     "set": "M4_Booth",
+     "triangles": 366,
+     "size": [
+      0.6016,
+      7.16,
+      3.6685
+     ],
+     "offset": [
+      4.41,
+      3.81,
+      -1.8842
+     ]
+    },
+    "DoorGlass": {
+     "color": [
+      30,
+      40,
+      40
+     ],
+     "material": "Glass",
+     "transparency": 0.7,
+     "roughness": 0.05,
+     "triangles": 12,
+     "size": [
+      0.05,
+      3.65,
+      3.0
+     ],
+     "offset": [
+      4.38,
+      5.26,
+      -1.855
+     ]
+    },
+    "Tube": {
+     "color": [
+      226,
+      255,
+      238
+     ],
+     "material": "Neon",
+     "triangles": 44,
+     "size": [
+      2.9,
+      0.06,
+      0.3
+     ],
+     "offset": [
+      0.0,
+      8.2,
+      0.6
+     ]
+    }
+   },
+   "textures": [
+    "M4_Booth"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.1,
+      0.0
+     ],
+     "size": [
+      9.4,
+      0.2,
+      8.4
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      1.72,
+      3.88
+     ],
+     "size": [
+      9.0,
+      3.25,
+      0.34
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -4.38,
+      1.72,
+      0.0
+     ],
+     "size": [
+      0.34,
+      3.25,
+      8.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      4.38,
+      1.72,
+      2.0
+     ],
+     "size": [
+      0.34,
+      3.25,
+      3.8
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      4.3,
+      -3.88
+     ],
+     "size": [
+      9.0,
+      8.2,
+      0.34
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      8.0,
+      3.88
+     ],
+     "size": [
+      9.0,
+      1.0,
+      0.34
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      -4.38,
+      8.0,
+      0.0
+     ],
+     "size": [
+      0.34,
+      1.0,
+      8.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      4.38,
+      8.0,
+      0.0
+     ],
+     "size": [
+      0.34,
+      0.9,
+      8.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      8.55,
+      0.0
+     ],
+     "size": [
+      10.2,
+      0.4,
+      9.2
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Door",
+     "at": [
+      4.48,
+      4.0,
+      -3.66
+     ],
+     "with": [
+      "DoorGlass"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      -100
+     ],
+     "collider": {
+      "at": [
+       4.38,
+       3.8,
+       -1.855
+      ],
+      "size": [
+       0.2,
+       7.2,
+       3.6
+      ]
+     },
+     "note": "opens outwards"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      7.9,
+      0.6
+     ],
+     "kind": "tube",
+     "color": [
+      226,
+      255,
+      236
+     ],
+     "bright": 1.8,
+     "range": 18,
+     "angle": 150,
+     "aim": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "booth",
+   "attributes": {
+    "Kind": "booth"
+   },
+   "castShadow": true,
+   "note": "room inside 8.5 x 7.5 x 8.1, floor at y 0.2. Window with a money tray to +z, door on +x (hole 3.6 x 7). Glass has no box: bullets through, put thin breakable panes there. Rates on the back wall outside, LEVEL TWO over the window",
+   "points": {
+    "counter": [
+     0.0,
+     0.2,
+     2.55
+    ],
+    "board": [
+     -1.4,
+     5.2,
+     -3.7
+    ],
+    "clock": [
+     1.3,
+     6.5,
+     -3.7
+    ],
+    "stool": [
+     0.9,
+     0.2,
+     0.9
+    ],
+    "heater": [
+     -3.3,
+     0.2,
+     0.6
+    ],
+    "inside": [
+     0.0,
+     0.2,
+     -1.2
+    ]
+   }
+  },
+  {
+   "name": "GarageFan",
+   "file": "GarageFan.fbx",
+   "group": "m4",
+   "size": [
+    5.4,
+    5.9,
+    1.075
+   ],
+   "low": [
+    -2.7,
+    -3.2,
+    -0.42
+   ],
+   "high": [
+    2.7,
+    2.7,
+    0.655
+   ],
+   "foot": -3.2,
+   "triangles": 1044,
+   "pivot": "middle of the fan, wall at z 0, looks to +z",
+   "meshes": {
+    "Frame": {
+     "set": "M4_Deck",
+     "triangles": 840,
+     "size": [
+      5.4,
+      5.9,
+      1.075
+     ],
+     "offset": [
+      0.0,
+      -0.25,
+      0.1175
+     ]
+    },
+    "Blades": {
+     "set": "M4_Deck",
+     "triangles": 204,
+     "size": [
+      4.2484,
+      4.4661,
+      0.5212
+     ],
+     "offset": [
+      0.0158,
+      0.0,
+      0.0547
+     ]
+    }
+   },
+   "textures": [
+    "M4_Deck"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      0.3
+     ],
+     "size": [
+      5.4,
+      5.4,
+      0.7
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Blades",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": 420
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "fan",
+   "attributes": {
+    "Kind": "fan"
+   },
+   "castShadow": true,
+   "note": "the pulse of the garage: Blades turn about z, stop them in beat 4.3 (slow down over 4 s). Its shaft is .4 deep behind the wall: hole 4.8 round or nothing behind"
+  },
+  {
+   "name": "GarageKey11",
+   "file": "GarageKey11.fbx",
+   "group": "m4",
+   "size": [
+    0.4318,
+    0.8597,
+    0.1219
+   ],
+   "low": [
+    -0.2617,
+    -0.8473,
+    -0.042
+   ],
+   "high": [
+    0.1701,
+    0.0124,
+    0.0799
+   ],
+   "foot": -0.8473,
+   "triangles": 296,
+   "pivot": "the hook: the ring hangs on it, looks to +z",
+   "meshes": {
+    "Key": {
+     "set": "M4_Small",
+     "triangles": 296,
+     "size": [
+      0.4318,
+      0.8597,
+      0.1219
+     ],
+     "offset": [
+      -0.0458,
+      -0.4174,
+      0.019
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "key",
+   "attributes": {
+    "Kind": "key",
+    "Bay": 11
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarageKey2",
+   "file": "GarageKey2.fbx",
+   "group": "m4",
+   "size": [
+    0.5093,
+    0.8426,
+    0.1219
+   ],
+   "low": [
+    -0.2735,
+    -0.8302,
+    -0.042
+   ],
+   "high": [
+    0.2358,
+    0.0124,
+    0.0799
+   ],
+   "foot": -0.8302,
+   "triangles": 296,
+   "pivot": "the hook: the ring hangs on it, looks to +z",
+   "meshes": {
+    "Key": {
+     "set": "M4_Small",
+     "triangles": 296,
+     "size": [
+      0.5093,
+      0.8426,
+      0.1219
+     ],
+     "offset": [
+      -0.0188,
+      -0.4089,
+      0.019
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "key",
+   "attributes": {
+    "Kind": "key",
+    "Bay": 2
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarageKey5",
+   "file": "GarageKey5.fbx",
+   "group": "m4",
+   "size": [
+    0.4675,
+    0.8391,
+    0.1219
+   ],
+   "low": [
+    -0.2197,
+    -0.8267,
+    -0.042
+   ],
+   "high": [
+    0.2478,
+    0.0124,
+    0.0799
+   ],
+   "foot": -0.8267,
+   "triangles": 296,
+   "pivot": "the hook: the ring hangs on it, looks to +z",
+   "meshes": {
+    "Key": {
+     "set": "M4_Small",
+     "triangles": 296,
+     "size": [
+      0.4675,
+      0.8391,
+      0.1219
+     ],
+     "offset": [
+      0.014,
+      -0.4072,
+      0.019
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "key",
+   "attributes": {
+    "Kind": "key",
+    "Bay": 5
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarageKey8",
+   "file": "GarageKey8.fbx",
+   "group": "m4",
+   "size": [
+    0.4605,
+    0.8514,
+    0.1219
+   ],
+   "low": [
+    -0.2614,
+    -0.8391,
+    -0.042
+   ],
+   "high": [
+    0.1991,
+    0.0124,
+    0.0799
+   ],
+   "foot": -0.8391,
+   "triangles": 296,
+   "pivot": "the hook: the ring hangs on it, looks to +z",
+   "meshes": {
+    "Key": {
+     "set": "M4_Small",
+     "triangles": 296,
+     "size": [
+      0.4605,
+      0.8514,
+      0.1219
+     ],
+     "offset": [
+      -0.0312,
+      -0.4133,
+      0.019
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "key",
+   "attributes": {
+    "Kind": "key",
+    "Bay": 8
+   },
+   "castShadow": false
+  },
+  {
+   "name": "GarageLanding",
+   "file": "GarageLanding.fbx",
+   "group": "m4",
+   "size": [
+    6.0,
+    1.108,
+    6.0
+   ],
+   "low": [
+    -3.0,
+    -1.1,
+    -3.0
+   ],
+   "high": [
+    3.0,
+    0.008,
+    3.0
+   ],
+   "foot": -1.1,
+   "triangles": 54,
+   "pivot": "middle of the top side",
+   "meshes": {
+    "Slab": {
+     "set": "M4_Deck",
+     "triangles": 54,
+     "size": [
+      6.0,
+      1.108,
+      6.0
+     ],
+     "offset": [
+      0.0,
+      -0.546,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_Deck"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      -0.55,
+      0.0
+     ],
+     "size": [
+      6.0,
+      1.1,
+      6.0
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "concrete",
+   "attributes": {
+    "Kind": "concrete"
+   },
+   "castShadow": true,
+   "note": "6 x 6, top at y 0; yellow edge to +z"
+  },
+  {
+   "name": "GarageRail",
+   "file": "GarageRail.fbx",
+   "group": "m4",
+   "size": [
+    6.0,
+    3.2975,
+    0.34
+   ],
+   "low": [
+    -3.0,
+    0.0,
+    -0.17
+   ],
+   "high": [
+    3.0,
+    3.2975,
+    0.17
+   ],
+   "foot": 0.0,
+   "triangles": 188,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Rail": {
+     "set": "M4_Deck",
+     "triangles": 188,
+     "size": [
+      6.0,
+      3.2975,
+      0.34
+     ],
+     "offset": [
+      0.0,
+      1.6487,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_Deck"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.65,
+      0.0
+     ],
+     "size": [
+      6.0,
+      3.3,
+      0.25
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "6 long along x, 3.2 high; ends touch the next one"
+  },
+  {
+   "name": "GarageStair",
+   "file": "GarageStair.fbx",
+   "group": "m4",
+   "size": [
+    6.0,
+    9.3,
+    11.07
+   ],
+   "low": [
+    -3.0,
+    0.0,
+    -5.4
+   ],
+   "high": [
+    3.0,
+    9.3,
+    5.67
+   ],
+   "foot": 0.0,
+   "triangles": 1250,
+   "pivot": "middle of the foot line: foot at z +4.8 (y 0), top at z -4.8 (y 6), goes up to -z",
+   "meshes": {
+    "Stair": {
+     "set": "M4_Deck",
+     "triangles": 634,
+     "size": [
+      6.0,
+      6.006,
+      9.665
+     ],
+     "offset": [
+      0.0,
+      3.003,
+      0.0275
+     ]
+    },
+    "RailL": {
+     "set": "M4_Deck",
+     "triangles": 308,
+     "size": [
+      0.34,
+      8.8,
+      11.07
+     ],
+     "offset": [
+      -2.8,
+      4.9,
+      0.135
+     ]
+    },
+    "RailR": {
+     "set": "M4_Deck",
+     "triangles": 308,
+     "size": [
+      0.34,
+      8.8,
+      11.07
+     ],
+     "offset": [
+      2.8,
+      4.9,
+      0.135
+     ]
+    }
+   },
+   "textures": [
+    "M4_Deck"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "cover"
+   ],
+   "kind": "concrete",
+   "attributes": {
+    "Kind": "concrete",
+    "Wedge": "6 x 6 x 9.6"
+   },
+   "castShadow": true,
+   "note": "6 wide, 12 steps of 0.5 x 0.8. Collision: a Wedge 6 x 6 x 9.6 (foot at +z), rails as thin boxes 3.2 high at x +-2.8. Two flights and GarageLanding = 12 up"
+  },
+  {
+   "name": "GrilleTorn",
+   "file": "GrilleTorn.fbx",
+   "group": "m4",
+   "size": [
+    19.5266,
+    10.3336,
+    4.2066
+   ],
+   "low": [
+    -9.7639,
+    -0.0948,
+    -0.0837
+   ],
+   "high": [
+    9.7627,
+    10.2388,
+    4.1229
+   ],
+   "foot": -0.0948,
+   "triangles": 2124,
+   "pivot": "same place as RollGrille; torn towards +z",
+   "meshes": {
+    "Left": {
+     "set": "M4_Steel",
+     "triangles": 1092,
+     "size": [
+      4.5543,
+      10.3336,
+      4.2065
+     ],
+     "offset": [
+      -7.4868,
+      5.072,
+      2.0197
+     ]
+    },
+    "Right": {
+     "set": "M4_Steel",
+     "triangles": 1032,
+     "size": [
+      3.923,
+      10.29,
+      2.6416
+     ],
+     "offset": [
+      7.8012,
+      5.0938,
+      1.2371
+     ]
+    }
+   },
+   "textures": [
+    "M4_Steel"
+   ],
+   "colliders": [
+    {
+     "at": [
+      -8.6,
+      5.0,
+      0.9
+     ],
+     "size": [
+      2.6,
+      10.0,
+      2.0
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      8.8,
+      5.0,
+      0.7
+     ],
+     "size": [
+      2.2,
+      10.0,
+      1.8
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "grille",
+   "attributes": {
+    "Kind": "grille"
+   },
+   "castShadow": true,
+   "note": "what the van leaves of it. Rails and box of RollGrille stay"
+  },
+  {
+   "name": "HeightBar",
+   "file": "HeightBar.fbx",
+   "group": "m4",
+   "size": [
+    12.02,
+    2.5776,
+    0.25
+   ],
+   "low": [
+    -6.01,
+    -0.5776,
+    -0.12
+   ],
+   "high": [
+    6.01,
+    2.0,
+    0.13
+   ],
+   "foot": -0.5776,
+   "triangles": 752,
+   "pivot": "middle of the bar, ceiling hooks at y 2.0",
+   "meshes": {
+    "Bar": {
+     "set": "M4_Deck",
+     "triangles": 176,
+     "size": [
+      12.02,
+      1.1076,
+      0.24
+     ],
+     "offset": [
+      0.0,
+      -0.0238,
+      0.01
+     ]
+    },
+    "Chains": {
+     "set": "M4_Deck",
+     "triangles": 576,
+     "size": [
+      9.84,
+      1.7172,
+      0.24
+     ],
+     "offset": [
+      0.0,
+      1.1414,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_Deck"
+   ],
+   "colliders": [],
+   "hinges": [
+    {
+     "mesh": "Bar",
+     "at": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "with": [
+      "Chains"
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "swing",
+     "open": [
+      -6,
+      6
+     ]
+    }
+   ],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": true,
+   "note": "12 wide, over the mouth of the ramp; bent where a roof has hit it. May swing"
+  },
+  {
+   "name": "HerCar",
+   "file": "HerCar.fbx",
+   "group": "m4",
+   "size": [
+    6.2914,
+    4.8954,
+    12.6506
+   ],
+   "low": [
+    -3.1457,
+    0.0082,
+    -6.3306
+   ],
+   "high": [
+    3.1457,
+    4.9036,
+    6.32
+   ],
+   "foot": 0.0082,
+   "triangles": 9004,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "M4_HerCar",
+     "triangles": 3096,
+     "size": [
+      5.5701,
+      4.4211,
+      12.64
+     ],
+     "offset": [
+      0.0,
+      2.6931,
+      0.0
+     ]
+    },
+    "Bonnet": {
+     "set": "M4_HerCar",
+     "triangles": 136,
+     "size": [
+      4.4369,
+      0.4743,
+      2.8598
+     ],
+     "offset": [
+      0.0,
+      2.445,
+      -4.3055
+     ]
+    },
+    "Inside": {
+     "set": "M4_HerCar",
+     "triangles": 1220,
+     "size": [
+      4.78,
+      3.2683,
+      8.0
+     ],
+     "offset": [
+      0.0,
+      2.6742,
+      1.4
+     ]
+    },
+    "Grille": {
+     "set": "M4_HerCar",
+     "triangles": 136,
+     "size": [
+      2.0,
+      0.56,
+      0.15
+     ],
+     "offset": [
+      0.0,
+      1.8,
+      -6.125
+     ]
+    },
+    "Blink": {
+     "set": "M4_HerCar",
+     "triangles": 148,
+     "size": [
+      4.6211,
+      0.8,
+      12.5398
+     ],
+     "offset": [
+      0.0,
+      1.57,
+      -0.0607
+     ]
+    },
+    "DoorFR": {
+     "set": "M4_HerCar",
+     "triangles": 591,
+     "size": [
+      1.9759,
+      3.412,
+      3.324
+     ],
+     "offset": [
+      2.1578,
+      2.656,
+      -0.46
+     ]
+    },
+    "DoorFL": {
+     "set": "M4_HerCar",
+     "triangles": 591,
+     "size": [
+      1.9759,
+      3.412,
+      3.324
+     ],
+     "offset": [
+      -2.1578,
+      2.656,
+      -0.46
+     ]
+    },
+    "HeadR": {
+     "set": "M4_HerCar",
+     "triangles": 126,
+     "size": [
+      0.5856,
+      0.581,
+      0.1653
+     ],
+     "offset": [
+      1.6037,
+      1.8,
+      -6.1415
+     ]
+    },
+    "HeadL": {
+     "set": "M4_HerCar",
+     "triangles": 126,
+     "size": [
+      0.5856,
+      0.581,
+      0.1653
+     ],
+     "offset": [
+      -1.6037,
+      1.8,
+      -6.1415
+     ]
+    },
+    "TailR": {
+     "set": "M4_HerCar",
+     "triangles": 30,
+     "size": [
+      0.7948,
+      0.38,
+      0.1756
+     ],
+     "offset": [
+      1.92,
+      2.21,
+      6.1654
+     ]
+    },
+    "TailL": {
+     "set": "M4_HerCar",
+     "triangles": 30,
+     "size": [
+      0.7948,
+      0.38,
+      0.1756
+     ],
+     "offset": [
+      -1.92,
+      2.21,
+      6.1654
+     ]
+    },
+    "WinFR": {
+     "color": [
+      52,
+      64,
+      62
+     ],
+     "material": "Glass",
+     "transparency": 0.68,
+     "roughness": 0.05,
+     "triangles": 72,
+     "size": [
+      0.4432,
+      1.56,
+      2.6887
+     ],
+     "offset": [
+      2.1681,
+      3.55,
+      -0.2043
+     ]
+    },
+    "WinFL": {
+     "color": [
+      52,
+      64,
+      62
+     ],
+     "material": "Glass",
+     "transparency": 0.68,
+     "roughness": 0.05,
+     "triangles": 72,
+     "size": [
+      0.4432,
+      1.56,
+      2.6887
+     ],
+     "offset": [
+      -2.1681,
+      3.55,
+      -0.2043
+     ]
+    },
+    "WinQ": {
+     "color": [
+      52,
+      64,
+      62
+     ],
+     "material": "Glass",
+     "transparency": 0.68,
+     "roughness": 0.05,
+     "triangles": 188,
+     "size": [
+      4.7837,
+      1.56,
+      3.6394
+     ],
+     "offset": [
+      0.0,
+      3.55,
+      3.1997
+     ]
+    },
+    "GlassF": {
+     "color": [
+      52,
+      64,
+      62
+     ],
+     "material": "Glass",
+     "transparency": 0.68,
+     "roughness": 0.05,
+     "triangles": 150,
+     "size": [
+      4.1481,
+      1.66,
+      2.5232
+     ],
+     "offset": [
+      0.0,
+      3.58,
+      -1.4485
+     ]
+    },
+    "GlassB": {
+     "color": [
+      52,
+      64,
+      62
+     ],
+     "material": "Glass",
+     "transparency": 0.68,
+     "roughness": 0.05,
+     "triangles": 96,
+     "size": [
+      3.9567,
+      1.47,
+      1.2418
+     ],
+     "offset": [
+      0.0,
+      3.645,
+      5.0675
+     ]
+    },
+    "WheelFR": {
+     "set": "M4_HerCar",
+     "triangles": 500,
+     "size": [
+      0.7,
+      1.8636,
+      1.8368
+     ],
+     "offset": [
+      2.23,
+      0.94,
+      -3.7499
+     ]
+    },
+    "WheelFL": {
+     "set": "M4_HerCar",
+     "triangles": 500,
+     "size": [
+      0.7,
+      1.8636,
+      1.8368
+     ],
+     "offset": [
+      -2.23,
+      0.94,
+      -3.7501
+     ]
+    },
+    "WheelRR": {
+     "set": "M4_HerCar",
+     "triangles": 500,
+     "size": [
+      0.7,
+      1.8636,
+      1.8368
+     ],
+     "offset": [
+      2.23,
+      0.94,
+      3.9501
+     ]
+    },
+    "WheelRL": {
+     "set": "M4_HerCar",
+     "triangles": 500,
+     "size": [
+      0.7,
+      1.8636,
+      1.8368
+     ],
+     "offset": [
+      -2.23,
+      0.94,
+      3.9499
+     ]
+    },
+    "Marks": {
+     "set": "M4_CarMarks",
+     "alpha": true,
+     "triangles": 58,
+     "size": [
+      4.5189,
+      1.3571,
+      12.473
+     ],
+     "offset": [
+      0.5048,
+      1.6734,
+      -0.0875
+     ]
+    },
+    "GhostL": {
+     "set": "M4_CarMarks",
+     "alpha": true,
+     "triangles": 48,
+     "size": [
+      0.101,
+      0.8094,
+      2.4501
+     ],
+     "offset": [
+      -2.5852,
+      2.1019,
+      -0.7201
+     ]
+    },
+    "GhostR": {
+     "set": "M4_CarMarks",
+     "alpha": true,
+     "triangles": 48,
+     "size": [
+      0.101,
+      0.8094,
+      2.4501
+     ],
+     "offset": [
+      2.5852,
+      2.1019,
+      -0.7201
+     ]
+    },
+    "DomeLamp": {
+     "color": [
+      255,
+      226,
+      170
+     ],
+     "material": "Neon",
+     "glow": 2,
+     "triangles": 42,
+     "size": [
+      0.42,
+      0.07,
+      0.3
+     ],
+     "offset": [
+      0.0,
+      4.42,
+      0.75
+     ]
+    }
+   },
+   "textures": [
+    "M4_CarMarks",
+    "M4_HerCar"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.62,
+      0.0
+     ],
+     "size": [
+      5.3,
+      2.2,
+      12.2
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      3.67,
+      1.7475
+     ],
+     "size": [
+      4.7,
+      1.9,
+      6.845
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Bonnet",
+     "at": [
+      0.0,
+      2.74,
+      -3.0
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      24
+     ],
+     "note": "8 to 14 degrees when the radiator bursts; the room below is dark"
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [
+      -2.22,
+      0.94,
+      -3.75
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [
+      2.22,
+      0.94,
+      -3.75
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [
+      -2.22,
+      0.94,
+      3.95
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [
+      2.22,
+      0.94,
+      3.95
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "DoorFL",
+     "at": [
+      -2.5572,
+      1.7,
+      -2.1
+     ],
+     "with": [
+      "WinFL",
+      "GhostL"
+     ],
+     "axis": [
+      0,
+      -1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      62
+     ],
+     "note": "opens outwards"
+    },
+    {
+     "mesh": "DoorFR",
+     "at": [
+      2.5572,
+      1.7,
+      -2.1
+     ],
+     "with": [
+      "WinFR",
+      "GhostR"
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      62
+     ],
+     "note": "opens outwards"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      -6.5
+     ],
+     "kind": "blink",
+     "color": [
+      255,
+      150,
+      40
+     ],
+     "bright": 2,
+     "range": 14,
+     "angle": 0,
+     "mesh": "Blink",
+     "note": "orange flash, mesh to Neon"
+    },
+    {
+     "at": [
+      -1.6,
+      1.8,
+      -6.25
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadL",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    },
+    {
+     "at": [
+      1.6,
+      1.8,
+      -6.25
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadR",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    },
+    {
+     "at": [
+      0.0,
+      4.32,
+      0.75
+     ],
+     "kind": "dome",
+     "color": [
+      255,
+      222,
+      168
+     ],
+     "bright": 1.4,
+     "range": 9,
+     "angle": 0,
+     "mesh": "DomeLamp",
+     "note": "inside light"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "car",
+   "attributes": {
+    "Kind": "car",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "Elena's car. Doors open, two seats, wheel, inside lamp. On both doors the shadow of letters that were taken off: PRINT & COPY. points: seat = top of the passenger seat (red cap), wiper = parking ticket, steam, driver, dash",
+   "points": {
+    "steam": [
+     0.0,
+     1.8,
+     -6.3
+    ],
+    "driver": [
+     -1.08,
+     1.8,
+     0.2
+    ],
+    "seat": [
+     1.08,
+     1.8,
+     0.2
+    ],
+    "exhaust": [
+     -0.95,
+     0.58,
+     6.2
+    ],
+    "wiper": [
+     0.95,
+     2.84,
+     -2.71
+    ],
+    "dash": [
+     0.6,
+     2.63,
+     -2.0
+    ]
+   }
+  },
+  {
+   "name": "KeyBoard12",
+   "file": "KeyBoard12.fbx",
+   "group": "m4",
+   "size": [
+    3.04,
+    3.28,
+    0.297
+   ],
+   "low": [
+    -1.52,
+    -1.12,
+    0.0
+   ],
+   "high": [
+    1.52,
+    2.16,
+    0.297
+   ],
+   "foot": -1.12,
+   "triangles": 802,
+   "pivot": "middle, back on the wall (z 0), looks to +z",
+   "meshes": {
+    "Board": {
+     "set": "M4_Room",
+     "triangles": 802,
+     "size": [
+      3.04,
+      3.28,
+      0.297
+     ],
+     "offset": [
+      0.0,
+      0.52,
+      0.1485
+     ]
+    }
+   },
+   "textures": [
+    "M4_Room"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Prop"
+   ],
+   "kind": "wood",
+   "attributes": {
+    "Kind": "wood"
+   },
+   "castShadow": false,
+   "note": "board 3.0 x 2.2, over it the sign LEAVE THE KEY. WE MOVE THE CARS. (up to y 2.16). Twelve numbered hooks. Hook n: x = -1.13 + ((n-1) % 6) * 0.452, y = 0.66 - floor((n-1)/6) * 1.018, z 0.235. Hang GarageKey2, 5, 8, 11 there"
+  },
+  {
+   "name": "LevelSign",
+   "file": "LevelSign.fbx",
+   "group": "m4",
+   "size": [
+    4.0,
+    1.5,
+    0.085
+   ],
+   "low": [
+    -2.0,
+    -0.75,
+    0.0
+   ],
+   "high": [
+    2.0,
+    0.75,
+    0.085
+   ],
+   "foot": -0.75,
+   "triangles": 174,
+   "pivot": "middle, back on the wall (z 0), looks to +z",
+   "meshes": {
+    "Sign": {
+     "set": "M4_Deck",
+     "triangles": 174,
+     "size": [
+      4.0,
+      1.5,
+      0.085
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.0425
+     ]
+    }
+   },
+   "textures": [
+    "M4_Deck"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "Q2"
+   ],
+   "kind": "metal",
+   "attributes": {
+    "Kind": "metal"
+   },
+   "castShadow": false,
+   "note": "4.0 x 1.5: 2, LEVEL TWO, remember your row, A B C D"
+  },
+  {
+   "name": "MarcoCap",
+   "file": "MarcoCap.fbx",
+   "group": "m4",
+   "size": [
+    1.32,
+    0.9239,
+    2.24
+   ],
+   "low": [
+    -0.66,
+    -0.138,
+    -0.81
+   ],
+   "high": [
+    0.66,
+    0.786,
+    1.43
+   ],
+   "foot": -0.138,
+   "triangles": 992,
+   "pivot": "middle of the rim, peak to +z",
+   "meshes": {
+    "Cap": {
+     "set": "M4_Small",
+     "triangles": 992,
+     "size": [
+      1.32,
+      0.9239,
+      2.24
+     ],
+     "offset": [
+      0.0,
+      0.324,
+      0.31
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "cloth",
+   "attributes": {
+    "Kind": "cloth"
+   },
+   "castShadow": false,
+   "note": "lies on the seat: HerCar point seat, turned 25. Black thumb on the peak. Rim 1.32 x 1.48, fits an R6 head of 1.2 at scale 1"
+  },
+  {
+   "name": "OldCoin",
+   "file": "OldCoin.fbx",
+   "group": "m4",
+   "size": [
+    0.34,
+    0.04,
+    0.34
+   ],
+   "low": [
+    -0.17,
+    0.0,
+    -0.17
+   ],
+   "high": [
+    0.17,
+    0.04,
+    0.17
+   ],
+   "foot": 0.0,
+   "triangles": 200,
+   "pivot": "middle of the lower side",
+   "meshes": {
+    "Coin": {
+     "set": "M4_Small",
+     "triangles": 200,
+     "size": [
+      0.34,
+      0.04,
+      0.34
+     ],
+     "offset": [
+      0.0,
+      0.02,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "coin",
+   "attributes": {
+    "Kind": "coin"
+   },
+   "castShadow": false,
+   "note": ".34 across. Three in a line beside her: .42 apart, the last one a little crooked until she pushes it straight"
+  },
+  {
+   "name": "ParkingTicket",
+   "file": "ParkingTicket.fbx",
+   "group": "m4",
+   "size": [
+    0.6234,
+    0.1105,
+    0.9515
+   ],
+   "low": [
+    -0.3117,
+    0.006,
+    -0.4765
+   ],
+   "high": [
+    0.3117,
+    0.1165,
+    0.475
+   ],
+   "foot": 0.006,
+   "triangles": 168,
+   "pivot": "middle, lies flat, reads from +z",
+   "meshes": {
+    "Ticket": {
+     "set": "M4_Small",
+     "triangles": 168,
+     "size": [
+      0.6234,
+      0.1105,
+      0.9515
+     ],
+     "offset": [
+      0.0,
+      0.0612,
+      -0.0008
+     ]
+    }
+   },
+   "textures": [
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "paper",
+   "attributes": {
+    "Kind": "paper"
+   },
+   "castShadow": false,
+   "note": "LEVEL 2 BAY 2, SUNDAY, in 23:04, paid until 24:00. On HerCar: point wiper, pitch 35"
+  },
+  {
+   "name": "PhotoPrint4",
+   "file": "PhotoPrint4.fbx",
+   "group": "m4",
+   "size": [
+    1.2,
+    0.0241,
+    0.9
+   ],
+   "low": [
+    -0.6,
+    0.0107,
+    -0.45
+   ],
+   "high": [
+    0.6,
+    0.0347,
+    0.45
+   ],
+   "foot": 0.0107,
+   "triangles": 48,
+   "pivot": "middle, lies flat, reads from +z",
+   "meshes": {
+    "Paper": {
+     "set": "M4_Small",
+     "triangles": 24,
+     "size": [
+      1.2,
+      0.0181,
+      0.9
+     ],
+     "offset": [
+      0.0,
+      0.0197,
+      0.0
+     ]
+    },
+    "Picture": {
+     "set": "M4_Photo4",
+     "triangles": 24,
+     "size": [
+      1.2,
+      0.0181,
+      0.9
+     ],
+     "offset": [
+      0.0,
+      0.0257,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_Photo4",
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "paper",
+   "attributes": {
+    "Kind": "paper"
+   },
+   "castShadow": false,
+   "note": "photo 4: from above, Marco pulls down his shutter. Her writing Friday the 23rd. stands on the back (turn it over). The picture alone for the screen: M4_Photo4_C"
+  },
+  {
+   "name": "PhotoPrintB",
+   "file": "PhotoPrintB.fbx",
+   "group": "m4",
+   "size": [
+    1.2,
+    0.0241,
+    0.9
+   ],
+   "low": [
+    -0.6,
+    0.0107,
+    -0.45
+   ],
+   "high": [
+    0.6,
+    0.0347,
+    0.45
+   ],
+   "foot": 0.0107,
+   "triangles": 48,
+   "pivot": "middle, lies flat, reads from +z",
+   "meshes": {
+    "Paper": {
+     "set": "M4_Small",
+     "triangles": 24,
+     "size": [
+      1.2,
+      0.0181,
+      0.9
+     ],
+     "offset": [
+      0.0,
+      0.0197,
+      0.0
+     ]
+    },
+    "Picture": {
+     "set": "M4_PhotoB",
+     "triangles": 24,
+     "size": [
+      1.2,
+      0.0181,
+      0.9
+     ],
+     "offset": [
+      0.0,
+      0.0257,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_PhotoB",
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "paper",
+   "attributes": {
+    "Kind": "paper"
+   },
+   "castShadow": false,
+   "note": "shop doors from above: the radio shop"
+  },
+  {
+   "name": "PhotoPrintC",
+   "file": "PhotoPrintC.fbx",
+   "group": "m4",
+   "size": [
+    1.2,
+    0.0241,
+    0.9
+   ],
+   "low": [
+    -0.6,
+    0.0107,
+    -0.45
+   ],
+   "high": [
+    0.6,
+    0.0347,
+    0.45
+   ],
+   "foot": 0.0107,
+   "triangles": 48,
+   "pivot": "middle, lies flat, reads from +z",
+   "meshes": {
+    "Paper": {
+     "set": "M4_Small",
+     "triangles": 24,
+     "size": [
+      1.2,
+      0.0181,
+      0.9
+     ],
+     "offset": [
+      0.0,
+      0.0197,
+      0.0
+     ]
+    },
+    "Picture": {
+     "set": "M4_PhotoC",
+     "triangles": 24,
+     "size": [
+      1.2,
+      0.0181,
+      0.9
+     ],
+     "offset": [
+      0.0,
+      0.0257,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_PhotoC",
+    "M4_Small"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "use"
+   ],
+   "kind": "paper",
+   "attributes": {
+    "Kind": "paper"
+   },
+   "castShadow": false,
+   "note": "shop doors from above: Ramos Print"
+  },
+  {
+   "name": "RampMirror",
+   "file": "RampMirror.fbx",
+   "group": "m4",
+   "size": [
+    2.74,
+    2.6843,
+    1.6977
+   ],
+   "low": [
+    -1.37,
+    -1.3806,
+    0.0
+   ],
+   "high": [
+    1.37,
+    1.3037,
+    1.6977
+   ],
+   "foot": -1.3806,
+   "triangles": 641,
+   "pivot": "middle of the glass, wall at z 0 (arm 1.2 long), looks to +z and a little down",
+   "meshes": {
+    "Mirror": {
+     "set": "M4_Deck",
+     "triangles": 641,
+     "size": [
+      2.74,
+      2.6843,
+      1.6977
+     ],
+     "offset": [
+      0.0,
+      -0.0385,
+      0.8488
+     ]
+    }
+   },
+   "textures": [
+    "M4_Deck"
+   ],
+   "colliders": [],
+   "hinges": [],
+   "lights": [],
+   "tags": [
+    "breakable"
+   ],
+   "kind": "glass",
+   "attributes": {
+    "Kind": "glass"
+   },
+   "castShadow": true,
+   "note": "2.7 across"
+  },
+  {
+   "name": "RollGrille",
+   "file": "RollGrille.fbx",
+   "group": "m4",
+   "size": [
+    20.0,
+    11.1,
+    1.225
+   ],
+   "low": [
+    -10.0,
+    0.0,
+    -0.98
+   ],
+   "high": [
+    10.0,
+    11.1,
+    0.245
+   ],
+   "foot": 0.0,
+   "triangles": 1436,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Bars": {
+     "set": "M4_Steel",
+     "triangles": 1264,
+     "size": [
+      19.6,
+      10.7389,
+      0.16
+     ],
+     "offset": [
+      0.0,
+      5.3694,
+      0.0
+     ]
+    },
+    "Rails": {
+     "set": "M4_Steel",
+     "triangles": 32,
+     "size": [
+      20.0,
+      11.0,
+      0.32
+     ],
+     "offset": [
+      0.0,
+      5.5,
+      0.0
+     ]
+    },
+    "Box": {
+     "set": "M4_Steel",
+     "triangles": 140,
+     "size": [
+      20.0,
+      1.1,
+      1.225
+     ],
+     "offset": [
+      0.0,
+      10.55,
+      -0.3675
+     ]
+    }
+   },
+   "textures": [
+    "M4_Steel"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      5.4,
+      0.0
+     ],
+     "size": [
+      20.0,
+      10.8,
+      0.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Bars",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "kind": "slide",
+     "axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "open": [
+      0,
+      10.2
+     ],
+     "note": "rolls up: slide and hide what is over the box, or scale y"
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "grille",
+   "attributes": {
+    "Kind": "grille"
+   },
+   "castShadow": true,
+   "note": "20 wide, 10.8 high, foot of the ramp. Bullets and eyes go through"
+  },
+  {
+   "name": "SmallGate",
+   "file": "SmallGate.fbx",
+   "group": "m4",
+   "size": [
+    4.5,
+    5.78,
+    0.7
+   ],
+   "low": [
+    -3.87,
+    0.0,
+    -0.35
+   ],
+   "high": [
+    0.63,
+    5.78,
+    0.35
+   ],
+   "foot": 0.0,
+   "triangles": 406,
+   "pivot": "hinge on the ground, gate goes to -x",
+   "meshes": {
+    "Gate": {
+     "set": "M4_Steel",
+     "triangles": 276,
+     "size": [
+      3.99,
+      5.28,
+      0.273
+     ],
+     "offset": [
+      -1.875,
+      2.85,
+      0.0265
+     ]
+    },
+    "Post": {
+     "set": "M4_Steel",
+     "triangles": 130,
+     "size": [
+      0.7,
+      5.78,
+      0.7
+     ],
+     "offset": [
+      0.28,
+      2.89,
+      0.0
+     ]
+    }
+   },
+   "textures": [
+    "M4_Steel"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.24,
+      2.85,
+      0.0
+     ],
+     "size": [
+      0.3,
+      5.7,
+      0.3
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Gate",
+     "at": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      96
+     ],
+     "collider": {
+      "at": [
+       -1.95,
+       2.8,
+       0
+      ],
+      "size": [
+       3.9,
+       5.3,
+       0.25
+      ]
+     }
+    }
+   ],
+   "lights": [],
+   "tags": [],
+   "kind": "gate",
+   "attributes": {
+    "Kind": "gate"
+   },
+   "castShadow": true,
+   "note": "3.9 wide, 5.4 high, lock for key 2"
+  },
+  {
+   "name": "StairGate",
+   "file": "StairGate.fbx",
+   "group": "m4",
+   "size": [
+    5.7,
+    9.4,
+    0.29
+   ],
+   "low": [
+    -2.85,
+    0.0,
+    -0.12
+   ],
+   "high": [
+    2.85,
+    9.4,
+    0.17
+   ],
+   "foot": 0.0,
+   "triangles": 432,
+   "pivot": "middle of the foot",
+   "meshes": {
+    "Gate": {
+     "set": "M4_Steel",
+     "triangles": 432,
+     "size": [
+      5.7,
+      9.4,
+      0.29
+     ],
+     "offset": [
+      0.0,
+      4.7,
+      0.025
+     ]
+    }
+   },
+   "textures": [
+    "M4_Steel"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      4.7,
+      0.0
+     ],
+     "size": [
+      5.7,
+      9.4,
+      0.25
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [],
+   "tags": [],
+   "kind": "grille",
+   "attributes": {
+    "Kind": "grille"
+   },
+   "castShadow": true,
+   "note": "5.7 x 9.4, one sees and shoots through"
+  },
+  {
+   "name": "StationWagon",
+   "file": "StationWagon.fbx",
+   "group": "m4",
+   "size": [
+    6.6666,
+    4.9102,
+    15.9007
+   ],
+   "low": [
+    -3.3333,
+    0.0087,
+    -7.9503
+   ],
+   "high": [
+    3.3333,
+    4.919,
+    7.9503
+   ],
+   "foot": 0.0087,
+   "triangles": 9317,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "M4_StationWagon",
+     "triangles": 6491,
+     "size": [
+      6.6666,
+      4.4263,
+      15.9007
+     ],
+     "offset": [
+      0.0,
+      2.7058,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      18,
+      23,
+      26
+     ],
+     "material": "Glass",
+     "transparency": 0.42,
+     "roughness": 0.05,
+     "triangles": 626,
+     "size": [
+      5.0152,
+      1.6,
+      10.4479
+     ],
+     "offset": [
+      0.0,
+      3.51,
+      2.1175
+     ]
+    },
+    "Bonnet": {
+     "set": "M4_StationWagon",
+     "triangles": 48,
+     "size": [
+      4.7737,
+      0.4911,
+      4.0603
+     ],
+     "offset": [
+      0.0,
+      2.3999,
+      -5.3055
+     ]
+    },
+    "Grille": {
+     "set": "M4_StationWagon",
+     "triangles": 168,
+     "size": [
+      2.6,
+      0.56,
+      0.16
+     ],
+     "offset": [
+      0.0,
+      1.8,
+      -7.735
+     ]
+    },
+    "HeadL": {
+     "set": "M4_StationWagon",
+     "triangles": 84,
+     "size": [
+      0.9368,
+      0.4095,
+      0.1247
+     ],
+     "offset": [
+      -1.9019,
+      1.8,
+      -7.7321
+     ]
+    },
+    "HeadR": {
+     "set": "M4_StationWagon",
+     "triangles": 84,
+     "size": [
+      0.9368,
+      0.4095,
+      0.1247
+     ],
+     "offset": [
+      1.9019,
+      1.8,
+      -7.7321
+     ]
+    },
+    "TailL": {
+     "set": "M4_StationWagon",
+     "triangles": 28,
+     "size": [
+      0.4066,
+      0.56,
+      0.2077
+     ],
+     "offset": [
+      -2.23,
+      2.29,
+      7.7103
+     ]
+    },
+    "TailR": {
+     "set": "M4_StationWagon",
+     "triangles": 28,
+     "size": [
+      0.4066,
+      0.56,
+      0.2077
+     ],
+     "offset": [
+      2.23,
+      2.29,
+      7.7103
+     ]
+    },
+    "Blink": {
+     "set": "M4_StationWagon",
+     "triangles": 136,
+     "size": [
+      5.5616,
+      0.46,
+      15.4687
+     ],
+     "offset": [
+      0.0,
+      1.8,
+      0.0825
+     ]
+    },
+    "WheelFR": {
+     "set": "M4_StationWagon",
+     "triangles": 360,
+     "size": [
+      0.759,
+      2.0224,
+      1.9932
+     ],
+     "offset": [
+      2.459,
+      1.0199,
+      -4.7499
+     ]
+    },
+    "WheelFL": {
+     "set": "M4_StationWagon",
+     "triangles": 360,
+     "size": [
+      0.759,
+      2.0224,
+      1.9932
+     ],
+     "offset": [
+      -2.459,
+      1.0199,
+      -4.7501
+     ]
+    },
+    "WheelRR": {
+     "set": "M4_StationWagon",
+     "triangles": 360,
+     "size": [
+      0.759,
+      2.0224,
+      1.9932
+     ],
+     "offset": [
+      2.459,
+      1.0199,
+      4.3501
+     ]
+    },
+    "WheelRL": {
+     "set": "M4_StationWagon",
+     "triangles": 360,
+     "size": [
+      0.759,
+      2.0224,
+      1.9932
+     ],
+     "offset": [
+      -2.459,
+      1.0199,
+      4.3499
+     ]
+    },
+    "Marks": {
+     "set": "M4_CarMarks",
+     "alpha": true,
+     "triangles": 184,
+     "size": [
+      5.7975,
+      1.719,
+      15.673
+     ],
+     "offset": [
+      0.0544,
+      1.9145,
+      -0.0875
+     ]
+    }
+   },
+   "textures": [
+    "M4_CarMarks",
+    "M4_StationWagon"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.62,
+      0.0
+     ],
+     "size": [
+      5.7,
+      2.2,
+      15.4
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      3.6,
+      2.4625
+     ],
+     "size": [
+      4.7,
+      1.84,
+      8.925
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Bonnet",
+     "at": [
+      0.0,
+      2.7,
+      -3.4
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      24
+     ],
+     "note": "8 to 14 degrees when the radiator bursts; the room below is dark"
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [
+      -2.42,
+      1.02,
+      -4.75
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [
+      2.42,
+      1.02,
+      -4.75
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [
+      -2.42,
+      1.02,
+      4.35
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [
+      2.42,
+      1.02,
+      4.35
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      -8.1
+     ],
+     "kind": "blink",
+     "color": [
+      255,
+      150,
+      40
+     ],
+     "bright": 2,
+     "range": 14,
+     "angle": 0,
+     "mesh": "Blink",
+     "note": "orange flash, mesh to Neon"
+    },
+    {
+     "at": [
+      -1.95,
+      1.8,
+      -7.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadL",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    },
+    {
+     "at": [
+      1.95,
+      1.8,
+      -7.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadR",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "car",
+   "attributes": {
+    "Kind": "car",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "Long parked: dust with a hand in it, leaves under the wipers, a key drawn along the left side. This one drives: wheels, bonnet and grille are own parts (points.steam)",
+   "points": {
+    "steam": [
+     0.0,
+     1.8,
+     -7.9
+    ],
+    "driver": [
+     -1.14,
+     1.8,
+     -0.33
+    ],
+    "seat": [
+     1.14,
+     1.8,
+     -0.33
+    ],
+    "exhaust": [
+     -0.95,
+     0.58,
+     7.8
+    ],
+    "wiper": [
+     0.95,
+     2.8,
+     -3.11
+    ],
+    "dash": [
+     0.6,
+     2.63,
+     -2.4
+    ]
+   }
+  },
+  {
+   "name": "StationWagonB",
+   "file": "StationWagonB.fbx",
+   "group": "m4",
+   "size": [
+    6.6666,
+    4.9102,
+    15.9007
+   ],
+   "low": [
+    -3.3333,
+    0.0087,
+    -7.9503
+   ],
+   "high": [
+    3.3333,
+    4.919,
+    7.9503
+   ],
+   "foot": 0.0087,
+   "triangles": 9235,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "M4_StationWagonB",
+     "triangles": 6491,
+     "size": [
+      6.6666,
+      4.4263,
+      15.9007
+     ],
+     "offset": [
+      0.0,
+      2.7058,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      18,
+      23,
+      26
+     ],
+     "material": "Glass",
+     "transparency": 0.42,
+     "roughness": 0.05,
+     "triangles": 626,
+     "size": [
+      5.0152,
+      1.6,
+      10.4479
+     ],
+     "offset": [
+      0.0,
+      3.51,
+      2.1175
+     ]
+    },
+    "Bonnet": {
+     "set": "M4_StationWagonB",
+     "triangles": 48,
+     "size": [
+      4.7737,
+      0.4911,
+      4.0603
+     ],
+     "offset": [
+      0.0,
+      2.3999,
+      -5.3055
+     ]
+    },
+    "Grille": {
+     "set": "M4_StationWagonB",
+     "triangles": 168,
+     "size": [
+      2.6,
+      0.56,
+      0.16
+     ],
+     "offset": [
+      0.0,
+      1.8,
+      -7.735
+     ]
+    },
+    "HeadL": {
+     "set": "M4_StationWagonB",
+     "triangles": 84,
+     "size": [
+      0.9368,
+      0.4095,
+      0.1247
+     ],
+     "offset": [
+      -1.9019,
+      1.8,
+      -7.7321
+     ]
+    },
+    "HeadR": {
+     "set": "M4_StationWagonB",
+     "triangles": 84,
+     "size": [
+      0.9368,
+      0.4095,
+      0.1247
+     ],
+     "offset": [
+      1.9019,
+      1.8,
+      -7.7321
+     ]
+    },
+    "TailL": {
+     "set": "M4_StationWagonB",
+     "triangles": 28,
+     "size": [
+      0.4066,
+      0.56,
+      0.2077
+     ],
+     "offset": [
+      -2.23,
+      2.29,
+      7.7103
+     ]
+    },
+    "TailR": {
+     "set": "M4_StationWagonB",
+     "triangles": 28,
+     "size": [
+      0.4066,
+      0.56,
+      0.2077
+     ],
+     "offset": [
+      2.23,
+      2.29,
+      7.7103
+     ]
+    },
+    "Blink": {
+     "set": "M4_StationWagonB",
+     "triangles": 136,
+     "size": [
+      5.5616,
+      0.46,
+      15.4687
+     ],
+     "offset": [
+      0.0,
+      1.8,
+      0.0825
+     ]
+    },
+    "WheelFR": {
+     "set": "M4_StationWagonB",
+     "triangles": 360,
+     "size": [
+      0.759,
+      2.0224,
+      1.9932
+     ],
+     "offset": [
+      2.459,
+      1.0199,
+      -4.7499
+     ]
+    },
+    "WheelFL": {
+     "set": "M4_StationWagonB",
+     "triangles": 360,
+     "size": [
+      0.759,
+      2.0224,
+      1.9932
+     ],
+     "offset": [
+      -2.459,
+      1.0199,
+      -4.7501
+     ]
+    },
+    "WheelRR": {
+     "set": "M4_StationWagonB",
+     "triangles": 360,
+     "size": [
+      0.759,
+      2.0224,
+      1.9932
+     ],
+     "offset": [
+      2.459,
+      1.0199,
+      4.3501
+     ]
+    },
+    "WheelRL": {
+     "set": "M4_StationWagonB",
+     "triangles": 360,
+     "size": [
+      0.759,
+      2.0224,
+      1.9932
+     ],
+     "offset": [
+      -2.459,
+      1.0199,
+      4.3499
+     ]
+    },
+    "Marks": {
+     "set": "M4_CarMarks",
+     "alpha": true,
+     "triangles": 102,
+     "size": [
+      4.9462,
+      3.9108,
+      15.673
+     ],
+     "offset": [
+      -0.3296,
+      2.9499,
+      -0.0875
+     ]
+    }
+   },
+   "textures": [
+    "M4_CarMarks",
+    "M4_StationWagonB"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.62,
+      0.0
+     ],
+     "size": [
+      5.7,
+      2.2,
+      15.4
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      3.6,
+      2.4625
+     ],
+     "size": [
+      4.7,
+      1.84,
+      8.925
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [
+    {
+     "mesh": "Bonnet",
+     "at": [
+      0.0,
+      2.7,
+      -3.4
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "turn",
+     "open": [
+      0,
+      24
+     ],
+     "note": "8 to 14 degrees when the radiator bursts; the room below is dark"
+    },
+    {
+     "mesh": "WheelFL",
+     "at": [
+      -2.42,
+      1.02,
+      -4.75
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelFR",
+     "at": [
+      2.42,
+      1.02,
+      -4.75
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelRL",
+     "at": [
+      -2.42,
+      1.02,
+      4.35
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    },
+    {
+     "mesh": "WheelRR",
+     "at": [
+      2.42,
+      1.02,
+      4.35
+     ],
+     "axis": [
+      1,
+      0,
+      0
+     ],
+     "kind": "spin",
+     "open": [
+      0,
+      360
+     ],
+     "speed": -360
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      -8.1
+     ],
+     "kind": "blink",
+     "color": [
+      255,
+      150,
+      40
+     ],
+     "bright": 2,
+     "range": 14,
+     "angle": 0,
+     "mesh": "Blink",
+     "note": "orange flash, mesh to Neon"
+    },
+    {
+     "at": [
+      -1.95,
+      1.8,
+      -7.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadL",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    },
+    {
+     "at": [
+      1.95,
+      1.8,
+      -7.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadR",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "car",
+   "attributes": {
+    "Kind": "car",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "the wagon in petrol green, own plate. This one drives: wheels, bonnet and grille are own parts (points.steam)",
+   "points": {
+    "steam": [
+     0.0,
+     1.8,
+     -7.9
+    ],
+    "driver": [
+     -1.14,
+     1.8,
+     -0.33
+    ],
+    "seat": [
+     1.14,
+     1.8,
+     -0.33
+    ],
+    "exhaust": [
+     -0.95,
+     0.58,
+     7.8
+    ],
+    "wiper": [
+     0.95,
+     2.8,
+     -3.11
+    ],
+    "dash": [
+     0.6,
+     2.63,
+     -2.4
+    ]
+   }
+  },
+  {
+   "name": "StationWagonBParked",
+   "file": "StationWagonBParked.fbx",
+   "group": "m4",
+   "size": [
+    6.6666,
+    4.9102,
+    15.9007
+   ],
+   "low": [
+    -3.3333,
+    0.0087,
+    -7.9503
+   ],
+   "high": [
+    3.3333,
+    4.919,
+    7.9503
+   ],
+   "foot": 0.0087,
+   "triangles": 9141,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "M4_StationWagonB",
+     "triangles": 8053,
+     "size": [
+      6.6666,
+      4.9102,
+      15.9007
+     ],
+     "offset": [
+      0.0,
+      2.4639,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      18,
+      23,
+      26
+     ],
+     "material": "Glass",
+     "transparency": 0.42,
+     "roughness": 0.05,
+     "triangles": 626,
+     "size": [
+      5.0152,
+      1.6,
+      10.4479
+     ],
+     "offset": [
+      0.0,
+      3.51,
+      2.1175
+     ]
+    },
+    "HeadL": {
+     "set": "M4_StationWagonB",
+     "triangles": 84,
+     "size": [
+      0.9368,
+      0.4095,
+      0.1247
+     ],
+     "offset": [
+      -1.9019,
+      1.8,
+      -7.7321
+     ]
+    },
+    "HeadR": {
+     "set": "M4_StationWagonB",
+     "triangles": 84,
+     "size": [
+      0.9368,
+      0.4095,
+      0.1247
+     ],
+     "offset": [
+      1.9019,
+      1.8,
+      -7.7321
+     ]
+    },
+    "Tails": {
+     "set": "M4_StationWagonB",
+     "triangles": 56,
+     "size": [
+      4.8666,
+      0.56,
+      0.2077
+     ],
+     "offset": [
+      0.0,
+      2.29,
+      7.7103
+     ]
+    },
+    "Blink": {
+     "set": "M4_StationWagonB",
+     "triangles": 136,
+     "size": [
+      5.5616,
+      0.46,
+      15.4687
+     ],
+     "offset": [
+      0.0,
+      1.8,
+      0.0825
+     ]
+    },
+    "Marks": {
+     "set": "M4_CarMarks",
+     "alpha": true,
+     "triangles": 102,
+     "size": [
+      4.9462,
+      3.9108,
+      15.673
+     ],
+     "offset": [
+      -0.3296,
+      2.9499,
+      -0.0875
+     ]
+    }
+   },
+   "textures": [
+    "M4_CarMarks",
+    "M4_StationWagonB"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.62,
+      0.0
+     ],
+     "size": [
+      5.7,
+      2.2,
+      15.4
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      3.6,
+      2.4625
+     ],
+     "size": [
+      4.7,
+      1.84,
+      8.925
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      -8.1
+     ],
+     "kind": "blink",
+     "color": [
+      255,
+      150,
+      40
+     ],
+     "bright": 2,
+     "range": 14,
+     "angle": 0,
+     "mesh": "Blink",
+     "note": "orange flash, mesh to Neon"
+    },
+    {
+     "at": [
+      -1.95,
+      1.8,
+      -7.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadL",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    },
+    {
+     "at": [
+      1.95,
+      1.8,
+      -7.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadR",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "car",
+   "attributes": {
+    "Kind": "car",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "the wagon in petrol green, own plate. Seven parts only, for the rows; HeadL HeadR and Blink (all four orange lamps) can flash",
+   "points": {
+    "steam": [
+     0.0,
+     1.8,
+     -7.9
+    ],
+    "driver": [
+     -1.14,
+     1.8,
+     -0.33
+    ],
+    "seat": [
+     1.14,
+     1.8,
+     -0.33
+    ],
+    "exhaust": [
+     -0.95,
+     0.58,
+     7.8
+    ],
+    "wiper": [
+     0.95,
+     2.8,
+     -3.11
+    ],
+    "dash": [
+     0.6,
+     2.63,
+     -2.4
+    ]
+   }
+  },
+  {
+   "name": "StationWagonParked",
+   "file": "StationWagonParked.fbx",
+   "group": "m4",
+   "size": [
+    6.6666,
+    4.9102,
+    15.9007
+   ],
+   "low": [
+    -3.3333,
+    0.0087,
+    -7.9503
+   ],
+   "high": [
+    3.3333,
+    4.919,
+    7.9503
+   ],
+   "foot": 0.0087,
+   "triangles": 9223,
+   "pivot": "middle on the ground, front = -z",
+   "meshes": {
+    "Body": {
+     "set": "M4_StationWagon",
+     "triangles": 8053,
+     "size": [
+      6.6666,
+      4.9102,
+      15.9007
+     ],
+     "offset": [
+      0.0,
+      2.4639,
+      0.0
+     ]
+    },
+    "Glass": {
+     "color": [
+      18,
+      23,
+      26
+     ],
+     "material": "Glass",
+     "transparency": 0.42,
+     "roughness": 0.05,
+     "triangles": 626,
+     "size": [
+      5.0152,
+      1.6,
+      10.4479
+     ],
+     "offset": [
+      0.0,
+      3.51,
+      2.1175
+     ]
+    },
+    "HeadL": {
+     "set": "M4_StationWagon",
+     "triangles": 84,
+     "size": [
+      0.9368,
+      0.4095,
+      0.1247
+     ],
+     "offset": [
+      -1.9019,
+      1.8,
+      -7.7321
+     ]
+    },
+    "HeadR": {
+     "set": "M4_StationWagon",
+     "triangles": 84,
+     "size": [
+      0.9368,
+      0.4095,
+      0.1247
+     ],
+     "offset": [
+      1.9019,
+      1.8,
+      -7.7321
+     ]
+    },
+    "Tails": {
+     "set": "M4_StationWagon",
+     "triangles": 56,
+     "size": [
+      4.8666,
+      0.56,
+      0.2077
+     ],
+     "offset": [
+      0.0,
+      2.29,
+      7.7103
+     ]
+    },
+    "Blink": {
+     "set": "M4_StationWagon",
+     "triangles": 136,
+     "size": [
+      5.5616,
+      0.46,
+      15.4687
+     ],
+     "offset": [
+      0.0,
+      1.8,
+      0.0825
+     ]
+    },
+    "Marks": {
+     "set": "M4_CarMarks",
+     "alpha": true,
+     "triangles": 184,
+     "size": [
+      5.7975,
+      1.719,
+      15.673
+     ],
+     "offset": [
+      0.0544,
+      1.9145,
+      -0.0875
+     ]
+    }
+   },
+   "textures": [
+    "M4_CarMarks",
+    "M4_StationWagon"
+   ],
+   "colliders": [
+    {
+     "at": [
+      0.0,
+      1.62,
+      0.0
+     ],
+     "size": [
+      5.7,
+      2.2,
+      15.4
+     ],
+     "yaw": 0
+    },
+    {
+     "at": [
+      0.0,
+      3.6,
+      2.4625
+     ],
+     "size": [
+      4.7,
+      1.84,
+      8.925
+     ],
+     "yaw": 0
+    }
+   ],
+   "hinges": [],
+   "lights": [
+    {
+     "at": [
+      0.0,
+      1.9,
+      -8.1
+     ],
+     "kind": "blink",
+     "color": [
+      255,
+      150,
+      40
+     ],
+     "bright": 2,
+     "range": 14,
+     "angle": 0,
+     "mesh": "Blink",
+     "note": "orange flash, mesh to Neon"
+    },
+    {
+     "at": [
+      -1.95,
+      1.8,
+      -7.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadL",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    },
+    {
+     "at": [
+      1.95,
+      1.8,
+      -7.85
+     ],
+     "kind": "head",
+     "color": [
+      255,
+      236,
+      200
+     ],
+     "bright": 6,
+     "range": 60,
+     "angle": 70,
+     "aim": [
+      0,
+      -0.05,
+      -1
+     ],
+     "mesh": "HeadR",
+     "note": "off when parked. Flash: mesh to Neon and this SpotLight on"
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "kind": "car",
+   "attributes": {
+    "Kind": "car",
+    "Slam": "wall"
+   },
+   "castShadow": true,
+   "note": "Long parked: dust with a hand in it, leaves under the wipers, a key drawn along the left side. Seven parts only, for the rows; HeadL HeadR and Blink (all four orange lamps) can flash",
+   "points": {
+    "steam": [
+     0.0,
+     1.8,
+     -7.9
+    ],
+    "driver": [
+     -1.14,
+     1.8,
+     -0.33
+    ],
+    "seat": [
+     1.14,
+     1.8,
+     -0.33
+    ],
+    "exhaust": [
+     -0.95,
+     0.58,
+     7.8
+    ],
+    "wiper": [
+     0.95,
+     2.8,
+     -3.11
+    ],
+    "dash": [
+     0.6,
+     2.63,
+     -2.4
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,777 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ContentProvider = game:GetService("ContentProvider")
+local TextService = game:GetService("TextService")
+local SoundService = game:GetService("SoundService")
+
+local player = Players.LocalPlayer
+local gui = player:WaitForChild("PlayerGui"):WaitForChild("HorizonLobby")
+gui:WaitForChild("Intro")
+local lobby = gui:WaitForChild("Lobby")
+local Look = require(ReplicatedStorage:WaitForChild("AvatarLook"))
+local makeConfirm = require(player:WaitForChild("PlayerScripts"):WaitForChild("HorizonLobbyUI"):WaitForChild("Confirm"))
+
+local ICON = {
+	clock = "rbxassetid://86418820168342",
+	sun = "rbxassetid://118690308322644",
+	skull = "rbxassetid://92686583521831",
+	fish = "rbxassetid://82820657689740",
+	heart = "rbxassetid://140276282310400",
+	trophy = "rbxassetid://137414274118609",
+	dna = "rbxassetid://73076808998680",
+	robux = "rbxassetid://98526440420710",
+	back = "rbxassetid://111560708284255",
+}
+local DAILY = {
+	{ image = 75522883477679, need = "5 / 5", done = true },
+	{ image = 129088461418397, need = "26 / 40" },
+	{ image = 121214031929295, need = "0 / 3" },
+}
+local NAMES = { { "Kova", 156 }, { "mudfoot", 261 }, { "Nilo", 80254 }, { "Brambleroot", 1000001 }, { "saltyraft", 1000002 }, { "Junia", 1000010 }, { "oldspear", 1000020 }, { "Tavi", 1000030 }, { "driftwood", 1000040 }, { "Marlo", 1000003 } }
+local TABS = {
+	{ key = "played", icon = "clock", size = 27, title = "Most played", heads = { "World age", "Real time played" }, you = { "214", "Day 21", "38 hours" },
+		rows = { { "Day 213", "412 hours" }, { "Day 188", "367 hours" }, { "Day 171", "331 hours" }, { "Day 156", "268 hours" }, { "Day 149", "240 hours" }, { "Day 121", "197 hours" }, { "Day 117", "181 hours" }, { "Day 98", "164 hours" }, { "Day 102", "152 hours" }, { "Day 84", "139 hours" } } },
+	{ key = "donated", icon = "heart", size = 36, title = "Most donated", heads = { "Donated" }, you = { "-", "R$ 0" }, rows = { { "R$ 1,200" }, { "R$ 350" } } },
+	{ key = "days", icon = "sun", size = 29, title = "Most days", heads = { "World age" }, you = { "96", "Day 21" },
+		rows = { { "Day 213" }, { "Day 188" }, { "Day 171" }, { "Day 156" }, { "Day 149" }, { "Day 121" }, { "Day 117" }, { "Day 102" }, { "Day 98" }, { "Day 84" } } },
+	{ key = "zombies", icon = "skull", size = 29, title = "Zombies killed", heads = { "Zombies" }, you = { "152", "64" },
+		rows = { { "4,310" }, { "3,874" }, { "3,102" }, { "2,655" }, { "2,410" }, { "1,987" }, { "1,730" }, { "1,522" }, { "1,308" }, { "1,140" } } },
+	{ key = "fish", icon = "fish", size = 30, title = "Fish caught", heads = { "Fish" }, you = { "88", "31" },
+		rows = { { "1,264" }, { "1,020" }, { "873" }, { "740" }, { "655" }, { "590" }, { "512" }, { "468" }, { "401" }, { "377" } } },
+}
+local LOOKS = {
+	{ Body = "Man", Skin = 3, Hair = 5, Beard = 10, Eyebrows = 5, Eyes = 5, Mouth = 5, Clothes = 5 },
+	{ Body = "Man", Skin = 2, Hair = 2, Beard = 7, Eyebrows = 2, Eyes = 1, Mouth = 2, Clothes = 2 },
+	{ Body = "Woman", Skin = 5, Hair = 3, Eyebrows = 3, Eyes = 2, Mouth = 2, Clothes = 3 },
+}
+
+local DONATIONS = { { 100, "100" }, { 1000, "1,000" }, { 10000, "10,000" }, { 100000, "100,000" } }
+local DONATED = { 1200, 350 }
+local YOU_DONATED = 0
+local ACCENT = Color3.fromRGB(233, 185, 73)
+local TEXT = Color3.fromRGB(237, 232, 220)
+local DARK = Color3.fromRGB(27, 26, 20)
+local PANEL = Color3.fromRGB(16, 21, 19)
+local DIM = Color3.fromRGB(6, 9, 8)
+local WHITE = Color3.new(1, 1, 1)
+local BLACK = Color3.new()
+local LEFT, CENTER, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Center, Enum.TextXAlignment.Right
+local PANEL_T = 0.32
+local MIDDLE = Vector2.new(0.5, 0.5)
+local at, dim2 = UDim2.fromOffset, UDim2.new
+local FADES = {
+	Frame = { "BackgroundTransparency" },
+	TextButton = { "BackgroundTransparency", "TextTransparency" },
+	TextLabel = { "BackgroundTransparency", "TextTransparency" },
+	ImageLabel = { "BackgroundTransparency", "ImageTransparency" },
+	ScrollingFrame = { "BackgroundTransparency", "ScrollBarImageTransparency" },
+	ViewportFrame = { "BackgroundTransparency", "ImageTransparency" },
+	CanvasGroup = { "GroupTransparency" },
+	UIStroke = { "Transparency" },
+	TextBox = { "BackgroundTransparency", "TextTransparency" },
+	ImageButton = { "BackgroundTransparency", "ImageTransparency" },
+}
+
+local function fader(ref, prop, full)
+	local f = { items = {}, own = 1 }
+	local value = Instance.new("NumberValue")
+	value.Value = 1
+	local function level()
+		return (ref and math.clamp((1 - ref[prop]) / (1 - full), 0, 1) or 1) * value.Value
+	end
+	local function paint(inst, a)
+		for name, v in pairs(f.items[inst]) do
+			inst[name] = 1 - (1 - v) * a
+		end
+	end
+	local function refresh()
+		local a = level()
+		for inst in pairs(f.items) do
+			paint(inst, a)
+		end
+	end
+	function f.add(inst)
+		local b = {}
+		for _, name in ipairs(FADES[inst.ClassName] or {}) do
+			b[name] = inst[name]
+		end
+		f.items[inst] = b
+		paint(inst, level())
+	end
+	function f.look(inst, props)
+		for name, v in pairs(props) do
+			if f.items[inst] and f.items[inst][name] ~= nil then
+				f.items[inst][name] = v
+			else
+				inst[name] = v
+			end
+		end
+		if f.items[inst] then
+			paint(inst, level())
+		end
+	end
+	function f.clear(root)
+		for _, d in ipairs(root:GetDescendants()) do
+			f.items[d] = nil
+		end
+		f.items[root] = nil
+		root:Destroy()
+	end
+	function f.set(v)
+		if f.tween then
+			f.tween:Cancel()
+			f.tween = nil
+		end
+		value.Value = v
+		refresh()
+	end
+	function f.to(v, time, style, dir)
+		if f.tween then
+			f.tween:Cancel()
+		end
+		f.tween = TweenService:Create(value, TweenInfo.new(time, style, dir), { Value = v })
+		f.tween:Play()
+	end
+	value.Changed:Connect(refresh)
+	if ref then
+		ref:GetPropertyChangedSignal(prop):Connect(refresh)
+	end
+	return f
+end
+
+local ANIM = {
+	pageIn = 0.4, pageRise = 28, pageLate = 0.06, pageOut = 0.16, pageLift = 14,
+	dimIn = 0.18, dimOut = 0.14,
+	tabOut = 0.12, tabLift = 8, tabIn = 0.3, tabRise = 12,
+	popIn = 0.32, popRise = 20, popOut = 0.12,
+}
+local QUAD, QUINT = Enum.EasingStyle.Quad, Enum.EasingStyle.Quint
+local OUT, IN = Enum.EasingDirection.Out, Enum.EasingDirection.In
+local slides = {}
+local function slide(inst, from, goal, time, style, dir)
+	if slides[inst] then
+		slides[inst]:Cancel()
+	end
+	if from then
+		inst.Position = from
+	end
+	slides[inst] = TweenService:Create(inst, TweenInfo.new(time, style, dir), { Position = goal })
+	slides[inst]:Play()
+end
+local function place(inst, pos)
+	if slides[inst] then
+		slides[inst]:Cancel()
+		slides[inst] = nil
+	end
+	inst.Position = pos
+end
+
+local function curtain(skip)
+	local f = fader()
+	local away = false
+	local c = {}
+	function c.hide(root)
+		if not away then
+			away = true
+			f.set(1)
+			f.items = {}
+			for _, inst in ipairs(root:GetDescendants()) do
+				if FADES[inst.ClassName] and not skip[inst] then
+					f.add(inst)
+				end
+			end
+		end
+		f.to(0, ANIM.pageOut, QUAD, IN)
+	end
+	function c.show()
+		f.to(1, ANIM.tabIn, QUAD, OUT)
+		f.tween.Completed:Connect(function(state)
+			if state == Enum.PlaybackState.Completed then
+				away = false
+			end
+		end)
+	end
+	return c
+end
+
+local function make(class, props, parent, f)
+	local inst = Instance.new(class)
+	if inst:IsA("GuiObject") then
+		inst.BorderSizePixel = 0
+		inst.BackgroundTransparency = 1
+	end
+	for name, v in pairs(props) do
+		inst[name] = v
+	end
+	inst.Parent = parent
+	if f and FADES[class] then
+		f.add(inst)
+	end
+	return inst
+end
+local function round(inst, r)
+	make("UICorner", { CornerRadius = UDim.new(0, r) }, inst)
+	return inst
+end
+local function stroke(inst, t, f)
+	return make("UIStroke", { Color = TEXT, Transparency = t, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, inst, f)
+end
+local function label(parent, str, size, pos, area, f, more)
+	local p = { Font = Enum.Font.PatrickHand, Text = str, TextSize = size, TextColor3 = TEXT, Position = pos, Size = area, TextXAlignment = LEFT }
+	for name, v in pairs(more or {}) do
+		p[name] = v
+	end
+	return make("TextLabel", p, parent, f)
+end
+local function picture(parent, image, size, x, y, color, f, more)
+	local p = { Image = image, Size = at(size, size), AnchorPoint = MIDDLE, Position = at(x, y), ImageColor3 = color, ScaleType = Enum.ScaleType.Fit }
+	for name, v in pairs(more or {}) do
+		p[name] = v
+	end
+	return make("ImageLabel", p, parent, f)
+end
+local function creamFade(parent, on, r, f)
+	local s = round(make("Frame", { Name = "SelectFade", Size = UDim2.fromScale(1, 1), BackgroundColor3 = TEXT, BackgroundTransparency = on and 0 or 1, ZIndex = 0 }, parent, f), r)
+	make("UIGradient", { Rotation = -90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.65), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) }) }, s)
+	return s
+end
+local function tap(btn, fn)
+	btn.Activated:Connect(function()
+		local sound = SoundService:FindFirstChild("Horizon_click")
+		if sound then
+			SoundService:PlayLocalSound(sound)
+		end
+		fn()
+	end)
+end
+
+local blurred
+local function blurPage()
+	if blurred then
+		return
+	end
+	local size = gui.AbsoluteSize
+	local part = make("Part", { Name = "BlurredPage", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1 })
+	local screen = make("SurfaceGui", { Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = size, LightInfluence = 0, ZIndexBehavior = gui.ZIndexBehavior }, part)
+	local copy = lobby:Clone()
+	for _, c in ipairs(copy:GetChildren()) do
+		if c:IsA("GuiObject") and c.Name ~= "Pages" then
+			c:Destroy()
+		end
+	end
+	copy.Parent = screen
+	for _, inst in ipairs(copy:GetDescendants()) do
+		for _, name in ipairs(FADES[inst.ClassName] or {}) do
+			inst[name] = 1 - (1 - inst[name]) * 0.6
+		end
+		if inst:IsA("ViewportFrame") then
+			inst.CurrentCamera = inst:FindFirstChildOfClass("Camera")
+		end
+	end
+	local function follow()
+		local camera = workspace.CurrentCamera
+		local tall = 2 * math.tan(math.rad(camera.FieldOfView) / 2)
+		part.Size = Vector3.new(tall * size.X / size.Y, tall, 0.05)
+		part.CFrame = camera.CFrame * CFrame.new(0, 0, -1.025)
+	end
+	follow()
+	part.Parent = workspace
+	blurred = { part = part, link = game:GetService("RunService").RenderStepped:Connect(follow) }
+end
+local function sharpPage()
+	if blurred then
+		blurred.link:Disconnect()
+		blurred.part:Destroy()
+		blurred = nil
+	end
+end
+
+local function popup(card, popF, spot, skip)
+	popF.set(0)
+	card.Visible = false
+	local behind = curtain(skip)
+	local shade = make("TextButton", { Name = card.Name .. "Shade", Position = at(-300, -300), Size = dim2(1, 600, 1, 600), Text = "", AutoButtonColor = false, ZIndex = 4, Visible = false }, gui)
+	local open = false
+	local turn = 0
+	local function pop(on)
+		if open == on then
+			return false
+		end
+		open = on
+		turn += 1
+		local mine = turn
+		if on then
+			shade.Visible = true
+			blurPage()
+			behind.hide(lobby.Pages)
+			task.delay(ANIM.pageOut, function()
+				if mine ~= turn then
+					return
+				end
+				card.Visible = true
+				slide(card, spot - at(0, ANIM.popRise), spot, ANIM.popIn, QUINT, OUT)
+				popF.to(1, ANIM.popIn, QUINT, OUT)
+			end)
+		else
+			popF.to(0, ANIM.popOut, QUAD, IN)
+			task.delay(ANIM.popOut + 0.01, function()
+				if mine ~= turn then
+					return
+				end
+				card.Visible = false
+				behind.show()
+				task.wait(ANIM.tabIn)
+				if mine == turn then
+					shade.Visible = false
+					sharpPage()
+				end
+			end)
+		end
+		return true
+	end
+	return pop, shade
+end
+
+local function donateWindow()
+	local f = fader()
+	local card = round(make("Frame", { Name = "DonateWindow", AnchorPoint = MIDDLE, Position = dim2(0.5, 0, 0, 372), Size = at(760, 412), BackgroundColor3 = PANEL, BackgroundTransparency = PANEL_T, Active = true, ZIndex = 20 }, gui:WaitForChild("Top"), f), 14)
+	local Z = { ZIndex = 22 }
+	label(card, "Donate", 45, at(24, 17), at(500, 44), f, Z)
+	label(card, "Your support helps The Horizon grow.", 27, at(24, 58), at(600, 28), f, { TextTransparency = 0.4, ZIndex = 22 })
+	make("Frame", { Name = "Line", Position = at(24, 314), Size = at(712, 2), BackgroundColor3 = TEXT, BackgroundTransparency = 0.88, ZIndex = 21 }, card, f)
+	local back = round(make("TextButton", { Name = "BackButton", Position = at(24, 336), Size = at(140, 56), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
+	stroke(back, 0.86, f)
+	picture(back, ICON.back, 26, 29, 28, TEXT, f, Z)
+	label(back, "Back", 32, at(50, 0), dim2(1, -54, 1, 0), f, Z)
+	label(card, "You will be", 25, at(188, 335), at(200, 25), f, { TextTransparency = 0.4, ZIndex = 22 })
+	local spot = label(card, "", 40, at(188, 356), at(240, 38), f, Z)
+	local send = round(make("TextButton", { Name = "Send", Position = at(464, 336), Size = at(272, 56), BackgroundColor3 = ACCENT, BackgroundTransparency = 0, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
+	local sendText = label(send, "", 36, at(0, -1), UDim2.fromScale(1, 1), f, { TextXAlignment = CENTER, TextColor3 = DARK, ZIndex = 22 })
+	local marks = {}
+	local function pick(i)
+		local total, above = YOU_DONATED + DONATIONS[i][1], 0
+		for _, n in ipairs(DONATED) do
+			if n > total then
+				above += 1
+			end
+		end
+		spot.Text = above + 1 .. (({ "st", "nd", "rd" })[above + 1] or "th") .. " place"
+		sendText.Text = "Donate R$ " .. DONATIONS[i][2]
+		for k, m in ipairs(marks) do
+			f.look(m, { BackgroundTransparency = k == i and 0 or 1 })
+		end
+	end
+	for i, d in ipairs(DONATIONS) do
+		local b = round(make("TextButton", { Name = "Amount" .. i, Position = at(24 + (i - 1) % 2 * 361, 104 + math.floor((i - 1) / 2) * 96), Size = at(351, 86), BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, Text = "", AutoButtonColor = false, ZIndex = 21 }, card, f), 12)
+		marks[i] = creamFade(b, false, 12, f)
+		marks[i].ZIndex = 21
+		picture(b, ICON.robux, 38, 44, 43, ACCENT, f, Z)
+		label(b, d[2], 42, at(78, 0), dim2(1, -90, 1, -2), f, Z)
+		tap(b, function()
+			pick(i)
+		end)
+	end
+	local pop = popup(card, f, dim2(0.5, 0, 0, 372), {})
+	tap(back, function()
+		pop(false)
+	end)
+	tap(send, function() end)
+	return function()
+		pick(2)
+		pop(true)
+	end
+end
+
+local home = lobby.Main.Second
+local menu = home.MenuButtons
+local update = home.UpdatePanel
+
+local function move(btn, pos)
+	btn.Position = pos
+	if btn:GetAttribute("IntroHome") then
+		btn:SetAttribute("IntroHome", pos)
+	end
+end
+local function menuPart()
+	local ach, board, set = menu.AchievementsButton, menu.SupportButton, menu.SettingsButton
+	move(ach, at(5, 188))
+	move(board, at(5, 254))
+	board.Size = ach.Size
+	board.Icon.Image = ICON.trophy
+	board.Icon.Size = at(30, 30)
+	board.Icon.Position = ach.Icon.Position
+	board.Label.Text = "Leaderboard"
+	board.Label.TextSize = ach.Label.TextSize
+	board.Label.Position = ach.Label.Position
+	board.Label.Size = ach.Label.Size
+	local foot = update.Footer
+	set.Parent = foot
+	move(set, at(0, 0))
+	set.Size = at(48, 48)
+	set.BackgroundColor3 = Color3.fromRGB(38, 43, 40)
+	set.Label.Visible = false
+	set.Icon.Position = at(24, 24)
+	set.Icon.Size = at(29, 29)
+	foot.Version.Position = at(62, 1.8)
+	foot.VersionNote.Position = at(62, 22.6)
+end
+
+local function dailyPart()
+	local f = fader(update, "BackgroundTransparency", PANEL_T)
+	local top = update.Position.Y.Offset - update.Size.Y.Offset
+	local box = make("Frame", { Name = "Daily", Position = at(update.Position.X.Offset, top - 112), Size = at(420, 100) }, home)
+	round(make("Frame", { Position = at(20, 20.5), Size = at(8, 8), BackgroundColor3 = ACCENT, BackgroundTransparency = 0 }, box, f), 2)
+	label(box, "Daily", 25, at(36, 12), at(80, 23), f, { TextColor3 = ACCENT })
+	picture(box, ICON.dna, 28, 306, 24, ACCENT, f)
+	label(box, "1 free spin", 24, at(20, 12), at(380, 24), f, { TextXAlignment = RIGHT })
+	local x = 20
+	for i, task in ipairs(DAILY) do
+		picture(box, "rbxassetid://" .. task.image, 32, x + 16, 67, WHITE, f)
+		label(box, task.done and "Done" or task.need, 25, at(x + 38, 47), at(70, 40), f, { TextColor3 = task.done and ACCENT or TEXT })
+		x += i == 1 and 92 or 104
+	end
+	local skip = round(make("TextButton", { Name = "Skip", AnchorPoint = Vector2.new(1, 0.5), Position = at(400, 67), Size = at(96, 44), BackgroundColor3 = ACCENT, BackgroundTransparency = 0, AutoButtonColor = false, Font = Enum.Font.PatrickHand, Text = "Skip R$ 15", TextSize = 26, TextColor3 = DARK }, box, f), 10)
+	tap(skip, function() end)
+end
+
+local pages = lobby.Pages
+local nav = pages.First.MenuPanel
+local content = pages.Second.ContentPanel
+
+local function boardPart()
+	local navF = fader(nav, "BackgroundTransparency", PANEL_T)
+	local pageF = fader(content, "BackgroundTransparency", PANEL_T)
+	local navTitle, navSub
+	for _, c in ipairs(nav:GetChildren()) do
+		if c:IsA("TextLabel") then
+			if c.TextSize > 40 then
+				navTitle = c
+			else
+				navSub = c
+			end
+		end
+	end
+	local hidden = make("Frame", { Name = "OldTabs", Visible = false }, nav)
+	nav:FindFirstChild("SupportTab", true).Parent.Parent = hidden
+	local support = make("Frame", { Name = "SupportHolder", Size = UDim2.fromScale(1, 1), Visible = false }, content)
+	content.SupportUs.Parent = support
+	local tabs = make("Frame", { Name = "LeaderboardTabs", Position = at(20, 118), Size = dim2(1, -40, 0, 320), Visible = false }, nav)
+	local HOME = at(24, 20)
+	local page = make("Frame", { Name = "Leaderboard", Position = HOME, Size = dim2(1, -48, 0, 532), Visible = false }, content)
+	local title = label(page, "", 41, at(0, 0), dim2(1, 0, 0, 40), pageF)
+	local left = label(page, "2 days left", 24, at(0, 0), dim2(1, 0, 0, 40), pageF, { TextTransparency = 0.3 })
+	local donate = round(make("TextButton", { Name = "Donate", AnchorPoint = Vector2.new(1, 0), Position = dim2(1, 0, 0, -3), Size = at(170, 54), BackgroundColor3 = WHITE, BackgroundTransparency = 0, AutoButtonColor = false, Text = "", ZIndex = 5 }, page, pageF), 12)
+	make("UIGradient", { Rotation = 90, Color = ColorSequence.new(ACCENT, Color3.fromRGB(250, 224, 150)) }, donate)
+	label(donate, "Donate", 36, at(0, -1), UDim2.fromScale(1, 1), pageF, { TextXAlignment = CENTER, TextColor3 = DARK, ZIndex = 6 })
+
+	local GROUND = 250
+	local STEPS = { { 261, 98, 130, 0.12 }, { 0, 82, 118, 0.3 }, { 522, 68, 112, -0.3 } }
+	local men = {}
+	for i, s in ipairs(STEPS) do
+		local v = make("ViewportFrame", { Name = "Player" .. i, AnchorPoint = Vector2.new(0.5, 1), Position = at(s[1] + 125, GROUND - s[2] + 6), Size = at(s[3] * 1.7, s[3]), Ambient = Color3.fromRGB(150, 142, 132), LightColor = Color3.fromRGB(255, 226, 188), LightDirection = Vector3.new(-0.6, -0.7, 0.7) }, page, pageF)
+		local world = make("WorldModel", {}, v)
+		local rig = Look.rig()
+		Look.dress(rig, LOOKS[i])
+		rig.Parent = world
+		local head = rig:WaitForChild("Head").CFrame
+		local aim = head.Position + Vector3.new(0, -0.72, 0)
+		local cam = make("Camera", { FieldOfView = 20 }, v)
+		cam.CFrame = CFrame.lookAt(aim + (head.LookVector + head.RightVector * s[4]).Unit * 12.2 + Vector3.new(0, 0.5, 0), aim)
+		v.CurrentCamera = cam
+		men[i] = v
+		local home, spot = v.Position, v.Size
+		v.AnchorPoint = Vector2.zero
+		v.Position = at(0, 0)
+		v.Parent = gui
+		pageF.look(v, { ImageTransparency = 0 })
+		v.ImageTransparency = 0.99
+		task.spawn(function()
+			pcall(ContentProvider.PreloadAsync, ContentProvider, { rig })
+			local stop = os.clock() + 3
+			while os.clock() < stop and not page.Visible do
+				v.ImageTransparency = 0.99
+				task.wait()
+			end
+			v.AnchorPoint = Vector2.new(0.5, 1)
+			v.Position = home
+			v.Size = spot
+			v.Parent = page
+			pageF.look(v, { ImageColor3 = v.ImageColor3 })
+		end)
+	end
+
+	local function cells(parent, row, y, h, size, f)
+		local last = #row
+		for i, value in ipairs(row) do
+			label(parent, value, size, at((i == last and 744 or 590) - 200, y), at(200, h), f, { TextXAlignment = RIGHT })
+		end
+	end
+	local function face(parent, id, size, x, y, f)
+		return round(make("ImageLabel", { Position = at(x, y), Size = at(size, size), BackgroundColor3 = BLACK, BackgroundTransparency = 0.75, Image = "rbxthumb://type=AvatarHeadShot&id=" .. id .. "&w=150&h=150" }, parent, f), size)
+	end
+	local body
+	local function draw(tab)
+		if body then
+			pageF.clear(body)
+		end
+		body = make("Frame", { Name = "Body", Size = UDim2.fromScale(1, 1), ZIndex = 2 }, page)
+		title.Text = tab.title
+		local money = tab.key == "donated"
+		donate.Visible = money
+		left.TextXAlignment = money and LEFT or RIGHT
+		left.Position = at(money and TextService:GetTextSize(tab.title, 41, Enum.Font.PatrickHand, Vector2.new(1000, 100)).X + 22 or 0, money and 2 or 0)
+		for i, s in ipairs(STEPS) do
+			local row = tab.rows[i]
+			local v = men[i]
+			v.ImageColor3 = row and WHITE or BLACK
+			pageF.look(v, { ImageTransparency = row and 0 or 0.45 })
+			local card = round(make("Frame", { Name = "Step" .. i, Position = at(s[1], GROUND - s[2]), Size = at(250, s[2]), BackgroundColor3 = Color3.fromRGB(44, 54, 48), BackgroundTransparency = 0 }, body, pageF), 12)
+			stroke(card, 0.86, pageF)
+			if i == 1 then
+				local glow = creamFade(card, true, 12, pageF)
+				glow:FindFirstChildOfClass("UIGradient").Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) })
+			end
+			label(card, tostring(i), 50, at(18, 0), at(40, s[2] - 2), pageF, { TextColor3 = i == 1 and ACCENT or TEXT, TextTransparency = i == 1 and 0 or 0.35 })
+			if row then
+				local y = (s[2] - 56) / 2
+				label(card, NAMES[i][1], 31, at(62, y), at(176, 30), pageF, { TextTruncate = Enum.TextTruncate.AtEnd })
+				label(card, row[1], 26, at(62, y + 30), at(100, 26), pageF, { TextTransparency = 0.1 })
+				if row[2] then
+					label(card, row[2], 26, at(138, y + 30), at(108, 26), pageF, { TextTransparency = 0.1 })
+				end
+			else
+				label(card, "Nobody yet", 28, at(62, 0), at(176, s[2] - 2), pageF, { TextTransparency = 0.5 })
+			end
+		end
+		local last = #tab.heads
+		for i, head in ipairs(tab.heads) do
+			label(body, head, 22, at((i == last and 744 or 590) - 200, GROUND + 8), at(200, 24), pageF, { TextXAlignment = RIGHT, TextTransparency = 0.45 })
+		end
+		local y = GROUND + 32
+		local h = 464 - y
+		local group = make("CanvasGroup", { Name = "Rows", Position = at(0, y), Size = at(772, h) }, body, pageF)
+		make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1 - 40 / h, 0), NumberSequenceKeypoint.new(1, 1) }) }, group)
+		local list = make("ScrollingFrame", { Name = "List", Size = UDim2.fromScale(1, 1), CanvasSize = at(0, 7 * 50 + 32), ScrollBarThickness = 4, ScrollBarImageColor3 = TEXT, ScrollBarImageTransparency = 0.75, ScrollingDirection = Enum.ScrollingDirection.Y }, group)
+		for k = 4, 10 do
+			local row = tab.rows[k]
+			local line = make("Frame", { Name = "Row" .. k, Position = at(0, (k - 4) * 50), Size = at(756, 50) }, list)
+			label(line, tostring(k), 30, at(4, 0), at(40, 50), nil, { TextXAlignment = CENTER, TextTransparency = 0.4 })
+			if row then
+				face(line, NAMES[k][2], 38, 58, 6)
+				cells(line, row, 0, 50, 28)
+			else
+				stroke(round(make("Frame", { Position = at(58, 6), Size = at(38, 38), BackgroundColor3 = BLACK, BackgroundTransparency = 0.75 }, line), 38), 0.88)
+			end
+			label(line, row and NAMES[k][1] or "Nobody yet", 30, at(112, 0), at(320, 50), nil, { TextTransparency = row and 0 or 0.6 })
+			make("Frame", { Position = at(0, 49), Size = at(756, 1), BackgroundColor3 = TEXT, BackgroundTransparency = 0.92 }, line)
+		end
+		local you = round(make("Frame", { Name = "You", Position = at(0, 474), Size = at(772, 58), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93 }, body, pageF), 12)
+		label(you, tab.you[1], 30, at(4, 0), at(48, 58), pageF, { TextXAlignment = CENTER, TextTransparency = 0.4 })
+		face(you, math.max(player.UserId, 1), 40, 57, 9, pageF)
+		label(you, "You", 30, at(112, 0), at(300, 58), pageF)
+		cells(you, { select(2, table.unpack(tab.you)) }, 0, 58, 28, pageF)
+	end
+
+	local buttons = {}
+	local shown
+	local turn = 0
+	local function paintTabs()
+		for key, b in pairs(buttons) do
+			local on = key == shown
+			navF.look(b.btn, { BackgroundColor3 = on and ACCENT or WHITE, BackgroundTransparency = on and 0 or 0.93 })
+			b.icon.ImageColor3 = on and DARK or TEXT
+			b.label.TextColor3 = on and DARK or TEXT
+		end
+	end
+	local function setTitle(a, b)
+		navTitle.Text = a
+		navSub.Text = b
+	end
+	local function leave()
+		pageF.to(0, ANIM.tabOut, QUAD, IN)
+		slide(page, nil, HOME - at(0, ANIM.tabLift), ANIM.tabOut, QUAD, IN)
+	end
+	local function show(tab)
+		if shown == tab.key then
+			return
+		end
+		turn += 1
+		local mine = turn
+		shown = tab.key
+		paintTabs()
+		setTitle("Leaderboard", "New winners every month.")
+		leave()
+		task.wait(ANIM.tabOut)
+		if mine ~= turn then
+			return
+		end
+		page.Visible = true
+		pageF.set(0)
+		draw(tab)
+		slide(page, HOME - at(0, ANIM.tabRise), HOME, ANIM.tabIn, QUINT, OUT)
+		pageF.to(1, ANIM.tabIn, QUINT, OUT)
+	end
+	for i, tab in ipairs(TABS) do
+		local b = round(make("TextButton", { Name = tab.key, Position = at(0, (i - 1) * 64), Size = dim2(1, 0, 0, 56), BackgroundColor3 = WHITE, BackgroundTransparency = 0.93, AutoButtonColor = false, Text = "" }, tabs, navF), 12)
+		buttons[tab.key] = { btn = b, icon = picture(b, ICON[tab.icon], tab.size, 28, 28, TEXT, navF), label = label(b, tab.title, 30, at(51, 0), dim2(1, -56, 1, 0), navF) }
+		tap(b, function()
+			show(tab)
+		end)
+	end
+	tap(donate, donateWindow())
+	local function raw()
+		return navTitle:GetAttribute("RawText") or navTitle.Text
+	end
+	local function watch()
+		local now = raw()
+		if now == "Support us" then
+			turn += 1
+			tabs.Visible = true
+			shown = "played"
+			paintTabs()
+			page.Visible = true
+			place(page, HOME)
+			pageF.set(1)
+			draw(TABS[1])
+			setTitle("Leaderboard", "New winners every month.")
+		elseif now ~= "Leaderboard" then
+			tabs.Visible = false
+			turn += 1
+			page.Visible = false
+		end
+	end
+	navTitle:GetPropertyChangedSignal("Text"):Connect(function()
+		task.defer(watch)
+	end)
+end
+
+local function hardcorePart()
+	local new = content.NewWorld
+	local ref
+	for _, c in ipairs(new:GetChildren()) do
+		if c:IsA("TextLabel") and c.Text == "Difficulty" then
+			ref = c
+		end
+	end
+	local f = fader(ref, "TextTransparency", 0)
+	local survival = new:FindFirstChild("SurvivalMode", true)
+	local creative = new:FindFirstChild("CreativeMode", true)
+	local modes = survival.Parent
+	local cards = new:FindFirstChild("DifficultyIcon", true).Parent.Parent
+	local third = dim2(1 / 3, -20 / 3, 1, 0)
+
+	local function words(btn)
+		local a, b
+		for _, c in ipairs(btn:GetChildren()) do
+			if c:IsA("TextLabel") then
+				if c.TextSize > 30 then
+					a = c
+				else
+					b = c
+				end
+			end
+		end
+		return a, b
+	end
+	local function mode(name, line, order)
+		local b = round(make("TextButton", { Name = name, Size = third, LayoutOrder = order, BackgroundColor3 = WHITE, BackgroundTransparency = 0.95, AutoButtonColor = false, Text = "" }, modes, f), 12)
+		local s = creamFade(b, false, 12, f)
+		label(b, name, 35, at(18, 6), dim2(1, -26, 0, 35), f)
+		label(b, line, 23, at(18, 42), dim2(1, -26, 0, 23), f, { TextTransparency = 0.28 })
+		return b, s
+	end
+	survival.LayoutOrder, creative.LayoutOrder = 1, 3
+	survival.Size, creative.Size = third, third
+	for btn, line in pairs({ [survival] = "Gather, craft, survive", [creative] = "You make the rules" }) do
+		local _, desc = words(btn)
+		desc.Size = dim2(1, -26, 0, 23)
+		desc.Text = line
+		desc:GetPropertyChangedSignal("Text"):Connect(function()
+			if desc.Text ~= line then
+				desc.Text = line
+			end
+		end)
+	end
+	local twin = mode("Survival", "Gather, craft, survive", 1)
+	twin.Visible = false
+	local hard, hardFade = mode("Hardcore", "One life, always Hard", 2)
+
+	local locked = make("Frame", { Name = "HardcoreDifficulty", Position = cards.Position, Size = cards.Size, Visible = false }, new)
+	local LEVEL = { Easy = 1, Medium = 2, Hard = 3 }
+	for _, real in ipairs(cards:GetChildren()) do
+		if real:IsA("TextButton") then
+			local name, desc = words(real)
+			local n = LEVEL[name.Text]
+			local on = n == 3
+			local c = round(make("Frame", { Name = name.Text, Size = third, Position = dim2((n - 1) / 3, (n - 1) * 10 / 3, 0, 0), BackgroundColor3 = WHITE, BackgroundTransparency = on and 0.95 or 0.975 }, locked, f), 12)
+			if on then
+				creamFade(c, true, 12, f)
+			end
+			for k = 1, 3 do
+				round(make("Frame", { Position = at(18 + (k - 1) * 9, 25.5), Size = at(6, 14), BackgroundColor3 = TEXT, BackgroundTransparency = on and 0 or k <= n and 0.55 or 0.88 }, c, f), 2)
+			end
+			label(c, name.Text, 35, at(50, 14.5), dim2(1, -58, 0, 35), f, { TextTransparency = on and 0 or 0.62 })
+			label(c, desc.Text, 23, at(18, 49.5), dim2(1, -26, 0, 23), f, { TextTransparency = on and 0.28 or 0.72, TextTruncate = Enum.TextTruncate.AtEnd })
+		end
+	end
+	local create
+	for _, c in ipairs(new:GetChildren()) do
+		if c:IsA("TextButton") and c.Size == at(260, 60) then
+			create = c
+		end
+	end
+	local cover = make("TextButton", { Name = "HardcoreCreate", AnchorPoint = Vector2.new(1, 0), Position = dim2(1, 0, 0, 472), Size = at(260, 60), Text = "", AutoButtonColor = false, ZIndex = create.ZIndex + 5, Visible = false }, new)
+
+	local function set(on)
+		survival.Visible = not on
+		twin.Visible = on
+		cards.Visible = not on
+		locked.Visible = on
+		cover.Visible = on
+		f.look(hardFade, { BackgroundTransparency = on and 0 or 1 })
+	end
+
+	local popF = fader()
+	local box = makeConfirm({ make = function(class, props, parent)
+		return make(class, props, parent, popF)
+	end, look = popF.look, parent = gui.Top, z = 20, text = TEXT, accent = ACCENT, dark = DARK, panel = PANEL, danger = Color3.fromRGB(196, 85, 63) })
+	box.card.Name = "HardcoreWarning"
+	popF.look(box.card, { BackgroundTransparency = PANEL_T })
+	popF.clear(box.close)
+	box.set({ title = "Hardcore", note = "You only get one life. When everyone in your world is dead, it is deleted forever.", yes = "I understand" })
+	local pop, shade = popup(box.card, popF, UDim2.fromScale(0.5, 0.5), f.items)
+	local function cancel()
+		if pop(false) then
+			set(false)
+		end
+	end
+	tap(hard, function()
+		if not locked.Visible then
+			set(true)
+			pop(true)
+		end
+	end)
+	tap(twin, function()
+		set(false)
+	end)
+	tap(cover, function()
+		pop(true)
+	end)
+	creative.Activated:Connect(function()
+		local lock = creative:FindFirstChildOfClass("ImageLabel")
+		if not lock or lock.ImageTransparency > 0.9 then
+			set(false)
+		end
+	end)
+	tap(box.cancel, cancel)
+	tap(shade, cancel)
+	tap(box.ok, function()
+		pop(false)
+	end)
+end
+
+menuPart()
+dailyPart()
+boardPart()
+hardcorePart()

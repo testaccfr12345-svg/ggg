@@ -1,0 +1,24 @@
+--- a/arena/guns/GunFx.lua
++++ b/arena/guns/GunFx.lua
+@@ -769,6 +769,21 @@
+ 		e:Emit(lies and 3 or head and 8 or 6)
+ 	end
+ end
++-- a blade: one puff as big as a coin for a tenth of a second. No drops, nothing lands
++local nick
++function GunFx.nick(hit, dir)
++	if not GunFx.BLOOD then
++		return
++	end
++	if not nick then
++		local a = Instance.new("Attachment")
++		a.Parent = host
++		nick = emitter(a, "rbxasset://textures/particles/smoke_main.dds", { Color = ColorSequence.new(MIST), Rotation = TURN, Lifetime = NumberRange.new(0.10), Speed = NumberRange.new(1, 3), SpreadAngle = Vector2.new(60, 60), Drag = 8, Size = seq(0, 0.10, 1, 0.22), Transparency = seq(0, 0.5, 1, 1), LightEmission = 0, LightInfluence = 1 })
++	end
++	local at = skin(hit.Instance, hit.Position, hit.Normal, dir)
++	nick.Parent.WorldCFrame = CFrame.new(hit.Instance.CFrame * at - dir * 0.1)
++	nick:Emit(3)
++end
+ local function stepBlood(dt)
+ 	for _, d in ipairs(drops) do
+ 		if d.live then

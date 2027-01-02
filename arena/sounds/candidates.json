@@ -1,0 +1,210 @@
+{
+ "Dry fire click (both guns)": [
+  {
+   "id": "725402",
+   "title": "A rifle being dry fired once",
+   "user": "ser\u00f8ut\u014dnin--depriv\u0259d",
+   "clip": "clip/725402_0.mp3",
+   "len": 0.19,
+   "events": 1
+  },
+  {
+   "id": "674568",
+   "title": "9mm Handgun Being Dry Fired",
+   "user": "ser\u00f8ut\u014dnin--depriv\u0259d",
+   "clip": "clip/674568_0.mp3",
+   "len": 0.22,
+   "events": 1
+  },
+  {
+   "id": "588733",
+   "title": "Dry_Fire.wav",
+   "user": "TampaJoey",
+   "clip": "clip/588733_0.mp3",
+   "len": 0.19,
+   "events": 1
+  }
+ ],
+ "AKM mag out": [
+  {
+   "id": "655763",
+   "title": "Sniper Mag Released.mp3",
+   "user": "VIPERSTRONG",
+   "clip": "clip/655763_0.mp3",
+   "len": 0.62,
+   "events": 4
+  },
+  {
+   "id": "674742",
+   "title": "AK-47 Assault Rifle being unloaded and reloaded",
+   "user": "ser\u00f8ut\u014dnin--depriv\u0259d",
+   "clip": "clip/674742_0.mp3",
+   "len": 0.29,
+   "events": 2
+  },
+  {
+   "id": "815879",
+   "title": "Assault Rifle Reload",
+   "user": "qubodup",
+   "clip": "clip/815879_0.mp3",
+   "len": 0.26,
+   "events": 5
+  }
+ ],
+ "AKM mag in": [
+  {
+   "id": "674742",
+   "title": "AK-47 Assault Rifle being unloaded and reloaded",
+   "user": "ser\u00f8ut\u014dnin--depriv\u0259d",
+   "clip": "clip/674742_-1.mp3",
+   "len": 0.49,
+   "events": 2
+  },
+  {
+   "id": "815879",
+   "title": "Assault Rifle Reload",
+   "user": "qubodup",
+   "clip": "clip/815879_-1.mp3",
+   "len": 0.2,
+   "events": 5
+  },
+  {
+   "id": "855601",
+   "title": "Putting .300 Winchester Magnum Box Magazine into Sniper Rifle",
+   "user": "qubodup",
+   "clip": "clip/855601_0.mp3",
+   "len": 0.38,
+   "events": 4
+  }
+ ],
+ "Pistol mag out": [
+  {
+   "id": "719243",
+   "title": "A small pistol's magazine being removed",
+   "user": "ser\u00f8ut\u014dnin--depriv\u0259d",
+   "clip": "clip/719243_0.mp3",
+   "len": 0.47,
+   "events": 1
+  },
+  {
+   "id": "871580",
+   "title": "PM (Makarov pistol) magazine",
+   "user": "Russian_Man",
+   "clip": "clip/871580_0.mp3",
+   "len": 0.31,
+   "events": 1
+  },
+  {
+   "id": "812532",
+   "title": "Handgun clip change",
+   "user": "CoalescenceGames",
+   "clip": "clip/812532_0.mp3",
+   "len": 0.2,
+   "events": 2
+  }
+ ],
+ "Pistol mag in": [
+  {
+   "id": "171209",
+   "title": "Magazine Insert",
+   "user": "brianhanson2nd",
+   "clip": "clip/171209_0.mp3",
+   "len": 0.14,
+   "events": 2
+  },
+  {
+   "id": "812532",
+   "title": "Handgun clip change",
+   "user": "CoalescenceGames",
+   "clip": "clip/812532_-1.mp3",
+   "len": 0.66,
+   "events": 2
+  },
+  {
+   "id": "880839",
+   "title": "Airsoft 1911 Mag Insert",
+   "user": "loganzsound",
+   "clip": "clip/880839_0.mp3",
+   "len": 0.16,
+   "events": 4
+  }
+ ],
+ "Pistol slide release": [
+  {
+   "id": "151067",
+   "title": "Beretta M9 slide release",
+   "user": "vabadus",
+   "clip": "clip/151067_0.mp3",
+   "len": 0.18,
+   "events": 1
+  },
+  {
+   "id": "233320",
+   "title": "Pistol slide release.mp3",
+   "user": "ngphil22",
+   "clip": "clip/233320_0.mp3",
+   "len": 0.26,
+   "events": 1
+  },
+  {
+   "id": "854486",
+   "title": "A small pistol's slide being released \\\\ bright sounding",
+   "user": "ser\u00f8ut\u014dnin--depriv\u0259d",
+   "clip": "clip/854486_0.mp3",
+   "len": 0.41,
+   "events": 1
+  }
+ ],
+ "Mag hits the floor": [
+  {
+   "id": "171620",
+   "title": "Mag drop:table.mp3",
+   "user": "Pjkasinski3",
+   "clip": "clip/171620_0.mp3",
+   "len": 1.2,
+   "events": 1
+  },
+  {
+   "id": "460853",
+   "title": "GUNRif_M1 GARAND CLIP DROP_MP.wav",
+   "user": "MPierluissi",
+   "clip": "clip/460853_0.mp3",
+   "len": 1.0,
+   "events": 6
+  },
+  {
+   "id": "104056",
+   "title": "Small Plastic Object Dropped in Large Concrete Basement.aif",
+   "user": "RutgerMuller",
+   "clip": "clip/104056_0.mp3",
+   "len": 1.2,
+   "events": 2
+  }
+ ],
+ "Casing hits the floor": [
+  {
+   "id": "210102",
+   "title": "Brass bullet shell casing drop onto concrete, multiple takes",
+   "user": "GrayJoy",
+   "clip": "clip/210102_0.mp3",
+   "len": 0.9,
+   "events": 17
+  },
+  {
+   "id": "205126",
+   "title": ".30 Shell Bouncing",
+   "user": "Danwardvs",
+   "clip": "clip/205126_0.mp3",
+   "len": 0.9,
+   "events": 20
+  },
+  {
+   "id": "834236",
+   "title": "Bullet casings falling",
+   "user": "barryshamir",
+   "clip": "clip/834236_0.mp3",
+   "len": 0.9,
+   "events": 25
+  }
+ ]
+}

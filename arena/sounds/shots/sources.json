@@ -1,0 +1,32 @@
+{
+ "PISTOL_A": {
+  "id": "427592",
+  "title": "9mm pistol shot",
+  "user": "michorvath"
+ },
+ "PISTOL_B": {
+  "id": "828786",
+  "title": "Glock 19X",
+  "user": "areniporgen"
+ },
+ "PISTOL_C": {
+  "id": "703342",
+  "title": "S&W M&P9 Shield: one round fired at night (no processing)",
+  "user": "AnthonyChan0"
+ },
+ "AKM_A": {
+  "id": "855843",
+  "title": "An AK-47 being shot // has distinctive metallic kalashnikov-esque report // punchy sounding w/ distant trailing reverb",
+  "user": "ser\u00f8ut\u014dnin--depriv\u0259d"
+ },
+ "AKM_B": {
+  "id": "812210",
+  "title": "Kalashnikov 1 (indoor)",
+  "user": "mahecic"
+ },
+ "AKM_C": {
+  "id": "520934",
+  "title": "ak 47 - single shot.mp3",
+  "user": "ninebilly"
+ }
+}

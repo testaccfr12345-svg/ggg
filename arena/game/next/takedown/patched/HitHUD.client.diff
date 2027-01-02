@@ -1,0 +1,36 @@
+--- a/arena/player/HitHUD.client.lua
++++ b/arena/player/HitHUD.client.lua
+@@ -248,8 +248,8 @@
+ 	icon.ImageRectSize = Vector2.new(r[3], r[4])
+ 	local isz = math.floor(d * ICON_K[name] + 0.5)
+ 	icon.Size = UDim2.fromOffset(isz, isz)
+-	local _, _, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, Color3.new(1, 1, 1), 1, 2)
+-	local t = { button = b, stroke = stroke, icon = icon, paint = paint, fire = fire }
++	local _, setWord, paint = tracked(content, "Label", spot.label, spot.text, Enum.FontWeight.SemiBold, Color3.new(1, 1, 1), 1, 2)
++	local t = { button = b, stroke = stroke, icon = icon, paint = paint, setWord = setWord, fire = fire }
+ 	buttons[name] = t
+ 	return t
+ end
+@@ -365,14 +365,20 @@
+ 
+ local function showGunButtons()
+ 	local on = player:GetAttribute("GunName") ~= nil
+-	buttons.Fire.button.Visible = on
++	local word = player:GetAttribute("MainWord") -- something else than a gun in the hand: the knife
++	buttons.Fire.button.Visible = on or word ~= nil
++	buttons.Fire.setWord(word or LAYOUT.Fire.label)
++	buttons.Fire.icon.Visible = word == nil
+ 	buttons.Reload.button.Visible = on
+ 	if not on then
++		releases.Reload()
++	end
++	if not on and not word then
+ 		releases.Fire()
+-		releases.Reload()
+ 	end
+ end
+ player:GetAttributeChangedSignal("GunName"):Connect(showGunButtons)
++player:GetAttributeChangedSignal("MainWord"):Connect(showGunButtons)
+ showGunButtons()
+ 
+ local nativeJump
