@@ -1821,3 +1821,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-02 (user order): hotbar gets 7 slots (was 6), everything stays centred in the middle of the screen.
 - 2027-01-02: 7 hotbar slots done in InventoryTest, exactly centred, bag button right of it, key 7 on PC. Real game needs 3 changes: Items `HOTBAR_SLOTS = 6` to 7, HorizonInventoryUI.txt, InventoryModule.txt (sent). Admin panel still shows 6 until the next zip. He tests.
 - 2027-01-02 (user): Shop button in the inventory must be better, a little bigger and more visible.
+- 2027-01-02: inventory Shop button v2 in InventoryTest: 36 high (was 26), about 15 % wider, lighter box, YELLOW bag, bigger text, soft press flash. Solid cream / solid yellow looked too loud next to Craft (not sent). HorizonInventoryUI.txt sent (replaces older ones). He tests.
