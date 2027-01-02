@@ -1818,3 +1818,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-02: hidden scroll bar fix = "good" (APPROVED). NEW (user): double tap in the inventory moves hotbar <-> backpack INSTANTLY, no fly animation, both ways.
 - 2027-01-02: double tap instant = in InventoryTest and HorizonInventoryUI.txt sent (replaces older ones). Dragging, tap-tap to another slot, armor and chests keep their animation.
 - 2027-01-02: instant double tap = REJECTED after testing ("nvm bring it back its ass like tjhis"). Fly animation is back, back in InventoryTest, HorizonInventoryUI.txt sent again. Don't offer instant moves again.
+- 2027-01-02 (user order): hotbar gets 7 slots (was 6), everything stays centred in the middle of the screen.
