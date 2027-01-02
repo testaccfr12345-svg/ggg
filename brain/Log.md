@@ -1833,3 +1833,4 @@ Newest at the bottom. One line per decision or fact. Format: date - project - wh
 - 2027-01-02: hammer step BUILT in the test place (NewGameUIs, and TutorialHammer = starts right at the hammer). After the raft: "Good. Now make hammer.", then "Hold hammer. You build anything you want!", then the old goodbye. Real game not touched. Waiting for his opinion.
 - 2027-01-02 (user): tutorial must NOT make the screen black when it shows what to click. Dark layer removed, circle + arrow + text stay (replaces the old "dim stays" rule). Small dark background behind the pointer text only while a menu is open, so it can be read. In the test place, waiting for his opinion.
 - 2027-01-02 (user): tutorial pointing: slightly dark again, 15 % (the old one was 66 %). Replaces "no dark at all".
+- 2027-01-02 (user): tutorial pointing: dark layer removed COMPLETELY after trying 15 % ("nvm js remove it"). Final: no dark. Do not offer a dark layer again.
