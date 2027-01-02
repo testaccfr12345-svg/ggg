@@ -1660,3 +1660,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
 - 2027-01-02: instant double tap = REJECTED after testing ("nvm bring it back its ass like tjhis"). Fly animation is back, back in InventoryTest, HorizonInventoryUI.txt sent again. Don't offer instant moves again.
 - 2027-01-02 (user order): hotbar gets 7 slots (was 6), everything stays centred in the middle of the screen.
 - 2027-01-02: 7 hotbar slots done in InventoryTest, exactly centred, bag button right of it, key 7 on PC. Real game needs 3 changes: Items `HOTBAR_SLOTS = 6` to 7, HorizonInventoryUI.txt, InventoryModule.txt (sent). Admin panel still shows 6 until the next zip. He tests.
+- 2027-01-02 (user): Shop button in the inventory must be better, a little bigger and more visible.
