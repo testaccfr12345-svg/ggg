@@ -125,3 +125,4 @@
 {"date": "2027-01-02", "type": "move", "move": "inventory shop button: not a yellow button, only the bag itself is yellow on a lighter bigger grey box"}
 {"date": "2027-01-02", "type": "move", "move": "inventory shop button options: yellow pill (safe), cream box, no box at all but Shop as a second title, round bag only"}
 {"date": "2027-01-02", "type": "move", "move": "tutorial order: hit one weak zombie in the first minute instead of talk, house last with wood given, raft is the gift for the finished house"}
+{"date": "2027-01-02", "type": "move", "move": "tutorial text shadow: four plain fixes shown on the phone's own sky, no outline or dark box"}
