@@ -1653,3 +1653,4 @@ Limits: the walk-through made everybody die once and showed the in-game shop aft
 - 2027-01-02: recipe tiles 118 wide / all names size 22 = REJECTED ("its ass now ngl can u make it good size and width"). He liked the phone look in the real game before (his video).
 - 2027-01-02: recipe tiles v3 in InventoryTest: same box as his real phone game (108 x 100) on EVERY screen, names size 24, only names that do not fit are 20-22, very long ones 2 lines. New HorizonInventoryUI.txt sent (replaces both earlier ones). He tests. LESSON: measure his real game picture first and copy those sizes, do not invent new ones.
 - 2027-01-02: recipe tiles v3 (real game size) = "nice", APPROVED. Showed him the PC screen with the same fix (picture Inventory_on_PC.png), waiting if he likes PC too.
+- 2027-01-02 (user): a hidden (invisible) scroll bar can still be grabbed by accident. He wants it gone: invisible scroll bars must not be grabbable, anywhere.
